@@ -41,7 +41,7 @@ export function createPeerApi({ identity, paths, pairing, ownUrls, save, now = D
     }),
     "PATCH settings": async ({ request, response }) => ({ settings: save((await readJson(request)).patch, response) }),
     "GET history": ({ url }) => ({ entries: historySince(paths.history, sinceParam(url), identity.id) }),
-    "GET counts": ({ url }) => ({ counts: readCounts(paths.counts, sinceParam(url)) }),
+    "GET counts": ({ url }) => readCounts(paths.counts, sinceParam(url)),
   });
 
   return async function handlePeer(request, response, url) {

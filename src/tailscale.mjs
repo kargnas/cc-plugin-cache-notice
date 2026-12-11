@@ -3,10 +3,12 @@ import { shQuote } from "./launchers.mjs";
 // launchd starts services with PATH=/usr/bin:/bin:/usr/sbin:/sbin, which holds neither the macOS app's CLI nor Homebrew's.
 const TAILSCALE_COMMANDS = Object.freeze(["tailscale", "/Applications/Tailscale.app/Contents/MacOS/Tailscale", "/opt/homebrew/bin/tailscale", "/usr/local/bin/tailscale"]);
 const TAILSCALE_TIMEOUT_MS = 15_000;
+// Without it the macOS app's binary starts its GUI and exits with "The Tailscale GUI failed to start" while the app is running.
+const CLI_ENV = Object.freeze({ TAILSCALE_BE_CLI: "1" });
 
 async function tailscale(run, args) {
   for (const command of TAILSCALE_COMMANDS) {
-    const result = await run(command, args, { timeoutMs: TAILSCALE_TIMEOUT_MS });
+    const result = await run(command, args, { timeoutMs: TAILSCALE_TIMEOUT_MS, env: CLI_ENV });
     if (!result.missing) return result;
   }
   return null;
@@ -69,6 +71,7 @@ export async function removeServe(run, port) {
 
 export function serveCleanupScript(port) {
   const pattern = shQuote(`"Proxy": *"${proxyTarget(port).replaceAll(".", "\\.")}"`);
-  const serveOff = `"$t" serve status --json 2>/dev/null | grep -q ${pattern} && "$t" serve --https=${port} off >/dev/null 2>&1`;
+  const cli = `TAILSCALE_BE_CLI=${CLI_ENV.TAILSCALE_BE_CLI} "$t"`;
+  const serveOff = `${cli} serve status --json 2>/dev/null | grep -q ${pattern} && ${cli} serve --https=${port} off >/dev/null 2>&1`;
   return `for t in ${TAILSCALE_COMMANDS.map(shQuote).join(" ")}; do if command -v "$t" >/dev/null 2>&1; then ${serveOff}; break; fi; done`;
 }

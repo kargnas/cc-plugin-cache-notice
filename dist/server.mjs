@@ -3495,9 +3495,10 @@ var shQuote = (value) => `'${String(value).replaceAll("'", `'\\''`)}'`;
 // src/tailscale.mjs
 var TAILSCALE_COMMANDS = Object.freeze(["tailscale", "/Applications/Tailscale.app/Contents/MacOS/Tailscale", "/opt/homebrew/bin/tailscale", "/usr/local/bin/tailscale"]);
 var TAILSCALE_TIMEOUT_MS = 15e3;
+var CLI_ENV = Object.freeze({ TAILSCALE_BE_CLI: "1" });
 async function tailscale(run, args) {
   for (const command of TAILSCALE_COMMANDS) {
-    const result = await run(command, args, { timeoutMs: TAILSCALE_TIMEOUT_MS });
+    const result = await run(command, args, { timeoutMs: TAILSCALE_TIMEOUT_MS, env: CLI_ENV });
     if (!result.missing) return result;
   }
   return null;
@@ -3549,7 +3550,8 @@ async function removeServe(run, port2) {
 }
 function serveCleanupScript(port2) {
   const pattern = shQuote(`"Proxy": *"${proxyTarget(port2).replaceAll(".", "\\.")}"`);
-  const serveOff = `"$t" serve status --json 2>/dev/null | grep -q ${pattern} && "$t" serve --https=${port2} off >/dev/null 2>&1`;
+  const cli = `TAILSCALE_BE_CLI=${CLI_ENV.TAILSCALE_BE_CLI} "$t"`;
+  const serveOff = `${cli} serve status --json 2>/dev/null | grep -q ${pattern} && ${cli} serve --https=${port2} off >/dev/null 2>&1`;
   return `for t in ${TAILSCALE_COMMANDS.map(shQuote).join(" ")}; do if command -v "$t" >/dev/null 2>&1; then ${serveOff}; break; fi; done`;
 }
 
@@ -3571,9 +3573,9 @@ function runCommand(command, args, { detached = false } = {}) {
   if (result.error) return { status: null, stdout: "", stderr: result.error.message };
   return { status: result.status, stdout: result.stdout, stderr: result.stderr };
 }
-function runCommandAsync(command, args, { timeoutMs } = {}) {
+function runCommandAsync(command, args, { timeoutMs, env } = {}) {
   return new Promise((resolve) => {
-    execFile(command, args, { encoding: "utf8", timeout: timeoutMs, maxBuffer: 16 * 1024 * 1024 }, (error, stdout, stderr) => {
+    execFile(command, args, { encoding: "utf8", timeout: timeoutMs, maxBuffer: 16 * 1024 * 1024, env: { ...process.env, ...env } }, (error, stdout, stderr) => {
       if (error?.code === "ENOENT") resolve({ status: null, stdout: "", stderr: error.message, missing: true });
       else if (error && typeof error.code !== "number") resolve({ status: null, stdout, stderr: stderr || error.message });
       else resolve({ status: error ? error.code : 0, stdout, stderr });
@@ -6710,6 +6712,10 @@ var de_default = {
       breaks_one: "verlorener Cache",
       breaks_other: "verlorene Caches",
       breakRate: "Verlustquote",
+      rateUnavailable: "Antworten und Verlustquote sind für diesen Zeitraum nicht verfügbar. {{reasons}}",
+      countedSince: "{{name}} zählt Antworten erst seit {{time}}.",
+      notCounted: "{{name}} hat noch keine Antworten gezählt.",
+      countsUnknown: "{{name}} nutzt eine ältere Version, die nicht meldet, seit wann sie zählt.",
       unreachable: "{{name}} ist nicht erreichbar: {{reason}}. Die verlorenen Caches dieses Geräts fehlen.",
       partial: "Die Liste zeigt {{shown}} von {{total}} verlorenen Caches. Jedes Gerät behält seine letzten 200, und ein Gerät mit ausgeschaltetem Verlauf behält keine.",
       empty: "Keine verlorenen Caches in den {{window}}.",
@@ -6957,7 +6963,8 @@ var de_default = {
       present: "installiert",
       absent: "nicht installiert",
       instance: "T3 „{{name}}“",
-      instanceOff: "T3 „{{name}}“ (aus)"
+      instanceOff: "T3 „{{name}}“ (aus)",
+      restarts: 'T3 Code startet die Claude-Sitzungen dieser Instanzen jetzt neu. Ein laufender Zug bricht mit "The provider event stream closed unexpectedly" ab; schick in diesem Thread eine Nachricht, um ihn fortzusetzen.'
     },
     pair: {
       code: "Kopplungscode für {{name}}: {{code}}",
@@ -7423,6 +7430,10 @@ var en_default = {
       breaks_one: "break",
       breaks_other: "breaks",
       breakRate: "break rate",
+      rateUnavailable: "No response count or break rate for this window. {{reasons}}",
+      countedSince: "{{name}} has counted responses only since {{time}}.",
+      notCounted: "{{name}} has not counted any responses yet.",
+      countsUnknown: "{{name}} runs an older version that does not say when it started counting.",
       unreachable: "Couldn't reach {{name}}: {{reason}}. Its breaks are missing.",
       partial: "The list shows {{shown}} of {{total}} breaks. A device keeps its latest 200 breaks, and a device with history off keeps none.",
       empty: "No cache breaks in the {{window}}.",
@@ -7670,7 +7681,8 @@ var en_default = {
       present: "installed",
       absent: "not installed",
       instance: "T3 “{{name}}”",
-      instanceOff: "T3 “{{name}}” (off)"
+      instanceOff: "T3 “{{name}}” (off)",
+      restarts: 'T3 Code restarts the Claude sessions of these instances now. A turn that was running fails with "The provider event stream closed unexpectedly"; send a message in that thread to continue it.'
     },
     pair: {
       code: "Pairing code for {{name}}: {{code}}",
@@ -8136,6 +8148,10 @@ var es_default = {
       breaks_one: "pérdida",
       breaks_other: "pérdidas",
       breakRate: "tasa de pérdida",
+      rateUnavailable: "No se pueden mostrar las respuestas ni la tasa de pérdida de este periodo. {{reasons}}",
+      countedSince: "{{name}} solo cuenta respuestas desde {{time}}.",
+      notCounted: "{{name}} todavía no ha contado ninguna respuesta.",
+      countsUnknown: "{{name}} usa una versión anterior que no indica cuándo empezó a contar.",
       unreachable: "No se pudo llegar a {{name}}: {{reason}}. Faltan sus pérdidas de caché.",
       partial: "La lista muestra {{shown}} de {{total}} pérdidas. Cada dispositivo guarda sus 200 pérdidas más recientes, y un dispositivo con el historial desactivado no guarda ninguna.",
       empty: "No hubo pérdidas de caché en {{window}}.",
@@ -8383,7 +8399,8 @@ var es_default = {
       present: "instalado",
       absent: "no instalado",
       instance: "T3 “{{name}}”",
-      instanceOff: "T3 “{{name}}” (desactivado)"
+      instanceOff: "T3 “{{name}}” (desactivado)",
+      restarts: 'T3 Code reinicia ahora las sesiones de Claude de estas instancias. Un turno que estaba en curso falla con "The provider event stream closed unexpectedly"; envía un mensaje en ese hilo para continuarlo.'
     },
     pair: {
       code: "Código de emparejamiento de {{name}}: {{code}}",
@@ -8849,6 +8866,10 @@ var fr_default = {
       breaks_one: "cache perdu",
       breaks_other: "caches perdus",
       breakRate: "taux de perte",
+      rateUnavailable: "Le nombre de réponses et le taux de perte ne sont pas disponibles pour cette période. {{reasons}}",
+      countedSince: "{{name}} ne compte les réponses que depuis {{time}}.",
+      notCounted: "{{name}} n’a encore compté aucune réponse.",
+      countsUnknown: "{{name}} utilise une ancienne version qui n’indique pas depuis quand elle compte.",
       unreachable: "Impossible de joindre {{name}} : {{reason}}. Ses caches perdus manquent.",
       partial: "La liste affiche {{shown}} caches perdus sur {{total}}. Un appareil garde ses 200 derniers caches perdus, et un appareil dont l’historique est désactivé n’en garde aucun.",
       empty: "Aucun cache perdu au cours des {{window}}.",
@@ -9096,7 +9117,8 @@ var fr_default = {
       present: "installé",
       absent: "non installé",
       instance: "T3 « {{name}} »",
-      instanceOff: "T3 « {{name}} » (désactivé)"
+      instanceOff: "T3 « {{name}} » (désactivé)",
+      restarts: "T3 Code redémarre maintenant les sessions Claude de ces instances. Un tour en cours échoue avec « The provider event stream closed unexpectedly » ; envoie un message dans ce fil pour le reprendre."
     },
     pair: {
       code: "Code d'appairage de {{name}} : {{code}}",
@@ -9553,6 +9575,10 @@ var ja_default = {
       responses_other: "件の応答",
       breaks_other: "件のキャッシュ切れ",
       breakRate: "キャッシュ切れ率",
+      rateUnavailable: "この期間の応答数とキャッシュ切れ率は表示できません。{{reasons}}",
+      countedSince: "{{name}} の応答の集計は {{time}} 以降の分しかありません。",
+      notCounted: "{{name}} にはまだ集計された応答がありません。",
+      countsUnknown: "{{name}} は集計の開始時刻を返さない古いバージョンです。",
       unreachable: "{{name}} に接続できませんでした: {{reason}}。このデバイスのキャッシュ切れは含まれていません。",
       partial: "キャッシュ切れ {{total}} 件のうち {{shown}} 件を表示しています。各デバイスは最新の 200 件だけを保存し、履歴をオフにしたデバイスは保存しません。",
       empty: "{{window}}にキャッシュ切れはありません。",
@@ -9797,7 +9823,8 @@ var ja_default = {
       present: "インストール済み",
       absent: "未インストール",
       instance: "T3 “{{name}}”",
-      instanceOff: "T3 “{{name}}”（オフ）"
+      instanceOff: "T3 “{{name}}”（オフ）",
+      restarts: 'T3 Code はこれらのインスタンスの Claude セッションを今すぐ再起動します。実行中だったターンは "The provider event stream closed unexpectedly" で失敗するので、そのスレッドにメッセージを送って続けてください。'
     },
     pair: {
       code: "{{name}} のペアリングコード: {{code}}",
@@ -10253,6 +10280,10 @@ var ko_default = {
       responses_other: "응답",
       breaks_other: "깨짐",
       breakRate: "깨짐 비율",
+      rateUnavailable: "이 기간의 응답 수와 깨짐 비율은 보여 줄 수 없어요. {{reasons}}",
+      countedSince: "{{name}}의 응답 집계는 {{time}}부터만 있어요.",
+      notCounted: "{{name}}에는 아직 집계된 응답이 없어요.",
+      countsUnknown: "{{name}}의 버전은 집계를 언제 시작했는지 알려 주지 않아요.",
       unreachable: "{{name}}에 연결하지 못했어요: {{reason}}. 이 기기의 깨짐은 빠져 있어요.",
       partial: "깨짐 {{total}}개 중 {{shown}}개를 보여 줘요. 기기마다 최근 200개만 보관하고, 기록을 끈 기기는 보관하지 않아요.",
       empty: "{{window}} 동안 캐시가 깨지지 않았어요.",
@@ -10497,7 +10528,8 @@ var ko_default = {
       present: "설치됨",
       absent: "설치되지 않음",
       instance: "T3 “{{name}}”",
-      instanceOff: "T3 “{{name}}” (꺼짐)"
+      instanceOff: "T3 “{{name}}” (꺼짐)",
+      restarts: 'T3 Code가 이 인스턴스들의 Claude 세션을 지금 다시 시작합니다. 진행 중이던 턴은 "The provider event stream closed unexpectedly" 오류로 끝나므로, 그 스레드에 메시지를 보내 이어 가세요.'
     },
     pair: {
       code: "{{name}}의 페어링 코드: {{code}}",
@@ -10953,6 +10985,10 @@ var zh_CN_default = {
       responses_other: "次响应",
       breaks_other: "次失效",
       breakRate: "失效率",
+      rateUnavailable: "无法显示此时间段的响应数和失效率。{{reasons}}",
+      countedSince: "{{name}} 只统计了 {{time}} 之后的响应。",
+      notCounted: "{{name}} 还没有统计任何响应。",
+      countsUnknown: "{{name}} 运行的旧版本不报告开始统计的时间。",
       unreachable: "无法连接 {{name}}：{{reason}}。缺少该设备的失效记录。",
       partial: "列表显示 {{total}} 次失效中的 {{shown}} 次。每台设备只保留最近 200 次失效，关闭记录的设备不保留任何失效。",
       empty: "{{window}}内没有缓存失效。",
@@ -11197,7 +11233,8 @@ var zh_CN_default = {
       present: "已安装",
       absent: "未安装",
       instance: "T3 “{{name}}”",
-      instanceOff: "T3 “{{name}}”（已关闭）"
+      instanceOff: "T3 “{{name}}”（已关闭）",
+      restarts: 'T3 Code 会立即重启这些实例的 Claude 会话。正在运行的回合会以 "The provider event stream closed unexpectedly" 失败，请在该线程中发送消息以继续。'
     },
     pair: {
       code: "{{name}} 的配对码：{{code}}",
@@ -12045,7 +12082,8 @@ var COUNTS_RETENTION_MS = 90 * 864e5;
 var hourKey = (ms) => new Date(ms).toISOString().slice(0, 13);
 function readCounts(file, since) {
   const first = since === null ? "" : hourKey(since);
-  return Object.fromEntries(Object.entries(readJsonFile(file) ?? {}).filter(([hour]) => hour >= first));
+  const hours = Object.entries(readJsonFile(file) ?? {}).sort(([a], [b]) => a < b ? -1 : 1);
+  return { counts: Object.fromEntries(hours.filter(([hour]) => hour >= first)), countedFrom: hours[0]?.[0] ?? null };
 }
 
 // src/history.mjs
@@ -12122,7 +12160,7 @@ function createPeerApi({ identity, paths, pairing, ownUrls, save, now = Date.now
     }),
     "PATCH settings": async ({ request, response }) => ({ settings: save((await readJson(request)).patch, response) }),
     "GET history": ({ url }) => ({ entries: historySince(paths.history, sinceParam(url), identity.id) }),
-    "GET counts": ({ url }) => ({ counts: readCounts(paths.counts, sinceParam(url)) })
+    "GET counts": ({ url }) => readCounts(paths.counts, sinceParam(url))
   });
   return async function handlePeer(request, response, url) {
     if (request.headers.origin !== void 0) return send(response, 403, { error: "browsers may not call the peer API" });
@@ -12311,10 +12349,19 @@ function lanAddress(host) {
 
 // src/server/exposure.mjs
 var OFF = Object.freeze({ enabled: false, active: false, url: null, error: null });
+var outcome = (steady, text, change = false) => ({ steady, text, change });
+var failed = (reason) => outcome(`failed, ${reason}`, `failed, ${reason}`);
 function createExposure({ paths, identity, port: port2, lanPort: lanPort2, lanHost, mdns, run, handlePeer, log }) {
   const state = { tailnet: OFF, lan: OFF };
   let lan = null;
   let queue = Promise.resolve();
+  let started = false;
+  const reported = { tailnet: null, lan: null };
+  function report(kind, result) {
+    if (!result.change && reported[kind] === result.steady) return;
+    reported[kind] = result.steady;
+    log(`cache-notice ${kind} exposure: ${result.text}`);
+  }
   async function openLan() {
     const server = http2.createServer((request, response) => {
       const url = requestUrl(request);
@@ -12335,6 +12382,7 @@ function createExposure({ paths, identity, port: port2, lanPort: lanPort2, lanHo
     lan = { server, advert };
     const address = lanAddress(lanHost);
     state.lan = { enabled: true, active: true, url: address ? `http://${address}:${bound}` : null, error: null };
+    return outcome("on", `applied, listening on ${lanHost}:${bound}`, true);
   }
   async function closeLan() {
     const current = lan;
@@ -12342,31 +12390,37 @@ function createExposure({ paths, identity, port: port2, lanPort: lanPort2, lanHo
     state.lan = OFF;
     await current.advert.stop();
     await close(current.server);
+    return outcome("off", "removed", true);
+  }
+  function applyLan(wanted) {
+    if (wanted !== (lan !== null)) return wanted ? openLan() : closeLan();
+    return wanted ? outcome("on", "already present") : outcome("off", "off");
   }
   async function applyTailnet(wanted) {
     if (!wanted) {
-      if (fs10.existsSync(paths.tailnetServe)) {
-        await removeServe(run, port2);
-        fs10.rmSync(paths.tailnetServe, { force: true });
-      }
       state.tailnet = OFF;
-      return;
+      if (!fs10.existsSync(paths.tailnetServe)) return outcome("off", "off");
+      await removeServe(run, port2);
+      fs10.rmSync(paths.tailnetServe, { force: true });
+      return outcome("off", `removed, tailscale serve for port ${port2} is off`, true);
     }
     const status = await tailnetStatus(run);
     if (!status.available) {
       state.tailnet = { ...OFF, enabled: true, error: { code: `fleet.source.${status.reason}`, params: { detail: status.detail ?? "" } } };
-      return;
+      return failed(`tailscale is ${status.reason}${status.detail ? `: ${status.detail}` : ""}`);
     }
-    if (!await serveInstalled(run, port2)) await addServe(run, port2);
+    const present = await serveInstalled(run, port2);
+    if (!present) await addServe(run, port2);
     writeFileAtomic(paths.tailnetServe, `${JSON.stringify({ port: port2 })}
 `);
     state.tailnet = { enabled: true, active: true, url: status.self ? `https://${status.self}:${port2}` : null, error: null };
+    return present ? outcome("on", `already present, tailscale serve for port ${port2}`) : outcome("on", `applied, tailscale serve for port ${port2}`, true);
   }
   async function step(kind, wanted, action, failure) {
     try {
-      await action();
+      report(kind, await action());
     } catch (error) {
-      log(`cache-notice could not apply ${kind} exposure: ${errorText(error)}`);
+      report(kind, failed(error.message));
       state[kind] = { ...state[kind], enabled: wanted, active: kind === "lan" && lan !== null, error: { code: failure, params: { reason: error.message } } };
     }
   }
@@ -12378,8 +12432,12 @@ function createExposure({ paths, identity, port: port2, lanPort: lanPort2, lanHo
       log(`cache-notice could not read the settings to apply network exposure: ${errorText(error)}`);
       return;
     }
-    await step("lan", wanted.lan, () => wanted.lan === (lan !== null) ? null : wanted.lan ? openLan() : closeLan(), "fleet.exposure.lanFailed");
+    const atStart = !started;
+    started = true;
+    if (atStart) log(`cache-notice network exposure: applying the saved settings at start (tailnet ${wanted.tailnet ? "on" : "off"}, LAN ${wanted.lan ? "on" : "off"})`);
+    await step("lan", wanted.lan, () => applyLan(wanted.lan), "fleet.exposure.lanFailed");
     await step("tailnet", wanted.tailnet, () => applyTailnet(wanted.tailnet), "fleet.exposure.tailscaleFailed");
+    if (atStart) log("cache-notice network exposure: finished applying the saved settings at start");
   }
   return {
     reconcile() {
@@ -12510,6 +12568,7 @@ function causeTextOrUnknown(cause, language) {
 var validEntry = (entry) => typeof entry === "object" && entry !== null && typeof entry.at === "string" && !Number.isNaN(Date.parse(entry.at));
 var validBucket = (bucket) => Number.isInteger(bucket?.responses) && Number.isInteger(bucket?.breaks) && bucket.responses >= 0 && bucket.breaks >= 0;
 var validCounts = (counts) => Object.fromEntries(Object.entries(typeof counts === "object" && counts !== null ? counts : {}).filter(([hour, bucket]) => HOUR_KEY.test(hour) && validBucket(bucket)));
+var validCountedFrom = (hour) => hour === null || typeof hour === "string" && HOUR_KEY.test(hour) ? hour : void 0;
 function createFleet({ identity, paths, pairing, ownUrls, exposureState, save, run, fetch: fetch2, mdns, browseMs, zgap, now = Date.now }) {
   const lastSeen = /* @__PURE__ */ new Map();
   let cache = null;
@@ -12619,14 +12678,14 @@ function createFleet({ identity, paths, pairing, ownUrls, exposureState, save, r
     return typeof body?.error === "string" ? body.error : `HTTP ${status}`;
   }
   const unknownKeysOf = (body) => Array.isArray(body?.unknownKeys) ? { unknownKeys: body.unknownKeys.filter((key) => typeof key === "string") } : {};
-  function outcome(peer, answer, t2) {
+  function outcome2(peer, answer, t2) {
     const device = { id: peer.id, name: peer.name };
     if (answer.unreachable !== void 0) return { ...device, result: "unreachable", reason: answer.unreachable };
     if (answer.status === 200) return { ...device, result: "ok", settings: answer.body?.settings ?? null };
     return { ...device, result: "rejected", reason: remoteReason(answer, t2), ...unknownKeysOf(answer.body) };
   }
   function answerOrThrow(peer, answer, t2) {
-    const result = outcome(peer, answer, t2);
+    const result = outcome2(peer, answer, t2);
     if (result.result === "ok") return answer.body;
     if (result.result === "unreachable") throw new ApiError(502, "fleet.error.unreachable", { name: peer.name, reason: result.reason });
     const status = [400, 422].includes(answer.status) ? answer.status : answer.status < 500 ? 409 : 502;
@@ -12650,7 +12709,7 @@ function createFleet({ identity, paths, pairing, ownUrls, exposureState, save, r
     if (target === "self" || target === identity.id) return applySelf(patch, response, t2);
     const peer = isDeviceId(target) ? findPeer(paths.peers, target) : null;
     if (!peer) return { id: target, name: null, result: "rejected", reason: t2("fleet.error.notPaired") };
-    return outcome(peer, await callPeer(peer, "PATCH", "settings", { patch }, t2), t2);
+    return outcome2(peer, await callPeer(peer, "PATCH", "settings", { patch }, t2), t2);
   }
   async function fromEveryDevice(route, since, own, read, t2) {
     const query = since === null ? route : `${route}?since=${encodeURIComponent(iso2(since))}`;
@@ -12697,7 +12756,7 @@ function createFleet({ identity, paths, pairing, ownUrls, exposureState, save, r
     "POST api/fleet/pair": pair,
     "DELETE api/fleet/peers/:id": async ({ params, t: t2 }) => {
       const peer = pairedPeer(params.id);
-      const result = outcome(peer, await callPeer(peer, "DELETE", "pair", void 0, t2), t2);
+      const result = outcome2(peer, await callPeer(peer, "DELETE", "pair", void 0, t2), t2);
       forgetPeer(paths.peers, peer.id);
       return { removed: true, peer: result.result, ...result.reason === void 0 ? {} : { reason: result.reason } };
     },
@@ -12727,16 +12786,16 @@ function createFleet({ identity, paths, pairing, ownUrls, exposureState, save, r
     },
     "GET api/fleet/counts": async ({ url, t: t2 }) => {
       const since = sinceParam(url);
-      const read = (body) => typeof body?.counts === "object" && body.counts !== null ? validCounts(body.counts) : null;
+      const read = (body) => typeof body?.counts === "object" && body.counts !== null ? { counts: validCounts(body.counts), countedFrom: validCountedFrom(body.countedFrom) } : null;
       const { devices, unreachable } = await fromEveryDevice("counts", since, readCounts(paths.counts, since), read, t2);
       const total = {};
       for (const { data: data2 } of devices) {
-        for (const [hour, bucket] of Object.entries(data2)) {
+        for (const [hour, bucket] of Object.entries(data2.counts)) {
           const sum = total[hour] ?? { responses: 0, breaks: 0 };
           total[hour] = { responses: sum.responses + bucket.responses, breaks: sum.breaks + bucket.breaks };
         }
       }
-      return { devices: devices.map(({ id, name, self, data: data2 }) => ({ id, name, self, counts: data2 })), total, unreachable };
+      return { devices: devices.map(({ id, name, self, data: data2 }) => ({ id, name, self, ...data2 })), total, unreachable };
     },
     "POST api/pairing-code": () => ({ ...pairing.issue(), name: identity.name, exposed: Object.keys(ownUrls()).length > 0 })
   };

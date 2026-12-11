@@ -399,6 +399,10 @@
       "breaks_one": "verlorener Cache",
       "breaks_other": "verlorene Caches",
       "breakRate": "Verlustquote",
+      "rateUnavailable": "Antworten und Verlustquote sind für diesen Zeitraum nicht verfügbar. {{reasons}}",
+      "countedSince": "{{name}} zählt Antworten erst seit {{time}}.",
+      "notCounted": "{{name}} hat noch keine Antworten gezählt.",
+      "countsUnknown": "{{name}} nutzt eine ältere Version, die nicht meldet, seit wann sie zählt.",
       "unreachable": "{{name}} ist nicht erreichbar: {{reason}}. Die verlorenen Caches dieses Geräts fehlen.",
       "partial": "Die Liste zeigt {{shown}} von {{total}} verlorenen Caches. Jedes Gerät behält seine letzten 200, und ein Gerät mit ausgeschaltetem Verlauf behält keine.",
       "empty": "Keine verlorenen Caches in den {{window}}.",
@@ -646,7 +650,8 @@
       "present": "installiert",
       "absent": "nicht installiert",
       "instance": "T3 „{{name}}“",
-      "instanceOff": "T3 „{{name}}“ (aus)"
+      "instanceOff": "T3 „{{name}}“ (aus)",
+      "restarts": "T3 Code startet die Claude-Sitzungen dieser Instanzen jetzt neu. Ein laufender Zug bricht mit \"The provider event stream closed unexpectedly\" ab; schick in diesem Thread eine Nachricht, um ihn fortzusetzen."
     },
     "pair": {
       "code": "Kopplungscode für {{name}}: {{code}}",

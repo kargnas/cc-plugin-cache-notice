@@ -123,12 +123,14 @@ function fakeServiceCommands() {
   const calls = path.join(bin, "calls");
   for (const name of ["launchctl", "systemctl"]) fs.writeFileSync(path.join(bin, name), `#!/bin/sh\nprintf '%s\\n' "${name} $*" >> ${shQuote(calls)}\n`, { mode: 0o755 });
   const status = JSON.stringify(serveStatus(SERVER_PORT), null, 2);
-  fs.writeFileSync(path.join(bin, "tailscale"), `#!/bin/sh\nprintf '%s\\n' "tailscale $*" >> ${shQuote(calls)}\nif [ "$*" = "serve status --json" ]; then printf '%s\\n' ${shQuote(status)}; fi\n`, { mode: 0o755 });
-  return { env: { ...process.env, PATH: `${bin}:${process.env.PATH}` }, calls: () => (fs.existsSync(calls) ? fs.readFileSync(calls, "utf8").trim().split("\n") : []) };
+  fs.writeFileSync(path.join(bin, "tailscale"), `#!/bin/sh\nprintf '%s\\n' "tailscale $* (TAILSCALE_BE_CLI=$TAILSCALE_BE_CLI)" >> ${shQuote(calls)}\nif [ "$*" = "serve status --json" ]; then printf '%s\\n' ${shQuote(status)}; fi\n`, { mode: 0o755 });
+  const env = { ...process.env, PATH: `${bin}:${process.env.PATH}` };
+  delete env.TAILSCALE_BE_CLI;
+  return { env, calls: () => (fs.existsSync(calls) ? fs.readFileSync(calls, "utf8").trim().split("\n") : []) };
 }
 
 test("the service runs the stable launcher into server.log, restarts it only after a failure, and removes itself and its tailscale serve entry once the data directory is gone", () => {
-  const serveOff = ["tailscale serve status --json", `tailscale serve --https=${SERVER_PORT} off`];
+  const serveOff = ["tailscale serve status --json (TAILSCALE_BE_CLI=1)", `tailscale serve --https=${SERVER_PORT} off (TAILSCALE_BE_CLI=1)`];
   for (const [platform, runner, removal] of [
     ["darwin", fakeLaunchd(), [...serveOff, "launchctl bootout gui/501/as.kargn.cache-notice"]],
     ["linux", fakeSystemd(), [...serveOff, "systemctl --user disable cache-notice.service", "systemctl --user daemon-reload"]],
@@ -306,8 +308,9 @@ test("a self-cleanup step that fails is logged and tried again on the next check
     systemd.calls.length = 0;
     fs.rmSync(paths.data, { recursive: true });
     await Promise.race([exited, sleep(2_000, null, { ref: false }).then(() => assert.fail("the server did not finish its cleanup"))]);
-    assert.equal(logged.length, 1);
-    assert.match(logged[0], /systemctl disable failed \(exit 1\): Failed to connect to bus/);
+    const cleanup = logged.filter((line) => line.includes("self-cleanup"));
+    assert.equal(cleanup.length, 1);
+    assert.match(cleanup[0], /systemctl disable failed \(exit 1\): Failed to connect to bus/);
     assert.equal(systemd.calls.filter((call) => call === "systemctl --user disable cache-notice.service").length, 2);
     assert.equal(fs.existsSync(createService({ ...sys, paths }).file), false);
     await assert.rejects(fetch(`http://127.0.0.1:${running.port}/`), /fetch failed/);

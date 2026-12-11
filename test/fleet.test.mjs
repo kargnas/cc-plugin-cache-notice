@@ -26,12 +26,13 @@ const MINUTE = 60_000;
 
 function fakeTailscale({ self, peers = [], installed = true, backend = "Running" }) {
   const calls = [];
+  const daemon = { backend };
   let serve = {};
   const answer = (args) => {
     const line = args.join(" ");
     if (line === "status --json") {
       const peerMap = Object.fromEntries(peers.map((peer, index) => [`node${index}`, { DNSName: `${peer.host}.`, Online: peer.online }]));
-      return { status: 0, stdout: JSON.stringify({ BackendState: backend, MagicDNSSuffix: SUFFIX, Self: { DNSName: `${tailnetHost(self)}.` }, Peer: peerMap }) };
+      return { status: 0, stdout: JSON.stringify({ BackendState: daemon.backend, MagicDNSSuffix: SUFFIX, Self: { DNSName: `${tailnetHost(self)}.` }, Peer: peerMap }) };
     }
     if (line === "serve status --json") return { status: 0, stdout: JSON.stringify(serve) };
     if (args[0] === "serve" && args[1] === "--bg") {
@@ -50,7 +51,7 @@ function fakeTailscale({ self, peers = [], installed = true, backend = "Running"
     calls.push(args.join(" "));
     return answer(args);
   };
-  return { run, calls };
+  return { run, calls, daemon };
 }
 
 function fleetFetch(hosts) {
@@ -72,13 +73,14 @@ async function device(label, { settings, tailnet = {}, hosts = new Map(), now, f
   if (settings) fs.writeFileSync(paths.settings, JSON.stringify(settings));
   const tailscale = fakeTailscale({ self: label, ...tailnet });
   const network = fleetFetch(hosts);
+  const logs = [];
   const system = { platform: "darwin", home: tempDir("cache-notice-home-"), env: {}, uid: 501, run: tailscale.run, wait: () => {} };
-  const running = await startServer({ paths, root: ROOT, port: 0, lanPort: 0, lanHost: "127.0.0.1", name: label, system, fetch: fetchFn ?? network.fetch, mdns: LOOPBACK_MDNS, browseMs: 400, pollMs: 3_600_000, now });
+  const running = await startServer({ paths, root: ROOT, port: 0, lanPort: 0, lanHost: "127.0.0.1", name: label, system, fetch: fetchFn ?? network.fetch, mdns: LOOPBACK_MDNS, browseMs: 400, pollMs: 3_600_000, now, log: (line) => logs.push(line) });
   await running.settled();
   hosts.set(tailnetHost(label), running.port);
   const base = `http://127.0.0.1:${running.port}`;
   const api = (route, options = {}) => request(`${base}/${running.urlKey}/${route}`, { ...options, headers: { origin: base, ...options.headers } });
-  return { label, id: running.id, paths, running, tailscale, network, base, api };
+  return { label, id: running.id, paths, running, tailscale, network, base, api, logs };
 }
 
 const stopAll = (...devices) => Promise.all(devices.map((one) => one.running.stop()));
@@ -216,6 +218,41 @@ test("tailnet exposure adds and removes this device's tailscale serve entry once
     assert.equal(fs.existsSync(a.paths.tailnetServe), false);
   } finally {
     await stopAll(fresh, a);
+  }
+});
+
+test("each exposure change writes one log line, the start apply is bracketed, and a reconcile that changes nothing writes none", async () => {
+  const a = await device("logged", { settings: { server: { tailnet: true } }, tailnet: { backend: "Stopped" } });
+  const exposureLines = () => a.logs.filter((line) => line.includes("exposure"));
+  const save = async (patch) => {
+    assert.equal((await a.api("api/settings", { method: "PATCH", body: { patch } })).status, 200);
+    await a.running.settled();
+  };
+  const port = a.running.port;
+  try {
+    assert.deepEqual(exposureLines(), [
+      "cache-notice network exposure: applying the saved settings at start (tailnet on, LAN off)",
+      "cache-notice lan exposure: off",
+      "cache-notice tailnet exposure: failed, tailscale is stopped: Stopped",
+      "cache-notice network exposure: finished applying the saved settings at start",
+    ]);
+    a.logs.length = 0;
+    await save({ format: "compact" });
+    assert.deepEqual(exposureLines(), [], "the same failure is not logged again");
+
+    a.tailscale.daemon.backend = "Running";
+    await save({ format: "detailed" });
+    await save({ format: "compact" });
+    assert.deepEqual(exposureLines(), [`cache-notice tailnet exposure: applied, tailscale serve for port ${port}`]);
+
+    a.logs.length = 0;
+    await save({ server: { tailnet: false, lan: true } });
+    await save({ format: "detailed" });
+    assert.equal(exposureLines().length, 2, exposureLines().join("\n"));
+    assert.match(exposureLines()[0], /^cache-notice lan exposure: applied, listening on 127\.0\.0\.1:\d+$/);
+    assert.equal(exposureLines()[1], `cache-notice tailnet exposure: removed, tailscale serve for port ${port} is off`);
+  } finally {
+    await stopAll(a);
   }
 });
 
@@ -363,7 +400,8 @@ test("history and counts merge this device and every reachable paired device, an
 
     const counts = (await a.api(`api/fleet/counts?since=${since}`)).json();
     assert.deepEqual(counts.total, { "2026-12-11T09": { responses: 5, breaks: 2 }, "2026-12-11T10": { responses: 3, breaks: 1 } });
-    assert.deepEqual(counts.devices.map(({ name }) => name), ["hist-a", "hist-b"]);
+    assert.deepEqual(counts.devices.map(({ name, countedFrom }) => [name, countedFrom]), [["hist-a", "2026-12-11T08"], ["hist-b", "2026-12-11T09"]]);
+    assert.deepEqual(counts.devices[0].counts, { "2026-12-11T10": { responses: 2, breaks: 1 } });
     assert.deepEqual(counts.unreachable.map(({ id }) => id), [c.id]);
     assert.equal((await a.api("api/fleet/history?since=yesterday")).status, 400);
   } finally {

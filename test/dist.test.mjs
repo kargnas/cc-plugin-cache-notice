@@ -16,6 +16,11 @@ function fakeServiceTools() {
   return { bin, calls: () => (fs.existsSync(log) ? fs.readFileSync(log, "utf8").trim().split("\n") : []) };
 }
 
+test("package.json lists no runtime dependencies, so Claude Code has nothing to install into the cached plugin", () => {
+  const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8"));
+  assert.equal(manifest.dependencies, undefined);
+});
+
 test("the bundled hook prints the cache line", () => {
   const paths = tempData();
   const file = transcript([userLine("p1", T0, "x"), entry("msg_a", T0 + MINUTE, { read: 0, write: 200_000 })]);

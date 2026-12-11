@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { translator } from "../src/i18n.mjs";
-import { causeTable, countTotals, describeBreak, gatewayFacts, gatewayLine } from "../web/src/report.mjs";
+import { causeTable, describeBreak, gatewayFacts, gatewayLine, reportTotals, uncoveredText } from "../web/src/report.mjs";
 
 const t = translator("en");
 const entry = (cause, gateway) => ({ at: "2026-12-11T04:27:26.000Z", device: "d", responseId: "msg_1", write: 192_635, cause, ...(gateway ? { gateway } : {}) });
@@ -47,9 +47,24 @@ test("gateway facts list the model, the cache lifetime, and the account change",
   assert.deepEqual(gatewayFacts(undefined, t), []);
 });
 
-test("counts sum to a break rate, and the cause table groups by the shown cause", () => {
-  assert.deepEqual(countTotals({ "2026-12-11T03": { responses: 30, breaks: 1 }, "2026-12-11T04": { responses: 10, breaks: 3 } }), { responses: 40, breaks: 4, rate: 0.1 });
-  assert.deepEqual(countTotals({}), { responses: 0, breaks: 0, rate: null });
+test("the totals count breaks from the history and show responses and a rate only when every device counted the whole window", () => {
+  const since = Date.parse("2026-12-11T03:20:00Z");
+  const total = { "2026-12-11T03": { responses: 30, breaks: 1 }, "2026-12-11T04": { responses: 10, breaks: 3 } };
+  const device = (name, countedFrom) => ({ id: name, name, countedFrom });
+  const covered = [device("a", "2026-12-01T00"), device("b", "2026-12-11T03")];
+  assert.deepEqual(reportTotals({ devices: covered, total }, since, 2), { responses: 40, breaks: 4, rate: 0.1, uncovered: [] });
+  assert.equal(reportTotals({ devices: covered, total }, since, 32).breaks, 32, "history the counters missed is not hidden");
+
+  const fresh = reportTotals({ devices: [covered[0], device("b", "2026-12-11T04")], total }, since, 32);
+  assert.deepEqual(fresh, { responses: null, breaks: 32, rate: null, uncovered: [{ name: "b", countedFrom: "2026-12-11T04" }] });
+  const at = (time) => new Date(time).toISOString();
+  assert.equal(uncoveredText(fresh.uncovered[0], t, at), "b has counted responses only since 2026-12-11T04:00:00.000Z.");
+  const [none, older] = reportTotals({ devices: [device("c", null), { id: "d", name: "d" }], total: {} }, since, 0).uncovered;
+  assert.equal(uncoveredText(none, t, at), "c has not counted any responses yet.");
+  assert.equal(uncoveredText(older, t, at), "d runs an older version that does not say when it started counting.");
+});
+
+test("the cause table groups by the shown cause", () => {
   const rows = [entry({ kind: "unknown" }, gateway([{ kind: "account" }])), entry({ kind: "expired", gapMs: 1, lifetimeMs: 1 }), entry({ kind: "unknown" }, gateway([{ kind: "account" }]))].map((item) => ({ entry: item, ...describeBreak(item, t) }));
   assert.deepEqual(causeTable(rows), [
     { kind: "expired", count: 1, written: 192_635, fromGateway: 0 },

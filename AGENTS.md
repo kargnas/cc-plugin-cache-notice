@@ -85,7 +85,7 @@ The chat-line preview, the push preview, and the report import `src/lines.mjs`, 
 
 ### Dependencies are bundled
 
-A plugin install runs no `npm install`. Runtime dependencies are bundled into `dist/` without minification, so a reviewer can read them. Before you add a dependency, check that its GitHub repository has at least 50 stars and recent releases, and say why a few lines of code could not replace it.
+Runtime dependencies are bundled into `dist/` without minification, so a reviewer can read them, and `package.json` lists every package under `devDependencies`. At install, Claude Code tries to install a plugin's `dependencies` into its cached copy, and it prints a warning on every install when the lockfile holds a package it refuses (`docs/facts/claude-code.md`). `test/dist.test.mjs` fails when `package.json` has `dependencies`. Before you add a dependency, check that its GitHub repository has at least 50 stars and recent releases, and say why a few lines of code could not replace it.
 
 ### Public repository hygiene
 

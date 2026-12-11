@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { api, errorText } from "../api";
 import { CauseMark, Scatter, type Point } from "../components/Scatter";
 import { Badge, Button, Card, CardHeader, cn, Notice, Segmented, Spinner } from "../components/ui";
-import { causeTable, countTotals, DEFAULT_WINDOW, describeBreak, gatewayFacts, gatewayLine, WINDOWS } from "../report.mjs";
+import { causeTable, DEFAULT_WINDOW, describeBreak, gatewayFacts, gatewayLine, reportTotals, uncoveredText, WINDOWS } from "../report.mjs";
 import { href, navigate, type Route } from "../router";
 
 type Gateway = { accountChanged: boolean | null; account?: string | null; prevAccount?: string | null; causes: { kind: string; from?: string; to?: string }[]; responseModel: string | null; cacheTtl: string | null };
@@ -29,7 +29,7 @@ type Entry = {
 
 type Unreachable = { id: string; name: string; reason: string };
 type History = { entries: Entry[]; unreachable: Unreachable[]; gateway?: { mode: string; reason?: string } };
-type Counts = { total: Record<string, { responses: number; breaks: number }>; unreachable: Unreachable[] };
+type Counts = { devices: { id: string; name: string; countedFrom?: string | null }[]; total: Record<string, { responses: number; breaks: number }>; unreachable: Unreachable[] };
 type Loaded = { history: History; counts: Counts; since: number; until: number };
 type WindowKey = keyof typeof WINDOWS;
 
@@ -110,10 +110,11 @@ export function Report({ route }: { route: Route }) {
     .filter((entry) => Date.parse(entry.at) >= since)
     .map((entry) => ({ entry, id: rowId(entry), time: Date.parse(entry.at), ...describeBreak(entry, t) }));
   const inRange = rows.filter((row) => row.time >= domain[0] && row.time <= domain[1]);
-  const totals = countTotals(counts.total);
+  const totals = reportTotals(counts, since, rows.length);
   const number = new Intl.NumberFormat(language);
   const percent = new Intl.NumberFormat(language, { style: "percent", maximumFractionDigits: 2 });
   const timeFormat = new Intl.DateTimeFormat(language, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+  const uncovered = totals.uncovered.map((device: Counts["devices"][number]) => uncoveredText(device, t, (time: number) => timeFormat.format(time))).join(" ");
   const unreachable = [...new Map([...history.unreachable, ...counts.unreachable].map((device) => [device.id, device])).values()];
   const gateway = gatewayLine(history.gateway, t);
   const devices = new Set(rows.map((row) => row.entry.device));
@@ -138,12 +139,13 @@ export function Report({ route }: { route: Route }) {
     <div className="flex flex-col gap-4 pb-8">
       {header}
       <p className="text-body text-muted-foreground">
-        <span className="font-mono text-foreground tabular-nums">{number.format(totals.responses)}</span> {t("dash.report.responses", { count: totals.responses })}
+        <span className="font-mono text-foreground tabular-nums">{totals.responses === null ? "—" : number.format(totals.responses)}</span> {t("dash.report.responses", { count: totals.responses ?? 0 })}
         {" · "}
         <span className="font-mono text-foreground tabular-nums">{number.format(totals.breaks)}</span> {t("dash.report.breaks", { count: totals.breaks })}
         {" · "}
         <span className="font-mono text-foreground tabular-nums">{totals.rate === null ? "—" : percent.format(totals.rate)}</span> {t("dash.report.breakRate")}
       </p>
+      {uncovered && <p className="-mt-2 text-caption text-muted-foreground">{t("dash.report.rateUnavailable", { reasons: uncovered })}</p>}
       {gateway && (
         <p className="-mt-2 text-caption text-muted-foreground">
           <span aria-hidden className={cn("mr-2 inline-block size-1.5 translate-y-[-1px] rounded-full align-middle forced-colors:bg-[CanvasText]", GATEWAY_DOTS[gateway.tone])} />

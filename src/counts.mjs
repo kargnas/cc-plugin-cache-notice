@@ -18,5 +18,6 @@ export async function countResponse(file, { at, broken }, { now = Date.now() } =
 
 export function readCounts(file, since) {
   const first = since === null ? "" : hourKey(since);
-  return Object.fromEntries(Object.entries(readJsonFile(file) ?? {}).filter(([hour]) => hour >= first));
+  const hours = Object.entries(readJsonFile(file) ?? {}).sort(([a], [b]) => (a < b ? -1 : 1));
+  return { counts: Object.fromEntries(hours.filter(([hour]) => hour >= first)), countedFrom: hours[0]?.[0] ?? null };
 }

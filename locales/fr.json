@@ -399,6 +399,10 @@
       "breaks_one": "cache perdu",
       "breaks_other": "caches perdus",
       "breakRate": "taux de perte",
+      "rateUnavailable": "Le nombre de réponses et le taux de perte ne sont pas disponibles pour cette période. {{reasons}}",
+      "countedSince": "{{name}} ne compte les réponses que depuis {{time}}.",
+      "notCounted": "{{name}} n’a encore compté aucune réponse.",
+      "countsUnknown": "{{name}} utilise une ancienne version qui n’indique pas depuis quand elle compte.",
       "unreachable": "Impossible de joindre {{name}} : {{reason}}. Ses caches perdus manquent.",
       "partial": "La liste affiche {{shown}} caches perdus sur {{total}}. Un appareil garde ses 200 derniers caches perdus, et un appareil dont l’historique est désactivé n’en garde aucun.",
       "empty": "Aucun cache perdu au cours des {{window}}.",
@@ -646,7 +650,8 @@
       "present": "installé",
       "absent": "non installé",
       "instance": "T3 « {{name}} »",
-      "instanceOff": "T3 « {{name}} » (désactivé)"
+      "instanceOff": "T3 « {{name}} » (désactivé)",
+      "restarts": "T3 Code redémarre maintenant les sessions Claude de ces instances. Un tour en cours échoue avec « The provider event stream closed unexpectedly » ; envoie un message dans ce fil pour le reprendre."
     },
     "pair": {
       "code": "Code d'appairage de {{name}} : {{code}}",

@@ -390,6 +390,10 @@
       "responses_other": "次响应",
       "breaks_other": "次失效",
       "breakRate": "失效率",
+      "rateUnavailable": "无法显示此时间段的响应数和失效率。{{reasons}}",
+      "countedSince": "{{name}} 只统计了 {{time}} 之后的响应。",
+      "notCounted": "{{name}} 还没有统计任何响应。",
+      "countsUnknown": "{{name}} 运行的旧版本不报告开始统计的时间。",
       "unreachable": "无法连接 {{name}}：{{reason}}。缺少该设备的失效记录。",
       "partial": "列表显示 {{total}} 次失效中的 {{shown}} 次。每台设备只保留最近 200 次失效，关闭记录的设备不保留任何失效。",
       "empty": "{{window}}内没有缓存失效。",
@@ -634,7 +638,8 @@
       "present": "已安装",
       "absent": "未安装",
       "instance": "T3 “{{name}}”",
-      "instanceOff": "T3 “{{name}}”（已关闭）"
+      "instanceOff": "T3 “{{name}}”（已关闭）",
+      "restarts": "T3 Code 会立即重启这些实例的 Claude 会话。正在运行的回合会以 \"The provider event stream closed unexpectedly\" 失败，请在该线程中发送消息以继续。"
     },
     "pair": {
       "code": "{{name}} 的配对码：{{code}}",
