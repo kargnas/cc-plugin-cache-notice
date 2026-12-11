@@ -4,16 +4,13 @@ import { useTranslation } from "react-i18next";
 import { previewLines } from "../../../src/server/samples.mjs";
 import { api, errorText, type Settings } from "../api";
 import { LinesField, NumberField, TextField } from "../components/fields";
-import { Badge, Card, cn, FIELD, Notice, PopUpButton, Segmented, Spinner } from "../components/ui";
-import { DeviceSwitcher, RowGroup, SaveBar, SettingRow, WorkspaceGate } from "../components/workspace-ui";
+import { Badge, Card, cn, FIELD, Notice, PopUpButton, Segmented, Spinner, Switch } from "../components/ui";
+import { PreviewCaption, RowGroup, ScopePicker, SettingRow, useSetting, useUndoToast, WorkspaceGate } from "../components/workspace-ui";
 import { href, navigate, type Route } from "../router";
-import { readPath, writePath } from "../settings-draft";
-import { useApp } from "../state";
+import { isReady, supports, useApp } from "../state";
 import { THEMES, useTheme } from "../theme";
 import { CATEGORIES, DEFS, type Category, type Def } from "./settings-defs";
 import { ZgapPanel } from "./ZgapPanel";
-
-const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 const PREVIEW_CATEGORIES: Category[] = ["notices", "appearance"];
 
@@ -25,24 +22,17 @@ function webAddress(text: string) {
   }
 }
 
-function useDefState() {
-  const { meta, workspace } = useApp();
+function useIsModified() {
+  const { workspace } = useApp();
   const [theme] = useTheme();
-  if (workspace.state.status !== "ready") return null;
-  const { saved, draft, keys } = workspace.state;
-  return {
-    draft,
-    value: (def: Def) => (def.control.kind === "theme" ? theme : readPath(draft, def.path)),
-    modified: (def: Def) => (def.control.kind === "theme" ? theme !== "system" : !same(readPath(draft, def.path), readPath(meta.defaults, def.path))),
-    unsaved: (def: Def) => def.control.kind !== "theme" && !same(readPath(draft, def.path), readPath(saved, def.path)),
-    supported: (def: Def) => def.control.kind === "theme" || keys === null || keys.includes(def.path[0]),
-  };
+  return (def: Def) => (def.control.kind === "theme" ? theme !== "system" : workspace.field(def.path).modified);
 }
 
 export function useChangedCount() {
-  const state = useDefState();
-  if (!state) return null;
-  return (category: Category) => DEFS.filter((def) => def.category === category && state.modified(def)).length;
+  const { workspace } = useApp();
+  const isModified = useIsModified();
+  if (workspace.gate.status !== "ready") return null;
+  return (category: Category) => DEFS.filter((def) => def.category === category && isModified(def)).length;
 }
 
 function useLabels() {
@@ -51,7 +41,7 @@ function useLabels() {
   const optionLabel = (def: Def, option: string) => t(`dash.settings.field.${def.id}.option.${option}`);
   const valueText = (def: Def, value: unknown): string => {
     switch (def.control.kind) {
-      case "checkbox":
+      case "switch":
         return t(value ? "dash.common.on" : "dash.common.off");
       case "select":
       case "segmented":
@@ -68,100 +58,109 @@ function useLabels() {
         return String(value);
     }
   };
-  const defaultValue = (def: Def) => (def.control.kind === "theme" ? "system" : readPath(meta.defaults, def.path));
-  return { optionLabel, valueText, defaultValue, label: (def: Def) => t(`dash.settings.field.${def.id}.label`) };
+  return { optionLabel, valueText, label: (def: Def) => t(`dash.settings.field.${def.id}.label`) };
 }
 
-function DefRow({ def, showPath = false }: { def: Def; showPath?: boolean }) {
+function Description({ def, showPath }: { def: Def; showPath: boolean }) {
   const { t } = useTranslation();
-  const { meta, workspace } = useApp();
-  const [, setTheme] = useTheme();
-  const state = useDefState();
-  const labels = useLabels();
-  const targetName = useTargetLabel();
-  if (!state) return null;
-  const controlId = `setting-${def.id}`;
-  const value = state.value(def);
-  const supported = state.supported(def);
-  const blockedKey = supported ? (def.blockedBy?.(state.draft) ?? null) : null;
-  const disabled = !supported || blockedKey !== null;
-  const label = labels.label(def);
-  const set = (next: unknown) => {
-    if (def.control.kind === "theme") setTheme(next as (typeof THEMES)[number]);
-    else workspace.setDraft((draft) => writePath(draft, def.path, next));
-  };
-  const reset = () => set(labels.defaultValue(def));
-  const validity = (invalid: boolean) => workspace.setInvalid(def.id, invalid);
-  const defaultText = labels.valueText(def, labels.defaultValue(def));
-  const blocked = !supported ? t("dash.settings.unsupported", { name: targetName }) : blockedKey ? t(`dash.settings.blocked.${blockedKey}`) : null;
-  const description = (
+  return (
     <>
       {showPath && <span className="text-foreground">{t(`dash.settings.category.${def.category}`)} › </span>}
       {t(`dash.settings.field.${def.id}.help`)}
     </>
   );
+}
+
+function ThemeRow({ def, showPath }: { def: Def; showPath: boolean }) {
+  const { t } = useTranslation();
+  const [theme, setTheme] = useTheme();
+  const labels = useLabels();
+  const undoToast = useUndoToast();
+  const label = labels.label(def);
+  const defaultText = labels.valueText(def, "system");
+  return (
+    <SettingRow
+      label={label}
+      description={<Description def={def} showPath={showPath} />}
+      defaultText={defaultText}
+      modified={theme !== "system"}
+      resetLabel={t("dash.settings.reset", { label, value: defaultText })}
+      onReset={() => {
+        const previous = theme;
+        setTheme("system");
+        undoToast(label, () => setTheme(previous));
+      }}
+      extraBadge={<Badge>{t("dash.settings.thisBrowser")}</Badge>}
+      controlId={`setting-${def.id}`}
+      control={<Segmented label={label} value={theme} onChange={setTheme} options={THEMES.map((option) => ({ value: option, label: labels.optionLabel(def, option) }))} />}
+    />
+  );
+}
+
+function DefRow({ def, showPath }: { def: Def; showPath: boolean }) {
+  const { t } = useTranslation();
+  const { meta, workspace } = useApp();
+  const labels = useLabels();
+  const label = labels.label(def);
+  const { field, set, row } = useSetting(def.path, label, (value) => labels.valueText(def, value));
+  const controlId = `setting-${def.id}`;
+  const blockedKeys = workspace.slots
+    .filter(isReady)
+    .filter((slot) => supports(slot, def.path[0]))
+    .map((slot) => def.blockedBy?.(slot.settings) ?? null);
+  const blockedKey = blockedKeys.length > 0 && blockedKeys.every(Boolean) ? blockedKeys[0] : null;
+  const disabled = field.values.length === 0 || blockedKey !== null;
 
   let control;
   switch (def.control.kind) {
-    case "checkbox":
-      control = <input id={controlId} type="checkbox" checked={Boolean(value)} disabled={disabled} onChange={(event) => set(event.target.checked)} onClick={(event) => event.stopPropagation()} className="size-4 accent-primary" />;
+    case "switch":
+      control = <Switch id={controlId} checked={field.value === true} mixed={field.mixed} disabled={disabled} label={label} onChange={set} />;
       break;
     case "select":
-      control = <PopUpButton id={controlId} label={label} value={String(value)} disabled={disabled} onChange={set} options={def.control.options.map((option) => ({ value: option, label: labels.optionLabel(def, option) }))} />;
+      control = <PopUpButton id={controlId} label={label} value={field.mixed ? null : String(field.value)} placeholder={t("dash.settings.mixed")} disabled={disabled} onChange={set} options={def.control.options.map((option) => ({ value: option, label: labels.optionLabel(def, option) }))} />;
       break;
     case "language":
-      control = <PopUpButton id={controlId} label={label} value={String(value)} disabled={disabled} onChange={set} options={meta.languages.map(({ code, name }) => ({ value: code, label: name, lang: code }))} />;
+      control = <PopUpButton id={controlId} label={label} value={field.mixed ? null : String(field.value)} placeholder={t("dash.settings.mixed")} disabled={disabled} onChange={set} options={meta.languages.map(({ code, name }) => ({ value: code, label: name, lang: code }))} />;
       break;
     case "segmented":
-      control = <Segmented label={label} value={String(value)} disabled={disabled} onChange={set} options={def.control.options.map((option) => ({ value: option, label: labels.optionLabel(def, option) }))} />;
-      break;
-    case "theme":
-      control = <Segmented label={label} value={String(value)} onChange={set} options={THEMES.map((option) => ({ value: option, label: labels.optionLabel(def, option) }))} />;
+      control = <Segmented label={label} value={field.mixed ? null : String(field.value)} disabled={disabled} onChange={set} options={def.control.options.map((option) => ({ value: option, label: labels.optionLabel(def, option) }))} />;
       break;
     case "number":
-      control = <NumberField id={controlId} value={Number(value)} min={def.control.min} max={def.control.max} suffix={def.control.suffix} disabled={disabled} onCommit={set} onValidity={validity} />;
+      control = <NumberField id={controlId} value={field.mixed ? null : Number(field.value)} min={def.control.min} max={def.control.max} suffix={def.control.suffix} disabled={disabled} onCommit={set} />;
       break;
     case "lines":
-      control = <LinesField id={controlId} value={value as string[]} maxLines={def.control.maxLines} maxLength={def.control.maxLength} disabled={disabled} onCommit={set} onValidity={validity} placeholder={t("dash.settings.field.ignoreModels.placeholder")} />;
+      control = <LinesField id={controlId} value={field.mixed ? null : (field.value as string[])} maxLines={def.control.maxLines} maxLength={def.control.maxLength} disabled={disabled} onCommit={set} placeholder={t("dash.settings.field.ignoreModels.placeholder")} />;
       break;
     case "url":
-      control = <TextField id={controlId} value={String(value)} disabled={disabled} onCommit={set} onValidity={validity} validate={(text) => (webAddress(text) ? null : t("dash.field.url"))} />;
+      control = <TextField id={controlId} value={field.mixed ? null : String(field.value)} disabled={disabled} onCommit={set} validate={(text) => (webAddress(text) ? null : t("dash.field.url"))} />;
       break;
   }
 
   return (
     <SettingRow
-      label={label}
-      description={description}
-      defaultText={defaultText}
-      modified={state.modified(def)}
-      unsaved={state.unsaved(def)}
-      onReset={disabled ? undefined : reset}
-      resetLabel={t("dash.settings.reset", { label, value: defaultText })}
-      extraBadge={def.control.kind === "theme" ? <Badge>{t("dash.settings.thisBrowser")}</Badge> : undefined}
-      blocked={blocked}
+      {...row}
+      description={<Description def={def} showPath={showPath} />}
+      disabled={disabled}
+      warnings={blockedKey ? [...row.warnings, t(`dash.settings.blocked.${blockedKey}`)] : row.warnings}
       control={control}
       controlId={controlId}
       stacked={def.control.kind === "lines" || def.control.kind === "url"}
-      inline={def.control.kind === "checkbox"}
-      rowClick={def.control.kind === "checkbox" && !disabled ? () => set(!value) : undefined}
+      inline={def.control.kind === "switch"}
+      rowClick={def.control.kind === "switch" && !disabled ? () => set(field.mixed || !field.value) : undefined}
     />
   );
 }
 
-function useTargetLabel() {
-  const { t } = useTranslation();
-  const { fleet, workspace } = useApp();
-  if (workspace.target.self) return t("dash.device.thisDevice");
-  return fleet.fleet?.devices.find((entry) => entry.id === workspace.target.id)?.name ?? t("dash.device.unknown");
+function SettingDefRow({ def, showPath = false }: { def: Def; showPath?: boolean }) {
+  return def.control.kind === "theme" ? <ThemeRow def={def} showPath={showPath} /> : <DefRow def={def} showPath={showPath} />;
 }
 
-function ChatPreview({ draft }: { draft: Settings }) {
+function ChatPreview({ settings }: { settings: Settings }) {
   const { t } = useTranslation();
-  const lines = previewLines(draft.format, draft.language);
-  const shown = draft.enabled ? { breaks: [lines.broke], all: [lines.kept, lines.low, lines.broke], off: [] as string[] }[draft.responseLines] : [];
-  if (draft.enabled && draft.turnSummary === "every") shown.push(lines.running);
-  if (draft.enabled && draft.turnSummary !== "off") shown.push(lines.turn);
+  const lines = previewLines(settings.format, settings.language);
+  const shown = settings.enabled ? { breaks: [lines.broke], all: [lines.kept, lines.low, lines.broke], off: [] as string[] }[settings.responseLines] : [];
+  if (settings.enabled && settings.turnSummary === "every") shown.push(lines.running);
+  if (settings.enabled && settings.turnSummary !== "off") shown.push(lines.turn);
   return (
     <Card aria-labelledby="chat-preview-title">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 px-3 pt-3">
@@ -172,6 +171,9 @@ function ChatPreview({ draft }: { draft: Settings }) {
       </div>
       <div aria-live="polite" className="min-h-[calc(5lh+1.5rem)] overflow-x-auto p-3 font-mono text-caption whitespace-pre select-text">
         {shown.length ? shown.join("\n") : <span className="font-sans whitespace-normal text-muted-foreground">{t("dash.settings.preview.empty")}</span>}
+      </div>
+      <div className="px-3 pb-3 empty:hidden">
+        <PreviewCaption />
       </div>
     </Card>
   );
@@ -293,13 +295,14 @@ function BackLink({ device }: { device: string | null }) {
 function SettingsBody({ route, device }: { route: Route; device: string | null }) {
   const { t } = useTranslation();
   const { meta, workspace } = useApp();
-  const state = useDefState();
-  if (!state || workspace.state.status !== "ready") return null;
+  const isModified = useIsModified();
+  if (!workspace.primary) return null;
+  const selfInScope = workspace.slots.some((slot) => slot.self);
   const query = route.params.get("q")?.trim() ?? "";
   const segment = route.path[1];
   const view: Category | "changed" = segment === "changed" ? "changed" : CATEGORIES.includes(segment as Category) ? (segment as Category) : "notices";
   const atRoot = segment === undefined && query === "";
-  const changed = DEFS.filter((def) => state.modified(def));
+  const changed = DEFS.filter(isModified);
   const changedIn = (category: Category) => changed.filter((def) => def.category === category).length;
 
   let column;
@@ -308,7 +311,7 @@ function SettingsBody({ route, device }: { route: Route; device: string | null }
     column = found.length ? (
       <RowGroup title={t("dash.settings.results", { count: found.length })}>
         {found.map((def) => (
-          <DefRow key={def.id} def={def} showPath />
+          <SettingDefRow key={def.id} def={def} showPath />
         ))}
       </RowGroup>
     ) : (
@@ -324,7 +327,7 @@ function SettingsBody({ route, device }: { route: Route; device: string | null }
             {changed
               .filter((def) => def.category === category)
               .map((def) => (
-                <DefRow key={def.id} def={def} />
+                <SettingDefRow key={def.id} def={def} />
               ))}
           </RowGroup>
         ))}
@@ -339,15 +342,15 @@ function SettingsBody({ route, device }: { route: Route; device: string | null }
             {t("dash.settings.showChanged")}
           </a>
         </div>
-        {PREVIEW_CATEGORIES.includes(view) && <ChatPreview draft={workspace.state.draft} />}
-        {view === "gateway" && (workspace.target.self ? <ZgapPanel /> : <Notice>{t("dash.zgap.peer")}</Notice>)}
+        {PREVIEW_CATEGORIES.includes(view) && <ChatPreview settings={workspace.primary.settings} />}
+        {view === "gateway" && (selfInScope ? <ZgapPanel /> : <Notice>{t("dash.zgap.peer")}</Notice>)}
         <RowGroup>
           {DEFS.filter((def) => def.category === view).map((def) => (
-            <DefRow key={def.id} def={def} />
+            <SettingDefRow key={def.id} def={def} />
           ))}
         </RowGroup>
-        {view === "dashboard" && workspace.target.self && <InstallStatus />}
-        {view === "dashboard" && workspace.target.self && <p className="px-1 text-caption text-muted-foreground">{t("dash.settings.file", { path: meta.path })}</p>}
+        {view === "dashboard" && selfInScope && <InstallStatus />}
+        {view === "dashboard" && selfInScope && <p className="px-1 text-caption text-muted-foreground">{t("dash.settings.file", { path: meta.path })}</p>}
       </div>
     );
   }
@@ -370,20 +373,17 @@ function SettingsBody({ route, device }: { route: Route; device: string | null }
 export function SettingsScreen({ route, device }: { route: Route; device: string | null }) {
   const { t } = useTranslation();
   return (
-    <div className="flex min-h-[calc(100dvh-4rem)] flex-col">
+    <div className="pb-8">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-title font-semibold">{t("dash.settings.title")}</h1>
-        <DeviceSwitcher device={device} />
+        <ScopePicker device={device} />
       </div>
       <div className="mb-4">
         <SearchField query={route.params.get("q") ?? ""} device={device} />
       </div>
-      <div className="flex-1">
-        <WorkspaceGate>
-          <SettingsBody route={route} device={device} />
-        </WorkspaceGate>
-      </div>
-      <SaveBar />
+      <WorkspaceGate>
+        <SettingsBody route={route} device={device} />
+      </WorkspaceGate>
     </div>
   );
 }

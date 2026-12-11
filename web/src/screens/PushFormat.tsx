@@ -1,6 +1,6 @@
 import type { TFunction } from "i18next";
 import { ArrowDown, ArrowUp, GripVertical } from "lucide-react";
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { translator } from "../../../src/i18n.mjs";
 import { renderChips } from "../../../src/lines.mjs";
@@ -8,34 +8,17 @@ import { pushContent } from "../../../src/push-content.mjs";
 import { SAMPLE_BROKE } from "../../../src/server/samples.mjs";
 import { unknownPlaceholders } from "../../../src/template.mjs";
 import { api, errorText, type Settings } from "../api";
-import { TextField } from "../components/fields";
+import { TextField, useCommittedText } from "../components/fields";
 import { Badge, Button, Card, cn, FIELD, Notice, PopUpButton, Segmented, useToast } from "../components/ui";
-import { DeviceSwitcher, RowGroup, SaveBar, SettingRow, WorkspaceGate } from "../components/workspace-ui";
-import { changedPatch, readPath, writePath } from "../settings-draft";
-import { useApp, useSelfName, useTargetName } from "../state";
+import { PreviewCaption, RowGroup, ScopePicker, SettingRow, useListText, useSetting, WorkspaceGate } from "../components/workspace-ui";
+import { isReady, useApp, useSelfName } from "../state";
 
 const TOPIC = /^[A-Za-z0-9_-]{1,64}$/;
 const TAG = /^[^,\s]{1,64}$/;
 const TITLE_MAX = 250;
 const BODY_MAX = 2_000;
-const PUSH_KEYS = ["pushNotification", "ntfyServer", "ntfyTopic", "pushFormat"] as const;
 const PRIORITIES = [1, 2, 3, 4, 5];
-
-const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
-
-function useRowState(path: string[]) {
-  const { meta, workspace } = useApp();
-  if (workspace.state.status !== "ready") throw new Error("workspace not ready");
-  const { draft, saved } = workspace.state;
-  const value = readPath(draft, path);
-  return {
-    value,
-    modified: !same(value, readPath(meta.defaults, path)),
-    unsaved: !same(value, readPath(saved, path)),
-    set: (next: unknown) => workspace.setDraft((current) => writePath(current, path, next)),
-    reset: () => workspace.setDraft((current) => writePath(current, path, readPath(meta.defaults, path))),
-  };
-}
+const PUSH_PATHS = [["pushNotification"], ["ntfyServer"], ["ntfyTopic"], ...["mode", "chips", "title", "body", "tags", "priority"].map((part) => ["pushFormat", part])];
 
 function templateError(text: string, max: number, required: boolean, t: TFunction) {
   if (required && text.trim() === "") return t("dash.push.error.required");
@@ -44,80 +27,51 @@ function templateError(text: string, max: number, required: boolean, t: TFunctio
   return unknown ? t("dash.push.error.placeholder", { name: `{${unknown}}` }) : null;
 }
 
-function DeliveryRows() {
+
+function DeliveryRows({ preview }: { preview: Settings }) {
   const { t } = useTranslation();
   const { workspace } = useApp();
-  const push = useRowState(["pushNotification"]);
-  const server = useRowState(["ntfyServer"]);
-  const topic = useRowState(["ntfyTopic"]);
-  const draft = (workspace.state as { draft: Settings }).draft;
-  const missingTopic = draft.ntfyTopic === "" && draft.pushNotification !== "off";
+  const push = useSetting(["pushNotification"], t("dash.push.field.pushNotification.label"), (value) => t(`dash.push.field.pushNotification.option.${value}`));
+  const server = useSetting(["ntfyServer"], t("dash.push.field.ntfyServer.label"), String);
+  const topic = useSetting(["ntfyTopic"], t("dash.push.field.ntfyTopic.label"), (value) => String(value) || t("dash.common.none"));
+  const pushUnavailable = workspace.slots.filter(isReady).every((slot) => slot.settings.ntfyTopic === "" && slot.settings.pushNotification === "off");
 
-  useEffect(() => {
-    workspace.setInvalid("pushTopic", missingTopic);
-  }, [missingTopic]);
-
-  const subscribeUrl = `${draft.ntfyServer}/${draft.ntfyTopic}`;
   return (
     <RowGroup title={t("dash.push.delivery")}>
       <SettingRow
-        label={t("dash.push.field.pushNotification.label")}
-        description={draft.ntfyTopic ? t("dash.push.field.pushNotification.help", { url: subscribeUrl }) : t("dash.push.field.pushNotification.helpNoTopic")}
-        defaultText={t("dash.push.field.pushNotification.option.off")}
-        modified={push.modified}
-        unsaved={push.unsaved}
-        onReset={push.reset}
-        resetLabel={t("dash.settings.reset", { label: t("dash.push.field.pushNotification.label"), value: t("dash.push.field.pushNotification.option.off") })}
-        blocked={missingTopic ? t("dash.push.needsTopic") : null}
+        {...push.row}
+        description={preview.ntfyTopic ? t("dash.push.field.pushNotification.help", { url: `${preview.ntfyServer}/${preview.ntfyTopic}` }) : t("dash.push.field.pushNotification.helpNoTopic")}
         controlId="push-mode"
         control={
           <PopUpButton
             id="push-mode"
             label={t("dash.push.field.pushNotification.label")}
-            value={draft.pushNotification}
-            disabled={draft.ntfyTopic === "" && draft.pushNotification === "off"}
+            value={push.field.mixed ? null : String(push.field.value)}
+            placeholder={t("dash.settings.mixed")}
+            disabled={pushUnavailable}
             onChange={push.set}
             options={["off", "final", "all"].map((option) => ({ value: option, label: t(`dash.push.field.pushNotification.option.${option}`) }))}
           />
         }
       />
       <SettingRow
-        label={t("dash.push.field.ntfyServer.label")}
+        {...server.row}
         description={t("dash.push.field.ntfyServer.help")}
-        defaultText="https://ntfy.sh"
-        modified={server.modified}
-        unsaved={server.unsaved}
-        onReset={server.reset}
-        resetLabel={t("dash.settings.reset", { label: t("dash.push.field.ntfyServer.label"), value: "https://ntfy.sh" })}
         controlId="ntfy-server"
         stacked
-        control={
-          <TextField
-            id="ntfy-server"
-            value={String(server.value)}
-            onCommit={server.set}
-            onValidity={(invalid) => workspace.setInvalid("ntfyServer", invalid)}
-            validate={(text) => (/^https?:\/\/[^\s/?#]+[^\s?#]*$/i.test(text) ? null : t("dash.push.error.server"))}
-          />
-        }
+        control={<TextField id="ntfy-server" value={server.field.mixed ? null : String(server.field.value)} onCommit={server.set} validate={(text) => (/^https?:\/\/[^\s/?#]+[^\s?#]*$/i.test(text) ? null : t("dash.push.error.server"))} />}
       />
       <SettingRow
-        label={t("dash.push.field.ntfyTopic.label")}
+        {...topic.row}
         description={t("dash.push.field.ntfyTopic.help")}
-        defaultText={t("dash.common.none")}
-        modified={topic.modified}
-        unsaved={topic.unsaved}
-        onReset={topic.reset}
-        resetLabel={t("dash.settings.reset", { label: t("dash.push.field.ntfyTopic.label"), value: t("dash.common.none") })}
         controlId="ntfy-topic"
         stacked
         control={
           <TextField
             id="ntfy-topic"
-            value={String(topic.value)}
+            value={topic.field.mixed ? null : String(topic.field.value)}
             placeholder={t("dash.push.field.ntfyTopic.placeholder")}
             onCommit={topic.set}
-            onValidity={(invalid) => workspace.setInvalid("ntfyTopic", invalid)}
             validate={(text) => (text === "" || TOPIC.test(text) ? null : t("dash.push.error.topic"))}
           />
         }
@@ -129,21 +83,20 @@ function DeliveryRows() {
 
 function TokenRow() {
   const { t } = useTranslation();
-  const { workspace } = useApp();
+  const { workspace, updateSelf } = useApp();
   const notify = useToast();
-  const targetName = useTargetName();
   const [token, setToken] = useState("");
   const [pending, setPending] = useState<"save" | "clear" | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const ready = workspace.state as { ntfyTokenSet: boolean; saved: Settings };
-  const local = workspace.target.self;
+  const owner = workspace.primary;
+  if (!owner) return null;
 
   const send = async (value: string | null) => {
     setPending(value === null ? "clear" : "save");
     setError(null);
     try {
       const { ntfyTokenSet } = await api.put<{ ntfyTokenSet: boolean }>("api/ntfy-token", { token: value });
-      workspace.syncSaved(ready.saved, { ntfyTokenSet });
+      updateSelf({ ntfyTokenSet });
       setToken("");
       notify(t(value === null ? "dash.push.token.cleared" : "dash.push.token.saved"));
     } catch (failure) {
@@ -156,12 +109,17 @@ function TokenRow() {
   return (
     <SettingRow
       label={t("dash.push.token.label")}
-      description={local ? t("dash.push.token.help") : t("dash.push.token.peer", { name: targetName ?? t("dash.device.unknown") })}
-      extraBadge={<Badge tone={ready.ntfyTokenSet ? "primary" : "neutral"}>{t(ready.ntfyTokenSet ? "dash.push.token.set" : "dash.push.token.notSet")}</Badge>}
+      description={owner.self ? t("dash.push.token.help") : t("dash.push.token.peer", { name: owner.name })}
+      extraBadge={
+        <>
+          {owner.self && workspace.slots.length > 1 && <Badge>{t("dash.device.thisDevice")}</Badge>}
+          <Badge tone={owner.ntfyTokenSet ? "primary" : "neutral"}>{t(owner.ntfyTokenSet ? "dash.push.token.set" : "dash.push.token.notSet")}</Badge>
+        </>
+      }
       controlId="ntfy-token"
       stacked
       control={
-        local ? (
+        owner.self ? (
           <div className="flex flex-col gap-1">
             <div className="flex flex-wrap items-center gap-2">
               <input
@@ -178,7 +136,7 @@ function TokenRow() {
               <Button variant="outline" loading={pending === "save"} disabled={!token.trim() || pending !== null} onClick={() => send(token.trim())}>
                 {t("dash.push.token.save")}
               </Button>
-              <Button variant="outline" loading={pending === "clear"} disabled={!ready.ntfyTokenSet || pending !== null} onClick={() => send(null)}>
+              <Button variant="outline" loading={pending === "clear"} disabled={!owner.ntfyTokenSet || pending !== null} onClick={() => send(null)}>
                 {t("dash.push.token.clear")}
               </Button>
             </div>
@@ -194,143 +152,147 @@ function TokenRow() {
   );
 }
 
-function ChipsEditor({ draft }: { draft: Settings }) {
+function useSampleHost() {
+  const { workspace } = useApp();
+  const selfName = useSelfName();
+  const primary = workspace.primary;
+  return ((primary?.self ? selfName : primary?.name) ?? "laptop").split(".")[0];
+}
+
+function ChipsRow({ preview }: { preview: Settings }) {
   const { t } = useTranslation();
-  const { meta, workspace } = useApp();
-  const dragged = useRef<{ id: string; before: string[]; dropped: boolean } | null>(null);
-  const [dragging, setDragging] = useState<string | null>(null);
-  const chips = draft.pushFormat.chips;
-  const order = [...chips, ...meta.chips.filter((id) => !chips.includes(id))];
+  const { meta } = useApp();
+  const listText = useListText();
+  const chipName = (id: string) => t(`dash.push.chip.${id}`);
+  const chips = useSetting(["pushFormat", "chips"], t("dash.push.field.mode.option.chips"), (value) => listText((value as string[]).map(chipName)));
+  const dragged = useRef<{ id: string; dropped: boolean } | null>(null);
+  const [dragOrder, setDragOrder] = useState<string[] | null>(null);
+  const list = dragOrder ?? preview.pushFormat.chips;
+  const order = [...list, ...meta.chips.filter((id) => !list.includes(id))];
   const host = useSampleHost();
-  const context = { project: translator(draft.language)("push.testProject"), host };
-  const setChips = (next: string[]) => workspace.setDraft((current) => writePath(current, ["pushFormat", "chips"], next));
+  const context = { project: translator(preview.language)("push.testProject"), host };
+  const moved = (id: string, index: number) => list.filter((chip) => chip !== id).toSpliced(index, 0, id);
   const place = (id: string, index: number) => {
     const focused = document.activeElement;
-    setChips(chips.filter((chip) => chip !== id).toSpliced(index, 0, id));
+    chips.set(moved(id, index));
     if (focused instanceof HTMLElement) requestAnimationFrame(() => focused.focus({ preventScroll: true }));
   };
-  const empty = chips.length === 0;
-
-  useEffect(() => {
-    workspace.setInvalid("pushChips", empty);
-  }, [empty]);
 
   return (
-    <div className="flex flex-col gap-2 px-3 pb-3">
-      <ul className="divide-y rounded-lg border">
-        {order.map((id) => {
-          const index = chips.indexOf(id);
-          const included = index !== -1;
-          const sample = renderChips([id], SAMPLE_BROKE, context, draft) || "—";
-          return (
-            <li
-              key={id}
-              onDragOver={(event) => {
-                const drag = dragged.current;
-                if (!drag || !included) return;
-                event.preventDefault();
-                if (drag.id !== id) place(drag.id, index);
-              }}
-              onDrop={(event) => {
-                event.preventDefault();
-                if (dragged.current) dragged.current.dropped = true;
-              }}
-              onKeyDown={(event) => {
-                const step = event.altKey && included ? { ArrowUp: -1, ArrowDown: 1 }[event.key] : undefined;
-                if (!step || chips[index + step] === undefined) return;
-                event.preventDefault();
-                place(id, index + step);
-              }}
-              className={cn("flex min-w-0 items-center gap-1.5 py-1.5 pr-2.5 pl-1", dragging === id && "opacity-50")}
-            >
-              <span
-                aria-hidden
-                draggable={included}
-                onDragStart={(event) => {
-                  const row = event.currentTarget.parentElement as HTMLElement;
-                  const box = row.getBoundingClientRect();
-                  event.dataTransfer.effectAllowed = "move";
-                  event.dataTransfer.setData("text/plain", t(`dash.push.chip.${id}`));
-                  event.dataTransfer.setDragImage(row, event.clientX - box.left, event.clientY - box.top);
-                  dragged.current = { id, before: chips, dropped: false };
-                  setDragging(id);
+    <SettingRow
+      {...chips.row}
+      description={t("dash.push.chipsHelp")}
+      stacked
+      control={
+        <ul className="divide-y rounded-lg border">
+          {order.map((id) => {
+            const index = list.indexOf(id);
+            const included = index !== -1;
+            const sample = renderChips([id], SAMPLE_BROKE, context, preview) || "—";
+            return (
+              <li
+                key={id}
+                onDragOver={(event) => {
+                  const drag = dragged.current;
+                  if (!drag || !included) return;
+                  event.preventDefault();
+                  if (drag.id !== id) setDragOrder(moved(drag.id, index));
                 }}
-                onDragEnd={() => {
-                  if (dragged.current && !dragged.current.dropped) setChips(dragged.current.before);
-                  dragged.current = null;
-                  setDragging(null);
+                onDrop={(event) => {
+                  event.preventDefault();
+                  if (dragged.current) dragged.current.dropped = true;
                 }}
-                className={cn("grid size-6 shrink-0 place-items-center text-muted-foreground", included ? "cursor-grab active:cursor-grabbing" : "invisible")}
+                onKeyDown={(event) => {
+                  const step = event.altKey && included ? { ArrowUp: -1, ArrowDown: 1 }[event.key] : undefined;
+                  if (!step || list[index + step] === undefined) return;
+                  event.preventDefault();
+                  place(id, index + step);
+                }}
+                className={cn("flex min-w-0 items-center gap-1.5 py-1.5 pr-2.5 pl-1", dragged.current?.id === id && dragOrder && "opacity-50")}
               >
-                <GripVertical className="size-4" />
-              </span>
-              <label className="flex min-w-0 flex-1 items-center gap-2.5 py-1">
-                <input
-                  type="checkbox"
-                  checked={included}
-                  aria-keyshortcuts={included ? "Alt+ArrowUp Alt+ArrowDown" : undefined}
-                  onChange={(event) => setChips(event.target.checked ? [...chips, id] : chips.filter((chip) => chip !== id))}
-                  className="size-4 shrink-0 accent-primary"
-                />
-                <span className={cn("shrink-0 text-body", !included && "text-muted-foreground")}>{t(`dash.push.chip.${id}`)}</span>
-                <span className="min-w-0 truncate font-mono text-caption text-muted-foreground">{sample}</span>
-              </label>
-              <div className="flex shrink-0 gap-1">
-                <Button variant="ghost" size="icon" aria-label={t("dash.push.moveUp", { name: t(`dash.push.chip.${id}`) })} disabled={!included || index === 0} onClick={() => place(id, index - 1)}>
-                  <ArrowUp aria-hidden />
-                </Button>
-                <Button variant="ghost" size="icon" aria-label={t("dash.push.moveDown", { name: t(`dash.push.chip.${id}`) })} disabled={!included || index === chips.length - 1} onClick={() => place(id, index + 1)}>
-                  <ArrowDown aria-hidden />
-                </Button>
-              </div>
-            </li>
-          );
-        })}
-      </ul>
-      {empty && (
-        <p role="alert" className="text-caption text-destructive">
-          {t("dash.push.error.noChips")}
-        </p>
-      )}
-    </div>
+                <span
+                  aria-hidden
+                  draggable={included}
+                  onDragStart={(event) => {
+                    const row = event.currentTarget.parentElement as HTMLElement;
+                    const box = row.getBoundingClientRect();
+                    event.dataTransfer.effectAllowed = "move";
+                    event.dataTransfer.setData("text/plain", chipName(id));
+                    event.dataTransfer.setDragImage(row, event.clientX - box.left, event.clientY - box.top);
+                    dragged.current = { id, dropped: false };
+                    setDragOrder(list);
+                  }}
+                  onDragEnd={() => {
+                    if (dragged.current?.dropped && dragOrder) chips.set(dragOrder);
+                    dragged.current = null;
+                    setDragOrder(null);
+                  }}
+                  className={cn("grid size-6 shrink-0 place-items-center text-muted-foreground", included ? "cursor-grab active:cursor-grabbing" : "invisible")}
+                >
+                  <GripVertical className="size-4" />
+                </span>
+                <label className="flex min-w-0 flex-1 items-center gap-2.5 py-1">
+                  <input
+                    type="checkbox"
+                    checked={included}
+                    disabled={included && list.length === 1}
+                    aria-keyshortcuts={included ? "Alt+ArrowUp Alt+ArrowDown" : undefined}
+                    onChange={(event) => chips.set(event.target.checked ? [...list, id] : list.filter((chip) => chip !== id))}
+                    className="size-4 shrink-0 accent-primary"
+                  />
+                  <span className={cn("shrink-0 text-body", !included && "text-muted-foreground")}>{chipName(id)}</span>
+                  <span className="min-w-0 truncate font-mono text-caption text-muted-foreground">{sample}</span>
+                </label>
+                <div className="flex shrink-0 gap-1">
+                  <Button variant="ghost" size="icon" aria-label={t("dash.push.moveUp", { name: chipName(id) })} disabled={!included || index === 0} onClick={() => place(id, index - 1)}>
+                    <ArrowUp aria-hidden />
+                  </Button>
+                  <Button variant="ghost" size="icon" aria-label={t("dash.push.moveDown", { name: chipName(id) })} disabled={!included || index === list.length - 1} onClick={() => place(id, index + 1)}>
+                    <ArrowDown aria-hidden />
+                  </Button>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      }
+    />
   );
 }
 
-function useSampleHost() {
-  const selfName = useSelfName();
-  const targetName = useTargetName();
-  return (targetName ?? selfName ?? "laptop").split(".")[0];
-}
-
-function FormatRows({ draft }: { draft: Settings }) {
+function FormatRows({ preview }: { preview: Settings }) {
   const { t } = useTranslation();
-  const { meta, workspace } = useApp();
-  const mode = useRowState(["pushFormat", "mode"]);
-  const title = useRowState(["pushFormat", "title"]);
-  const body = useRowState(["pushFormat", "body"]);
-  const tags = useRowState(["pushFormat", "tags"]);
-  const priority = useRowState(["pushFormat", "priority"]);
+  const { meta } = useApp();
+  const defaultTitle = translator(preview.language)("push.defaultTitle");
+  const mode = useSetting(["pushFormat", "mode"], t("dash.push.field.mode.label"), (value) => t(`dash.push.field.mode.option.${value}`));
+  const title = useSetting(["pushFormat", "title"], t("dash.push.field.title.label"), (value) => String(value) || defaultTitle);
+  const body = useSetting(["pushFormat", "body"], t("dash.push.field.body.label"), String);
+  const tags = useSetting(["pushFormat", "tags"], t("dash.push.field.tags.label"), (value) => (value as string[]).join(", ") || t("dash.common.none"));
+  const priority = useSetting(["pushFormat", "priority"], t("dash.push.field.priority.label"), (value) => t(`dash.push.priority.${value}`));
+  const showChips = mode.field.mixed || mode.field.value === "chips";
+  const showBody = mode.field.mixed || mode.field.value === "template";
+  const titleText = useCommittedText(title.field.mixed ? "" : String(title.field.value), (text) => {
+    const error = templateError(text, TITLE_MAX, false, t);
+    if (!error) title.set(text);
+    return error;
+  });
+  const bodyText = useCommittedText(body.field.mixed ? "" : String(body.field.value), (text) => {
+    const error = templateError(text, BODY_MAX, true, t);
+    if (!error) body.set(text);
+    return error;
+  });
   const lastField = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
   const titleId = useId();
   const bodyId = useId();
-  const titleError = templateError(draft.pushFormat.title, TITLE_MAX, false, t);
-  const bodyError = draft.pushFormat.mode === "template" ? templateError(draft.pushFormat.body, BODY_MAX, true, t) : null;
-  const defaultTitle = translator(draft.language)("push.defaultTitle");
-
-  useEffect(() => {
-    workspace.setInvalid("pushTitle", titleError !== null);
-    workspace.setInvalid("pushBody", bodyError !== null);
-  }, [titleError, bodyError]);
 
   const insert = (name: string) => {
-    const field = lastField.current ?? (document.getElementById(draft.pushFormat.mode === "template" ? bodyId : titleId) as HTMLInputElement | null);
+    const field = (lastField.current?.isConnected ? lastField.current : null) ?? (document.getElementById(showBody ? bodyId : titleId) as HTMLInputElement | null);
     if (!field) return;
-    const isBody = field.id === bodyId;
-    const current = isBody ? draft.pushFormat.body : draft.pushFormat.title;
-    const start = field.selectionStart ?? current.length;
-    const end = field.selectionEnd ?? current.length;
+    const target = field.id === bodyId ? bodyText : titleText;
+    const start = field.selectionStart ?? target.text.length;
+    const end = field.selectionEnd ?? target.text.length;
     const token = `{${name}}`;
-    (isBody ? body : title).set(current.slice(0, start) + token + current.slice(end));
+    target.setText(target.text.slice(0, start) + token + target.text.slice(end));
     requestAnimationFrame(() => {
       field.focus({ preventScroll: true });
       field.setSelectionRange(start + token.length, start + token.length);
@@ -360,29 +322,15 @@ function FormatRows({ draft }: { draft: Settings }) {
   return (
     <RowGroup title={t("dash.push.message")}>
       <SettingRow
-        label={t("dash.push.field.mode.label")}
+        {...mode.row}
         description={t("dash.push.field.mode.help")}
-        defaultText={t("dash.push.field.mode.option.chips")}
-        modified={mode.modified}
-        unsaved={mode.unsaved}
-        onReset={mode.reset}
-        resetLabel={t("dash.settings.reset", { label: t("dash.push.field.mode.label"), value: t("dash.push.field.mode.option.chips") })}
-        control={<Segmented label={t("dash.push.field.mode.label")} value={draft.pushFormat.mode} onChange={mode.set} options={["chips", "template"].map((option) => ({ value: option, label: t(`dash.push.field.mode.option.${option}`) }))} />}
+        control={<Segmented label={mode.row.label} value={mode.field.mixed ? null : String(mode.field.value)} onChange={mode.set} options={["chips", "template"].map((option) => ({ value: option, label: t(`dash.push.field.mode.option.${option}`) }))} />}
       />
-      {draft.pushFormat.mode === "chips" ? (
-        <div>
-          <p className="px-3 pt-3 pb-2 text-caption text-muted-foreground">{t("dash.push.chipsHelp")}</p>
-          <ChipsEditor draft={draft} />
-        </div>
-      ) : (
+      {showChips && <ChipsRow preview={preview} />}
+      {showBody && (
         <SettingRow
-          label={t("dash.push.field.body.label")}
+          {...body.row}
           description={t("dash.push.field.body.help")}
-          defaultText="{line}"
-          modified={body.modified}
-          unsaved={body.unsaved}
-          onReset={body.reset}
-          resetLabel={t("dash.settings.reset", { label: t("dash.push.field.body.label"), value: "{line}" })}
           controlId={bodyId}
           stacked
           control={
@@ -390,17 +338,22 @@ function FormatRows({ draft }: { draft: Settings }) {
               <textarea
                 id={bodyId}
                 rows={3}
-                value={draft.pushFormat.body}
+                value={bodyText.text}
+                placeholder={body.field.mixed ? t("dash.settings.mixed") : undefined}
                 spellCheck={false}
-                aria-invalid={bodyError ? true : undefined}
-                aria-describedby={bodyError ? `${bodyId}-error` : undefined}
-                onFocus={(event) => (lastField.current = event.currentTarget)}
-                onChange={(event) => body.set(event.target.value)}
+                aria-invalid={bodyText.error ? true : undefined}
+                aria-describedby={bodyText.error ? `${bodyId}-error` : undefined}
+                onFocus={(event) => {
+                  lastField.current = event.currentTarget;
+                  bodyText.focus();
+                }}
+                onChange={(event) => bodyText.setText(event.target.value)}
+                onBlur={bodyText.finish}
                 className={cn(FIELD, "h-auto max-h-48 min-h-20 w-full py-1.5 font-mono any-pointer-coarse:h-auto")}
               />
-              {bodyError && (
+              {bodyText.error && (
                 <p id={`${bodyId}-error`} role="alert" className="text-caption text-destructive">
-                  {bodyError}
+                  {bodyText.error}
                 </p>
               )}
               {placeholderList}
@@ -409,13 +362,8 @@ function FormatRows({ draft }: { draft: Settings }) {
         />
       )}
       <SettingRow
-        label={t("dash.push.field.title.label")}
+        {...title.row}
         description={t("dash.push.field.title.help")}
-        defaultText={defaultTitle}
-        modified={title.modified}
-        unsaved={title.unsaved}
-        onReset={title.reset}
-        resetLabel={t("dash.settings.reset", { label: t("dash.push.field.title.label"), value: defaultTitle })}
         controlId={titleId}
         stacked
         control={
@@ -423,40 +371,39 @@ function FormatRows({ draft }: { draft: Settings }) {
             <input
               id={titleId}
               type="text"
-              value={draft.pushFormat.title}
-              placeholder={defaultTitle}
+              value={titleText.text}
+              placeholder={title.field.mixed ? t("dash.settings.mixed") : defaultTitle}
               spellCheck={false}
-              aria-invalid={titleError ? true : undefined}
-              aria-describedby={titleError ? `${titleId}-error` : undefined}
-              onFocus={(event) => (lastField.current = event.currentTarget)}
-              onChange={(event) => title.set(event.target.value)}
+              aria-invalid={titleText.error ? true : undefined}
+              aria-describedby={titleText.error ? `${titleId}-error` : undefined}
+              onFocus={(event) => {
+                lastField.current = event.currentTarget;
+                titleText.focus();
+              }}
+              onChange={(event) => titleText.setText(event.target.value)}
+              onBlur={titleText.finish}
+              onKeyDown={(event) => event.key === "Enter" && event.currentTarget.blur()}
               className={cn(FIELD, "w-full font-mono")}
             />
-            {titleError && (
+            {titleText.error && (
               <p id={`${titleId}-error`} role="alert" className="text-caption text-destructive">
-                {titleError}
+                {titleText.error}
               </p>
             )}
-            {draft.pushFormat.mode === "chips" && placeholderList}
+            {!showBody && placeholderList}
           </div>
         }
       />
       <SettingRow
-        label={t("dash.push.field.tags.label")}
+        {...tags.row}
         description={t("dash.push.field.tags.help")}
-        defaultText="warning"
-        modified={tags.modified}
-        unsaved={tags.unsaved}
-        onReset={tags.reset}
-        resetLabel={t("dash.settings.reset", { label: t("dash.push.field.tags.label"), value: "warning" })}
         controlId="push-tags"
         stacked
         control={
           <TextField
             id="push-tags"
-            value={draft.pushFormat.tags.join(", ")}
+            value={tags.field.mixed ? null : (tags.field.value as string[]).join(", ")}
             placeholder="warning, robot"
-            onValidity={(invalid) => workspace.setInvalid("pushTags", invalid)}
             validate={(text) => {
               const list = text.split(/[\s,]+/).filter(Boolean);
               return list.length <= 10 && list.every((tag) => TAG.test(tag)) ? null : t("dash.push.error.tags");
@@ -466,19 +413,15 @@ function FormatRows({ draft }: { draft: Settings }) {
         }
       />
       <SettingRow
-        label={t("dash.push.field.priority.label")}
+        {...priority.row}
         description={t("dash.push.field.priority.help")}
-        defaultText={t("dash.push.priority.3")}
-        modified={priority.modified}
-        unsaved={priority.unsaved}
-        onReset={priority.reset}
-        resetLabel={t("dash.settings.reset", { label: t("dash.push.field.priority.label"), value: t("dash.push.priority.3") })}
         controlId="push-priority"
         control={
           <PopUpButton
             id="push-priority"
             label={t("dash.push.field.priority.label")}
-            value={String(draft.pushFormat.priority)}
+            value={priority.field.mixed ? null : String(priority.field.value)}
+            placeholder={t("dash.settings.mixed")}
             onChange={(level) => priority.set(Number(level))}
             options={PRIORITIES.map((level) => ({ value: String(level), label: `${level} · ${t(`dash.push.priority.${level}`)}` }))}
           />
@@ -488,25 +431,18 @@ function FormatRows({ draft }: { draft: Settings }) {
   );
 }
 
-function PreviewCard({ draft }: { draft: Settings }) {
+function PreviewCard({ preview }: { preview: Settings }) {
   const { t } = useTranslation();
   const { meta, workspace } = useApp();
   const notify = useToast();
   const host = useSampleHost();
-  const targetName = useTargetName();
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const content = pushContent(SAMPLE_BROKE, { project: translator(draft.language)("push.testProject"), host }, draft);
-  const ready = workspace.state as { saved: Settings };
-  const unsavedPush = PUSH_KEYS.some((key) => key in changedPatch(ready.saved, draft));
-  const language = meta.languages.find(({ code }) => code === draft.language)?.name ?? draft.language;
-  const blocked = !workspace.target.self
-    ? t("dash.push.test.peer", { name: targetName ?? t("dash.device.unknown") })
-    : unsavedPush
-      ? t("dash.push.test.unsaved")
-      : ready.saved.ntfyTopic === ""
-        ? t("dash.push.test.noTopic")
-        : null;
+  const content = pushContent(SAMPLE_BROKE, { project: translator(preview.language)("push.testProject"), host }, preview);
+  const language = meta.languages.find(({ code }) => code === preview.language)?.name ?? preview.language;
+  const self = workspace.slots.filter(isReady).find((slot) => slot.self);
+  const saving = PUSH_PATHS.some((path) => workspace.outcome(path)?.status === "saving");
+  const blocked = !self ? t("dash.push.test.peer", { name: workspace.primary?.name ?? t("dash.device.unknown") }) : self.settings.ntfyTopic === "" ? t("dash.push.test.noTopic") : null;
 
   const test = async () => {
     setSending(true);
@@ -543,7 +479,8 @@ function PreviewCard({ draft }: { draft: Settings }) {
         </div>
       </div>
       <div className="mt-3 flex flex-col gap-2">
-        <Button variant="secondary" loading={sending} disabled={blocked !== null} onClick={test} className="self-start">
+        <PreviewCaption />
+        <Button variant="secondary" loading={sending} disabled={blocked !== null || saving} onClick={test} className="self-start">
           {t("dash.push.test.button")}
         </Button>
         {blocked && <p className="text-caption text-muted-foreground">{blocked}</p>}
@@ -555,17 +492,17 @@ function PreviewCard({ draft }: { draft: Settings }) {
 
 function PushBody() {
   const { workspace } = useApp();
-  if (workspace.state.status !== "ready") return null;
-  const { draft } = workspace.state;
+  if (!workspace.primary) return null;
+  const preview = workspace.primary.settings;
   return (
     <div className="@container">
       <div className="grid gap-4 @3xl:grid-cols-[minmax(0,1fr)_20rem] @3xl:items-start">
         <div className="flex min-w-0 flex-col gap-8">
-          <DeliveryRows />
-          <FormatRows draft={draft} />
+          <DeliveryRows preview={preview} />
+          <FormatRows preview={preview} />
         </div>
         <div className="@3xl:sticky @3xl:top-4">
-          <PreviewCard draft={draft} />
+          <PreviewCard preview={preview} />
         </div>
       </div>
     </div>
@@ -575,17 +512,14 @@ function PushBody() {
 export function PushFormat({ device }: { device: string | null }) {
   const { t } = useTranslation();
   return (
-    <div className="flex min-h-[calc(100dvh-4rem)] flex-col">
+    <div className="pb-8">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-title font-semibold">{t("dash.push.title")}</h1>
-        <DeviceSwitcher device={device} />
+        <ScopePicker device={device} />
       </div>
-      <div className="flex-1">
-        <WorkspaceGate>
-          <PushBody />
-        </WorkspaceGate>
-      </div>
-      <SaveBar />
+      <WorkspaceGate>
+        <PushBody />
+      </WorkspaceGate>
     </div>
   );
 }

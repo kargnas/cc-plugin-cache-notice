@@ -71,7 +71,8 @@
       "off": "Off",
       "none": "None",
       "yes": "Yes",
-      "no": "No"
+      "no": "No",
+      "undo": "Undo"
     },
     "nav": {
       "label": "Main",
@@ -88,41 +89,23 @@
       "devices": "Devices"
     },
     "device": {
-      "label": "Device",
       "thisDevice": "This device",
       "thisNamed": "This device ({{name}})",
       "unreachableNamed": "{{name}} (not reachable)",
       "unknown": "Unknown device",
       "loadingSettings": "Loading settings…",
-      "loadFailed": "Couldn't load the settings: {{error}}"
+      "loadFailed": "Couldn't load {{name}}'s settings: {{error}}"
+    },
+    "scope": {
+      "label": "Applying settings to",
+      "all": "All devices ({{count}})",
+      "loadFailed": "Changes here don't reach {{name}}. Couldn't load its settings: {{error}}",
+      "previewUses": "Preview uses {{name}}'s settings."
     },
     "field": {
       "integer": "Enter a whole number from {{min}} to {{max}}.",
       "lines": "Use up to {{lines}} lines of up to {{length}} characters each.",
       "url": "Enter a web address that starts with https://."
-    },
-    "save": {
-      "unsaved_one": "{{count}} unsaved change",
-      "unsaved_other": "{{count}} unsaved changes",
-      "invalid_one": "Fix {{count}} field before you save.",
-      "invalid_other": "Fix {{count}} fields before you save.",
-      "unsavedMark": "Unsaved changes",
-      "alsoApply": "Also apply to",
-      "discard": "Discard",
-      "save": "Save",
-      "saveMany_one": "Save to {{count}} device",
-      "saveMany_other": "Save to {{count}} devices",
-      "resultsTitle": "Results",
-      "result": {
-        "ok": "Applied",
-        "rejected": "Refused",
-        "unreachable": "Not reachable"
-      },
-      "switchTitle": "Discard unsaved changes?",
-      "switchBody_one": "You have {{count}} unsaved change. Switching to {{name}} discards it.",
-      "switchBody_other": "You have {{count}} unsaved changes. Switching to {{name}} discards them.",
-      "keepEditing": "Keep editing",
-      "discardAndSwitch": "Discard and switch"
     },
     "settings": {
       "title": "Settings",
@@ -146,7 +129,16 @@
       "changedTitle": "Changed settings",
       "changedEmpty": "Every setting uses its default. Settings you change show up here.",
       "modified": "Modified",
-      "unsaved": "Unsaved",
+      "mixed": "Mixed",
+      "eachDevice": "Each device: {{list}}",
+      "named": "{{name}}: {{text}}",
+      "saving": "Saving…",
+      "saved": "Saved",
+      "resetDone": "{{label}} reset to default",
+      "result": {
+        "rejected": "Refused",
+        "unreachable": "Not reachable"
+      },
       "default": "Default: {{value}}",
       "reset": "Reset {{label}} to default ({{value}})",
       "thisBrowser": "This browser",
@@ -263,7 +255,6 @@
       "title": "Push notifications",
       "delivery": "Delivery",
       "message": "Message",
-      "needsTopic": "Set an ntfy topic, or turn push off.",
       "chipsHelp": "Check the parts of the chat line to send, and put them in order.",
       "placeholders": "Placeholders: click one to insert it",
       "moveUp": "Move {{name}} up",
@@ -348,7 +339,6 @@
         "required": "Write a body, or switch to Parts.",
         "length": "Use at most {{max}} characters.",
         "placeholder": "{{name}} is not a placeholder. Pick one from the list.",
-        "noChips": "Check at least one part.",
         "server": "Enter an http:// or https:// address.",
         "topic": "Use 1 to 64 letters, digits, - or _.",
         "tags": "Use up to 10 tags of up to 64 characters, without spaces."
@@ -374,8 +364,7 @@
         "button": "Send a test push",
         "sent": "Sent a test push to {{url}}",
         "peer": "Test pushes go from this device only. Open {{name}}'s dashboard to test there.",
-        "unsaved": "Save your changes first. The test uses the saved settings.",
-        "noTopic": "Save an ntfy topic first."
+        "noTopic": "Set an ntfy topic first."
       }
     },
     "report": {
@@ -595,7 +584,6 @@
       "help": "Connect ZGAP so the break history can show causes that only the gateway knows, such as an account change. The dashboard sends message IDs and a time, never your conversation.",
       "connect": "Connect ZGAP",
       "connectAgain": "Connect again",
-      "saveUrlFirst": "Save the new gateway address first. Connect uses the saved address.",
       "pendingHelp": "Open the sign-in page and approve with the account that your Claude Code requests use. The page shows the same code.",
       "codeLabel": "Sign-in code {{code}}",
       "expiresIn": "Expires in {{time}}",

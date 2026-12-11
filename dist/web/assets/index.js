@@ -14199,7 +14199,7 @@ function createLucideIcon(iconDataOrName, iconNode = [], aliases = []) {
 	return Component;
 }
 // node_modules/lucide-react/dist/esm/icons/arrow-down.mjs
-var __iconData$21 = {
+var __iconData$22 = {
 	name: "arrow-down",
 	size: 24,
 	node: [["path", {
@@ -14210,10 +14210,10 @@ var __iconData$21 = {
 		key: "1idqje"
 	}]]
 };
-__iconData$21.node;
-var ArrowDown = createLucideIcon(__iconData$21);
+__iconData$22.node;
+var ArrowDown = createLucideIcon(__iconData$22);
 // node_modules/lucide-react/dist/esm/icons/arrow-up.mjs
-var __iconData$20 = {
+var __iconData$21 = {
 	name: "arrow-up",
 	size: 24,
 	node: [["path", {
@@ -14224,10 +14224,10 @@ var __iconData$20 = {
 		key: "x0mq9r"
 	}]]
 };
-__iconData$20.node;
-var ArrowUp = createLucideIcon(__iconData$20);
+__iconData$21.node;
+var ArrowUp = createLucideIcon(__iconData$21);
 // node_modules/lucide-react/dist/esm/icons/bell-ring.mjs
-var __iconData$19 = {
+var __iconData$20 = {
 	name: "bell-ring",
 	size: 24,
 	node: [
@@ -14249,10 +14249,10 @@ var __iconData$19 = {
 		}]
 	]
 };
-__iconData$19.node;
-var BellRing = createLucideIcon(__iconData$19);
+__iconData$20.node;
+var BellRing = createLucideIcon(__iconData$20);
 // node_modules/lucide-react/dist/esm/icons/chart-scatter.mjs
-var __iconData$18 = {
+var __iconData$19 = {
 	name: "chart-scatter",
 	size: 24,
 	node: [
@@ -14298,10 +14298,10 @@ var __iconData$18 = {
 	],
 	aliases: ["scatter-chart"]
 };
-__iconData$18.node;
-var ChartScatter = createLucideIcon(__iconData$18);
+__iconData$19.node;
+var ChartScatter = createLucideIcon(__iconData$19);
 // node_modules/lucide-react/dist/esm/icons/check.mjs
-var __iconData$17 = {
+var __iconData$18 = {
 	name: "check",
 	size: 24,
 	node: [["path", {
@@ -14309,10 +14309,10 @@ var __iconData$17 = {
 		key: "1gmf2c"
 	}]]
 };
-__iconData$17.node;
-var Check = createLucideIcon(__iconData$17);
+__iconData$18.node;
+var Check = createLucideIcon(__iconData$18);
 // node_modules/lucide-react/dist/esm/icons/chevron-down.mjs
-var __iconData$16 = {
+var __iconData$17 = {
 	name: "chevron-down",
 	size: 24,
 	node: [["path", {
@@ -14320,10 +14320,10 @@ var __iconData$16 = {
 		key: "qrunsl"
 	}]]
 };
-__iconData$16.node;
-var ChevronDown = createLucideIcon(__iconData$16);
+__iconData$17.node;
+var ChevronDown = createLucideIcon(__iconData$17);
 // node_modules/lucide-react/dist/esm/icons/chevron-left.mjs
-var __iconData$15 = {
+var __iconData$16 = {
 	name: "chevron-left",
 	size: 24,
 	node: [["path", {
@@ -14331,10 +14331,10 @@ var __iconData$15 = {
 		key: "1wnfg3"
 	}]]
 };
-__iconData$15.node;
-var ChevronLeft = createLucideIcon(__iconData$15);
+__iconData$16.node;
+var ChevronLeft = createLucideIcon(__iconData$16);
 // node_modules/lucide-react/dist/esm/icons/chevron-right.mjs
-var __iconData$14 = {
+var __iconData$15 = {
 	name: "chevron-right",
 	size: 24,
 	node: [["path", {
@@ -14342,10 +14342,10 @@ var __iconData$14 = {
 		key: "mthhwq"
 	}]]
 };
-__iconData$14.node;
-var ChevronRight = createLucideIcon(__iconData$14);
+__iconData$15.node;
+var ChevronRight = createLucideIcon(__iconData$15);
 // node_modules/lucide-react/dist/esm/icons/chevrons-up-down.mjs
-var __iconData$13 = {
+var __iconData$14 = {
 	name: "chevrons-up-down",
 	size: 24,
 	node: [["path", {
@@ -14356,10 +14356,10 @@ var __iconData$13 = {
 		key: "sgt6xg"
 	}]]
 };
-__iconData$13.node;
-var ChevronsUpDown = createLucideIcon(__iconData$13);
+__iconData$14.node;
+var ChevronsUpDown = createLucideIcon(__iconData$14);
 // node_modules/lucide-react/dist/esm/icons/circle-exclamation-point.mjs
-var __iconData$12 = {
+var __iconData$13 = {
 	name: "circle-exclamation-point",
 	size: 24,
 	node: [
@@ -14386,10 +14386,10 @@ var __iconData$12 = {
 	],
 	aliases: ["alert-circle", "circle-alert"]
 };
-__iconData$12.node;
-var CircleExclamationPoint = createLucideIcon(__iconData$12);
+__iconData$13.node;
+var CircleExclamationPoint = createLucideIcon(__iconData$13);
 // node_modules/lucide-react/dist/esm/icons/external-link.mjs
-var __iconData$11 = {
+var __iconData$12 = {
 	name: "external-link",
 	size: 24,
 	node: [
@@ -14407,10 +14407,10 @@ var __iconData$11 = {
 		}]
 	]
 };
-__iconData$11.node;
-var ExternalLink = createLucideIcon(__iconData$11);
+__iconData$12.node;
+var ExternalLink = createLucideIcon(__iconData$12);
 // node_modules/lucide-react/dist/esm/icons/grip-vertical.mjs
-var __iconData$10 = {
+var __iconData$11 = {
 	name: "grip-vertical",
 	size: 24,
 	node: [
@@ -14452,10 +14452,10 @@ var __iconData$10 = {
 		}]
 	]
 };
-__iconData$10.node;
-var GripVertical = createLucideIcon(__iconData$10);
+__iconData$11.node;
+var GripVertical = createLucideIcon(__iconData$11);
 // node_modules/lucide-react/dist/esm/icons/info.mjs
-var __iconData$9 = {
+var __iconData$10 = {
 	name: "info",
 	size: 24,
 	node: [
@@ -14475,8 +14475,30 @@ var __iconData$9 = {
 		}]
 	]
 };
+__iconData$10.node;
+var Info = createLucideIcon(__iconData$10);
+// node_modules/lucide-react/dist/esm/icons/layers.mjs
+var __iconData$9 = {
+	name: "layers",
+	size: 24,
+	node: [
+		["path", {
+			d: "M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z",
+			key: "zw3jo"
+		}],
+		["path", {
+			d: "M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12",
+			key: "1wduqc"
+		}],
+		["path", {
+			d: "M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17",
+			key: "kqbvx6"
+		}]
+	],
+	aliases: ["layers-3"]
+};
 __iconData$9.node;
-var Info = createLucideIcon(__iconData$9);
+var Layers = createLucideIcon(__iconData$9);
 // node_modules/lucide-react/dist/esm/icons/loader-circle.mjs
 var __iconData$8 = {
 	name: "loader-circle",
@@ -14848,21 +14870,23 @@ function Notice({ tone = "info", children, action, className }) {
 	});
 }
 var FIELD = cn("h-8 min-w-0 rounded-md border border-input bg-transparent px-2 text-body any-pointer-coarse:h-10 any-pointer-coarse:text-field aria-invalid:border-destructive aria-invalid:ring-destructive/20 disabled:opacity-50", FOCUS);
-function Switch({ checked, onChange, label, disabled }) {
+function Switch({ id, checked, mixed = false, onChange, label, disabled }) {
+	const on = checked && !mixed;
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+		id,
 		type: "button",
 		role: "switch",
-		"aria-checked": checked,
+		"aria-checked": on,
 		"aria-label": label,
 		disabled,
 		onClick: (event) => {
 			event.stopPropagation();
-			onChange(!checked);
+			onChange(!on);
 		},
-		className: cn("relative touch-hit inline-flex h-5 w-9 shrink-0 touch-manipulation items-center rounded-full p-0.5 transition-colors disabled:opacity-50 forced-colors:border", checked ? "bg-primary" : "bg-input", FOCUS),
+		className: cn("relative touch-hit inline-flex h-5 w-9 shrink-0 touch-manipulation items-center rounded-full p-0.5 transition-colors disabled:opacity-50 forced-colors:border", on ? "bg-primary" : "bg-input", FOCUS),
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 			"aria-hidden": true,
-			className: cn("size-4 rounded-full bg-white shadow-card transition-transform motion-reduce:transition-none forced-colors:bg-[CanvasText]", checked && "translate-x-4")
+			className: cn("size-4 rounded-full bg-white shadow-card transition-transform motion-reduce:transition-none forced-colors:bg-[CanvasText]", on && "translate-x-4", mixed && "translate-x-2")
 		})
 	});
 }
@@ -14894,7 +14918,7 @@ function Segmented({ value, options, onChange, label, disabled }) {
 				type: "button",
 				role: "radio",
 				"aria-checked": selected,
-				tabIndex: selected ? 0 : -1,
+				tabIndex: selected || value === null && index === 0 ? 0 : -1,
 				disabled,
 				onClick: () => onChange(option.value),
 				onKeyDown: (event) => move(event, index),
@@ -14904,7 +14928,7 @@ function Segmented({ value, options, onChange, label, disabled }) {
 		})
 	});
 }
-function PopUpButton({ id, value, options, onChange, label, disabled, className }) {
+function PopUpButton({ id, value, placeholder, options, onChange, label, disabled, className }) {
 	const menuId = (0, import_react.useId)();
 	const trigger = (0, import_react.useRef)(null);
 	const menu = (0, import_react.useRef)(null);
@@ -14987,8 +15011,8 @@ function PopUpButton({ id, value, options, onChange, label, disabled, className 
 		className: cn("relative touch-hit inline-flex h-8 max-w-full min-w-0 items-center gap-1.5 rounded-md bg-secondary pr-1.5 pl-2.5 text-body font-medium tabular-nums transition-colors hover:bg-foreground/7 disabled:opacity-50 aria-expanded:bg-foreground/7 any-pointer-coarse:h-10", FOCUS, className),
 		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 			lang: options[chosen]?.lang,
-			className: "min-w-0 flex-1 truncate text-start",
-			children: options[chosen]?.label ?? value
+			className: cn("min-w-0 flex-1 truncate text-start", chosen === -1 && "text-muted-foreground"),
+			children: options[chosen]?.label ?? value ?? placeholder
 		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronsUpDown, {
 			"aria-hidden": true,
 			className: "size-3.5 shrink-0 text-muted-foreground"
@@ -15077,18 +15101,20 @@ function Dialog({ open, onClose, title, description, children, footer, alert = f
 	});
 }
 var ToastContext = (0, import_react.createContext)(() => {});
+var TOAST_LINK = cn("relative touch-hit -my-0.5 rounded px-1 text-caption underline-offset-2 hover:underline", FOCUS);
 function ToastProvider({ children }) {
 	const { t } = useTranslation();
 	const [toasts, setToasts] = (0, import_react.useState)([]);
 	const dismiss = (0, import_react.useCallback)((id) => setToasts((list) => list.filter((toast) => toast.id !== id)), []);
-	const notify = (0, import_react.useCallback)((text, tone = "info") => {
+	const notify = (0, import_react.useCallback)((text, { tone = "info", action } = {}) => {
 		const id = Date.now() + Math.random();
 		setToasts((list) => [...list.slice(-2), {
 			id,
 			text,
-			tone
+			tone,
+			action
 		}]);
-		window.setTimeout(() => dismiss(id), tone === "critical" ? 8e3 : 4e3);
+		window.setTimeout(() => dismiss(id), tone === "critical" || action ? 8e3 : 4e3);
 	}, [dismiss]);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(ToastContext.Provider, {
 		value: notify,
@@ -15107,10 +15133,19 @@ function ToastProvider({ children }) {
 						className: "min-w-0 flex-1 select-text",
 						children: toast.text
 					}),
+					toast.action && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						onClick: () => {
+							toast.action?.run();
+							dismiss(toast.id);
+						},
+						className: cn(TOAST_LINK, "font-medium"),
+						children: toast.action.label
+					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 						type: "button",
 						onClick: () => dismiss(toast.id),
-						className: cn("relative touch-hit -my-0.5 rounded px-1 text-caption underline-offset-2 hover:underline", FOCUS),
+						className: TOAST_LINK,
 						children: t("dash.common.dismiss")
 					})
 				]
@@ -15177,7 +15212,7 @@ var LOCALES = Object.freeze({
 			"group": "{{key}}: must be an object",
 			"ntfyTopicRequired": "Set an ntfy topic before you turn on push notifications"
 		},
-		dash: /* @__PURE__ */ JSON.parse("{\"title\":\"cache-notice dashboard\",\"boot\":{\"loading\":\"Loading the dashboard…\",\"failed\":\"Couldn't load the dashboard: {{error}}\"},\"common\":{\"retry\":\"Try again\",\"cancel\":\"Cancel\",\"close\":\"Close\",\"dismiss\":\"Dismiss\",\"on\":\"On\",\"off\":\"Off\",\"none\":\"None\",\"yes\":\"Yes\",\"no\":\"No\"},\"nav\":{\"label\":\"Main\",\"open\":\"Open menu\",\"settings\":\"Settings\",\"push\":\"Push notifications\",\"report\":\"Report\",\"devices\":\"Devices\"},\"tab\":{\"settings\":\"Settings\",\"push\":\"Push\",\"report\":\"Report\",\"devices\":\"Devices\"},\"device\":{\"label\":\"Device\",\"thisDevice\":\"This device\",\"thisNamed\":\"This device ({{name}})\",\"unreachableNamed\":\"{{name}} (not reachable)\",\"unknown\":\"Unknown device\",\"loadingSettings\":\"Loading settings…\",\"loadFailed\":\"Couldn't load the settings: {{error}}\"},\"field\":{\"integer\":\"Enter a whole number from {{min}} to {{max}}.\",\"lines\":\"Use up to {{lines}} lines of up to {{length}} characters each.\",\"url\":\"Enter a web address that starts with https://.\"},\"save\":{\"unsaved_one\":\"{{count}} unsaved change\",\"unsaved_other\":\"{{count}} unsaved changes\",\"invalid_one\":\"Fix {{count}} field before you save.\",\"invalid_other\":\"Fix {{count}} fields before you save.\",\"unsavedMark\":\"Unsaved changes\",\"alsoApply\":\"Also apply to\",\"discard\":\"Discard\",\"save\":\"Save\",\"saveMany_one\":\"Save to {{count}} device\",\"saveMany_other\":\"Save to {{count}} devices\",\"resultsTitle\":\"Results\",\"result\":{\"ok\":\"Applied\",\"rejected\":\"Refused\",\"unreachable\":\"Not reachable\"},\"switchTitle\":\"Discard unsaved changes?\",\"switchBody_one\":\"You have {{count}} unsaved change. Switching to {{name}} discards it.\",\"switchBody_other\":\"You have {{count}} unsaved changes. Switching to {{name}} discards them.\",\"keepEditing\":\"Keep editing\",\"discardAndSwitch\":\"Discard and switch\"},\"settings\":{\"title\":\"Settings\",\"search\":\"Search settings\",\"searchPlaceholder\":\"Search settings\",\"categories\":\"Setting categories\",\"allCategories\":\"All settings\",\"results_one\":\"{{count}} setting found\",\"results_other\":\"{{count}} settings found\",\"noResults\":\"No setting matches “{{query}}”.\",\"category\":{\"notices\":\"Chat notices\",\"appearance\":\"Appearance\",\"rule\":\"Break rule\",\"dashboard\":\"Dashboard and history\",\"gateway\":\"ZGAP gateway\"},\"changedCount_one\":\"{{count}} changed\",\"changedCount_other\":\"{{count}} changed\",\"showChanged\":\"Show changed settings\",\"changedTitle\":\"Changed settings\",\"changedEmpty\":\"Every setting uses its default. Settings you change show up here.\",\"modified\":\"Modified\",\"unsaved\":\"Unsaved\",\"default\":\"Default: {{value}}\",\"reset\":\"Reset {{label}} to default ({{value}})\",\"thisBrowser\":\"This browser\",\"unsupported\":\"{{name}} doesn't have this setting yet. Update cache-notice there to change it.\",\"blocked\":{\"enabled\":\"Turn on Show notices to change this.\",\"responseLines\":\"Choose a chat line per response other than Off to change this.\"},\"file\":\"Settings file: {{path}}\",\"preview\":{\"title\":\"Chat preview\",\"note\":\"Sample responses with these settings\",\"empty\":\"Nothing appears in the chat.\"},\"field\":{\"enabled\":{\"label\":\"Show notices\",\"help\":\"Turns every cache notice in the chat on or off.\",\"keywords\":\"enable disable on off chat\"},\"responseLines\":{\"label\":\"Chat line per response\",\"help\":\"Which responses get a line in the chat.\",\"keywords\":\"line every break all\",\"option\":{\"breaks\":\"Only when the cache broke\",\"all\":\"Every response\",\"off\":\"Off\"}},\"notifyOnToolResponses\":{\"label\":\"Responses that call tools\",\"help\":\"Show the line after the tools finish.\",\"keywords\":\"tool posttoolbatch hook\"},\"notifyOnFinalResponse\":{\"label\":\"Final response of a turn\",\"help\":\"Show the line right after the answer.\",\"keywords\":\"final stop hook answer\"},\"turnSummary\":{\"label\":\"Turn summary\",\"help\":\"A 📊 line about the whole turn, and 📈 lines after tool calls.\",\"keywords\":\"summary turn total\",\"option\":{\"off\":\"Off\",\"end\":\"At the end of the turn\",\"every\":\"After every tool call too\"}},\"theme\":{\"label\":\"Theme\",\"help\":\"Colors of this dashboard.\",\"keywords\":\"dark light night mode color\",\"option\":{\"system\":\"System\",\"light\":\"Light\",\"dark\":\"Dark\"}},\"language\":{\"label\":\"Language\",\"help\":\"Language of the dashboard, chat lines, and push notifications.\",\"keywords\":\"language locale translation\"},\"format\":{\"label\":\"Line format\",\"help\":\"Compact shows only status, hit rate, tokens written, and cause.\",\"keywords\":\"format compact detailed short\",\"option\":{\"detailed\":\"Detailed\",\"compact\":\"Compact\"}},\"breakBelowPercent\":{\"label\":\"Reuse threshold\",\"help\":\"A response that rereads less than this share of the reusable cache is a break.\",\"keywords\":\"threshold percent reuse rule\"},\"minReusableTokens\":{\"label\":\"Minimum reusable tokens\",\"help\":\"A smaller reusable cache is not judged.\",\"keywords\":\"minimum tokens small prompt\"},\"minRewrittenTokens\":{\"label\":\"Minimum rewritten tokens\",\"help\":\"No notice when the response wrote less than this to the cache.\",\"keywords\":\"minimum written tokens\"},\"ignoreModels\":{\"label\":\"Ignore models\",\"help\":\"One per line. No notice when the model ID contains the text.\",\"keywords\":\"ignore model skip exclude\",\"placeholder\":\"haiku\"},\"history\":{\"label\":\"Keep history\",\"help\":\"Record breaks for the report. This device keeps the latest 200.\",\"keywords\":\"history record report log\"},\"autoStart\":{\"label\":\"Start the dashboard automatically\",\"help\":\"Register the dashboard server at each Claude Code session start.\",\"keywords\":\"server start launch service background\"},\"zgapUrl\":{\"label\":\"Gateway address\",\"help\":\"Address of the ZGAP gateway that explains breaks. Changing it disconnects ZGAP on that device.\",\"keywords\":\"zgap gateway url address proxy account sign in\"}}},\"push\":{\"title\":\"Push notifications\",\"delivery\":\"Delivery\",\"message\":\"Message\",\"needsTopic\":\"Set an ntfy topic, or turn push off.\",\"chipsHelp\":\"Check the parts of the chat line to send, and put them in order.\",\"placeholders\":\"Placeholders: click one to insert it\",\"moveUp\":\"Move {{name}} up\",\"moveDown\":\"Move {{name}} down\",\"field\":{\"pushNotification\":{\"label\":\"Send pushes\",\"help\":\"Subscribe to {{url}} in the ntfy app.\",\"helpNoTopic\":\"Sends 🔴 breaks to your phone through ntfy. Set a topic first.\",\"option\":{\"off\":\"Off\",\"final\":\"Final response only\",\"all\":\"Every response\"}},\"ntfyServer\":{\"label\":\"ntfy server\",\"help\":\"If you run your own server, enter its address.\"},\"ntfyTopic\":{\"label\":\"ntfy topic\",\"help\":\"On a public server, anyone who knows the topic name can read it.\",\"placeholder\":\"my-cache-alerts\"},\"mode\":{\"label\":\"Body\",\"help\":\"Pick parts of the chat line, or write the body yourself.\",\"option\":{\"chips\":\"Parts\",\"template\":\"Template\"}},\"body\":{\"label\":\"Body template\",\"help\":\"Write the message with placeholders.\"},\"title\":{\"label\":\"Title\",\"help\":\"Leave it empty to use the default title in the device's language.\"},\"tags\":{\"label\":\"Tags\",\"help\":\"ntfy tags, separated by commas. ntfy shows known tags as emoji.\"},\"priority\":{\"label\":\"Priority\",\"help\":\"How strongly the phone alerts you.\"}},\"priority\":{\"1\":\"Min\",\"2\":\"Low\",\"3\":\"Default\",\"4\":\"High\",\"5\":\"Urgent\"},\"chip\":{\"status\":\"Status\",\"hit\":\"Hit rate\",\"read\":\"Tokens read\",\"write\":\"Tokens written\",\"since\":\"Time since last\",\"model\":\"Model\",\"cause\":\"Cause\",\"project\":\"Project\",\"host\":\"Device\"},\"placeholder\":{\"status\":\"Status emoji\",\"statusText\":\"Status in words\",\"hit\":\"Hit rate\",\"read\":\"Tokens read from the cache\",\"write\":\"Tokens written to the cache\",\"since\":\"Time since the previous response\",\"model\":\"Model\",\"cause\":\"Cause\",\"project\":\"Project folder name\",\"host\":\"Device name\",\"line\":\"The whole chat line\"},\"error\":{\"required\":\"Write a body, or switch to Parts.\",\"length\":\"Use at most {{max}} characters.\",\"placeholder\":\"{{name}} is not a placeholder. Pick one from the list.\",\"noChips\":\"Check at least one part.\",\"server\":\"Enter an http:// or https:// address.\",\"topic\":\"Use 1 to 64 letters, digits, - or _.\",\"tags\":\"Use up to 10 tags of up to 64 characters, without spaces.\"},\"token\":{\"label\":\"ntfy access token\",\"help\":\"For servers that require sign-in. It is stored only on this device and never shown again.\",\"peer\":\"Set the token on {{name}}'s own dashboard. Tokens never travel between devices.\",\"set\":\"Set\",\"notSet\":\"Not set\",\"save\":\"Save token\",\"clear\":\"Clear\",\"saved\":\"Token saved\",\"cleared\":\"Token cleared\"},\"preview\":{\"title\":\"Notification preview\",\"note\":\"Sample break in {{language}}\",\"now\":\"now\",\"priority\":\"Priority {{level}} · {{name}}\"},\"test\":{\"button\":\"Send a test push\",\"sent\":\"Sent a test push to {{url}}\",\"peer\":\"Test pushes go from this device only. Open {{name}}'s dashboard to test there.\",\"unsaved\":\"Save your changes first. The test uses the saved settings.\",\"noTopic\":\"Save an ntfy topic first.\"}},\"report\":{\"title\":\"Report\",\"window\":\"Time window\",\"windowOption\":{\"6h\":\"6 h\",\"24h\":\"24 h\",\"7d\":\"7 d\"},\"windowLong\":{\"6h\":\"last 6 hours\",\"24h\":\"last 24 hours\",\"7d\":\"last 7 days\"},\"refresh\":\"Refresh\",\"loading\":\"Loading the report…\",\"failed\":\"Couldn't load the report: {{error}}\",\"responses_one\":\"response\",\"responses_other\":\"responses\",\"breaks_one\":\"break\",\"breaks_other\":\"breaks\",\"breakRate\":\"break rate\",\"rateUnavailable\":\"No response count or break rate for this window. {{reasons}}\",\"countedSince\":\"{{name}} has counted responses only since {{time}}.\",\"notCounted\":\"{{name}} has not counted any responses yet.\",\"countsUnknown\":\"{{name}} runs an older version that does not say when it started counting.\",\"unreachable\":\"Couldn't reach {{name}}: {{reason}}. Its breaks are missing.\",\"partial\":\"The list shows {{shown}} of {{total}} breaks. A device keeps its latest 200 breaks, and a device with history off keeps none.\",\"empty\":\"No cache breaks in the {{window}}.\",\"emptyRange\":\"No breaks in this range.\",\"tokensWritten\":\"{{value}} tokens written\",\"fromGateway\":\"Gateway\",\"gateway\":{\"connected\":\"ZGAP: connected · causes from the transcripts and the gateway\",\"off\":\"ZGAP: off · causes from the transcripts only\",\"unreachable\":\"ZGAP: unreachable · causes from the transcripts only · {{reason}}\",\"error\":\"ZGAP: error · causes from the transcripts only · {{reason}}\",\"connect\":\"Connect ZGAP\",\"settings\":\"Open ZGAP settings\"},\"chart\":{\"title\":\"Breaks over time\",\"reset\":\"Show all\",\"label_one\":\"Scatter chart of {{count}} break from {{from}} to {{to}}, by tokens written\",\"label_other\":\"Scatter chart of {{count}} breaks from {{from}} to {{to}}, by tokens written\",\"helpMouse\":\"Drag across the chart to zoom. Click empty space to zoom in. Click a cause to show only that cause.\",\"helpTouch\":\"Drag sideways to zoom. Tap empty space to zoom in. Tap a cause to show only that cause.\"},\"causes\":{\"title\":\"Causes\",\"cause\":\"Cause\",\"count\":\"Breaks\",\"written\":\"Tokens written\",\"fromGateway_one\":\"{{count}} explained by the gateway\",\"fromGateway_other\":\"{{count}} explained by the gateway\"},\"list\":{\"title_one\":\"{{count}} break\",\"title_other\":\"{{count}} breaks\",\"details\":\"Details\",\"toggle\":\"Show details of the break at {{time}}\",\"time\":\"Time\",\"cause\":\"Cause\",\"written\":\"Written\",\"device\":\"Device\",\"change\":\"What changed\"},\"detail\":{\"device\":\"Device\",\"model\":\"Model\",\"tokens\":\"Tokens\",\"tokensValue\":\"{{read}} read · {{write}} written\",\"hit\":\"Hit rate\",\"project\":\"Project\",\"cause\":\"Cause\",\"sourceLocal\":\"from the transcript\",\"sourceGateway\":\"from the gateway\",\"localCause\":\"Transcript cause\",\"push\":\"Push\",\"responseId\":\"Response ID\",\"responseModel\":\"Gateway model\",\"cacheTtl\":\"Cache lifetime\",\"accountChanged\":\"Account changed\"},\"cause\":{\"expired\":{\"label\":\"Expired\",\"description\":\"More time passed than the cache lifetime.\"},\"compaction\":{\"label\":\"Compacted\",\"description\":\"The conversation was compacted.\"},\"tools\":{\"label\":\"Tools changed\",\"description\":\"Claude Code loaded or removed tools, which rewrites the prompt.\"},\"model\":{\"label\":\"Model changed\",\"description\":\"The previous response used another model.\"},\"effort\":{\"label\":\"Effort changed\",\"description\":\"The two responses used different effort levels.\"},\"account\":{\"label\":\"Account changed\",\"description\":\"The gateway sent the request to another upstream account.\"},\"system\":{\"label\":\"System prompt changed\",\"description\":\"The system prompt differed from the previous request.\"},\"edited\":{\"label\":\"Conversation edited\",\"description\":\"Earlier messages differed from the previous request.\"},\"first\":{\"label\":\"No earlier cache\",\"description\":\"No previous response had cached the prompt.\"},\"unknown\":{\"label\":\"Cause unknown\",\"description\":\"Nothing in the transcript explains the break.\"}}},\"devices\":{\"title\":\"Devices\",\"pairing\":{\"title\":\"Pair with this device\",\"help\":\"To manage this device from another one, show a code here and type it on the other device's Devices screen.\",\"hidden\":\"Other devices can't reach this one yet. Turn on Tailnet or LAN.\",\"show\":\"Show pairing code\",\"showNew\":\"Show a new code\",\"codeLabel\":\"Pairing code {{code}}\",\"expiresIn\":\"Expires in {{time}}\",\"expired\":\"This code expired.\"},\"exposure\":{\"title\":\"Let other devices find this one\",\"on\":\"On\",\"applying\":\"Applying…\",\"active\":\"Other devices can reach this one.\",\"activeAt\":\"Reachable at {{url}}\",\"tailnet\":{\"label\":\"Tailnet\",\"help\":\"Devices in your tailnet reach this one over HTTPS through tailscale serve.\"},\"lan\":{\"label\":\"LAN\",\"help\":\"Opens port 47831 on the local network and announces this device with mDNS.\",\"warning\":\"LAN traffic is not encrypted. Anyone on the network can read what devices exchange. Prefer Tailnet.\"}},\"sources\":{\"tailnet\":\"Tailnet\",\"lan\":\"Local network\",\"available\":\"Available\",\"discoveredAt\":\"Last searched {{time}}\"},\"route\":{\"tailnet\":\"Tailnet\",\"lan\":\"LAN\",\"none\":\"No address\"},\"list\":{\"title\":\"Devices\",\"discover\":\"Discover\",\"discovering\":\"Looking for devices…\",\"failed\":\"Couldn't load the devices: {{error}}\",\"empty\":\"No other devices found. Turn on Tailnet or LAN on the other device, then discover again.\",\"name\":\"Device\",\"route\":\"Address\",\"version\":\"Version\",\"status\":\"Status\",\"lastSeen\":\"Last seen\",\"actions\":\"Actions\",\"thisDevice\":\"This device\",\"paired\":\"Paired\",\"running\":\"Running\",\"reachable\":\"Reachable\",\"unreachable\":\"Not reachable\",\"never\":\"Never\",\"pair\":\"Pair\",\"unpair\":\"Unpair\"},\"pair\":{\"title\":\"Pair with {{name}}\",\"help\":\"Type the 6-digit code shown on {{name}}. Show it on that device's Devices screen, or run /cache-notice:pair there.\",\"codeLabel\":\"Pairing code\",\"codeFormat\":\"Enter the 6 digits of the code.\",\"submit\":\"Pair\",\"done\":\"Paired with {{name}}\"},\"unpair\":{\"title\":\"Unpair {{name}}?\",\"body\":\"Both devices forget the pairing. To manage {{name}} again, you need a new code.\",\"confirm\":\"Yes, unpair\",\"done\":\"Unpaired {{name}}\",\"doneLocal\":\"Unpaired {{name}} here. It couldn't be reached ({{reason}}), so it still lists this device.\"}},\"status\":{\"title\":\"Install status\",\"plugin\":\"Plugin {{version}}\",\"t3Missing\":\"T3 Code settings were not found.\",\"failed\":\"Could not read the install status: {{error}}\"},\"zgap\":{\"title\":\"ZGAP connection\",\"gateway\":\"Gateway\",\"loading\":\"Checking the ZGAP connection…\",\"readFailed\":\"Couldn't check the ZGAP connection: {{error}}\",\"pollFailed\":\"Couldn't check the sign-in. Trying again. ({{error}})\",\"help\":\"Connect ZGAP so the break history can show causes that only the gateway knows, such as an account change. The dashboard sends message IDs and a time, never your conversation.\",\"connect\":\"Connect ZGAP\",\"connectAgain\":\"Connect again\",\"saveUrlFirst\":\"Save the new gateway address first. Connect uses the saved address.\",\"pendingHelp\":\"Open the sign-in page and approve with the account that your Claude Code requests use. The page shows the same code.\",\"codeLabel\":\"Sign-in code {{code}}\",\"expiresIn\":\"Expires in {{time}}\",\"open\":\"Open sign-in page\",\"waiting\":\"Waiting for approval\",\"connectedHelp\":\"This device is signed in. The break history adds causes from the gateway.\",\"disconnect\":\"Disconnect\",\"disconnectedToast\":\"ZGAP disconnected\",\"connectedToast\":\"ZGAP connected\",\"expired\":\"The ZGAP sign-in expired. Connect again to get causes from the gateway.\",\"peer\":\"Each device connects to ZGAP on its own dashboard. Open that device's dashboard to connect it.\",\"state\":{\"off\":\"Not connected\",\"pending\":\"Waiting\",\"connected\":\"Connected\",\"expired\":\"Expired\"}}}"),
+		dash: /* @__PURE__ */ JSON.parse("{\"title\":\"cache-notice dashboard\",\"boot\":{\"loading\":\"Loading the dashboard…\",\"failed\":\"Couldn't load the dashboard: {{error}}\"},\"common\":{\"retry\":\"Try again\",\"cancel\":\"Cancel\",\"close\":\"Close\",\"dismiss\":\"Dismiss\",\"on\":\"On\",\"off\":\"Off\",\"none\":\"None\",\"yes\":\"Yes\",\"no\":\"No\",\"undo\":\"Undo\"},\"nav\":{\"label\":\"Main\",\"open\":\"Open menu\",\"settings\":\"Settings\",\"push\":\"Push notifications\",\"report\":\"Report\",\"devices\":\"Devices\"},\"tab\":{\"settings\":\"Settings\",\"push\":\"Push\",\"report\":\"Report\",\"devices\":\"Devices\"},\"device\":{\"thisDevice\":\"This device\",\"thisNamed\":\"This device ({{name}})\",\"unreachableNamed\":\"{{name}} (not reachable)\",\"unknown\":\"Unknown device\",\"loadingSettings\":\"Loading settings…\",\"loadFailed\":\"Couldn't load {{name}}'s settings: {{error}}\"},\"scope\":{\"label\":\"Applying settings to\",\"all\":\"All devices ({{count}})\",\"loadFailed\":\"Changes here don't reach {{name}}. Couldn't load its settings: {{error}}\",\"previewUses\":\"Preview uses {{name}}'s settings.\"},\"field\":{\"integer\":\"Enter a whole number from {{min}} to {{max}}.\",\"lines\":\"Use up to {{lines}} lines of up to {{length}} characters each.\",\"url\":\"Enter a web address that starts with https://.\"},\"settings\":{\"title\":\"Settings\",\"search\":\"Search settings\",\"searchPlaceholder\":\"Search settings\",\"categories\":\"Setting categories\",\"allCategories\":\"All settings\",\"results_one\":\"{{count}} setting found\",\"results_other\":\"{{count}} settings found\",\"noResults\":\"No setting matches “{{query}}”.\",\"category\":{\"notices\":\"Chat notices\",\"appearance\":\"Appearance\",\"rule\":\"Break rule\",\"dashboard\":\"Dashboard and history\",\"gateway\":\"ZGAP gateway\"},\"changedCount_one\":\"{{count}} changed\",\"changedCount_other\":\"{{count}} changed\",\"showChanged\":\"Show changed settings\",\"changedTitle\":\"Changed settings\",\"changedEmpty\":\"Every setting uses its default. Settings you change show up here.\",\"modified\":\"Modified\",\"mixed\":\"Mixed\",\"eachDevice\":\"Each device: {{list}}\",\"named\":\"{{name}}: {{text}}\",\"saving\":\"Saving…\",\"saved\":\"Saved\",\"resetDone\":\"{{label}} reset to default\",\"result\":{\"rejected\":\"Refused\",\"unreachable\":\"Not reachable\"},\"default\":\"Default: {{value}}\",\"reset\":\"Reset {{label}} to default ({{value}})\",\"thisBrowser\":\"This browser\",\"unsupported\":\"{{name}} doesn't have this setting yet. Update cache-notice there to change it.\",\"blocked\":{\"enabled\":\"Turn on Show notices to change this.\",\"responseLines\":\"Choose a chat line per response other than Off to change this.\"},\"file\":\"Settings file: {{path}}\",\"preview\":{\"title\":\"Chat preview\",\"note\":\"Sample responses with these settings\",\"empty\":\"Nothing appears in the chat.\"},\"field\":{\"enabled\":{\"label\":\"Show notices\",\"help\":\"Turns every cache notice in the chat on or off.\",\"keywords\":\"enable disable on off chat\"},\"responseLines\":{\"label\":\"Chat line per response\",\"help\":\"Which responses get a line in the chat.\",\"keywords\":\"line every break all\",\"option\":{\"breaks\":\"Only when the cache broke\",\"all\":\"Every response\",\"off\":\"Off\"}},\"notifyOnToolResponses\":{\"label\":\"Responses that call tools\",\"help\":\"Show the line after the tools finish.\",\"keywords\":\"tool posttoolbatch hook\"},\"notifyOnFinalResponse\":{\"label\":\"Final response of a turn\",\"help\":\"Show the line right after the answer.\",\"keywords\":\"final stop hook answer\"},\"turnSummary\":{\"label\":\"Turn summary\",\"help\":\"A 📊 line about the whole turn, and 📈 lines after tool calls.\",\"keywords\":\"summary turn total\",\"option\":{\"off\":\"Off\",\"end\":\"At the end of the turn\",\"every\":\"After every tool call too\"}},\"theme\":{\"label\":\"Theme\",\"help\":\"Colors of this dashboard.\",\"keywords\":\"dark light night mode color\",\"option\":{\"system\":\"System\",\"light\":\"Light\",\"dark\":\"Dark\"}},\"language\":{\"label\":\"Language\",\"help\":\"Language of the dashboard, chat lines, and push notifications.\",\"keywords\":\"language locale translation\"},\"format\":{\"label\":\"Line format\",\"help\":\"Compact shows only status, hit rate, tokens written, and cause.\",\"keywords\":\"format compact detailed short\",\"option\":{\"detailed\":\"Detailed\",\"compact\":\"Compact\"}},\"breakBelowPercent\":{\"label\":\"Reuse threshold\",\"help\":\"A response that rereads less than this share of the reusable cache is a break.\",\"keywords\":\"threshold percent reuse rule\"},\"minReusableTokens\":{\"label\":\"Minimum reusable tokens\",\"help\":\"A smaller reusable cache is not judged.\",\"keywords\":\"minimum tokens small prompt\"},\"minRewrittenTokens\":{\"label\":\"Minimum rewritten tokens\",\"help\":\"No notice when the response wrote less than this to the cache.\",\"keywords\":\"minimum written tokens\"},\"ignoreModels\":{\"label\":\"Ignore models\",\"help\":\"One per line. No notice when the model ID contains the text.\",\"keywords\":\"ignore model skip exclude\",\"placeholder\":\"haiku\"},\"history\":{\"label\":\"Keep history\",\"help\":\"Record breaks for the report. This device keeps the latest 200.\",\"keywords\":\"history record report log\"},\"autoStart\":{\"label\":\"Start the dashboard automatically\",\"help\":\"Register the dashboard server at each Claude Code session start.\",\"keywords\":\"server start launch service background\"},\"zgapUrl\":{\"label\":\"Gateway address\",\"help\":\"Address of the ZGAP gateway that explains breaks. Changing it disconnects ZGAP on that device.\",\"keywords\":\"zgap gateway url address proxy account sign in\"}}},\"push\":{\"title\":\"Push notifications\",\"delivery\":\"Delivery\",\"message\":\"Message\",\"chipsHelp\":\"Check the parts of the chat line to send, and put them in order.\",\"placeholders\":\"Placeholders: click one to insert it\",\"moveUp\":\"Move {{name}} up\",\"moveDown\":\"Move {{name}} down\",\"field\":{\"pushNotification\":{\"label\":\"Send pushes\",\"help\":\"Subscribe to {{url}} in the ntfy app.\",\"helpNoTopic\":\"Sends 🔴 breaks to your phone through ntfy. Set a topic first.\",\"option\":{\"off\":\"Off\",\"final\":\"Final response only\",\"all\":\"Every response\"}},\"ntfyServer\":{\"label\":\"ntfy server\",\"help\":\"If you run your own server, enter its address.\"},\"ntfyTopic\":{\"label\":\"ntfy topic\",\"help\":\"On a public server, anyone who knows the topic name can read it.\",\"placeholder\":\"my-cache-alerts\"},\"mode\":{\"label\":\"Body\",\"help\":\"Pick parts of the chat line, or write the body yourself.\",\"option\":{\"chips\":\"Parts\",\"template\":\"Template\"}},\"body\":{\"label\":\"Body template\",\"help\":\"Write the message with placeholders.\"},\"title\":{\"label\":\"Title\",\"help\":\"Leave it empty to use the default title in the device's language.\"},\"tags\":{\"label\":\"Tags\",\"help\":\"ntfy tags, separated by commas. ntfy shows known tags as emoji.\"},\"priority\":{\"label\":\"Priority\",\"help\":\"How strongly the phone alerts you.\"}},\"priority\":{\"1\":\"Min\",\"2\":\"Low\",\"3\":\"Default\",\"4\":\"High\",\"5\":\"Urgent\"},\"chip\":{\"status\":\"Status\",\"hit\":\"Hit rate\",\"read\":\"Tokens read\",\"write\":\"Tokens written\",\"since\":\"Time since last\",\"model\":\"Model\",\"cause\":\"Cause\",\"project\":\"Project\",\"host\":\"Device\"},\"placeholder\":{\"status\":\"Status emoji\",\"statusText\":\"Status in words\",\"hit\":\"Hit rate\",\"read\":\"Tokens read from the cache\",\"write\":\"Tokens written to the cache\",\"since\":\"Time since the previous response\",\"model\":\"Model\",\"cause\":\"Cause\",\"project\":\"Project folder name\",\"host\":\"Device name\",\"line\":\"The whole chat line\"},\"error\":{\"required\":\"Write a body, or switch to Parts.\",\"length\":\"Use at most {{max}} characters.\",\"placeholder\":\"{{name}} is not a placeholder. Pick one from the list.\",\"server\":\"Enter an http:// or https:// address.\",\"topic\":\"Use 1 to 64 letters, digits, - or _.\",\"tags\":\"Use up to 10 tags of up to 64 characters, without spaces.\"},\"token\":{\"label\":\"ntfy access token\",\"help\":\"For servers that require sign-in. It is stored only on this device and never shown again.\",\"peer\":\"Set the token on {{name}}'s own dashboard. Tokens never travel between devices.\",\"set\":\"Set\",\"notSet\":\"Not set\",\"save\":\"Save token\",\"clear\":\"Clear\",\"saved\":\"Token saved\",\"cleared\":\"Token cleared\"},\"preview\":{\"title\":\"Notification preview\",\"note\":\"Sample break in {{language}}\",\"now\":\"now\",\"priority\":\"Priority {{level}} · {{name}}\"},\"test\":{\"button\":\"Send a test push\",\"sent\":\"Sent a test push to {{url}}\",\"peer\":\"Test pushes go from this device only. Open {{name}}'s dashboard to test there.\",\"noTopic\":\"Set an ntfy topic first.\"}},\"report\":{\"title\":\"Report\",\"window\":\"Time window\",\"windowOption\":{\"6h\":\"6 h\",\"24h\":\"24 h\",\"7d\":\"7 d\"},\"windowLong\":{\"6h\":\"last 6 hours\",\"24h\":\"last 24 hours\",\"7d\":\"last 7 days\"},\"refresh\":\"Refresh\",\"loading\":\"Loading the report…\",\"failed\":\"Couldn't load the report: {{error}}\",\"responses_one\":\"response\",\"responses_other\":\"responses\",\"breaks_one\":\"break\",\"breaks_other\":\"breaks\",\"breakRate\":\"break rate\",\"rateUnavailable\":\"No response count or break rate for this window. {{reasons}}\",\"countedSince\":\"{{name}} has counted responses only since {{time}}.\",\"notCounted\":\"{{name}} has not counted any responses yet.\",\"countsUnknown\":\"{{name}} runs an older version that does not say when it started counting.\",\"unreachable\":\"Couldn't reach {{name}}: {{reason}}. Its breaks are missing.\",\"partial\":\"The list shows {{shown}} of {{total}} breaks. A device keeps its latest 200 breaks, and a device with history off keeps none.\",\"empty\":\"No cache breaks in the {{window}}.\",\"emptyRange\":\"No breaks in this range.\",\"tokensWritten\":\"{{value}} tokens written\",\"fromGateway\":\"Gateway\",\"gateway\":{\"connected\":\"ZGAP: connected · causes from the transcripts and the gateway\",\"off\":\"ZGAP: off · causes from the transcripts only\",\"unreachable\":\"ZGAP: unreachable · causes from the transcripts only · {{reason}}\",\"error\":\"ZGAP: error · causes from the transcripts only · {{reason}}\",\"connect\":\"Connect ZGAP\",\"settings\":\"Open ZGAP settings\"},\"chart\":{\"title\":\"Breaks over time\",\"reset\":\"Show all\",\"label_one\":\"Scatter chart of {{count}} break from {{from}} to {{to}}, by tokens written\",\"label_other\":\"Scatter chart of {{count}} breaks from {{from}} to {{to}}, by tokens written\",\"helpMouse\":\"Drag across the chart to zoom. Click empty space to zoom in. Click a cause to show only that cause.\",\"helpTouch\":\"Drag sideways to zoom. Tap empty space to zoom in. Tap a cause to show only that cause.\"},\"causes\":{\"title\":\"Causes\",\"cause\":\"Cause\",\"count\":\"Breaks\",\"written\":\"Tokens written\",\"fromGateway_one\":\"{{count}} explained by the gateway\",\"fromGateway_other\":\"{{count}} explained by the gateway\"},\"list\":{\"title_one\":\"{{count}} break\",\"title_other\":\"{{count}} breaks\",\"details\":\"Details\",\"toggle\":\"Show details of the break at {{time}}\",\"time\":\"Time\",\"cause\":\"Cause\",\"written\":\"Written\",\"device\":\"Device\",\"change\":\"What changed\"},\"detail\":{\"device\":\"Device\",\"model\":\"Model\",\"tokens\":\"Tokens\",\"tokensValue\":\"{{read}} read · {{write}} written\",\"hit\":\"Hit rate\",\"project\":\"Project\",\"cause\":\"Cause\",\"sourceLocal\":\"from the transcript\",\"sourceGateway\":\"from the gateway\",\"localCause\":\"Transcript cause\",\"push\":\"Push\",\"responseId\":\"Response ID\",\"responseModel\":\"Gateway model\",\"cacheTtl\":\"Cache lifetime\",\"accountChanged\":\"Account changed\"},\"cause\":{\"expired\":{\"label\":\"Expired\",\"description\":\"More time passed than the cache lifetime.\"},\"compaction\":{\"label\":\"Compacted\",\"description\":\"The conversation was compacted.\"},\"tools\":{\"label\":\"Tools changed\",\"description\":\"Claude Code loaded or removed tools, which rewrites the prompt.\"},\"model\":{\"label\":\"Model changed\",\"description\":\"The previous response used another model.\"},\"effort\":{\"label\":\"Effort changed\",\"description\":\"The two responses used different effort levels.\"},\"account\":{\"label\":\"Account changed\",\"description\":\"The gateway sent the request to another upstream account.\"},\"system\":{\"label\":\"System prompt changed\",\"description\":\"The system prompt differed from the previous request.\"},\"edited\":{\"label\":\"Conversation edited\",\"description\":\"Earlier messages differed from the previous request.\"},\"first\":{\"label\":\"No earlier cache\",\"description\":\"No previous response had cached the prompt.\"},\"unknown\":{\"label\":\"Cause unknown\",\"description\":\"Nothing in the transcript explains the break.\"}}},\"devices\":{\"title\":\"Devices\",\"pairing\":{\"title\":\"Pair with this device\",\"help\":\"To manage this device from another one, show a code here and type it on the other device's Devices screen.\",\"hidden\":\"Other devices can't reach this one yet. Turn on Tailnet or LAN.\",\"show\":\"Show pairing code\",\"showNew\":\"Show a new code\",\"codeLabel\":\"Pairing code {{code}}\",\"expiresIn\":\"Expires in {{time}}\",\"expired\":\"This code expired.\"},\"exposure\":{\"title\":\"Let other devices find this one\",\"on\":\"On\",\"applying\":\"Applying…\",\"active\":\"Other devices can reach this one.\",\"activeAt\":\"Reachable at {{url}}\",\"tailnet\":{\"label\":\"Tailnet\",\"help\":\"Devices in your tailnet reach this one over HTTPS through tailscale serve.\"},\"lan\":{\"label\":\"LAN\",\"help\":\"Opens port 47831 on the local network and announces this device with mDNS.\",\"warning\":\"LAN traffic is not encrypted. Anyone on the network can read what devices exchange. Prefer Tailnet.\"}},\"sources\":{\"tailnet\":\"Tailnet\",\"lan\":\"Local network\",\"available\":\"Available\",\"discoveredAt\":\"Last searched {{time}}\"},\"route\":{\"tailnet\":\"Tailnet\",\"lan\":\"LAN\",\"none\":\"No address\"},\"list\":{\"title\":\"Devices\",\"discover\":\"Discover\",\"discovering\":\"Looking for devices…\",\"failed\":\"Couldn't load the devices: {{error}}\",\"empty\":\"No other devices found. Turn on Tailnet or LAN on the other device, then discover again.\",\"name\":\"Device\",\"route\":\"Address\",\"version\":\"Version\",\"status\":\"Status\",\"lastSeen\":\"Last seen\",\"actions\":\"Actions\",\"thisDevice\":\"This device\",\"paired\":\"Paired\",\"running\":\"Running\",\"reachable\":\"Reachable\",\"unreachable\":\"Not reachable\",\"never\":\"Never\",\"pair\":\"Pair\",\"unpair\":\"Unpair\"},\"pair\":{\"title\":\"Pair with {{name}}\",\"help\":\"Type the 6-digit code shown on {{name}}. Show it on that device's Devices screen, or run /cache-notice:pair there.\",\"codeLabel\":\"Pairing code\",\"codeFormat\":\"Enter the 6 digits of the code.\",\"submit\":\"Pair\",\"done\":\"Paired with {{name}}\"},\"unpair\":{\"title\":\"Unpair {{name}}?\",\"body\":\"Both devices forget the pairing. To manage {{name}} again, you need a new code.\",\"confirm\":\"Yes, unpair\",\"done\":\"Unpaired {{name}}\",\"doneLocal\":\"Unpaired {{name}} here. It couldn't be reached ({{reason}}), so it still lists this device.\"}},\"status\":{\"title\":\"Install status\",\"plugin\":\"Plugin {{version}}\",\"t3Missing\":\"T3 Code settings were not found.\",\"failed\":\"Could not read the install status: {{error}}\"},\"zgap\":{\"title\":\"ZGAP connection\",\"gateway\":\"Gateway\",\"loading\":\"Checking the ZGAP connection…\",\"readFailed\":\"Couldn't check the ZGAP connection: {{error}}\",\"pollFailed\":\"Couldn't check the sign-in. Trying again. ({{error}})\",\"help\":\"Connect ZGAP so the break history can show causes that only the gateway knows, such as an account change. The dashboard sends message IDs and a time, never your conversation.\",\"connect\":\"Connect ZGAP\",\"connectAgain\":\"Connect again\",\"pendingHelp\":\"Open the sign-in page and approve with the account that your Claude Code requests use. The page shows the same code.\",\"codeLabel\":\"Sign-in code {{code}}\",\"expiresIn\":\"Expires in {{time}}\",\"open\":\"Open sign-in page\",\"waiting\":\"Waiting for approval\",\"connectedHelp\":\"This device is signed in. The break history adds causes from the gateway.\",\"disconnect\":\"Disconnect\",\"disconnectedToast\":\"ZGAP disconnected\",\"connectedToast\":\"ZGAP connected\",\"expired\":\"The ZGAP sign-in expired. Connect again to get causes from the gateway.\",\"peer\":\"Each device connects to ZGAP on its own dashboard. Open that device's dashboard to connect it.\",\"state\":{\"off\":\"Not connected\",\"pending\":\"Waiting\",\"connected\":\"Connected\",\"expired\":\"Expired\"}}}"),
 		cli: {
 			"usage": "Usage: /cache-notice:dashboard [stop | status | url], /cache-notice:pair, or /cache-notice:t3 install | uninstall | status",
 			"unsupported": "The dashboard server runs only on macOS and Linux. Chat notices still work on this system.",
@@ -15330,7 +15365,7 @@ var LOCALES = Object.freeze({
 			"group": "{{key}}: 객체여야 합니다",
 			"ntfyTopicRequired": "푸시 알림을 켜기 전에 ntfy 토픽을 정하세요"
 		},
-		dash: /* @__PURE__ */ JSON.parse("{\"title\":\"cache-notice 대시보드\",\"boot\":{\"loading\":\"대시보드를 불러오는 중…\",\"failed\":\"대시보드를 불러오지 못했어요: {{error}}\"},\"common\":{\"retry\":\"다시 시도\",\"cancel\":\"취소\",\"close\":\"닫기\",\"dismiss\":\"닫기\",\"on\":\"켬\",\"off\":\"끔\",\"none\":\"없음\",\"yes\":\"예\",\"no\":\"아니요\"},\"nav\":{\"label\":\"주 메뉴\",\"open\":\"메뉴 열기\",\"settings\":\"설정\",\"push\":\"푸시 알림\",\"report\":\"리포트\",\"devices\":\"기기\"},\"tab\":{\"settings\":\"설정\",\"push\":\"푸시\",\"report\":\"리포트\",\"devices\":\"기기\"},\"device\":{\"label\":\"기기\",\"thisDevice\":\"이 기기\",\"thisNamed\":\"이 기기 ({{name}})\",\"unreachableNamed\":\"{{name}} (연결 안 됨)\",\"unknown\":\"알 수 없는 기기\",\"loadingSettings\":\"설정을 불러오는 중…\",\"loadFailed\":\"설정을 불러오지 못했어요: {{error}}\"},\"field\":{\"integer\":\"{{min}}~{{max}} 사이의 정수를 입력하세요.\",\"lines\":\"한 줄에 {{length}}자 이하로, {{lines}}줄까지 쓸 수 있어요.\",\"url\":\"https://로 시작하는 웹 주소를 입력하세요.\"},\"save\":{\"unsaved_other\":\"저장하지 않은 변경 {{count}}개\",\"invalid_other\":\"저장하기 전에 항목 {{count}}개를 고쳐 주세요.\",\"unsavedMark\":\"저장하지 않은 변경 있음\",\"alsoApply\":\"함께 적용할 기기\",\"discard\":\"되돌리기\",\"save\":\"저장\",\"saveMany_other\":\"기기 {{count}}대에 저장\",\"resultsTitle\":\"결과\",\"result\":{\"ok\":\"적용됨\",\"rejected\":\"거부됨\",\"unreachable\":\"연결 안 됨\"},\"switchTitle\":\"저장하지 않은 변경을 버릴까요?\",\"switchBody_other\":\"저장하지 않은 변경이 {{count}}개 있어요. {{name}}(으)로 바꾸면 이 변경은 사라져요.\",\"keepEditing\":\"계속 편집\",\"discardAndSwitch\":\"버리고 바꾸기\"},\"settings\":{\"title\":\"설정\",\"search\":\"설정 검색\",\"searchPlaceholder\":\"설정 검색\",\"categories\":\"설정 분류\",\"allCategories\":\"전체 설정\",\"results_other\":\"설정 {{count}}개를 찾았어요\",\"noResults\":\"“{{query}}”에 맞는 설정이 없어요.\",\"category\":{\"notices\":\"채팅 알림\",\"appearance\":\"화면\",\"rule\":\"깨짐 판정 기준\",\"dashboard\":\"대시보드와 기록\",\"gateway\":\"ZGAP 게이트웨이\"},\"changedCount_other\":\"{{count}}개 변경됨\",\"showChanged\":\"바꾼 설정 보기\",\"changedTitle\":\"바꾼 설정\",\"changedEmpty\":\"모든 설정이 기본값이에요. 설정을 바꾸면 여기에 나타나요.\",\"modified\":\"변경됨\",\"unsaved\":\"저장 안 됨\",\"default\":\"기본값: {{value}}\",\"reset\":\"{{label}}을(를) 기본값({{value}})으로 되돌리기\",\"thisBrowser\":\"이 브라우저\",\"unsupported\":\"{{name}}에는 아직 이 설정이 없어요. 바꾸려면 그 기기의 cache-notice를 업데이트하세요.\",\"blocked\":{\"enabled\":\"알림 표시를 켜야 바꿀 수 있어요.\",\"responseLines\":\"응답마다 채팅 줄을 끔이 아닌 값으로 정해야 바꿀 수 있어요.\"},\"file\":\"설정 파일: {{path}}\",\"preview\":{\"title\":\"채팅 미리보기\",\"note\":\"이 설정으로 보이는 예시 응답\",\"empty\":\"채팅에 아무것도 나타나지 않아요.\"},\"field\":{\"enabled\":{\"label\":\"알림 표시\",\"help\":\"채팅의 모든 캐시 알림을 켜거나 꺼요.\",\"keywords\":\"켜기 끄기 사용 알림 채팅 enable\"},\"responseLines\":{\"label\":\"응답마다 채팅 줄\",\"help\":\"어떤 응답에 채팅 줄을 붙일지 정해요.\",\"keywords\":\"줄 모든 응답 깨짐 line\",\"option\":{\"breaks\":\"캐시가 깨졌을 때만\",\"all\":\"모든 응답\",\"off\":\"끔\"}},\"notifyOnToolResponses\":{\"label\":\"도구를 호출한 응답\",\"help\":\"도구 실행이 끝난 뒤 줄을 보여 줘요.\",\"keywords\":\"도구 훅 tool\"},\"notifyOnFinalResponse\":{\"label\":\"턴의 마지막 응답\",\"help\":\"답변 직후 줄을 보여 줘요.\",\"keywords\":\"마지막 답변 훅 stop\"},\"turnSummary\":{\"label\":\"턴 요약\",\"help\":\"턴 전체를 요약한 📊 줄과, 도구 호출 뒤의 📈 줄이에요.\",\"keywords\":\"요약 턴 합계 summary\",\"option\":{\"off\":\"끔\",\"end\":\"턴이 끝날 때\",\"every\":\"도구 호출 때마다도\"}},\"theme\":{\"label\":\"테마\",\"help\":\"이 대시보드의 색이에요.\",\"keywords\":\"다크 라이트 어두운 밝은 야간 모드 색 theme dark\",\"option\":{\"system\":\"시스템\",\"light\":\"라이트\",\"dark\":\"다크\"}},\"language\":{\"label\":\"언어\",\"help\":\"대시보드, 채팅 줄, 푸시 알림의 언어예요.\",\"keywords\":\"언어 번역 language\"},\"format\":{\"label\":\"줄 형식\",\"help\":\"간단히는 상태, 적중률, 쓴 토큰, 원인만 보여 줘요.\",\"keywords\":\"형식 간단 자세히 format\",\"option\":{\"detailed\":\"자세히\",\"compact\":\"간단히\"}},\"breakBelowPercent\":{\"label\":\"재사용 기준\",\"help\":\"재사용할 수 있던 캐시에서 이 비율보다 적게 다시 읽으면 깨짐으로 봐요.\",\"keywords\":\"기준 비율 재사용 퍼센트 threshold\"},\"minReusableTokens\":{\"label\":\"최소 재사용 토큰\",\"help\":\"재사용할 수 있는 캐시가 이보다 작으면 판정하지 않아요.\",\"keywords\":\"최소 토큰 작은 프롬프트\"},\"minRewrittenTokens\":{\"label\":\"최소 다시 쓴 토큰\",\"help\":\"응답이 캐시에 이보다 적게 쓰면 알리지 않아요.\",\"keywords\":\"최소 쓴 토큰\"},\"ignoreModels\":{\"label\":\"무시할 모델\",\"help\":\"한 줄에 하나씩 적어요. 모델 ID에 이 글자가 들어 있으면 알리지 않아요.\",\"keywords\":\"무시 모델 제외 ignore\",\"placeholder\":\"haiku\"},\"history\":{\"label\":\"기록 남기기\",\"help\":\"리포트에 쓸 깨짐을 기록해요. 이 기기는 최근 200개를 보관해요.\",\"keywords\":\"기록 리포트 로그 history\"},\"autoStart\":{\"label\":\"대시보드 자동 시작\",\"help\":\"Claude Code 세션을 시작할 때마다 대시보드 서버를 등록해요.\",\"keywords\":\"서버 시작 실행 서비스 백그라운드\"},\"zgapUrl\":{\"label\":\"게이트웨이 주소\",\"help\":\"깨짐 원인을 알려 주는 ZGAP 게이트웨이 주소예요. 바꾸면 그 기기의 ZGAP 연결이 끊겨요.\",\"keywords\":\"zgap 게이트웨이 주소 url 프록시 계정 로그인\"}}},\"push\":{\"title\":\"푸시 알림\",\"delivery\":\"보내기\",\"message\":\"메시지\",\"needsTopic\":\"ntfy 토픽을 정하거나 푸시를 끄세요.\",\"chipsHelp\":\"채팅 줄에서 보낼 부분을 고르고 순서를 정하세요.\",\"placeholders\":\"자리표시자: 누르면 넣을 수 있어요\",\"moveUp\":\"{{name}}을(를) 위로 옮기기\",\"moveDown\":\"{{name}}을(를) 아래로 옮기기\",\"field\":{\"pushNotification\":{\"label\":\"푸시 보내기\",\"help\":\"ntfy 앱에서 {{url}}을(를) 구독하세요.\",\"helpNoTopic\":\"🔴 깨짐을 ntfy로 휴대폰에 보내요. 먼저 토픽을 정하세요.\",\"option\":{\"off\":\"끔\",\"final\":\"마지막 응답만\",\"all\":\"모든 응답\"}},\"ntfyServer\":{\"label\":\"ntfy 서버\",\"help\":\"직접 운영하는 서버가 있으면 주소를 입력하세요.\"},\"ntfyTopic\":{\"label\":\"ntfy 토픽\",\"help\":\"공개 서버에서는 토픽 이름을 아는 누구나 읽을 수 있어요.\",\"placeholder\":\"my-cache-alerts\"},\"mode\":{\"label\":\"본문\",\"help\":\"채팅 줄의 부분을 고르거나 본문을 직접 써요.\",\"option\":{\"chips\":\"부분 고르기\",\"template\":\"템플릿\"}},\"body\":{\"label\":\"본문 템플릿\",\"help\":\"자리표시자로 메시지를 써요.\"},\"title\":{\"label\":\"제목\",\"help\":\"비워 두면 그 기기의 언어로 된 기본 제목을 써요.\"},\"tags\":{\"label\":\"태그\",\"help\":\"쉼표로 구분한 ntfy 태그예요. ntfy는 아는 태그를 이모지로 보여 줘요.\"},\"priority\":{\"label\":\"우선순위\",\"help\":\"휴대폰이 얼마나 강하게 알릴지 정해요.\"}},\"priority\":{\"1\":\"최저\",\"2\":\"낮음\",\"3\":\"보통\",\"4\":\"높음\",\"5\":\"긴급\"},\"chip\":{\"status\":\"상태\",\"hit\":\"적중률\",\"read\":\"읽은 토큰\",\"write\":\"쓴 토큰\",\"since\":\"이전 응답 후 시간\",\"model\":\"모델\",\"cause\":\"원인\",\"project\":\"프로젝트\",\"host\":\"기기\"},\"placeholder\":{\"status\":\"상태 이모지\",\"statusText\":\"상태 글자\",\"hit\":\"적중률\",\"read\":\"캐시에서 읽은 토큰\",\"write\":\"캐시에 쓴 토큰\",\"since\":\"이전 응답 후 시간\",\"model\":\"모델\",\"cause\":\"원인\",\"project\":\"프로젝트 폴더 이름\",\"host\":\"기기 이름\",\"line\":\"채팅 줄 전체\"},\"error\":{\"required\":\"본문을 쓰거나 부분 고르기로 바꾸세요.\",\"length\":\"{{max}}자 이하로 쓰세요.\",\"placeholder\":\"{{name}}은(는) 자리표시자가 아니에요. 목록에서 고르세요.\",\"noChips\":\"부분을 하나 이상 고르세요.\",\"server\":\"http:// 또는 https:// 주소를 입력하세요.\",\"topic\":\"영문, 숫자, -, _로 1~64자를 쓰세요.\",\"tags\":\"공백 없이 64자 이하인 태그를 10개까지 쓰세요.\"},\"token\":{\"label\":\"ntfy 액세스 토큰\",\"help\":\"로그인이 필요한 서버에 써요. 이 기기에만 저장되고 다시 보여 주지 않아요.\",\"peer\":\"{{name}}의 대시보드에서 직접 정하세요. 토큰은 기기 사이를 오가지 않아요.\",\"set\":\"설정됨\",\"notSet\":\"설정 안 됨\",\"save\":\"토큰 저장\",\"clear\":\"지우기\",\"saved\":\"토큰을 저장했어요\",\"cleared\":\"토큰을 지웠어요\"},\"preview\":{\"title\":\"알림 미리보기\",\"note\":\"{{language}}로 본 예시 깨짐\",\"now\":\"지금\",\"priority\":\"우선순위 {{level}} · {{name}}\"},\"test\":{\"button\":\"테스트 푸시 보내기\",\"sent\":\"{{url}}(으)로 테스트 푸시를 보냈어요\",\"peer\":\"테스트 푸시는 이 기기에서만 보낼 수 있어요. {{name}}의 대시보드에서 시험하세요.\",\"unsaved\":\"먼저 변경을 저장하세요. 테스트는 저장된 설정을 써요.\",\"noTopic\":\"먼저 ntfy 토픽을 저장하세요.\"}},\"report\":{\"title\":\"리포트\",\"window\":\"기간\",\"windowOption\":{\"6h\":\"6시간\",\"24h\":\"24시간\",\"7d\":\"7일\"},\"windowLong\":{\"6h\":\"최근 6시간\",\"24h\":\"최근 24시간\",\"7d\":\"최근 7일\"},\"refresh\":\"새로고침\",\"loading\":\"리포트를 불러오는 중…\",\"failed\":\"리포트를 불러오지 못했어요: {{error}}\",\"responses_other\":\"응답\",\"breaks_other\":\"깨짐\",\"breakRate\":\"깨짐 비율\",\"rateUnavailable\":\"이 기간의 응답 수와 깨짐 비율은 보여 줄 수 없어요. {{reasons}}\",\"countedSince\":\"{{name}}의 응답 집계는 {{time}}부터만 있어요.\",\"notCounted\":\"{{name}}에는 아직 집계된 응답이 없어요.\",\"countsUnknown\":\"{{name}}의 버전은 집계를 언제 시작했는지 알려 주지 않아요.\",\"unreachable\":\"{{name}}에 연결하지 못했어요: {{reason}}. 이 기기의 깨짐은 빠져 있어요.\",\"partial\":\"깨짐 {{total}}개 중 {{shown}}개를 보여 줘요. 기기마다 최근 200개만 보관하고, 기록을 끈 기기는 보관하지 않아요.\",\"empty\":\"{{window}} 동안 캐시가 깨지지 않았어요.\",\"emptyRange\":\"이 범위에는 깨짐이 없어요.\",\"tokensWritten\":\"{{value}} 토큰 씀\",\"fromGateway\":\"게이트웨이\",\"gateway\":{\"connected\":\"ZGAP: 연결됨 · 대화 기록과 게이트웨이로 원인 판단\",\"off\":\"ZGAP: 꺼짐 · 대화 기록만으로 원인 판단\",\"unreachable\":\"ZGAP: 연결 불가 · 대화 기록만으로 원인 판단 · {{reason}}\",\"error\":\"ZGAP: 오류 · 대화 기록만으로 원인 판단 · {{reason}}\",\"connect\":\"ZGAP 연결\",\"settings\":\"ZGAP 설정 열기\"},\"chart\":{\"title\":\"시간별 깨짐\",\"reset\":\"전체 보기\",\"label_other\":\"{{from}}부터 {{to}}까지 깨짐 {{count}}개를 쓴 토큰으로 나타낸 산점도\",\"helpMouse\":\"차트를 가로로 끌어 확대하세요. 빈 곳을 누르면 확대돼요. 원인을 누르면 그 원인만 보여요.\",\"helpTouch\":\"옆으로 끌어 확대하세요. 빈 곳을 탭하면 확대돼요. 원인을 탭하면 그 원인만 보여요.\"},\"causes\":{\"title\":\"원인\",\"cause\":\"원인\",\"count\":\"깨짐\",\"written\":\"쓴 토큰\",\"fromGateway_other\":\"게이트웨이가 설명한 깨짐 {{count}}개\"},\"list\":{\"title_other\":\"깨짐 {{count}}개\",\"details\":\"자세히\",\"toggle\":\"{{time}} 깨짐 자세히 보기\",\"time\":\"시각\",\"cause\":\"원인\",\"written\":\"쓴 토큰\",\"device\":\"기기\",\"change\":\"바뀐 것\"},\"detail\":{\"device\":\"기기\",\"model\":\"모델\",\"tokens\":\"토큰\",\"tokensValue\":\"{{read}} 읽음 · {{write}} 씀\",\"hit\":\"적중률\",\"project\":\"프로젝트\",\"cause\":\"원인\",\"sourceLocal\":\"대화 기록 기준\",\"sourceGateway\":\"게이트웨이 기준\",\"localCause\":\"대화 기록의 원인\",\"push\":\"푸시\",\"responseId\":\"응답 ID\",\"responseModel\":\"게이트웨이 모델\",\"cacheTtl\":\"캐시 수명\",\"accountChanged\":\"계정 바뀜\"},\"cause\":{\"expired\":{\"label\":\"만료\",\"description\":\"캐시 수명보다 오래 지났어요.\"},\"compaction\":{\"label\":\"압축\",\"description\":\"대화가 압축됐어요.\"},\"tools\":{\"label\":\"도구 바뀜\",\"description\":\"Claude Code가 도구를 불러오거나 빼서 프롬프트가 다시 쓰였어요.\"},\"model\":{\"label\":\"모델 바뀜\",\"description\":\"이전 응답이 다른 모델을 썼어요.\"},\"effort\":{\"label\":\"effort 바뀜\",\"description\":\"두 응답의 effort 수준이 달랐어요.\"},\"account\":{\"label\":\"계정 바뀜\",\"description\":\"게이트웨이가 요청을 다른 upstream 계정으로 보냈어요.\"},\"system\":{\"label\":\"시스템 프롬프트 바뀜\",\"description\":\"시스템 프롬프트가 이전 요청과 달랐어요.\"},\"edited\":{\"label\":\"대화 편집됨\",\"description\":\"앞선 메시지가 이전 요청과 달랐어요.\"},\"first\":{\"label\":\"이전 캐시 없음\",\"description\":\"프롬프트를 캐시한 이전 응답이 없었어요.\"},\"unknown\":{\"label\":\"원인 불명\",\"description\":\"대화 기록에서 깨진 이유를 찾지 못했어요.\"}}},\"devices\":{\"title\":\"기기\",\"pairing\":{\"title\":\"이 기기와 페어링\",\"help\":\"다른 기기에서 이 기기를 관리하려면, 여기서 코드를 띄우고 다른 기기의 기기 화면에 입력하세요.\",\"hidden\":\"다른 기기가 아직 이 기기에 연결할 수 없어요. Tailnet이나 LAN을 켜세요.\",\"show\":\"페어링 코드 보기\",\"showNew\":\"새 코드 보기\",\"codeLabel\":\"페어링 코드 {{code}}\",\"expiresIn\":\"{{time}} 후 만료\",\"expired\":\"코드가 만료됐어요.\"},\"exposure\":{\"title\":\"다른 기기가 이 기기를 찾게 하기\",\"on\":\"켜짐\",\"applying\":\"적용하는 중…\",\"active\":\"다른 기기가 이 기기에 연결할 수 있어요.\",\"activeAt\":\"연결 주소: {{url}}\",\"tailnet\":{\"label\":\"Tailnet\",\"help\":\"tailnet 안의 기기가 tailscale serve를 거쳐 HTTPS로 이 기기에 연결해요.\"},\"lan\":{\"label\":\"LAN\",\"help\":\"로컬 네트워크에 47831 포트를 열고 mDNS로 이 기기를 알려요.\",\"warning\":\"LAN 통신은 암호화되지 않아요. 같은 네트워크의 누구나 기기끼리 주고받는 내용을 볼 수 있어요. Tailnet을 권장해요.\"}},\"sources\":{\"tailnet\":\"Tailnet\",\"lan\":\"로컬 네트워크\",\"available\":\"사용 가능\",\"discoveredAt\":\"마지막 검색: {{time}}\"},\"route\":{\"tailnet\":\"Tailnet\",\"lan\":\"LAN\",\"none\":\"주소 없음\"},\"list\":{\"title\":\"기기 목록\",\"discover\":\"검색\",\"discovering\":\"기기를 찾는 중…\",\"failed\":\"기기 목록을 불러오지 못했어요: {{error}}\",\"empty\":\"다른 기기를 찾지 못했어요. 다른 기기에서 Tailnet이나 LAN을 켠 뒤 다시 검색하세요.\",\"name\":\"기기\",\"route\":\"주소\",\"version\":\"버전\",\"status\":\"상태\",\"lastSeen\":\"마지막 확인\",\"actions\":\"작업\",\"thisDevice\":\"이 기기\",\"paired\":\"페어링됨\",\"running\":\"실행 중\",\"reachable\":\"연결됨\",\"unreachable\":\"연결 안 됨\",\"never\":\"없음\",\"pair\":\"페어링\",\"unpair\":\"페어링 해제\"},\"pair\":{\"title\":\"{{name}}와(과) 페어링\",\"help\":\"{{name}}에 보이는 6자리 코드를 입력하세요. 그 기기의 기기 화면에서 코드를 띄우거나, 그 기기에서 /cache-notice:pair를 실행하세요.\",\"codeLabel\":\"페어링 코드\",\"codeFormat\":\"코드 6자리를 입력하세요.\",\"submit\":\"페어링\",\"done\":\"{{name}}와(과) 페어링했어요\"},\"unpair\":{\"title\":\"{{name}}의 페어링을 해제할까요?\",\"body\":\"두 기기 모두 페어링을 잊어요. {{name}}을(를) 다시 관리하려면 새 코드가 필요해요.\",\"confirm\":\"네, 해제할게요\",\"done\":\"{{name}}의 페어링을 해제했어요\",\"doneLocal\":\"이 기기에서 {{name}}의 페어링을 해제했어요. 그 기기에 연결하지 못해서({{reason}}) 그쪽에는 아직 이 기기가 남아 있어요.\"}},\"status\":{\"title\":\"설치 상태\",\"plugin\":\"플러그인 {{version}}\",\"t3Missing\":\"T3 Code 설정을 찾지 못했어요.\",\"failed\":\"설치 상태를 읽지 못했어요: {{error}}\"},\"zgap\":{\"title\":\"ZGAP 연결\",\"gateway\":\"게이트웨이\",\"loading\":\"ZGAP 연결을 확인하는 중…\",\"readFailed\":\"ZGAP 연결을 확인하지 못했어요: {{error}}\",\"pollFailed\":\"로그인 상태를 확인하지 못해 다시 시도하고 있어요. ({{error}})\",\"help\":\"ZGAP을 연결하면 계정 변경처럼 게이트웨이만 아는 원인을 깨짐 기록에서 볼 수 있어요. 대시보드는 메시지 ID와 시각만 보내고, 대화 내용은 보내지 않아요.\",\"connect\":\"ZGAP 연결\",\"connectAgain\":\"다시 연결\",\"saveUrlFirst\":\"새 게이트웨이 주소를 먼저 저장하세요. 연결은 저장된 주소로 해요.\",\"pendingHelp\":\"로그인 페이지를 열고 Claude Code 요청에 쓰는 계정으로 승인하세요. 페이지에도 같은 코드가 보여요.\",\"codeLabel\":\"로그인 코드 {{code}}\",\"expiresIn\":\"{{time}} 후 만료\",\"open\":\"로그인 페이지 열기\",\"waiting\":\"승인을 기다리는 중\",\"connectedHelp\":\"이 기기는 로그인되어 있어요. 깨짐 기록에 게이트웨이가 알려 준 원인이 더해져요.\",\"disconnect\":\"연결 끊기\",\"disconnectedToast\":\"ZGAP 연결을 끊었어요\",\"connectedToast\":\"ZGAP을 연결했어요\",\"expired\":\"ZGAP 로그인이 만료됐어요. 게이트웨이가 알려 주는 원인을 보려면 다시 연결하세요.\",\"peer\":\"ZGAP은 기기마다 자기 대시보드에서 연결해요. 그 기기의 대시보드를 열어 연결하세요.\",\"state\":{\"off\":\"연결 안 됨\",\"pending\":\"승인 대기\",\"connected\":\"연결됨\",\"expired\":\"만료됨\"}}}"),
+		dash: /* @__PURE__ */ JSON.parse("{\"title\":\"cache-notice 대시보드\",\"boot\":{\"loading\":\"대시보드를 불러오는 중…\",\"failed\":\"대시보드를 불러오지 못했어요: {{error}}\"},\"common\":{\"retry\":\"다시 시도\",\"cancel\":\"취소\",\"close\":\"닫기\",\"dismiss\":\"닫기\",\"on\":\"켬\",\"off\":\"끔\",\"none\":\"없음\",\"yes\":\"예\",\"no\":\"아니요\",\"undo\":\"실행 취소\"},\"nav\":{\"label\":\"주 메뉴\",\"open\":\"메뉴 열기\",\"settings\":\"설정\",\"push\":\"푸시 알림\",\"report\":\"리포트\",\"devices\":\"기기\"},\"tab\":{\"settings\":\"설정\",\"push\":\"푸시\",\"report\":\"리포트\",\"devices\":\"기기\"},\"device\":{\"thisDevice\":\"이 기기\",\"thisNamed\":\"이 기기 ({{name}})\",\"unreachableNamed\":\"{{name}} (연결 안 됨)\",\"unknown\":\"알 수 없는 기기\",\"loadingSettings\":\"설정을 불러오는 중…\",\"loadFailed\":\"{{name}}의 설정을 불러오지 못했어요: {{error}}\"},\"scope\":{\"label\":\"설정을 적용할 기기\",\"all\":\"모든 기기 ({{count}}대)\",\"loadFailed\":\"여기서 바꾼 설정은 {{name}}에 적용되지 않아요. 설정을 불러오지 못했어요: {{error}}\",\"previewUses\":\"미리보기는 {{name}}의 설정을 써요.\"},\"field\":{\"integer\":\"{{min}}~{{max}} 사이의 정수를 입력하세요.\",\"lines\":\"한 줄에 {{length}}자 이하로, {{lines}}줄까지 쓸 수 있어요.\",\"url\":\"https://로 시작하는 웹 주소를 입력하세요.\"},\"settings\":{\"title\":\"설정\",\"search\":\"설정 검색\",\"searchPlaceholder\":\"설정 검색\",\"categories\":\"설정 분류\",\"allCategories\":\"전체 설정\",\"results_other\":\"설정 {{count}}개를 찾았어요\",\"noResults\":\"“{{query}}”에 맞는 설정이 없어요.\",\"category\":{\"notices\":\"채팅 알림\",\"appearance\":\"화면\",\"rule\":\"깨짐 판정 기준\",\"dashboard\":\"대시보드와 기록\",\"gateway\":\"ZGAP 게이트웨이\"},\"changedCount_other\":\"{{count}}개 변경됨\",\"showChanged\":\"바꾼 설정 보기\",\"changedTitle\":\"바꾼 설정\",\"changedEmpty\":\"모든 설정이 기본값이에요. 설정을 바꾸면 여기에 나타나요.\",\"modified\":\"변경됨\",\"mixed\":\"기기마다 다름\",\"eachDevice\":\"기기별 값: {{list}}\",\"named\":\"{{name}}: {{text}}\",\"saving\":\"저장하는 중…\",\"saved\":\"저장됨\",\"resetDone\":\"{{label}}을(를) 기본값으로 되돌렸어요\",\"result\":{\"rejected\":\"거부됨\",\"unreachable\":\"연결 안 됨\"},\"default\":\"기본값: {{value}}\",\"reset\":\"{{label}}을(를) 기본값({{value}})으로 되돌리기\",\"thisBrowser\":\"이 브라우저\",\"unsupported\":\"{{name}}에는 아직 이 설정이 없어요. 바꾸려면 그 기기의 cache-notice를 업데이트하세요.\",\"blocked\":{\"enabled\":\"알림 표시를 켜야 바꿀 수 있어요.\",\"responseLines\":\"응답마다 채팅 줄을 끔이 아닌 값으로 정해야 바꿀 수 있어요.\"},\"file\":\"설정 파일: {{path}}\",\"preview\":{\"title\":\"채팅 미리보기\",\"note\":\"이 설정으로 보이는 예시 응답\",\"empty\":\"채팅에 아무것도 나타나지 않아요.\"},\"field\":{\"enabled\":{\"label\":\"알림 표시\",\"help\":\"채팅의 모든 캐시 알림을 켜거나 꺼요.\",\"keywords\":\"켜기 끄기 사용 알림 채팅 enable\"},\"responseLines\":{\"label\":\"응답마다 채팅 줄\",\"help\":\"어떤 응답에 채팅 줄을 붙일지 정해요.\",\"keywords\":\"줄 모든 응답 깨짐 line\",\"option\":{\"breaks\":\"캐시가 깨졌을 때만\",\"all\":\"모든 응답\",\"off\":\"끔\"}},\"notifyOnToolResponses\":{\"label\":\"도구를 호출한 응답\",\"help\":\"도구 실행이 끝난 뒤 줄을 보여 줘요.\",\"keywords\":\"도구 훅 tool\"},\"notifyOnFinalResponse\":{\"label\":\"턴의 마지막 응답\",\"help\":\"답변 직후 줄을 보여 줘요.\",\"keywords\":\"마지막 답변 훅 stop\"},\"turnSummary\":{\"label\":\"턴 요약\",\"help\":\"턴 전체를 요약한 📊 줄과, 도구 호출 뒤의 📈 줄이에요.\",\"keywords\":\"요약 턴 합계 summary\",\"option\":{\"off\":\"끔\",\"end\":\"턴이 끝날 때\",\"every\":\"도구 호출 때마다도\"}},\"theme\":{\"label\":\"테마\",\"help\":\"이 대시보드의 색이에요.\",\"keywords\":\"다크 라이트 어두운 밝은 야간 모드 색 theme dark\",\"option\":{\"system\":\"시스템\",\"light\":\"라이트\",\"dark\":\"다크\"}},\"language\":{\"label\":\"언어\",\"help\":\"대시보드, 채팅 줄, 푸시 알림의 언어예요.\",\"keywords\":\"언어 번역 language\"},\"format\":{\"label\":\"줄 형식\",\"help\":\"간단히는 상태, 적중률, 쓴 토큰, 원인만 보여 줘요.\",\"keywords\":\"형식 간단 자세히 format\",\"option\":{\"detailed\":\"자세히\",\"compact\":\"간단히\"}},\"breakBelowPercent\":{\"label\":\"재사용 기준\",\"help\":\"재사용할 수 있던 캐시에서 이 비율보다 적게 다시 읽으면 깨짐으로 봐요.\",\"keywords\":\"기준 비율 재사용 퍼센트 threshold\"},\"minReusableTokens\":{\"label\":\"최소 재사용 토큰\",\"help\":\"재사용할 수 있는 캐시가 이보다 작으면 판정하지 않아요.\",\"keywords\":\"최소 토큰 작은 프롬프트\"},\"minRewrittenTokens\":{\"label\":\"최소 다시 쓴 토큰\",\"help\":\"응답이 캐시에 이보다 적게 쓰면 알리지 않아요.\",\"keywords\":\"최소 쓴 토큰\"},\"ignoreModels\":{\"label\":\"무시할 모델\",\"help\":\"한 줄에 하나씩 적어요. 모델 ID에 이 글자가 들어 있으면 알리지 않아요.\",\"keywords\":\"무시 모델 제외 ignore\",\"placeholder\":\"haiku\"},\"history\":{\"label\":\"기록 남기기\",\"help\":\"리포트에 쓸 깨짐을 기록해요. 이 기기는 최근 200개를 보관해요.\",\"keywords\":\"기록 리포트 로그 history\"},\"autoStart\":{\"label\":\"대시보드 자동 시작\",\"help\":\"Claude Code 세션을 시작할 때마다 대시보드 서버를 등록해요.\",\"keywords\":\"서버 시작 실행 서비스 백그라운드\"},\"zgapUrl\":{\"label\":\"게이트웨이 주소\",\"help\":\"깨짐 원인을 알려 주는 ZGAP 게이트웨이 주소예요. 바꾸면 그 기기의 ZGAP 연결이 끊겨요.\",\"keywords\":\"zgap 게이트웨이 주소 url 프록시 계정 로그인\"}}},\"push\":{\"title\":\"푸시 알림\",\"delivery\":\"보내기\",\"message\":\"메시지\",\"chipsHelp\":\"채팅 줄에서 보낼 부분을 고르고 순서를 정하세요.\",\"placeholders\":\"자리표시자: 누르면 넣을 수 있어요\",\"moveUp\":\"{{name}}을(를) 위로 옮기기\",\"moveDown\":\"{{name}}을(를) 아래로 옮기기\",\"field\":{\"pushNotification\":{\"label\":\"푸시 보내기\",\"help\":\"ntfy 앱에서 {{url}}을(를) 구독하세요.\",\"helpNoTopic\":\"🔴 깨짐을 ntfy로 휴대폰에 보내요. 먼저 토픽을 정하세요.\",\"option\":{\"off\":\"끔\",\"final\":\"마지막 응답만\",\"all\":\"모든 응답\"}},\"ntfyServer\":{\"label\":\"ntfy 서버\",\"help\":\"직접 운영하는 서버가 있으면 주소를 입력하세요.\"},\"ntfyTopic\":{\"label\":\"ntfy 토픽\",\"help\":\"공개 서버에서는 토픽 이름을 아는 누구나 읽을 수 있어요.\",\"placeholder\":\"my-cache-alerts\"},\"mode\":{\"label\":\"본문\",\"help\":\"채팅 줄의 부분을 고르거나 본문을 직접 써요.\",\"option\":{\"chips\":\"부분 고르기\",\"template\":\"템플릿\"}},\"body\":{\"label\":\"본문 템플릿\",\"help\":\"자리표시자로 메시지를 써요.\"},\"title\":{\"label\":\"제목\",\"help\":\"비워 두면 그 기기의 언어로 된 기본 제목을 써요.\"},\"tags\":{\"label\":\"태그\",\"help\":\"쉼표로 구분한 ntfy 태그예요. ntfy는 아는 태그를 이모지로 보여 줘요.\"},\"priority\":{\"label\":\"우선순위\",\"help\":\"휴대폰이 얼마나 강하게 알릴지 정해요.\"}},\"priority\":{\"1\":\"최저\",\"2\":\"낮음\",\"3\":\"보통\",\"4\":\"높음\",\"5\":\"긴급\"},\"chip\":{\"status\":\"상태\",\"hit\":\"적중률\",\"read\":\"읽은 토큰\",\"write\":\"쓴 토큰\",\"since\":\"이전 응답 후 시간\",\"model\":\"모델\",\"cause\":\"원인\",\"project\":\"프로젝트\",\"host\":\"기기\"},\"placeholder\":{\"status\":\"상태 이모지\",\"statusText\":\"상태 글자\",\"hit\":\"적중률\",\"read\":\"캐시에서 읽은 토큰\",\"write\":\"캐시에 쓴 토큰\",\"since\":\"이전 응답 후 시간\",\"model\":\"모델\",\"cause\":\"원인\",\"project\":\"프로젝트 폴더 이름\",\"host\":\"기기 이름\",\"line\":\"채팅 줄 전체\"},\"error\":{\"required\":\"본문을 쓰거나 부분 고르기로 바꾸세요.\",\"length\":\"{{max}}자 이하로 쓰세요.\",\"placeholder\":\"{{name}}은(는) 자리표시자가 아니에요. 목록에서 고르세요.\",\"server\":\"http:// 또는 https:// 주소를 입력하세요.\",\"topic\":\"영문, 숫자, -, _로 1~64자를 쓰세요.\",\"tags\":\"공백 없이 64자 이하인 태그를 10개까지 쓰세요.\"},\"token\":{\"label\":\"ntfy 액세스 토큰\",\"help\":\"로그인이 필요한 서버에 써요. 이 기기에만 저장되고 다시 보여 주지 않아요.\",\"peer\":\"{{name}}의 대시보드에서 직접 정하세요. 토큰은 기기 사이를 오가지 않아요.\",\"set\":\"설정됨\",\"notSet\":\"설정 안 됨\",\"save\":\"토큰 저장\",\"clear\":\"지우기\",\"saved\":\"토큰을 저장했어요\",\"cleared\":\"토큰을 지웠어요\"},\"preview\":{\"title\":\"알림 미리보기\",\"note\":\"{{language}}로 본 예시 깨짐\",\"now\":\"지금\",\"priority\":\"우선순위 {{level}} · {{name}}\"},\"test\":{\"button\":\"테스트 푸시 보내기\",\"sent\":\"{{url}}(으)로 테스트 푸시를 보냈어요\",\"peer\":\"테스트 푸시는 이 기기에서만 보낼 수 있어요. {{name}}의 대시보드에서 시험하세요.\",\"noTopic\":\"먼저 ntfy 토픽을 설정하세요.\"}},\"report\":{\"title\":\"리포트\",\"window\":\"기간\",\"windowOption\":{\"6h\":\"6시간\",\"24h\":\"24시간\",\"7d\":\"7일\"},\"windowLong\":{\"6h\":\"최근 6시간\",\"24h\":\"최근 24시간\",\"7d\":\"최근 7일\"},\"refresh\":\"새로고침\",\"loading\":\"리포트를 불러오는 중…\",\"failed\":\"리포트를 불러오지 못했어요: {{error}}\",\"responses_other\":\"응답\",\"breaks_other\":\"깨짐\",\"breakRate\":\"깨짐 비율\",\"rateUnavailable\":\"이 기간의 응답 수와 깨짐 비율은 보여 줄 수 없어요. {{reasons}}\",\"countedSince\":\"{{name}}의 응답 집계는 {{time}}부터만 있어요.\",\"notCounted\":\"{{name}}에는 아직 집계된 응답이 없어요.\",\"countsUnknown\":\"{{name}}의 버전은 집계를 언제 시작했는지 알려 주지 않아요.\",\"unreachable\":\"{{name}}에 연결하지 못했어요: {{reason}}. 이 기기의 깨짐은 빠져 있어요.\",\"partial\":\"깨짐 {{total}}개 중 {{shown}}개를 보여 줘요. 기기마다 최근 200개만 보관하고, 기록을 끈 기기는 보관하지 않아요.\",\"empty\":\"{{window}} 동안 캐시가 깨지지 않았어요.\",\"emptyRange\":\"이 범위에는 깨짐이 없어요.\",\"tokensWritten\":\"{{value}} 토큰 씀\",\"fromGateway\":\"게이트웨이\",\"gateway\":{\"connected\":\"ZGAP: 연결됨 · 대화 기록과 게이트웨이로 원인 판단\",\"off\":\"ZGAP: 꺼짐 · 대화 기록만으로 원인 판단\",\"unreachable\":\"ZGAP: 연결 불가 · 대화 기록만으로 원인 판단 · {{reason}}\",\"error\":\"ZGAP: 오류 · 대화 기록만으로 원인 판단 · {{reason}}\",\"connect\":\"ZGAP 연결\",\"settings\":\"ZGAP 설정 열기\"},\"chart\":{\"title\":\"시간별 깨짐\",\"reset\":\"전체 보기\",\"label_other\":\"{{from}}부터 {{to}}까지 깨짐 {{count}}개를 쓴 토큰으로 나타낸 산점도\",\"helpMouse\":\"차트를 가로로 끌어 확대하세요. 빈 곳을 누르면 확대돼요. 원인을 누르면 그 원인만 보여요.\",\"helpTouch\":\"옆으로 끌어 확대하세요. 빈 곳을 탭하면 확대돼요. 원인을 탭하면 그 원인만 보여요.\"},\"causes\":{\"title\":\"원인\",\"cause\":\"원인\",\"count\":\"깨짐\",\"written\":\"쓴 토큰\",\"fromGateway_other\":\"게이트웨이가 설명한 깨짐 {{count}}개\"},\"list\":{\"title_other\":\"깨짐 {{count}}개\",\"details\":\"자세히\",\"toggle\":\"{{time}} 깨짐 자세히 보기\",\"time\":\"시각\",\"cause\":\"원인\",\"written\":\"쓴 토큰\",\"device\":\"기기\",\"change\":\"바뀐 것\"},\"detail\":{\"device\":\"기기\",\"model\":\"모델\",\"tokens\":\"토큰\",\"tokensValue\":\"{{read}} 읽음 · {{write}} 씀\",\"hit\":\"적중률\",\"project\":\"프로젝트\",\"cause\":\"원인\",\"sourceLocal\":\"대화 기록 기준\",\"sourceGateway\":\"게이트웨이 기준\",\"localCause\":\"대화 기록의 원인\",\"push\":\"푸시\",\"responseId\":\"응답 ID\",\"responseModel\":\"게이트웨이 모델\",\"cacheTtl\":\"캐시 수명\",\"accountChanged\":\"계정 바뀜\"},\"cause\":{\"expired\":{\"label\":\"만료\",\"description\":\"캐시 수명보다 오래 지났어요.\"},\"compaction\":{\"label\":\"압축\",\"description\":\"대화가 압축됐어요.\"},\"tools\":{\"label\":\"도구 바뀜\",\"description\":\"Claude Code가 도구를 불러오거나 빼서 프롬프트가 다시 쓰였어요.\"},\"model\":{\"label\":\"모델 바뀜\",\"description\":\"이전 응답이 다른 모델을 썼어요.\"},\"effort\":{\"label\":\"effort 바뀜\",\"description\":\"두 응답의 effort 수준이 달랐어요.\"},\"account\":{\"label\":\"계정 바뀜\",\"description\":\"게이트웨이가 요청을 다른 upstream 계정으로 보냈어요.\"},\"system\":{\"label\":\"시스템 프롬프트 바뀜\",\"description\":\"시스템 프롬프트가 이전 요청과 달랐어요.\"},\"edited\":{\"label\":\"대화 편집됨\",\"description\":\"앞선 메시지가 이전 요청과 달랐어요.\"},\"first\":{\"label\":\"이전 캐시 없음\",\"description\":\"프롬프트를 캐시한 이전 응답이 없었어요.\"},\"unknown\":{\"label\":\"원인 불명\",\"description\":\"대화 기록에서 깨진 이유를 찾지 못했어요.\"}}},\"devices\":{\"title\":\"기기\",\"pairing\":{\"title\":\"이 기기와 페어링\",\"help\":\"다른 기기에서 이 기기를 관리하려면, 여기서 코드를 띄우고 다른 기기의 기기 화면에 입력하세요.\",\"hidden\":\"다른 기기가 아직 이 기기에 연결할 수 없어요. Tailnet이나 LAN을 켜세요.\",\"show\":\"페어링 코드 보기\",\"showNew\":\"새 코드 보기\",\"codeLabel\":\"페어링 코드 {{code}}\",\"expiresIn\":\"{{time}} 후 만료\",\"expired\":\"코드가 만료됐어요.\"},\"exposure\":{\"title\":\"다른 기기가 이 기기를 찾게 하기\",\"on\":\"켜짐\",\"applying\":\"적용하는 중…\",\"active\":\"다른 기기가 이 기기에 연결할 수 있어요.\",\"activeAt\":\"연결 주소: {{url}}\",\"tailnet\":{\"label\":\"Tailnet\",\"help\":\"tailnet 안의 기기가 tailscale serve를 거쳐 HTTPS로 이 기기에 연결해요.\"},\"lan\":{\"label\":\"LAN\",\"help\":\"로컬 네트워크에 47831 포트를 열고 mDNS로 이 기기를 알려요.\",\"warning\":\"LAN 통신은 암호화되지 않아요. 같은 네트워크의 누구나 기기끼리 주고받는 내용을 볼 수 있어요. Tailnet을 권장해요.\"}},\"sources\":{\"tailnet\":\"Tailnet\",\"lan\":\"로컬 네트워크\",\"available\":\"사용 가능\",\"discoveredAt\":\"마지막 검색: {{time}}\"},\"route\":{\"tailnet\":\"Tailnet\",\"lan\":\"LAN\",\"none\":\"주소 없음\"},\"list\":{\"title\":\"기기 목록\",\"discover\":\"검색\",\"discovering\":\"기기를 찾는 중…\",\"failed\":\"기기 목록을 불러오지 못했어요: {{error}}\",\"empty\":\"다른 기기를 찾지 못했어요. 다른 기기에서 Tailnet이나 LAN을 켠 뒤 다시 검색하세요.\",\"name\":\"기기\",\"route\":\"주소\",\"version\":\"버전\",\"status\":\"상태\",\"lastSeen\":\"마지막 확인\",\"actions\":\"작업\",\"thisDevice\":\"이 기기\",\"paired\":\"페어링됨\",\"running\":\"실행 중\",\"reachable\":\"연결됨\",\"unreachable\":\"연결 안 됨\",\"never\":\"없음\",\"pair\":\"페어링\",\"unpair\":\"페어링 해제\"},\"pair\":{\"title\":\"{{name}}와(과) 페어링\",\"help\":\"{{name}}에 보이는 6자리 코드를 입력하세요. 그 기기의 기기 화면에서 코드를 띄우거나, 그 기기에서 /cache-notice:pair를 실행하세요.\",\"codeLabel\":\"페어링 코드\",\"codeFormat\":\"코드 6자리를 입력하세요.\",\"submit\":\"페어링\",\"done\":\"{{name}}와(과) 페어링했어요\"},\"unpair\":{\"title\":\"{{name}}의 페어링을 해제할까요?\",\"body\":\"두 기기 모두 페어링을 잊어요. {{name}}을(를) 다시 관리하려면 새 코드가 필요해요.\",\"confirm\":\"네, 해제할게요\",\"done\":\"{{name}}의 페어링을 해제했어요\",\"doneLocal\":\"이 기기에서 {{name}}의 페어링을 해제했어요. 그 기기에 연결하지 못해서({{reason}}) 그쪽에는 아직 이 기기가 남아 있어요.\"}},\"status\":{\"title\":\"설치 상태\",\"plugin\":\"플러그인 {{version}}\",\"t3Missing\":\"T3 Code 설정을 찾지 못했어요.\",\"failed\":\"설치 상태를 읽지 못했어요: {{error}}\"},\"zgap\":{\"title\":\"ZGAP 연결\",\"gateway\":\"게이트웨이\",\"loading\":\"ZGAP 연결을 확인하는 중…\",\"readFailed\":\"ZGAP 연결을 확인하지 못했어요: {{error}}\",\"pollFailed\":\"로그인 상태를 확인하지 못해 다시 시도하고 있어요. ({{error}})\",\"help\":\"ZGAP을 연결하면 계정 변경처럼 게이트웨이만 아는 원인을 깨짐 기록에서 볼 수 있어요. 대시보드는 메시지 ID와 시각만 보내고, 대화 내용은 보내지 않아요.\",\"connect\":\"ZGAP 연결\",\"connectAgain\":\"다시 연결\",\"pendingHelp\":\"로그인 페이지를 열고 Claude Code 요청에 쓰는 계정으로 승인하세요. 페이지에도 같은 코드가 보여요.\",\"codeLabel\":\"로그인 코드 {{code}}\",\"expiresIn\":\"{{time}} 후 만료\",\"open\":\"로그인 페이지 열기\",\"waiting\":\"승인을 기다리는 중\",\"connectedHelp\":\"이 기기는 로그인되어 있어요. 깨짐 기록에 게이트웨이가 알려 준 원인이 더해져요.\",\"disconnect\":\"연결 끊기\",\"disconnectedToast\":\"ZGAP 연결을 끊었어요\",\"connectedToast\":\"ZGAP을 연결했어요\",\"expired\":\"ZGAP 로그인이 만료됐어요. 게이트웨이가 알려 주는 원인을 보려면 다시 연결하세요.\",\"peer\":\"ZGAP은 기기마다 자기 대시보드에서 연결해요. 그 기기의 대시보드를 열어 연결하세요.\",\"state\":{\"off\":\"연결 안 됨\",\"pending\":\"승인 대기\",\"connected\":\"연결됨\",\"expired\":\"만료됨\"}}}"),
 		cli: {
 			"usage": "사용법: /cache-notice:dashboard [stop | status | url], /cache-notice:pair 또는 /cache-notice:t3 install | uninstall | status",
 			"unsupported": "대시보드 서버는 macOS와 Linux에서만 실행됩니다. 채팅 알림은 이 시스템에서도 동작합니다.",
@@ -15482,7 +15517,7 @@ var LOCALES = Object.freeze({
 			"group": "{{key}}：必须是一个对象",
 			"ntfyTopicRequired": "开启推送通知前，请先设置 ntfy 主题"
 		},
-		dash: /* @__PURE__ */ JSON.parse("{\"title\":\"cache-notice 仪表板\",\"boot\":{\"loading\":\"正在加载仪表板…\",\"failed\":\"无法加载仪表板：{{error}}\"},\"common\":{\"retry\":\"重试\",\"cancel\":\"取消\",\"close\":\"关闭\",\"dismiss\":\"关闭\",\"on\":\"开启\",\"off\":\"关闭\",\"none\":\"无\",\"yes\":\"是\",\"no\":\"否\"},\"nav\":{\"label\":\"主菜单\",\"open\":\"打开菜单\",\"settings\":\"设置\",\"push\":\"推送通知\",\"report\":\"报告\",\"devices\":\"设备\"},\"tab\":{\"settings\":\"设置\",\"push\":\"推送\",\"report\":\"报告\",\"devices\":\"设备\"},\"device\":{\"label\":\"设备\",\"thisDevice\":\"本设备\",\"thisNamed\":\"本设备（{{name}}）\",\"unreachableNamed\":\"{{name}}（无法连接）\",\"unknown\":\"未知设备\",\"loadingSettings\":\"正在加载设置…\",\"loadFailed\":\"无法加载设置：{{error}}\"},\"field\":{\"integer\":\"请输入 {{min}} 到 {{max}} 之间的整数。\",\"lines\":\"最多 {{lines}} 行，每行不超过 {{length}} 个字符。\",\"url\":\"请输入以 https:// 开头的网址。\"},\"save\":{\"unsaved_other\":\"{{count}} 项更改未保存\",\"invalid_other\":\"保存前请修正 {{count}} 个字段。\",\"unsavedMark\":\"有未保存的更改\",\"alsoApply\":\"同时应用到\",\"discard\":\"放弃更改\",\"save\":\"保存\",\"saveMany_other\":\"保存到 {{count}} 台设备\",\"resultsTitle\":\"结果\",\"result\":{\"ok\":\"已应用\",\"rejected\":\"被拒绝\",\"unreachable\":\"无法连接\"},\"switchTitle\":\"放弃未保存的更改？\",\"switchBody_other\":\"你有 {{count}} 项未保存的更改。切换到 {{name}} 会丢弃这些更改。\",\"keepEditing\":\"继续编辑\",\"discardAndSwitch\":\"放弃并切换\"},\"settings\":{\"title\":\"设置\",\"search\":\"搜索设置\",\"searchPlaceholder\":\"搜索设置\",\"categories\":\"设置分类\",\"allCategories\":\"全部设置\",\"results_other\":\"找到 {{count}} 项设置\",\"noResults\":\"没有与“{{query}}”匹配的设置。\",\"category\":{\"notices\":\"聊天提醒\",\"appearance\":\"外观\",\"rule\":\"失效判定规则\",\"dashboard\":\"仪表板和记录\",\"gateway\":\"ZGAP 网关\"},\"changedCount_other\":\"已更改 {{count}} 项\",\"showChanged\":\"显示已更改的设置\",\"changedTitle\":\"已更改的设置\",\"changedEmpty\":\"所有设置都是默认值。你更改的设置会显示在这里。\",\"modified\":\"已更改\",\"unsaved\":\"未保存\",\"default\":\"默认值：{{value}}\",\"reset\":\"将“{{label}}”恢复为默认值（{{value}}）\",\"thisBrowser\":\"此浏览器\",\"unsupported\":\"{{name}} 还没有这项设置。请在该设备上更新 cache-notice 后再更改。\",\"blocked\":{\"enabled\":\"开启“显示提醒”后才能更改。\",\"responseLines\":\"把“每次响应的聊天行”设为“关闭”以外的选项后才能更改。\"},\"file\":\"设置文件：{{path}}\",\"preview\":{\"title\":\"聊天预览\",\"note\":\"使用这些设置时的示例响应\",\"empty\":\"聊天中不会显示任何内容。\"},\"field\":{\"enabled\":{\"label\":\"显示提醒\",\"help\":\"开启或关闭聊天中的所有缓存提醒。\",\"keywords\":\"开启 关闭 启用 禁用 提醒 聊天 enable disable on off chat\"},\"responseLines\":{\"label\":\"每次响应的聊天行\",\"help\":\"选择哪些响应在聊天中显示一行。\",\"keywords\":\"行 每次 失效 全部 line every break all\",\"option\":{\"breaks\":\"仅在缓存失效时\",\"all\":\"所有响应\",\"off\":\"关闭\"}},\"notifyOnToolResponses\":{\"label\":\"调用工具的响应\",\"help\":\"在工具执行完成后显示这一行。\",\"keywords\":\"工具 钩子 tool posttoolbatch hook\"},\"notifyOnFinalResponse\":{\"label\":\"本轮的最后一次响应\",\"help\":\"紧跟在回答之后显示这一行。\",\"keywords\":\"最后 回答 钩子 final stop hook answer\"},\"turnSummary\":{\"label\":\"本轮摘要\",\"help\":\"汇总整轮的 📊 行，以及工具调用后的 📈 行。\",\"keywords\":\"摘要 本轮 合计 summary turn total\",\"option\":{\"off\":\"关闭\",\"end\":\"本轮结束时\",\"every\":\"每次工具调用后也显示\"}},\"theme\":{\"label\":\"主题\",\"help\":\"此仪表板的配色。\",\"keywords\":\"深色 浅色 夜间 模式 颜色 dark light night mode color\",\"option\":{\"system\":\"跟随系统\",\"light\":\"浅色\",\"dark\":\"深色\"}},\"language\":{\"label\":\"语言\",\"help\":\"仪表板、聊天行和推送通知使用的语言。\",\"keywords\":\"语言 翻译 language locale translation\"},\"format\":{\"label\":\"行格式\",\"help\":\"简洁只显示状态、命中率、写入的 token 和原因。\",\"keywords\":\"格式 简洁 详细 format compact detailed short\",\"option\":{\"detailed\":\"详细\",\"compact\":\"简洁\"}},\"breakBelowPercent\":{\"label\":\"复用率阈值\",\"help\":\"如果响应重新读取的缓存少于可复用缓存的这个比例，就视为缓存失效。\",\"keywords\":\"阈值 百分比 复用 规则 threshold percent reuse rule\"},\"minReusableTokens\":{\"label\":\"最小可复用 token 数\",\"help\":\"可复用缓存小于此值时不做判定。\",\"keywords\":\"最小 token 提示 minimum tokens small prompt\"},\"minRewrittenTokens\":{\"label\":\"最小重写 token 数\",\"help\":\"响应写入缓存的量少于此值时不提醒。\",\"keywords\":\"最小 写入 token minimum written tokens\"},\"ignoreModels\":{\"label\":\"忽略的模型\",\"help\":\"每行一个。模型 ID 包含这段文字时不提醒。\",\"keywords\":\"忽略 模型 排除 跳过 ignore model skip exclude\",\"placeholder\":\"haiku\"},\"history\":{\"label\":\"保留记录\",\"help\":\"记录缓存失效，供报告使用。本设备保留最近 200 条。\",\"keywords\":\"记录 报告 日志 history record report log\"},\"autoStart\":{\"label\":\"自动启动仪表板\",\"help\":\"每次 Claude Code 会话开始时注册仪表板服务器。\",\"keywords\":\"服务器 启动 服务 后台 server start launch service background\"},\"zgapUrl\":{\"label\":\"网关地址\",\"help\":\"用于说明失效原因的 ZGAP 网关地址。更改后，该设备会断开 ZGAP 连接。\",\"keywords\":\"zgap 网关 地址 url 代理 账号 登录\"}}},\"push\":{\"title\":\"推送通知\",\"delivery\":\"发送\",\"message\":\"消息\",\"needsTopic\":\"请设置 ntfy 主题，或关闭推送。\",\"chipsHelp\":\"勾选聊天行中要发送的部分，并调整顺序。\",\"placeholders\":\"占位符：点击即可插入\",\"moveUp\":\"上移“{{name}}”\",\"moveDown\":\"下移“{{name}}”\",\"field\":{\"pushNotification\":{\"label\":\"发送推送\",\"help\":\"请在 ntfy 应用中订阅 {{url}}。\",\"helpNoTopic\":\"通过 ntfy 把 🔴 缓存失效推送到手机。请先设置主题。\",\"option\":{\"off\":\"关闭\",\"final\":\"仅最后一次响应\",\"all\":\"所有响应\"}},\"ntfyServer\":{\"label\":\"ntfy 服务器\",\"help\":\"如果你自己运行服务器，请填写它的地址。\"},\"ntfyTopic\":{\"label\":\"ntfy 主题\",\"help\":\"在公共服务器上，任何知道主题名称的人都能读取。\",\"placeholder\":\"my-cache-alerts\"},\"mode\":{\"label\":\"正文\",\"help\":\"选择聊天行中的部分，或自己编写正文。\",\"option\":{\"chips\":\"选择部分\",\"template\":\"模板\"}},\"body\":{\"label\":\"正文模板\",\"help\":\"用占位符编写消息。\"},\"title\":{\"label\":\"标题\",\"help\":\"留空时使用该设备语言的默认标题。\"},\"tags\":{\"label\":\"标签\",\"help\":\"ntfy 标签，用逗号分隔。ntfy 会把已知标签显示为表情符号。\"},\"priority\":{\"label\":\"优先级\",\"help\":\"手机提醒你的强度。\"}},\"priority\":{\"1\":\"最低\",\"2\":\"低\",\"3\":\"默认\",\"4\":\"高\",\"5\":\"紧急\"},\"chip\":{\"status\":\"状态\",\"hit\":\"命中率\",\"read\":\"读取的 token\",\"write\":\"写入的 token\",\"since\":\"距上次的时间\",\"model\":\"模型\",\"cause\":\"原因\",\"project\":\"项目\",\"host\":\"设备\"},\"placeholder\":{\"status\":\"状态表情\",\"statusText\":\"状态文字\",\"hit\":\"命中率\",\"read\":\"从缓存读取的 token\",\"write\":\"写入缓存的 token\",\"since\":\"距上一次响应的时间\",\"model\":\"模型\",\"cause\":\"原因\",\"project\":\"项目文件夹名称\",\"host\":\"设备名称\",\"line\":\"完整的聊天行\"},\"error\":{\"required\":\"请编写正文，或切换到“选择部分”。\",\"length\":\"最多 {{max}} 个字符。\",\"placeholder\":\"{{name}} 不是占位符。请从列表中选择。\",\"noChips\":\"请至少勾选一个部分。\",\"server\":\"请输入 http:// 或 https:// 地址。\",\"topic\":\"只能使用 1 到 64 个字母、数字、- 或 _。\",\"tags\":\"最多 10 个标签，每个不超过 64 个字符，不能含空格。\"},\"token\":{\"label\":\"ntfy 访问令牌\",\"help\":\"用于需要登录的服务器。它只保存在本设备上，之后不会再显示。\",\"peer\":\"请在 {{name}} 自己的仪表板上设置令牌。令牌不会在设备之间传输。\",\"set\":\"已设置\",\"notSet\":\"未设置\",\"save\":\"保存令牌\",\"clear\":\"清除\",\"saved\":\"令牌已保存\",\"cleared\":\"令牌已清除\"},\"preview\":{\"title\":\"通知预览\",\"note\":\"{{language}}的缓存失效示例\",\"now\":\"现在\",\"priority\":\"优先级 {{level}} · {{name}}\"},\"test\":{\"button\":\"发送测试推送\",\"sent\":\"已向 {{url}} 发送测试推送\",\"peer\":\"测试推送只能从本设备发送。要在 {{name}} 上测试，请打开它的仪表板。\",\"unsaved\":\"请先保存更改。测试使用已保存的设置。\",\"noTopic\":\"请先保存 ntfy 主题。\"}},\"report\":{\"title\":\"报告\",\"window\":\"时间范围\",\"windowOption\":{\"6h\":\"6 小时\",\"24h\":\"24 小时\",\"7d\":\"7 天\"},\"windowLong\":{\"6h\":\"最近 6 小时\",\"24h\":\"最近 24 小时\",\"7d\":\"最近 7 天\"},\"refresh\":\"刷新\",\"loading\":\"正在加载报告…\",\"failed\":\"无法加载报告：{{error}}\",\"responses_other\":\"次响应\",\"breaks_other\":\"次失效\",\"breakRate\":\"失效率\",\"rateUnavailable\":\"无法显示此时间段的响应数和失效率。{{reasons}}\",\"countedSince\":\"{{name}} 只统计了 {{time}} 之后的响应。\",\"notCounted\":\"{{name}} 还没有统计任何响应。\",\"countsUnknown\":\"{{name}} 运行的旧版本不报告开始统计的时间。\",\"unreachable\":\"无法连接 {{name}}：{{reason}}。缺少该设备的失效记录。\",\"partial\":\"列表显示 {{total}} 次失效中的 {{shown}} 次。每台设备只保留最近 200 次失效，关闭记录的设备不保留任何失效。\",\"empty\":\"{{window}}内没有缓存失效。\",\"emptyRange\":\"此范围内没有失效。\",\"tokensWritten\":\"写入 {{value}} token\",\"fromGateway\":\"网关\",\"gateway\":{\"connected\":\"ZGAP：已连接 · 原因来自对话记录和网关\",\"off\":\"ZGAP：关闭 · 原因只来自对话记录\",\"unreachable\":\"ZGAP：无法连接 · 原因只来自对话记录 · {{reason}}\",\"error\":\"ZGAP：出错 · 原因只来自对话记录 · {{reason}}\",\"connect\":\"连接 ZGAP\",\"settings\":\"打开 ZGAP 设置\"},\"chart\":{\"title\":\"失效随时间分布\",\"reset\":\"显示全部\",\"label_other\":\"{{from}} 至 {{to}} 的 {{count}} 次失效散点图，按写入的 token 数绘制\",\"helpMouse\":\"在图表上横向拖动即可放大。点击空白处也可放大。点击某个原因即可只显示该原因。\",\"helpTouch\":\"横向拖动即可放大。轻点空白处也可放大。轻点某个原因即可只显示该原因。\"},\"causes\":{\"title\":\"原因\",\"cause\":\"原因\",\"count\":\"失效次数\",\"written\":\"写入的 token\",\"fromGateway_other\":\"{{count}} 次由网关解释\"},\"list\":{\"title_other\":\"{{count}} 次失效\",\"details\":\"详情\",\"toggle\":\"显示 {{time}} 那次失效的详情\",\"time\":\"时间\",\"cause\":\"原因\",\"written\":\"写入\",\"device\":\"设备\",\"change\":\"变化内容\"},\"detail\":{\"device\":\"设备\",\"model\":\"模型\",\"tokens\":\"Token\",\"tokensValue\":\"读取 {{read}} · 写入 {{write}}\",\"hit\":\"命中率\",\"project\":\"项目\",\"cause\":\"原因\",\"sourceLocal\":\"来自对话记录\",\"sourceGateway\":\"来自网关\",\"localCause\":\"对话记录中的原因\",\"push\":\"推送\",\"responseId\":\"响应 ID\",\"responseModel\":\"网关模型\",\"cacheTtl\":\"缓存有效期\",\"accountChanged\":\"账号已切换\"},\"cause\":{\"expired\":{\"label\":\"已过期\",\"description\":\"间隔时间超过了缓存有效期。\"},\"compaction\":{\"label\":\"已压缩\",\"description\":\"对话已被压缩。\"},\"tools\":{\"label\":\"工具变化\",\"description\":\"Claude Code 加载或移除了工具，提示因此被重写。\"},\"model\":{\"label\":\"模型变化\",\"description\":\"上一次响应使用了其他模型。\"},\"effort\":{\"label\":\"effort 变化\",\"description\":\"两次响应使用的 effort 级别不同。\"},\"account\":{\"label\":\"账号变化\",\"description\":\"网关把请求发送到了另一个上游账号。\"},\"system\":{\"label\":\"系统提示变化\",\"description\":\"系统提示与上一次请求不同。\"},\"edited\":{\"label\":\"对话被编辑\",\"description\":\"之前的消息与上一次请求不同。\"},\"first\":{\"label\":\"此前没有缓存\",\"description\":\"之前没有响应缓存过这段提示。\"},\"unknown\":{\"label\":\"原因不明\",\"description\":\"对话记录中没有能解释这次失效的内容。\"}}},\"devices\":{\"title\":\"设备\",\"pairing\":{\"title\":\"与本设备配对\",\"help\":\"要从另一台设备管理本设备，请在这里显示配对码，然后在另一台设备的“设备”页面输入。\",\"hidden\":\"其他设备暂时无法连接到本设备。请打开 Tailnet 或 LAN。\",\"show\":\"显示配对码\",\"showNew\":\"显示新配对码\",\"codeLabel\":\"配对码 {{code}}\",\"expiresIn\":\"{{time}} 后过期\",\"expired\":\"此配对码已过期。\"},\"exposure\":{\"title\":\"让其他设备找到本设备\",\"on\":\"已开启\",\"applying\":\"正在应用…\",\"active\":\"其他设备可以连接到本设备。\",\"activeAt\":\"连接地址：{{url}}\",\"tailnet\":{\"label\":\"Tailnet\",\"help\":\"你的 tailnet 中的设备通过 tailscale serve 以 HTTPS 连接到本设备。\"},\"lan\":{\"label\":\"LAN\",\"help\":\"在本地网络上打开端口 47831，并通过 mDNS 广播本设备。\",\"warning\":\"LAN 流量不加密。网络中的任何人都能看到设备之间交换的内容。建议使用 Tailnet。\"}},\"sources\":{\"tailnet\":\"Tailnet\",\"lan\":\"本地网络\",\"available\":\"可用\",\"discoveredAt\":\"上次搜索：{{time}}\"},\"route\":{\"tailnet\":\"Tailnet\",\"lan\":\"LAN\",\"none\":\"无地址\"},\"list\":{\"title\":\"设备\",\"discover\":\"发现\",\"discovering\":\"正在查找设备…\",\"failed\":\"无法加载设备：{{error}}\",\"empty\":\"没有找到其他设备。请在另一台设备上打开 Tailnet 或 LAN，然后重新发现。\",\"name\":\"设备\",\"route\":\"地址\",\"version\":\"版本\",\"status\":\"状态\",\"lastSeen\":\"最后在线\",\"actions\":\"操作\",\"thisDevice\":\"本设备\",\"paired\":\"已配对\",\"running\":\"运行中\",\"reachable\":\"可连接\",\"unreachable\":\"无法连接\",\"never\":\"从未\",\"pair\":\"配对\",\"unpair\":\"取消配对\"},\"pair\":{\"title\":\"与 {{name}} 配对\",\"help\":\"输入 {{name}} 上显示的 6 位配对码。在该设备的“设备”页面显示配对码，或在该设备上运行 /cache-notice:pair。\",\"codeLabel\":\"配对码\",\"codeFormat\":\"请输入 6 位数字配对码。\",\"submit\":\"配对\",\"done\":\"已与 {{name}} 配对\"},\"unpair\":{\"title\":\"取消与 {{name}} 的配对？\",\"body\":\"两台设备都会忘记这次配对。要再次管理 {{name}}，需要新的配对码。\",\"confirm\":\"是，取消配对\",\"done\":\"已取消与 {{name}} 的配对\",\"doneLocal\":\"已在本设备上取消与 {{name}} 的配对。由于无法连接该设备（{{reason}}），它仍会列出本设备。\"}},\"status\":{\"title\":\"安装状态\",\"plugin\":\"插件 {{version}}\",\"t3Missing\":\"未找到 T3 Code 设置。\",\"failed\":\"无法读取安装状态：{{error}}\"},\"zgap\":{\"title\":\"ZGAP 连接\",\"gateway\":\"网关\",\"loading\":\"正在检查 ZGAP 连接…\",\"readFailed\":\"无法检查 ZGAP 连接：{{error}}\",\"pollFailed\":\"无法检查登录状态，正在重试。（{{error}}）\",\"help\":\"连接 ZGAP 后，失效记录可以显示只有网关知道的原因，例如账号切换。仪表板只发送消息 ID 和时间，不发送对话内容。\",\"connect\":\"连接 ZGAP\",\"connectAgain\":\"重新连接\",\"saveUrlFirst\":\"请先保存新的网关地址。连接时使用已保存的地址。\",\"pendingHelp\":\"打开登录页面，用 Claude Code 请求所用的账号批准。页面上会显示相同的代码。\",\"codeLabel\":\"登录代码 {{code}}\",\"expiresIn\":\"{{time}} 后过期\",\"open\":\"打开登录页面\",\"waiting\":\"正在等待批准\",\"connectedHelp\":\"此设备已登录。失效记录会加入网关提供的原因。\",\"disconnect\":\"断开连接\",\"disconnectedToast\":\"已断开 ZGAP\",\"connectedToast\":\"已连接 ZGAP\",\"expired\":\"ZGAP 登录已过期。要查看网关提供的原因，请重新连接。\",\"peer\":\"每台设备都在自己的仪表板上连接 ZGAP。请打开该设备的仪表板进行连接。\",\"state\":{\"off\":\"未连接\",\"pending\":\"等待批准\",\"connected\":\"已连接\",\"expired\":\"已过期\"}}}"),
+		dash: /* @__PURE__ */ JSON.parse("{\"title\":\"cache-notice 仪表板\",\"boot\":{\"loading\":\"正在加载仪表板…\",\"failed\":\"无法加载仪表板：{{error}}\"},\"common\":{\"retry\":\"重试\",\"cancel\":\"取消\",\"close\":\"关闭\",\"dismiss\":\"关闭\",\"on\":\"开启\",\"off\":\"关闭\",\"none\":\"无\",\"yes\":\"是\",\"no\":\"否\",\"undo\":\"撤销\"},\"nav\":{\"label\":\"主菜单\",\"open\":\"打开菜单\",\"settings\":\"设置\",\"push\":\"推送通知\",\"report\":\"报告\",\"devices\":\"设备\"},\"tab\":{\"settings\":\"设置\",\"push\":\"推送\",\"report\":\"报告\",\"devices\":\"设备\"},\"device\":{\"thisDevice\":\"本设备\",\"thisNamed\":\"本设备（{{name}}）\",\"unreachableNamed\":\"{{name}}（无法连接）\",\"unknown\":\"未知设备\",\"loadingSettings\":\"正在加载设置…\",\"loadFailed\":\"无法加载 {{name}} 的设置：{{error}}\"},\"scope\":{\"label\":\"设置应用到\",\"all\":\"所有设备（{{count}} 台）\",\"loadFailed\":\"此处的更改不会应用到 {{name}}。无法加载它的设置：{{error}}\",\"previewUses\":\"预览使用 {{name}} 的设置。\"},\"field\":{\"integer\":\"请输入 {{min}} 到 {{max}} 之间的整数。\",\"lines\":\"最多 {{lines}} 行，每行不超过 {{length}} 个字符。\",\"url\":\"请输入以 https:// 开头的网址。\"},\"settings\":{\"title\":\"设置\",\"search\":\"搜索设置\",\"searchPlaceholder\":\"搜索设置\",\"categories\":\"设置分类\",\"allCategories\":\"全部设置\",\"results_other\":\"找到 {{count}} 项设置\",\"noResults\":\"没有与“{{query}}”匹配的设置。\",\"category\":{\"notices\":\"聊天提醒\",\"appearance\":\"外观\",\"rule\":\"失效判定规则\",\"dashboard\":\"仪表板和记录\",\"gateway\":\"ZGAP 网关\"},\"changedCount_other\":\"已更改 {{count}} 项\",\"showChanged\":\"显示已更改的设置\",\"changedTitle\":\"已更改的设置\",\"changedEmpty\":\"所有设置都是默认值。你更改的设置会显示在这里。\",\"modified\":\"已更改\",\"mixed\":\"不一致\",\"eachDevice\":\"各设备：{{list}}\",\"named\":\"{{name}}：{{text}}\",\"saving\":\"正在保存…\",\"saved\":\"已保存\",\"resetDone\":\"已将“{{label}}”恢复为默认值\",\"result\":{\"rejected\":\"被拒绝\",\"unreachable\":\"无法连接\"},\"default\":\"默认值：{{value}}\",\"reset\":\"将“{{label}}”恢复为默认值（{{value}}）\",\"thisBrowser\":\"此浏览器\",\"unsupported\":\"{{name}} 还没有这项设置。请在该设备上更新 cache-notice 后再更改。\",\"blocked\":{\"enabled\":\"开启“显示提醒”后才能更改。\",\"responseLines\":\"把“每次响应的聊天行”设为“关闭”以外的选项后才能更改。\"},\"file\":\"设置文件：{{path}}\",\"preview\":{\"title\":\"聊天预览\",\"note\":\"使用这些设置时的示例响应\",\"empty\":\"聊天中不会显示任何内容。\"},\"field\":{\"enabled\":{\"label\":\"显示提醒\",\"help\":\"开启或关闭聊天中的所有缓存提醒。\",\"keywords\":\"开启 关闭 启用 禁用 提醒 聊天 enable disable on off chat\"},\"responseLines\":{\"label\":\"每次响应的聊天行\",\"help\":\"选择哪些响应在聊天中显示一行。\",\"keywords\":\"行 每次 失效 全部 line every break all\",\"option\":{\"breaks\":\"仅在缓存失效时\",\"all\":\"所有响应\",\"off\":\"关闭\"}},\"notifyOnToolResponses\":{\"label\":\"调用工具的响应\",\"help\":\"在工具执行完成后显示这一行。\",\"keywords\":\"工具 钩子 tool posttoolbatch hook\"},\"notifyOnFinalResponse\":{\"label\":\"本轮的最后一次响应\",\"help\":\"紧跟在回答之后显示这一行。\",\"keywords\":\"最后 回答 钩子 final stop hook answer\"},\"turnSummary\":{\"label\":\"本轮摘要\",\"help\":\"汇总整轮的 📊 行，以及工具调用后的 📈 行。\",\"keywords\":\"摘要 本轮 合计 summary turn total\",\"option\":{\"off\":\"关闭\",\"end\":\"本轮结束时\",\"every\":\"每次工具调用后也显示\"}},\"theme\":{\"label\":\"主题\",\"help\":\"此仪表板的配色。\",\"keywords\":\"深色 浅色 夜间 模式 颜色 dark light night mode color\",\"option\":{\"system\":\"跟随系统\",\"light\":\"浅色\",\"dark\":\"深色\"}},\"language\":{\"label\":\"语言\",\"help\":\"仪表板、聊天行和推送通知使用的语言。\",\"keywords\":\"语言 翻译 language locale translation\"},\"format\":{\"label\":\"行格式\",\"help\":\"简洁只显示状态、命中率、写入的 token 和原因。\",\"keywords\":\"格式 简洁 详细 format compact detailed short\",\"option\":{\"detailed\":\"详细\",\"compact\":\"简洁\"}},\"breakBelowPercent\":{\"label\":\"复用率阈值\",\"help\":\"如果响应重新读取的缓存少于可复用缓存的这个比例，就视为缓存失效。\",\"keywords\":\"阈值 百分比 复用 规则 threshold percent reuse rule\"},\"minReusableTokens\":{\"label\":\"最小可复用 token 数\",\"help\":\"可复用缓存小于此值时不做判定。\",\"keywords\":\"最小 token 提示 minimum tokens small prompt\"},\"minRewrittenTokens\":{\"label\":\"最小重写 token 数\",\"help\":\"响应写入缓存的量少于此值时不提醒。\",\"keywords\":\"最小 写入 token minimum written tokens\"},\"ignoreModels\":{\"label\":\"忽略的模型\",\"help\":\"每行一个。模型 ID 包含这段文字时不提醒。\",\"keywords\":\"忽略 模型 排除 跳过 ignore model skip exclude\",\"placeholder\":\"haiku\"},\"history\":{\"label\":\"保留记录\",\"help\":\"记录缓存失效，供报告使用。本设备保留最近 200 条。\",\"keywords\":\"记录 报告 日志 history record report log\"},\"autoStart\":{\"label\":\"自动启动仪表板\",\"help\":\"每次 Claude Code 会话开始时注册仪表板服务器。\",\"keywords\":\"服务器 启动 服务 后台 server start launch service background\"},\"zgapUrl\":{\"label\":\"网关地址\",\"help\":\"用于说明失效原因的 ZGAP 网关地址。更改后，该设备会断开 ZGAP 连接。\",\"keywords\":\"zgap 网关 地址 url 代理 账号 登录\"}}},\"push\":{\"title\":\"推送通知\",\"delivery\":\"发送\",\"message\":\"消息\",\"chipsHelp\":\"勾选聊天行中要发送的部分，并调整顺序。\",\"placeholders\":\"占位符：点击即可插入\",\"moveUp\":\"上移“{{name}}”\",\"moveDown\":\"下移“{{name}}”\",\"field\":{\"pushNotification\":{\"label\":\"发送推送\",\"help\":\"请在 ntfy 应用中订阅 {{url}}。\",\"helpNoTopic\":\"通过 ntfy 把 🔴 缓存失效推送到手机。请先设置主题。\",\"option\":{\"off\":\"关闭\",\"final\":\"仅最后一次响应\",\"all\":\"所有响应\"}},\"ntfyServer\":{\"label\":\"ntfy 服务器\",\"help\":\"如果你自己运行服务器，请填写它的地址。\"},\"ntfyTopic\":{\"label\":\"ntfy 主题\",\"help\":\"在公共服务器上，任何知道主题名称的人都能读取。\",\"placeholder\":\"my-cache-alerts\"},\"mode\":{\"label\":\"正文\",\"help\":\"选择聊天行中的部分，或自己编写正文。\",\"option\":{\"chips\":\"选择部分\",\"template\":\"模板\"}},\"body\":{\"label\":\"正文模板\",\"help\":\"用占位符编写消息。\"},\"title\":{\"label\":\"标题\",\"help\":\"留空时使用该设备语言的默认标题。\"},\"tags\":{\"label\":\"标签\",\"help\":\"ntfy 标签，用逗号分隔。ntfy 会把已知标签显示为表情符号。\"},\"priority\":{\"label\":\"优先级\",\"help\":\"手机提醒你的强度。\"}},\"priority\":{\"1\":\"最低\",\"2\":\"低\",\"3\":\"默认\",\"4\":\"高\",\"5\":\"紧急\"},\"chip\":{\"status\":\"状态\",\"hit\":\"命中率\",\"read\":\"读取的 token\",\"write\":\"写入的 token\",\"since\":\"距上次的时间\",\"model\":\"模型\",\"cause\":\"原因\",\"project\":\"项目\",\"host\":\"设备\"},\"placeholder\":{\"status\":\"状态表情\",\"statusText\":\"状态文字\",\"hit\":\"命中率\",\"read\":\"从缓存读取的 token\",\"write\":\"写入缓存的 token\",\"since\":\"距上一次响应的时间\",\"model\":\"模型\",\"cause\":\"原因\",\"project\":\"项目文件夹名称\",\"host\":\"设备名称\",\"line\":\"完整的聊天行\"},\"error\":{\"required\":\"请编写正文，或切换到“选择部分”。\",\"length\":\"最多 {{max}} 个字符。\",\"placeholder\":\"{{name}} 不是占位符。请从列表中选择。\",\"server\":\"请输入 http:// 或 https:// 地址。\",\"topic\":\"只能使用 1 到 64 个字母、数字、- 或 _。\",\"tags\":\"最多 10 个标签，每个不超过 64 个字符，不能含空格。\"},\"token\":{\"label\":\"ntfy 访问令牌\",\"help\":\"用于需要登录的服务器。它只保存在本设备上，之后不会再显示。\",\"peer\":\"请在 {{name}} 自己的仪表板上设置令牌。令牌不会在设备之间传输。\",\"set\":\"已设置\",\"notSet\":\"未设置\",\"save\":\"保存令牌\",\"clear\":\"清除\",\"saved\":\"令牌已保存\",\"cleared\":\"令牌已清除\"},\"preview\":{\"title\":\"通知预览\",\"note\":\"{{language}}的缓存失效示例\",\"now\":\"现在\",\"priority\":\"优先级 {{level}} · {{name}}\"},\"test\":{\"button\":\"发送测试推送\",\"sent\":\"已向 {{url}} 发送测试推送\",\"peer\":\"测试推送只能从本设备发送。要在 {{name}} 上测试，请打开它的仪表板。\",\"noTopic\":\"请先设置 ntfy 主题。\"}},\"report\":{\"title\":\"报告\",\"window\":\"时间范围\",\"windowOption\":{\"6h\":\"6 小时\",\"24h\":\"24 小时\",\"7d\":\"7 天\"},\"windowLong\":{\"6h\":\"最近 6 小时\",\"24h\":\"最近 24 小时\",\"7d\":\"最近 7 天\"},\"refresh\":\"刷新\",\"loading\":\"正在加载报告…\",\"failed\":\"无法加载报告：{{error}}\",\"responses_other\":\"次响应\",\"breaks_other\":\"次失效\",\"breakRate\":\"失效率\",\"rateUnavailable\":\"无法显示此时间段的响应数和失效率。{{reasons}}\",\"countedSince\":\"{{name}} 只统计了 {{time}} 之后的响应。\",\"notCounted\":\"{{name}} 还没有统计任何响应。\",\"countsUnknown\":\"{{name}} 运行的旧版本不报告开始统计的时间。\",\"unreachable\":\"无法连接 {{name}}：{{reason}}。缺少该设备的失效记录。\",\"partial\":\"列表显示 {{total}} 次失效中的 {{shown}} 次。每台设备只保留最近 200 次失效，关闭记录的设备不保留任何失效。\",\"empty\":\"{{window}}内没有缓存失效。\",\"emptyRange\":\"此范围内没有失效。\",\"tokensWritten\":\"写入 {{value}} token\",\"fromGateway\":\"网关\",\"gateway\":{\"connected\":\"ZGAP：已连接 · 原因来自对话记录和网关\",\"off\":\"ZGAP：关闭 · 原因只来自对话记录\",\"unreachable\":\"ZGAP：无法连接 · 原因只来自对话记录 · {{reason}}\",\"error\":\"ZGAP：出错 · 原因只来自对话记录 · {{reason}}\",\"connect\":\"连接 ZGAP\",\"settings\":\"打开 ZGAP 设置\"},\"chart\":{\"title\":\"失效随时间分布\",\"reset\":\"显示全部\",\"label_other\":\"{{from}} 至 {{to}} 的 {{count}} 次失效散点图，按写入的 token 数绘制\",\"helpMouse\":\"在图表上横向拖动即可放大。点击空白处也可放大。点击某个原因即可只显示该原因。\",\"helpTouch\":\"横向拖动即可放大。轻点空白处也可放大。轻点某个原因即可只显示该原因。\"},\"causes\":{\"title\":\"原因\",\"cause\":\"原因\",\"count\":\"失效次数\",\"written\":\"写入的 token\",\"fromGateway_other\":\"{{count}} 次由网关解释\"},\"list\":{\"title_other\":\"{{count}} 次失效\",\"details\":\"详情\",\"toggle\":\"显示 {{time}} 那次失效的详情\",\"time\":\"时间\",\"cause\":\"原因\",\"written\":\"写入\",\"device\":\"设备\",\"change\":\"变化内容\"},\"detail\":{\"device\":\"设备\",\"model\":\"模型\",\"tokens\":\"Token\",\"tokensValue\":\"读取 {{read}} · 写入 {{write}}\",\"hit\":\"命中率\",\"project\":\"项目\",\"cause\":\"原因\",\"sourceLocal\":\"来自对话记录\",\"sourceGateway\":\"来自网关\",\"localCause\":\"对话记录中的原因\",\"push\":\"推送\",\"responseId\":\"响应 ID\",\"responseModel\":\"网关模型\",\"cacheTtl\":\"缓存有效期\",\"accountChanged\":\"账号已切换\"},\"cause\":{\"expired\":{\"label\":\"已过期\",\"description\":\"间隔时间超过了缓存有效期。\"},\"compaction\":{\"label\":\"已压缩\",\"description\":\"对话已被压缩。\"},\"tools\":{\"label\":\"工具变化\",\"description\":\"Claude Code 加载或移除了工具，提示因此被重写。\"},\"model\":{\"label\":\"模型变化\",\"description\":\"上一次响应使用了其他模型。\"},\"effort\":{\"label\":\"effort 变化\",\"description\":\"两次响应使用的 effort 级别不同。\"},\"account\":{\"label\":\"账号变化\",\"description\":\"网关把请求发送到了另一个上游账号。\"},\"system\":{\"label\":\"系统提示变化\",\"description\":\"系统提示与上一次请求不同。\"},\"edited\":{\"label\":\"对话被编辑\",\"description\":\"之前的消息与上一次请求不同。\"},\"first\":{\"label\":\"此前没有缓存\",\"description\":\"之前没有响应缓存过这段提示。\"},\"unknown\":{\"label\":\"原因不明\",\"description\":\"对话记录中没有能解释这次失效的内容。\"}}},\"devices\":{\"title\":\"设备\",\"pairing\":{\"title\":\"与本设备配对\",\"help\":\"要从另一台设备管理本设备，请在这里显示配对码，然后在另一台设备的“设备”页面输入。\",\"hidden\":\"其他设备暂时无法连接到本设备。请打开 Tailnet 或 LAN。\",\"show\":\"显示配对码\",\"showNew\":\"显示新配对码\",\"codeLabel\":\"配对码 {{code}}\",\"expiresIn\":\"{{time}} 后过期\",\"expired\":\"此配对码已过期。\"},\"exposure\":{\"title\":\"让其他设备找到本设备\",\"on\":\"已开启\",\"applying\":\"正在应用…\",\"active\":\"其他设备可以连接到本设备。\",\"activeAt\":\"连接地址：{{url}}\",\"tailnet\":{\"label\":\"Tailnet\",\"help\":\"你的 tailnet 中的设备通过 tailscale serve 以 HTTPS 连接到本设备。\"},\"lan\":{\"label\":\"LAN\",\"help\":\"在本地网络上打开端口 47831，并通过 mDNS 广播本设备。\",\"warning\":\"LAN 流量不加密。网络中的任何人都能看到设备之间交换的内容。建议使用 Tailnet。\"}},\"sources\":{\"tailnet\":\"Tailnet\",\"lan\":\"本地网络\",\"available\":\"可用\",\"discoveredAt\":\"上次搜索：{{time}}\"},\"route\":{\"tailnet\":\"Tailnet\",\"lan\":\"LAN\",\"none\":\"无地址\"},\"list\":{\"title\":\"设备\",\"discover\":\"发现\",\"discovering\":\"正在查找设备…\",\"failed\":\"无法加载设备：{{error}}\",\"empty\":\"没有找到其他设备。请在另一台设备上打开 Tailnet 或 LAN，然后重新发现。\",\"name\":\"设备\",\"route\":\"地址\",\"version\":\"版本\",\"status\":\"状态\",\"lastSeen\":\"最后在线\",\"actions\":\"操作\",\"thisDevice\":\"本设备\",\"paired\":\"已配对\",\"running\":\"运行中\",\"reachable\":\"可连接\",\"unreachable\":\"无法连接\",\"never\":\"从未\",\"pair\":\"配对\",\"unpair\":\"取消配对\"},\"pair\":{\"title\":\"与 {{name}} 配对\",\"help\":\"输入 {{name}} 上显示的 6 位配对码。在该设备的“设备”页面显示配对码，或在该设备上运行 /cache-notice:pair。\",\"codeLabel\":\"配对码\",\"codeFormat\":\"请输入 6 位数字配对码。\",\"submit\":\"配对\",\"done\":\"已与 {{name}} 配对\"},\"unpair\":{\"title\":\"取消与 {{name}} 的配对？\",\"body\":\"两台设备都会忘记这次配对。要再次管理 {{name}}，需要新的配对码。\",\"confirm\":\"是，取消配对\",\"done\":\"已取消与 {{name}} 的配对\",\"doneLocal\":\"已在本设备上取消与 {{name}} 的配对。由于无法连接该设备（{{reason}}），它仍会列出本设备。\"}},\"status\":{\"title\":\"安装状态\",\"plugin\":\"插件 {{version}}\",\"t3Missing\":\"未找到 T3 Code 设置。\",\"failed\":\"无法读取安装状态：{{error}}\"},\"zgap\":{\"title\":\"ZGAP 连接\",\"gateway\":\"网关\",\"loading\":\"正在检查 ZGAP 连接…\",\"readFailed\":\"无法检查 ZGAP 连接：{{error}}\",\"pollFailed\":\"无法检查登录状态，正在重试。（{{error}}）\",\"help\":\"连接 ZGAP 后，失效记录可以显示只有网关知道的原因，例如账号切换。仪表板只发送消息 ID 和时间，不发送对话内容。\",\"connect\":\"连接 ZGAP\",\"connectAgain\":\"重新连接\",\"pendingHelp\":\"打开登录页面，用 Claude Code 请求所用的账号批准。页面上会显示相同的代码。\",\"codeLabel\":\"登录代码 {{code}}\",\"expiresIn\":\"{{time}} 后过期\",\"open\":\"打开登录页面\",\"waiting\":\"正在等待批准\",\"connectedHelp\":\"此设备已登录。失效记录会加入网关提供的原因。\",\"disconnect\":\"断开连接\",\"disconnectedToast\":\"已断开 ZGAP\",\"connectedToast\":\"已连接 ZGAP\",\"expired\":\"ZGAP 登录已过期。要查看网关提供的原因，请重新连接。\",\"peer\":\"每台设备都在自己的仪表板上连接 ZGAP。请打开该设备的仪表板进行连接。\",\"state\":{\"off\":\"未连接\",\"pending\":\"等待批准\",\"connected\":\"已连接\",\"expired\":\"已过期\"}}}"),
 		cli: {
 			"usage": "用法：/cache-notice:dashboard [stop | status | url]、/cache-notice:pair，或 /cache-notice:t3 install | uninstall | status",
 			"unsupported": "仪表板服务器只能在 macOS 和 Linux 上运行。在这个系统上，聊天提醒仍然可用。",
@@ -15634,7 +15669,7 @@ var LOCALES = Object.freeze({
 			"group": "{{key}}: オブジェクトである必要があります",
 			"ntfyTopicRequired": "プッシュ通知をオンにする前に ntfy のトピックを設定してください"
 		},
-		dash: /* @__PURE__ */ JSON.parse("{\"title\":\"cache-notice ダッシュボード\",\"boot\":{\"loading\":\"ダッシュボードを読み込んでいます…\",\"failed\":\"ダッシュボードを読み込めませんでした: {{error}}\"},\"common\":{\"retry\":\"再試行\",\"cancel\":\"キャンセル\",\"close\":\"閉じる\",\"dismiss\":\"閉じる\",\"on\":\"オン\",\"off\":\"オフ\",\"none\":\"なし\",\"yes\":\"はい\",\"no\":\"いいえ\"},\"nav\":{\"label\":\"メインメニュー\",\"open\":\"メニューを開く\",\"settings\":\"設定\",\"push\":\"プッシュ通知\",\"report\":\"レポート\",\"devices\":\"デバイス\"},\"tab\":{\"settings\":\"設定\",\"push\":\"プッシュ\",\"report\":\"レポート\",\"devices\":\"デバイス\"},\"device\":{\"label\":\"デバイス\",\"thisDevice\":\"このデバイス\",\"thisNamed\":\"このデバイス（{{name}}）\",\"unreachableNamed\":\"{{name}}（接続できません）\",\"unknown\":\"不明なデバイス\",\"loadingSettings\":\"設定を読み込んでいます…\",\"loadFailed\":\"設定を読み込めませんでした: {{error}}\"},\"field\":{\"integer\":\"{{min}}〜{{max}} の整数を入力してください。\",\"lines\":\"1 行 {{length}} 文字以内で、{{lines}} 行まで入力できます。\",\"url\":\"https:// で始まる Web アドレスを入力してください。\"},\"save\":{\"unsaved_other\":\"未保存の変更 {{count}} 件\",\"invalid_other\":\"保存する前に {{count}} 件の項目を修正してください。\",\"unsavedMark\":\"未保存の変更あり\",\"alsoApply\":\"ほかのデバイスにも適用\",\"discard\":\"変更を破棄\",\"save\":\"保存\",\"saveMany_other\":\"{{count}} 台のデバイスに保存\",\"resultsTitle\":\"結果\",\"result\":{\"ok\":\"適用済み\",\"rejected\":\"拒否\",\"unreachable\":\"接続できません\"},\"switchTitle\":\"未保存の変更を破棄しますか？\",\"switchBody_other\":\"未保存の変更が {{count}} 件あります。{{name}} に切り替えると、これらの変更は破棄されます。\",\"keepEditing\":\"編集を続ける\",\"discardAndSwitch\":\"破棄して切り替える\"},\"settings\":{\"title\":\"設定\",\"search\":\"設定を検索\",\"searchPlaceholder\":\"設定を検索\",\"categories\":\"設定のカテゴリ\",\"allCategories\":\"すべての設定\",\"results_other\":\"{{count}} 件の設定が見つかりました\",\"noResults\":\"「{{query}}」に一致する設定はありません。\",\"category\":{\"notices\":\"チャットの通知\",\"appearance\":\"外観\",\"rule\":\"キャッシュ切れの判定基準\",\"dashboard\":\"ダッシュボードと履歴\",\"gateway\":\"ZGAP ゲートウェイ\"},\"changedCount_other\":\"{{count}} 件変更\",\"showChanged\":\"変更した設定を表示\",\"changedTitle\":\"変更した設定\",\"changedEmpty\":\"すべての設定が既定値です。変更した設定はここに表示されます。\",\"modified\":\"変更済み\",\"unsaved\":\"未保存\",\"default\":\"既定値: {{value}}\",\"reset\":\"{{label}}を既定値（{{value}}）に戻す\",\"thisBrowser\":\"このブラウザ\",\"unsupported\":\"{{name}} にはまだこの設定がありません。変更するには、そのデバイスの cache-notice を更新してください。\",\"blocked\":{\"enabled\":\"「通知を表示」をオンにすると変更できます。\",\"responseLines\":\"「応答ごとのチャット行」をオフ以外にすると変更できます。\"},\"file\":\"設定ファイル: {{path}}\",\"preview\":{\"title\":\"チャットのプレビュー\",\"note\":\"この設定での応答の例\",\"empty\":\"チャットには何も表示されません。\"},\"field\":{\"enabled\":{\"label\":\"通知を表示\",\"help\":\"チャットのすべてのキャッシュ通知をオン・オフします。\",\"keywords\":\"オン オフ 有効 無効 通知 チャット enable disable on off chat\"},\"responseLines\":{\"label\":\"応答ごとのチャット行\",\"help\":\"どの応答でチャットに行を出すかを選びます。\",\"keywords\":\"行 すべて キャッシュ切れ line every break all\",\"option\":{\"breaks\":\"キャッシュが切れたときだけ\",\"all\":\"すべての応答\",\"off\":\"オフ\"}},\"notifyOnToolResponses\":{\"label\":\"ツールを呼んだ応答\",\"help\":\"ツールの実行が終わった後に行を表示します。\",\"keywords\":\"ツール フック tool posttoolbatch hook\"},\"notifyOnFinalResponse\":{\"label\":\"ターン最後の応答\",\"help\":\"回答の直後に行を表示します。\",\"keywords\":\"最後 回答 フック final stop hook answer\"},\"turnSummary\":{\"label\":\"ターンのまとめ\",\"help\":\"ターン全体をまとめる 📊 行と、ツール呼び出し後の 📈 行です。\",\"keywords\":\"まとめ ターン 合計 summary turn total\",\"option\":{\"off\":\"オフ\",\"end\":\"ターンの終わりに\",\"every\":\"ツール呼び出しごとにも\"}},\"theme\":{\"label\":\"テーマ\",\"help\":\"このダッシュボードの配色です。\",\"keywords\":\"ダーク ライト 夜間 モード 色 dark light night mode color\",\"option\":{\"system\":\"システム\",\"light\":\"ライト\",\"dark\":\"ダーク\"}},\"language\":{\"label\":\"言語\",\"help\":\"ダッシュボード、チャット行、プッシュ通知の言語です。\",\"keywords\":\"言語 翻訳 language locale translation\"},\"format\":{\"label\":\"行の形式\",\"help\":\"簡潔は状態・ヒット率・書き込んだトークン・原因だけを表示します。\",\"keywords\":\"形式 簡潔 詳細 format compact detailed short\",\"option\":{\"detailed\":\"詳細\",\"compact\":\"簡潔\"}},\"breakBelowPercent\":{\"label\":\"再利用率のしきい値\",\"help\":\"再利用できるキャッシュのうち、この割合より少なくしか読み直さなかった応答をキャッシュ切れとみなします。\",\"keywords\":\"しきい値 割合 再利用 判定 threshold percent reuse rule\"},\"minReusableTokens\":{\"label\":\"最小の再利用可能トークン数\",\"help\":\"再利用できるキャッシュがこれより小さいときは判定しません。\",\"keywords\":\"最小 トークン 小さい プロンプト minimum tokens small prompt\"},\"minRewrittenTokens\":{\"label\":\"最小の再書き込みトークン数\",\"help\":\"応答がキャッシュに書き込んだ量がこれより少ないときは通知しません。\",\"keywords\":\"最小 書き込み トークン minimum written tokens\"},\"ignoreModels\":{\"label\":\"除外するモデル\",\"help\":\"1 行に 1 つずつ書きます。モデル ID にこの文字列が含まれると通知しません。\",\"keywords\":\"除外 無視 モデル スキップ ignore model skip exclude\",\"placeholder\":\"haiku\"},\"history\":{\"label\":\"履歴を保存\",\"help\":\"レポート用にキャッシュ切れを記録します。このデバイスは最新の 200 件を保存します。\",\"keywords\":\"履歴 記録 レポート ログ history record report log\"},\"autoStart\":{\"label\":\"ダッシュボードを自動で起動\",\"help\":\"Claude Code のセッションを開始するたびに、ダッシュボードサーバーを登録します。\",\"keywords\":\"サーバー 起動 サービス バックグラウンド server start launch service background\"},\"zgapUrl\":{\"label\":\"ゲートウェイのアドレス\",\"help\":\"キャッシュ切れの原因を教えてくれる ZGAP ゲートウェイのアドレスです。変更すると、そのデバイスの ZGAP 接続は切断されます。\",\"keywords\":\"zgap ゲートウェイ アドレス url プロキシ アカウント ログイン サインイン\"}}},\"push\":{\"title\":\"プッシュ通知\",\"delivery\":\"送信\",\"message\":\"メッセージ\",\"needsTopic\":\"ntfy のトピックを設定するか、プッシュをオフにしてください。\",\"chipsHelp\":\"送信するチャット行の項目にチェックを入れ、順番を並べ替えてください。\",\"placeholders\":\"プレースホルダー: クリックして挿入\",\"moveUp\":\"{{name}}を上へ移動\",\"moveDown\":\"{{name}}を下へ移動\",\"field\":{\"pushNotification\":{\"label\":\"プッシュを送信\",\"help\":\"ntfy アプリで {{url}} を購読してください。\",\"helpNoTopic\":\"🔴 キャッシュ切れを ntfy でスマートフォンに送ります。先にトピックを設定してください。\",\"option\":{\"off\":\"オフ\",\"final\":\"最後の応答のみ\",\"all\":\"すべての応答\"}},\"ntfyServer\":{\"label\":\"ntfy サーバー\",\"help\":\"自分で運用しているサーバーがあれば、そのアドレスを入力してください。\"},\"ntfyTopic\":{\"label\":\"ntfy トピック\",\"help\":\"公開サーバーでは、トピック名を知っている人なら誰でも読めます。\",\"placeholder\":\"my-cache-alerts\"},\"mode\":{\"label\":\"本文\",\"help\":\"チャット行の項目を選ぶか、本文を自分で書きます。\",\"option\":{\"chips\":\"項目を選ぶ\",\"template\":\"テンプレート\"}},\"body\":{\"label\":\"本文テンプレート\",\"help\":\"プレースホルダーを使ってメッセージを書きます。\"},\"title\":{\"label\":\"タイトル\",\"help\":\"空のままにすると、そのデバイスの言語の既定のタイトルを使います。\"},\"tags\":{\"label\":\"タグ\",\"help\":\"カンマで区切った ntfy のタグです。ntfy は既知のタグを絵文字で表示します。\"},\"priority\":{\"label\":\"優先度\",\"help\":\"スマートフォンでの通知の強さです。\"}},\"priority\":{\"1\":\"最低\",\"2\":\"低\",\"3\":\"既定\",\"4\":\"高\",\"5\":\"緊急\"},\"chip\":{\"status\":\"状態\",\"hit\":\"ヒット率\",\"read\":\"読み込んだトークン\",\"write\":\"書き込んだトークン\",\"since\":\"前回からの時間\",\"model\":\"モデル\",\"cause\":\"原因\",\"project\":\"プロジェクト\",\"host\":\"デバイス\"},\"placeholder\":{\"status\":\"状態の絵文字\",\"statusText\":\"状態の文字\",\"hit\":\"ヒット率\",\"read\":\"キャッシュから読み込んだトークン\",\"write\":\"キャッシュに書き込んだトークン\",\"since\":\"前の応答からの時間\",\"model\":\"モデル\",\"cause\":\"原因\",\"project\":\"プロジェクトのフォルダ名\",\"host\":\"デバイス名\",\"line\":\"チャット行全体\"},\"error\":{\"required\":\"本文を書くか、「項目を選ぶ」に切り替えてください。\",\"length\":\"{{max}} 文字以内にしてください。\",\"placeholder\":\"{{name}} はプレースホルダーではありません。一覧から選んでください。\",\"noChips\":\"項目を 1 つ以上選んでください。\",\"server\":\"http:// または https:// のアドレスを入力してください。\",\"topic\":\"英数字・-・_ で 1〜64 文字にしてください。\",\"tags\":\"空白を含まない 64 文字以内のタグを 10 個まで指定できます。\"},\"token\":{\"label\":\"ntfy アクセストークン\",\"help\":\"サインインが必要なサーバー用です。このデバイスにだけ保存し、再表示はしません。\",\"peer\":\"{{name}} のダッシュボードでトークンを設定してください。トークンがデバイス間で送られることはありません。\",\"set\":\"設定済み\",\"notSet\":\"未設定\",\"save\":\"トークンを保存\",\"clear\":\"削除\",\"saved\":\"トークンを保存しました\",\"cleared\":\"トークンを削除しました\"},\"preview\":{\"title\":\"通知のプレビュー\",\"note\":\"{{language}}でのキャッシュ切れの例\",\"now\":\"今\",\"priority\":\"優先度 {{level}} · {{name}}\"},\"test\":{\"button\":\"テストプッシュを送信\",\"sent\":\"{{url}} にテストプッシュを送りました\",\"peer\":\"テストプッシュはこのデバイスからしか送れません。{{name}} でテストするには、そのダッシュボードを開いてください。\",\"unsaved\":\"先に変更を保存してください。テストには保存済みの設定を使います。\",\"noTopic\":\"先に ntfy のトピックを保存してください。\"}},\"report\":{\"title\":\"レポート\",\"window\":\"期間\",\"windowOption\":{\"6h\":\"6 時間\",\"24h\":\"24 時間\",\"7d\":\"7 日\"},\"windowLong\":{\"6h\":\"過去 6 時間\",\"24h\":\"過去 24 時間\",\"7d\":\"過去 7 日間\"},\"refresh\":\"再読み込み\",\"loading\":\"レポートを読み込んでいます…\",\"failed\":\"レポートを読み込めませんでした: {{error}}\",\"responses_other\":\"件の応答\",\"breaks_other\":\"件のキャッシュ切れ\",\"breakRate\":\"キャッシュ切れ率\",\"rateUnavailable\":\"この期間の応答数とキャッシュ切れ率は表示できません。{{reasons}}\",\"countedSince\":\"{{name}} の応答の集計は {{time}} 以降の分しかありません。\",\"notCounted\":\"{{name}} にはまだ集計された応答がありません。\",\"countsUnknown\":\"{{name}} は集計の開始時刻を返さない古いバージョンです。\",\"unreachable\":\"{{name}} に接続できませんでした: {{reason}}。このデバイスのキャッシュ切れは含まれていません。\",\"partial\":\"キャッシュ切れ {{total}} 件のうち {{shown}} 件を表示しています。各デバイスは最新の 200 件だけを保存し、履歴をオフにしたデバイスは保存しません。\",\"empty\":\"{{window}}にキャッシュ切れはありません。\",\"emptyRange\":\"この範囲にキャッシュ切れはありません。\",\"tokensWritten\":\"{{value}} トークン書き込み\",\"fromGateway\":\"ゲートウェイ\",\"gateway\":{\"connected\":\"ZGAP: 接続済み · 会話記録とゲートウェイで原因を判断\",\"off\":\"ZGAP: オフ · 原因は会話記録だけで判断\",\"unreachable\":\"ZGAP: 接続できません · 原因は会話記録だけで判断 · {{reason}}\",\"error\":\"ZGAP: エラー · 原因は会話記録だけで判断 · {{reason}}\",\"connect\":\"ZGAP を接続\",\"settings\":\"ZGAP 設定を開く\"},\"chart\":{\"title\":\"キャッシュ切れの推移\",\"reset\":\"すべて表示\",\"label_other\":\"{{from}}〜{{to}} のキャッシュ切れ {{count}} 件を書き込みトークン数で示した散布図\",\"helpMouse\":\"チャート上を横にドラッグすると拡大します。空いている所をクリックしても拡大します。原因をクリックすると、その原因だけを表示します。\",\"helpTouch\":\"横にドラッグすると拡大します。空いている所をタップしても拡大します。原因をタップすると、その原因だけを表示します。\"},\"causes\":{\"title\":\"原因\",\"cause\":\"原因\",\"count\":\"件数\",\"written\":\"書き込んだトークン\",\"fromGateway_other\":\"ゲートウェイが説明したもの {{count}} 件\"},\"list\":{\"title_other\":\"キャッシュ切れ {{count}} 件\",\"details\":\"詳細\",\"toggle\":\"{{time}} のキャッシュ切れの詳細を表示\",\"time\":\"日時\",\"cause\":\"原因\",\"written\":\"書き込み\",\"device\":\"デバイス\",\"change\":\"変わったもの\"},\"detail\":{\"device\":\"デバイス\",\"model\":\"モデル\",\"tokens\":\"トークン\",\"tokensValue\":\"読み込み {{read}} · 書き込み {{write}}\",\"hit\":\"ヒット率\",\"project\":\"プロジェクト\",\"cause\":\"原因\",\"sourceLocal\":\"会話記録から\",\"sourceGateway\":\"ゲートウェイから\",\"localCause\":\"会話記録での原因\",\"push\":\"プッシュ\",\"responseId\":\"応答 ID\",\"responseModel\":\"ゲートウェイのモデル\",\"cacheTtl\":\"キャッシュの有効期間\",\"accountChanged\":\"アカウント変更\"},\"cause\":{\"expired\":{\"label\":\"期限切れ\",\"description\":\"キャッシュの有効期間より長い時間が経ちました。\"},\"compaction\":{\"label\":\"圧縮\",\"description\":\"会話が圧縮されました。\"},\"tools\":{\"label\":\"ツール変更\",\"description\":\"Claude Code がツールを読み込んだり外したりしたため、プロンプトが書き直されました。\"},\"model\":{\"label\":\"モデル変更\",\"description\":\"前の応答は別のモデルを使っていました。\"},\"effort\":{\"label\":\"effort 変更\",\"description\":\"2 つの応答で effort のレベルが違いました。\"},\"account\":{\"label\":\"アカウント変更\",\"description\":\"ゲートウェイがリクエストを上流の別アカウントに送りました。\"},\"system\":{\"label\":\"システムプロンプト変更\",\"description\":\"システムプロンプトが前のリクエストと違いました。\"},\"edited\":{\"label\":\"会話の編集\",\"description\":\"以前のメッセージが前のリクエストと違いました。\"},\"first\":{\"label\":\"以前のキャッシュなし\",\"description\":\"このプロンプトをキャッシュした以前の応答がありませんでした。\"},\"unknown\":{\"label\":\"原因不明\",\"description\":\"会話記録にはキャッシュ切れの理由が見つかりませんでした。\"}}},\"devices\":{\"title\":\"デバイス\",\"pairing\":{\"title\":\"このデバイスとペアリング\",\"help\":\"ほかのデバイスからこのデバイスを管理するには、ここでコードを表示し、そのデバイスの「デバイス」画面で入力してください。\",\"hidden\":\"ほかのデバイスはまだこのデバイスに接続できません。Tailnet か LAN をオンにしてください。\",\"show\":\"ペアリングコードを表示\",\"showNew\":\"新しいコードを表示\",\"codeLabel\":\"ペアリングコード {{code}}\",\"expiresIn\":\"あと {{time}} で期限切れ\",\"expired\":\"このコードは期限切れです。\"},\"exposure\":{\"title\":\"ほかのデバイスからこのデバイスを見つけられるようにする\",\"on\":\"オン\",\"applying\":\"適用しています…\",\"active\":\"ほかのデバイスがこのデバイスに接続できます。\",\"activeAt\":\"接続先: {{url}}\",\"tailnet\":{\"label\":\"Tailnet\",\"help\":\"tailnet 内のデバイスが tailscale serve を通じて HTTPS でこのデバイスに接続します。\"},\"lan\":{\"label\":\"LAN\",\"help\":\"ローカルネットワークでポート 47831 を開き、mDNS でこのデバイスを通知します。\",\"warning\":\"LAN の通信は暗号化されません。同じネットワークにいる人なら誰でも、デバイス間でやり取りする内容を読めます。Tailnet をおすすめします。\"}},\"sources\":{\"tailnet\":\"Tailnet\",\"lan\":\"ローカルネットワーク\",\"available\":\"利用可能\",\"discoveredAt\":\"最終検索: {{time}}\"},\"route\":{\"tailnet\":\"Tailnet\",\"lan\":\"LAN\",\"none\":\"アドレスなし\"},\"list\":{\"title\":\"デバイス\",\"discover\":\"検索\",\"discovering\":\"デバイスを探しています…\",\"failed\":\"デバイスを読み込めませんでした: {{error}}\",\"empty\":\"ほかのデバイスが見つかりません。もう一方のデバイスで Tailnet か LAN をオンにしてから、もう一度検索してください。\",\"name\":\"デバイス\",\"route\":\"アドレス\",\"version\":\"バージョン\",\"status\":\"状態\",\"lastSeen\":\"最終確認\",\"actions\":\"操作\",\"thisDevice\":\"このデバイス\",\"paired\":\"ペアリング済み\",\"running\":\"実行中\",\"reachable\":\"接続可能\",\"unreachable\":\"接続できません\",\"never\":\"なし\",\"pair\":\"ペアリング\",\"unpair\":\"ペアリング解除\"},\"pair\":{\"title\":\"{{name}} とペアリング\",\"help\":\"{{name}} に表示されている 6 桁のコードを入力してください。コードはそのデバイスの「デバイス」画面で表示するか、そのデバイスで /cache-notice:pair を実行して表示します。\",\"codeLabel\":\"ペアリングコード\",\"codeFormat\":\"6 桁のコードを入力してください。\",\"submit\":\"ペアリング\",\"done\":\"{{name}} とペアリングしました\"},\"unpair\":{\"title\":\"{{name}} とのペアリングを解除しますか？\",\"body\":\"両方のデバイスがペアリングを忘れます。{{name}} をもう一度管理するには、新しいコードが必要です。\",\"confirm\":\"はい、解除します\",\"done\":\"{{name}} とのペアリングを解除しました\",\"doneLocal\":\"このデバイスで {{name}} とのペアリングを解除しました。そのデバイスに接続できなかったため（{{reason}}）、そちらにはまだこのデバイスが残っています。\"}},\"status\":{\"title\":\"インストール状態\",\"plugin\":\"プラグイン {{version}}\",\"t3Missing\":\"T3 Code の設定が見つかりませんでした。\",\"failed\":\"インストール状態を読み取れませんでした: {{error}}\"},\"zgap\":{\"title\":\"ZGAP 接続\",\"gateway\":\"ゲートウェイ\",\"loading\":\"ZGAP 接続を確認しています…\",\"readFailed\":\"ZGAP 接続を確認できませんでした: {{error}}\",\"pollFailed\":\"サインイン状態を確認できませんでした。再試行しています。（{{error}}）\",\"help\":\"ZGAP を接続すると、アカウントの切り替えなど、ゲートウェイだけが知っている原因を履歴で確認できます。ダッシュボードが送るのはメッセージ ID と時刻だけで、会話の内容は送りません。\",\"connect\":\"ZGAP を接続\",\"connectAgain\":\"もう一度接続\",\"saveUrlFirst\":\"先に新しいゲートウェイのアドレスを保存してください。接続には保存済みのアドレスを使います。\",\"pendingHelp\":\"サインインページを開き、Claude Code のリクエストに使うアカウントで承認してください。ページにも同じコードが表示されます。\",\"codeLabel\":\"サインインコード {{code}}\",\"expiresIn\":\"あと {{time}} で期限切れ\",\"open\":\"サインインページを開く\",\"waiting\":\"承認を待っています\",\"connectedHelp\":\"このデバイスはサインイン済みです。履歴にゲートウェイからの原因が加わります。\",\"disconnect\":\"切断\",\"disconnectedToast\":\"ZGAP を切断しました\",\"connectedToast\":\"ZGAP を接続しました\",\"expired\":\"ZGAP のサインインが期限切れです。ゲートウェイからの原因を見るには、もう一度接続してください。\",\"peer\":\"ZGAP はデバイスごとに、そのデバイスのダッシュボードで接続します。そのデバイスのダッシュボードを開いて接続してください。\",\"state\":{\"off\":\"未接続\",\"pending\":\"承認待ち\",\"connected\":\"接続済み\",\"expired\":\"期限切れ\"}}}"),
+		dash: /* @__PURE__ */ JSON.parse("{\"title\":\"cache-notice ダッシュボード\",\"boot\":{\"loading\":\"ダッシュボードを読み込んでいます…\",\"failed\":\"ダッシュボードを読み込めませんでした: {{error}}\"},\"common\":{\"retry\":\"再試行\",\"cancel\":\"キャンセル\",\"close\":\"閉じる\",\"dismiss\":\"閉じる\",\"on\":\"オン\",\"off\":\"オフ\",\"none\":\"なし\",\"yes\":\"はい\",\"no\":\"いいえ\",\"undo\":\"元に戻す\"},\"nav\":{\"label\":\"メインメニュー\",\"open\":\"メニューを開く\",\"settings\":\"設定\",\"push\":\"プッシュ通知\",\"report\":\"レポート\",\"devices\":\"デバイス\"},\"tab\":{\"settings\":\"設定\",\"push\":\"プッシュ\",\"report\":\"レポート\",\"devices\":\"デバイス\"},\"device\":{\"thisDevice\":\"このデバイス\",\"thisNamed\":\"このデバイス（{{name}}）\",\"unreachableNamed\":\"{{name}}（接続できません）\",\"unknown\":\"不明なデバイス\",\"loadingSettings\":\"設定を読み込んでいます…\",\"loadFailed\":\"{{name}} の設定を読み込めませんでした: {{error}}\"},\"scope\":{\"label\":\"設定の適用先\",\"all\":\"すべてのデバイス（{{count}} 台）\",\"loadFailed\":\"ここでの変更は {{name}} に反映されません。設定を読み込めませんでした: {{error}}\",\"previewUses\":\"プレビューは {{name}} の設定を使っています。\"},\"field\":{\"integer\":\"{{min}}〜{{max}} の整数を入力してください。\",\"lines\":\"1 行 {{length}} 文字以内で、{{lines}} 行まで入力できます。\",\"url\":\"https:// で始まる Web アドレスを入力してください。\"},\"settings\":{\"title\":\"設定\",\"search\":\"設定を検索\",\"searchPlaceholder\":\"設定を検索\",\"categories\":\"設定のカテゴリ\",\"allCategories\":\"すべての設定\",\"results_other\":\"{{count}} 件の設定が見つかりました\",\"noResults\":\"「{{query}}」に一致する設定はありません。\",\"category\":{\"notices\":\"チャットの通知\",\"appearance\":\"外観\",\"rule\":\"キャッシュ切れの判定基準\",\"dashboard\":\"ダッシュボードと履歴\",\"gateway\":\"ZGAP ゲートウェイ\"},\"changedCount_other\":\"{{count}} 件変更\",\"showChanged\":\"変更した設定を表示\",\"changedTitle\":\"変更した設定\",\"changedEmpty\":\"すべての設定が既定値です。変更した設定はここに表示されます。\",\"modified\":\"変更済み\",\"mixed\":\"混在\",\"eachDevice\":\"デバイスごとの値: {{list}}\",\"named\":\"{{name}}: {{text}}\",\"saving\":\"保存しています…\",\"saved\":\"保存しました\",\"resetDone\":\"{{label}}を既定値に戻しました\",\"result\":{\"rejected\":\"拒否\",\"unreachable\":\"接続できません\"},\"default\":\"既定値: {{value}}\",\"reset\":\"{{label}}を既定値（{{value}}）に戻す\",\"thisBrowser\":\"このブラウザ\",\"unsupported\":\"{{name}} にはまだこの設定がありません。変更するには、そのデバイスの cache-notice を更新してください。\",\"blocked\":{\"enabled\":\"「通知を表示」をオンにすると変更できます。\",\"responseLines\":\"「応答ごとのチャット行」をオフ以外にすると変更できます。\"},\"file\":\"設定ファイル: {{path}}\",\"preview\":{\"title\":\"チャットのプレビュー\",\"note\":\"この設定での応答の例\",\"empty\":\"チャットには何も表示されません。\"},\"field\":{\"enabled\":{\"label\":\"通知を表示\",\"help\":\"チャットのすべてのキャッシュ通知をオン・オフします。\",\"keywords\":\"オン オフ 有効 無効 通知 チャット enable disable on off chat\"},\"responseLines\":{\"label\":\"応答ごとのチャット行\",\"help\":\"どの応答でチャットに行を出すかを選びます。\",\"keywords\":\"行 すべて キャッシュ切れ line every break all\",\"option\":{\"breaks\":\"キャッシュが切れたときだけ\",\"all\":\"すべての応答\",\"off\":\"オフ\"}},\"notifyOnToolResponses\":{\"label\":\"ツールを呼んだ応答\",\"help\":\"ツールの実行が終わった後に行を表示します。\",\"keywords\":\"ツール フック tool posttoolbatch hook\"},\"notifyOnFinalResponse\":{\"label\":\"ターン最後の応答\",\"help\":\"回答の直後に行を表示します。\",\"keywords\":\"最後 回答 フック final stop hook answer\"},\"turnSummary\":{\"label\":\"ターンのまとめ\",\"help\":\"ターン全体をまとめる 📊 行と、ツール呼び出し後の 📈 行です。\",\"keywords\":\"まとめ ターン 合計 summary turn total\",\"option\":{\"off\":\"オフ\",\"end\":\"ターンの終わりに\",\"every\":\"ツール呼び出しごとにも\"}},\"theme\":{\"label\":\"テーマ\",\"help\":\"このダッシュボードの配色です。\",\"keywords\":\"ダーク ライト 夜間 モード 色 dark light night mode color\",\"option\":{\"system\":\"システム\",\"light\":\"ライト\",\"dark\":\"ダーク\"}},\"language\":{\"label\":\"言語\",\"help\":\"ダッシュボード、チャット行、プッシュ通知の言語です。\",\"keywords\":\"言語 翻訳 language locale translation\"},\"format\":{\"label\":\"行の形式\",\"help\":\"簡潔は状態・ヒット率・書き込んだトークン・原因だけを表示します。\",\"keywords\":\"形式 簡潔 詳細 format compact detailed short\",\"option\":{\"detailed\":\"詳細\",\"compact\":\"簡潔\"}},\"breakBelowPercent\":{\"label\":\"再利用率のしきい値\",\"help\":\"再利用できるキャッシュのうち、この割合より少なくしか読み直さなかった応答をキャッシュ切れとみなします。\",\"keywords\":\"しきい値 割合 再利用 判定 threshold percent reuse rule\"},\"minReusableTokens\":{\"label\":\"最小の再利用可能トークン数\",\"help\":\"再利用できるキャッシュがこれより小さいときは判定しません。\",\"keywords\":\"最小 トークン 小さい プロンプト minimum tokens small prompt\"},\"minRewrittenTokens\":{\"label\":\"最小の再書き込みトークン数\",\"help\":\"応答がキャッシュに書き込んだ量がこれより少ないときは通知しません。\",\"keywords\":\"最小 書き込み トークン minimum written tokens\"},\"ignoreModels\":{\"label\":\"除外するモデル\",\"help\":\"1 行に 1 つずつ書きます。モデル ID にこの文字列が含まれると通知しません。\",\"keywords\":\"除外 無視 モデル スキップ ignore model skip exclude\",\"placeholder\":\"haiku\"},\"history\":{\"label\":\"履歴を保存\",\"help\":\"レポート用にキャッシュ切れを記録します。このデバイスは最新の 200 件を保存します。\",\"keywords\":\"履歴 記録 レポート ログ history record report log\"},\"autoStart\":{\"label\":\"ダッシュボードを自動で起動\",\"help\":\"Claude Code のセッションを開始するたびに、ダッシュボードサーバーを登録します。\",\"keywords\":\"サーバー 起動 サービス バックグラウンド server start launch service background\"},\"zgapUrl\":{\"label\":\"ゲートウェイのアドレス\",\"help\":\"キャッシュ切れの原因を教えてくれる ZGAP ゲートウェイのアドレスです。変更すると、そのデバイスの ZGAP 接続は切断されます。\",\"keywords\":\"zgap ゲートウェイ アドレス url プロキシ アカウント ログイン サインイン\"}}},\"push\":{\"title\":\"プッシュ通知\",\"delivery\":\"送信\",\"message\":\"メッセージ\",\"chipsHelp\":\"送信するチャット行の項目にチェックを入れ、順番を並べ替えてください。\",\"placeholders\":\"プレースホルダー: クリックして挿入\",\"moveUp\":\"{{name}}を上へ移動\",\"moveDown\":\"{{name}}を下へ移動\",\"field\":{\"pushNotification\":{\"label\":\"プッシュを送信\",\"help\":\"ntfy アプリで {{url}} を購読してください。\",\"helpNoTopic\":\"🔴 キャッシュ切れを ntfy でスマートフォンに送ります。先にトピックを設定してください。\",\"option\":{\"off\":\"オフ\",\"final\":\"最後の応答のみ\",\"all\":\"すべての応答\"}},\"ntfyServer\":{\"label\":\"ntfy サーバー\",\"help\":\"自分で運用しているサーバーがあれば、そのアドレスを入力してください。\"},\"ntfyTopic\":{\"label\":\"ntfy トピック\",\"help\":\"公開サーバーでは、トピック名を知っている人なら誰でも読めます。\",\"placeholder\":\"my-cache-alerts\"},\"mode\":{\"label\":\"本文\",\"help\":\"チャット行の項目を選ぶか、本文を自分で書きます。\",\"option\":{\"chips\":\"項目を選ぶ\",\"template\":\"テンプレート\"}},\"body\":{\"label\":\"本文テンプレート\",\"help\":\"プレースホルダーを使ってメッセージを書きます。\"},\"title\":{\"label\":\"タイトル\",\"help\":\"空のままにすると、そのデバイスの言語の既定のタイトルを使います。\"},\"tags\":{\"label\":\"タグ\",\"help\":\"カンマで区切った ntfy のタグです。ntfy は既知のタグを絵文字で表示します。\"},\"priority\":{\"label\":\"優先度\",\"help\":\"スマートフォンでの通知の強さです。\"}},\"priority\":{\"1\":\"最低\",\"2\":\"低\",\"3\":\"既定\",\"4\":\"高\",\"5\":\"緊急\"},\"chip\":{\"status\":\"状態\",\"hit\":\"ヒット率\",\"read\":\"読み込んだトークン\",\"write\":\"書き込んだトークン\",\"since\":\"前回からの時間\",\"model\":\"モデル\",\"cause\":\"原因\",\"project\":\"プロジェクト\",\"host\":\"デバイス\"},\"placeholder\":{\"status\":\"状態の絵文字\",\"statusText\":\"状態の文字\",\"hit\":\"ヒット率\",\"read\":\"キャッシュから読み込んだトークン\",\"write\":\"キャッシュに書き込んだトークン\",\"since\":\"前の応答からの時間\",\"model\":\"モデル\",\"cause\":\"原因\",\"project\":\"プロジェクトのフォルダ名\",\"host\":\"デバイス名\",\"line\":\"チャット行全体\"},\"error\":{\"required\":\"本文を書くか、「項目を選ぶ」に切り替えてください。\",\"length\":\"{{max}} 文字以内にしてください。\",\"placeholder\":\"{{name}} はプレースホルダーではありません。一覧から選んでください。\",\"server\":\"http:// または https:// のアドレスを入力してください。\",\"topic\":\"英数字・-・_ で 1〜64 文字にしてください。\",\"tags\":\"空白を含まない 64 文字以内のタグを 10 個まで指定できます。\"},\"token\":{\"label\":\"ntfy アクセストークン\",\"help\":\"サインインが必要なサーバー用です。このデバイスにだけ保存し、再表示はしません。\",\"peer\":\"{{name}} のダッシュボードでトークンを設定してください。トークンがデバイス間で送られることはありません。\",\"set\":\"設定済み\",\"notSet\":\"未設定\",\"save\":\"トークンを保存\",\"clear\":\"削除\",\"saved\":\"トークンを保存しました\",\"cleared\":\"トークンを削除しました\"},\"preview\":{\"title\":\"通知のプレビュー\",\"note\":\"{{language}}でのキャッシュ切れの例\",\"now\":\"今\",\"priority\":\"優先度 {{level}} · {{name}}\"},\"test\":{\"button\":\"テストプッシュを送信\",\"sent\":\"{{url}} にテストプッシュを送りました\",\"peer\":\"テストプッシュはこのデバイスからしか送れません。{{name}} でテストするには、そのダッシュボードを開いてください。\",\"noTopic\":\"先に ntfy のトピックを設定してください。\"}},\"report\":{\"title\":\"レポート\",\"window\":\"期間\",\"windowOption\":{\"6h\":\"6 時間\",\"24h\":\"24 時間\",\"7d\":\"7 日\"},\"windowLong\":{\"6h\":\"過去 6 時間\",\"24h\":\"過去 24 時間\",\"7d\":\"過去 7 日間\"},\"refresh\":\"再読み込み\",\"loading\":\"レポートを読み込んでいます…\",\"failed\":\"レポートを読み込めませんでした: {{error}}\",\"responses_other\":\"件の応答\",\"breaks_other\":\"件のキャッシュ切れ\",\"breakRate\":\"キャッシュ切れ率\",\"rateUnavailable\":\"この期間の応答数とキャッシュ切れ率は表示できません。{{reasons}}\",\"countedSince\":\"{{name}} の応答の集計は {{time}} 以降の分しかありません。\",\"notCounted\":\"{{name}} にはまだ集計された応答がありません。\",\"countsUnknown\":\"{{name}} は集計の開始時刻を返さない古いバージョンです。\",\"unreachable\":\"{{name}} に接続できませんでした: {{reason}}。このデバイスのキャッシュ切れは含まれていません。\",\"partial\":\"キャッシュ切れ {{total}} 件のうち {{shown}} 件を表示しています。各デバイスは最新の 200 件だけを保存し、履歴をオフにしたデバイスは保存しません。\",\"empty\":\"{{window}}にキャッシュ切れはありません。\",\"emptyRange\":\"この範囲にキャッシュ切れはありません。\",\"tokensWritten\":\"{{value}} トークン書き込み\",\"fromGateway\":\"ゲートウェイ\",\"gateway\":{\"connected\":\"ZGAP: 接続済み · 会話記録とゲートウェイで原因を判断\",\"off\":\"ZGAP: オフ · 原因は会話記録だけで判断\",\"unreachable\":\"ZGAP: 接続できません · 原因は会話記録だけで判断 · {{reason}}\",\"error\":\"ZGAP: エラー · 原因は会話記録だけで判断 · {{reason}}\",\"connect\":\"ZGAP を接続\",\"settings\":\"ZGAP 設定を開く\"},\"chart\":{\"title\":\"キャッシュ切れの推移\",\"reset\":\"すべて表示\",\"label_other\":\"{{from}}〜{{to}} のキャッシュ切れ {{count}} 件を書き込みトークン数で示した散布図\",\"helpMouse\":\"チャート上を横にドラッグすると拡大します。空いている所をクリックしても拡大します。原因をクリックすると、その原因だけを表示します。\",\"helpTouch\":\"横にドラッグすると拡大します。空いている所をタップしても拡大します。原因をタップすると、その原因だけを表示します。\"},\"causes\":{\"title\":\"原因\",\"cause\":\"原因\",\"count\":\"件数\",\"written\":\"書き込んだトークン\",\"fromGateway_other\":\"ゲートウェイが説明したもの {{count}} 件\"},\"list\":{\"title_other\":\"キャッシュ切れ {{count}} 件\",\"details\":\"詳細\",\"toggle\":\"{{time}} のキャッシュ切れの詳細を表示\",\"time\":\"日時\",\"cause\":\"原因\",\"written\":\"書き込み\",\"device\":\"デバイス\",\"change\":\"変わったもの\"},\"detail\":{\"device\":\"デバイス\",\"model\":\"モデル\",\"tokens\":\"トークン\",\"tokensValue\":\"読み込み {{read}} · 書き込み {{write}}\",\"hit\":\"ヒット率\",\"project\":\"プロジェクト\",\"cause\":\"原因\",\"sourceLocal\":\"会話記録から\",\"sourceGateway\":\"ゲートウェイから\",\"localCause\":\"会話記録での原因\",\"push\":\"プッシュ\",\"responseId\":\"応答 ID\",\"responseModel\":\"ゲートウェイのモデル\",\"cacheTtl\":\"キャッシュの有効期間\",\"accountChanged\":\"アカウント変更\"},\"cause\":{\"expired\":{\"label\":\"期限切れ\",\"description\":\"キャッシュの有効期間より長い時間が経ちました。\"},\"compaction\":{\"label\":\"圧縮\",\"description\":\"会話が圧縮されました。\"},\"tools\":{\"label\":\"ツール変更\",\"description\":\"Claude Code がツールを読み込んだり外したりしたため、プロンプトが書き直されました。\"},\"model\":{\"label\":\"モデル変更\",\"description\":\"前の応答は別のモデルを使っていました。\"},\"effort\":{\"label\":\"effort 変更\",\"description\":\"2 つの応答で effort のレベルが違いました。\"},\"account\":{\"label\":\"アカウント変更\",\"description\":\"ゲートウェイがリクエストを上流の別アカウントに送りました。\"},\"system\":{\"label\":\"システムプロンプト変更\",\"description\":\"システムプロンプトが前のリクエストと違いました。\"},\"edited\":{\"label\":\"会話の編集\",\"description\":\"以前のメッセージが前のリクエストと違いました。\"},\"first\":{\"label\":\"以前のキャッシュなし\",\"description\":\"このプロンプトをキャッシュした以前の応答がありませんでした。\"},\"unknown\":{\"label\":\"原因不明\",\"description\":\"会話記録にはキャッシュ切れの理由が見つかりませんでした。\"}}},\"devices\":{\"title\":\"デバイス\",\"pairing\":{\"title\":\"このデバイスとペアリング\",\"help\":\"ほかのデバイスからこのデバイスを管理するには、ここでコードを表示し、そのデバイスの「デバイス」画面で入力してください。\",\"hidden\":\"ほかのデバイスはまだこのデバイスに接続できません。Tailnet か LAN をオンにしてください。\",\"show\":\"ペアリングコードを表示\",\"showNew\":\"新しいコードを表示\",\"codeLabel\":\"ペアリングコード {{code}}\",\"expiresIn\":\"あと {{time}} で期限切れ\",\"expired\":\"このコードは期限切れです。\"},\"exposure\":{\"title\":\"ほかのデバイスからこのデバイスを見つけられるようにする\",\"on\":\"オン\",\"applying\":\"適用しています…\",\"active\":\"ほかのデバイスがこのデバイスに接続できます。\",\"activeAt\":\"接続先: {{url}}\",\"tailnet\":{\"label\":\"Tailnet\",\"help\":\"tailnet 内のデバイスが tailscale serve を通じて HTTPS でこのデバイスに接続します。\"},\"lan\":{\"label\":\"LAN\",\"help\":\"ローカルネットワークでポート 47831 を開き、mDNS でこのデバイスを通知します。\",\"warning\":\"LAN の通信は暗号化されません。同じネットワークにいる人なら誰でも、デバイス間でやり取りする内容を読めます。Tailnet をおすすめします。\"}},\"sources\":{\"tailnet\":\"Tailnet\",\"lan\":\"ローカルネットワーク\",\"available\":\"利用可能\",\"discoveredAt\":\"最終検索: {{time}}\"},\"route\":{\"tailnet\":\"Tailnet\",\"lan\":\"LAN\",\"none\":\"アドレスなし\"},\"list\":{\"title\":\"デバイス\",\"discover\":\"検索\",\"discovering\":\"デバイスを探しています…\",\"failed\":\"デバイスを読み込めませんでした: {{error}}\",\"empty\":\"ほかのデバイスが見つかりません。もう一方のデバイスで Tailnet か LAN をオンにしてから、もう一度検索してください。\",\"name\":\"デバイス\",\"route\":\"アドレス\",\"version\":\"バージョン\",\"status\":\"状態\",\"lastSeen\":\"最終確認\",\"actions\":\"操作\",\"thisDevice\":\"このデバイス\",\"paired\":\"ペアリング済み\",\"running\":\"実行中\",\"reachable\":\"接続可能\",\"unreachable\":\"接続できません\",\"never\":\"なし\",\"pair\":\"ペアリング\",\"unpair\":\"ペアリング解除\"},\"pair\":{\"title\":\"{{name}} とペアリング\",\"help\":\"{{name}} に表示されている 6 桁のコードを入力してください。コードはそのデバイスの「デバイス」画面で表示するか、そのデバイスで /cache-notice:pair を実行して表示します。\",\"codeLabel\":\"ペアリングコード\",\"codeFormat\":\"6 桁のコードを入力してください。\",\"submit\":\"ペアリング\",\"done\":\"{{name}} とペアリングしました\"},\"unpair\":{\"title\":\"{{name}} とのペアリングを解除しますか？\",\"body\":\"両方のデバイスがペアリングを忘れます。{{name}} をもう一度管理するには、新しいコードが必要です。\",\"confirm\":\"はい、解除します\",\"done\":\"{{name}} とのペアリングを解除しました\",\"doneLocal\":\"このデバイスで {{name}} とのペアリングを解除しました。そのデバイスに接続できなかったため（{{reason}}）、そちらにはまだこのデバイスが残っています。\"}},\"status\":{\"title\":\"インストール状態\",\"plugin\":\"プラグイン {{version}}\",\"t3Missing\":\"T3 Code の設定が見つかりませんでした。\",\"failed\":\"インストール状態を読み取れませんでした: {{error}}\"},\"zgap\":{\"title\":\"ZGAP 接続\",\"gateway\":\"ゲートウェイ\",\"loading\":\"ZGAP 接続を確認しています…\",\"readFailed\":\"ZGAP 接続を確認できませんでした: {{error}}\",\"pollFailed\":\"サインイン状態を確認できませんでした。再試行しています。（{{error}}）\",\"help\":\"ZGAP を接続すると、アカウントの切り替えなど、ゲートウェイだけが知っている原因を履歴で確認できます。ダッシュボードが送るのはメッセージ ID と時刻だけで、会話の内容は送りません。\",\"connect\":\"ZGAP を接続\",\"connectAgain\":\"もう一度接続\",\"pendingHelp\":\"サインインページを開き、Claude Code のリクエストに使うアカウントで承認してください。ページにも同じコードが表示されます。\",\"codeLabel\":\"サインインコード {{code}}\",\"expiresIn\":\"あと {{time}} で期限切れ\",\"open\":\"サインインページを開く\",\"waiting\":\"承認を待っています\",\"connectedHelp\":\"このデバイスはサインイン済みです。履歴にゲートウェイからの原因が加わります。\",\"disconnect\":\"切断\",\"disconnectedToast\":\"ZGAP を切断しました\",\"connectedToast\":\"ZGAP を接続しました\",\"expired\":\"ZGAP のサインインが期限切れです。ゲートウェイからの原因を見るには、もう一度接続してください。\",\"peer\":\"ZGAP はデバイスごとに、そのデバイスのダッシュボードで接続します。そのデバイスのダッシュボードを開いて接続してください。\",\"state\":{\"off\":\"未接続\",\"pending\":\"承認待ち\",\"connected\":\"接続済み\",\"expired\":\"期限切れ\"}}}"),
 		cli: {
 			"usage": "使い方: /cache-notice:dashboard [stop | status | url]、/cache-notice:pair、または /cache-notice:t3 install | uninstall | status",
 			"unsupported": "ダッシュボードサーバーは macOS と Linux でのみ動作します。チャットの通知はこのシステムでも使えます。",
@@ -15787,7 +15822,7 @@ var LOCALES = Object.freeze({
 			"group": "{{key}}: debe ser un objeto",
 			"ntfyTopicRequired": "Define un tema de ntfy antes de activar las notificaciones push"
 		},
-		dash: /* @__PURE__ */ JSON.parse("{\"title\":\"Panel de cache-notice\",\"boot\":{\"loading\":\"Cargando el panel…\",\"failed\":\"No se pudo cargar el panel: {{error}}\"},\"common\":{\"retry\":\"Reintentar\",\"cancel\":\"Cancelar\",\"close\":\"Cerrar\",\"dismiss\":\"Ocultar\",\"on\":\"Activado\",\"off\":\"Desactivado\",\"none\":\"Ninguno\",\"yes\":\"Sí\",\"no\":\"No\"},\"nav\":{\"label\":\"Menú principal\",\"open\":\"Abrir menú\",\"settings\":\"Ajustes\",\"push\":\"Notificaciones push\",\"report\":\"Informe\",\"devices\":\"Dispositivos\"},\"tab\":{\"settings\":\"Ajustes\",\"push\":\"Push\",\"report\":\"Informe\",\"devices\":\"Equipos\"},\"device\":{\"label\":\"Dispositivo\",\"thisDevice\":\"Este dispositivo\",\"thisNamed\":\"Este dispositivo ({{name}})\",\"unreachableNamed\":\"{{name}} (no accesible)\",\"unknown\":\"Dispositivo desconocido\",\"loadingSettings\":\"Cargando los ajustes…\",\"loadFailed\":\"No se pudieron cargar los ajustes: {{error}}\"},\"field\":{\"integer\":\"Introduce un número entero entre {{min}} y {{max}}.\",\"lines\":\"Usa hasta {{lines}} líneas de {{length}} caracteres como máximo.\",\"url\":\"Introduce una dirección web que empiece por https://.\"},\"save\":{\"unsaved_one\":\"{{count}} cambio sin guardar\",\"unsaved_other\":\"{{count}} cambios sin guardar\",\"invalid_one\":\"Corrige {{count}} campo antes de guardar.\",\"invalid_other\":\"Corrige {{count}} campos antes de guardar.\",\"unsavedMark\":\"Cambios sin guardar\",\"alsoApply\":\"Aplicar también a\",\"discard\":\"Descartar\",\"save\":\"Guardar\",\"saveMany_one\":\"Guardar en {{count}} dispositivo\",\"saveMany_other\":\"Guardar en {{count}} dispositivos\",\"resultsTitle\":\"Resultados\",\"result\":{\"ok\":\"Aplicado\",\"rejected\":\"Rechazado\",\"unreachable\":\"No accesible\"},\"switchTitle\":\"¿Descartar los cambios sin guardar?\",\"switchBody_one\":\"Tienes {{count}} cambio sin guardar. Si cambias a {{name}}, se descartará.\",\"switchBody_other\":\"Tienes {{count}} cambios sin guardar. Si cambias a {{name}}, se descartarán.\",\"keepEditing\":\"Seguir editando\",\"discardAndSwitch\":\"Descartar y cambiar\"},\"settings\":{\"title\":\"Ajustes\",\"search\":\"Buscar ajustes\",\"searchPlaceholder\":\"Buscar ajustes\",\"categories\":\"Categorías de ajustes\",\"allCategories\":\"Todos los ajustes\",\"results_one\":\"{{count}} ajuste encontrado\",\"results_other\":\"{{count}} ajustes encontrados\",\"noResults\":\"Ningún ajuste coincide con «{{query}}».\",\"category\":{\"notices\":\"Avisos en el chat\",\"appearance\":\"Apariencia\",\"rule\":\"Criterio de pérdida\",\"dashboard\":\"Panel e historial\",\"gateway\":\"Pasarela ZGAP\"},\"changedCount_one\":\"{{count}} cambiado\",\"changedCount_other\":\"{{count}} cambiados\",\"showChanged\":\"Mostrar ajustes cambiados\",\"changedTitle\":\"Ajustes cambiados\",\"changedEmpty\":\"Todos los ajustes usan su valor predeterminado. Los ajustes que cambies aparecerán aquí.\",\"modified\":\"Modificado\",\"unsaved\":\"Sin guardar\",\"default\":\"Predeterminado: {{value}}\",\"reset\":\"Restablecer {{label}} al valor predeterminado ({{value}})\",\"thisBrowser\":\"Este navegador\",\"unsupported\":\"{{name}} todavía no tiene este ajuste. Actualiza cache-notice en ese dispositivo para cambiarlo.\",\"blocked\":{\"enabled\":\"Activa Mostrar avisos para cambiar esto.\",\"responseLines\":\"Elige en Línea de chat por respuesta una opción distinta de Desactivado para cambiar esto.\"},\"file\":\"Archivo de ajustes: {{path}}\",\"preview\":{\"title\":\"Vista previa del chat\",\"note\":\"Respuestas de ejemplo con estos ajustes\",\"empty\":\"No aparece nada en el chat.\"},\"field\":{\"enabled\":{\"label\":\"Mostrar avisos\",\"help\":\"Activa o desactiva todos los avisos de caché en el chat.\",\"keywords\":\"activar desactivar avisos chat enable disable on off\"},\"responseLines\":{\"label\":\"Línea de chat por respuesta\",\"help\":\"Qué respuestas reciben una línea en el chat.\",\"keywords\":\"línea todas pérdida line every break all\",\"option\":{\"breaks\":\"Solo cuando se pierde la caché\",\"all\":\"Todas las respuestas\",\"off\":\"Desactivado\"}},\"notifyOnToolResponses\":{\"label\":\"Respuestas que llaman a herramientas\",\"help\":\"Muestra la línea cuando terminan las herramientas.\",\"keywords\":\"herramientas tool posttoolbatch hook\"},\"notifyOnFinalResponse\":{\"label\":\"Última respuesta del turno\",\"help\":\"Muestra la línea justo después de la respuesta.\",\"keywords\":\"última respuesta final stop hook answer\"},\"turnSummary\":{\"label\":\"Resumen del turno\",\"help\":\"Una línea 📊 sobre todo el turno y líneas 📈 tras las llamadas a herramientas.\",\"keywords\":\"resumen turno total summary turn\",\"option\":{\"off\":\"Desactivado\",\"end\":\"Al final del turno\",\"every\":\"También tras cada llamada a herramientas\"}},\"theme\":{\"label\":\"Tema\",\"help\":\"Colores de este panel.\",\"keywords\":\"oscuro claro noche modo color dark light night mode\",\"option\":{\"system\":\"Sistema\",\"light\":\"Claro\",\"dark\":\"Oscuro\"}},\"language\":{\"label\":\"Idioma\",\"help\":\"Idioma del panel, de las líneas del chat y de las notificaciones push.\",\"keywords\":\"idioma traducción language locale translation\"},\"format\":{\"label\":\"Formato de línea\",\"help\":\"Compacto muestra solo el estado, la tasa de aciertos, los tokens escritos y la causa.\",\"keywords\":\"formato compacto detallado corto format compact detailed short\",\"option\":{\"detailed\":\"Detallado\",\"compact\":\"Compacto\"}},\"breakBelowPercent\":{\"label\":\"Umbral de reutilización\",\"help\":\"Una respuesta que vuelve a leer menos de este porcentaje de la caché reutilizable cuenta como caché perdida.\",\"keywords\":\"umbral porcentaje reutilización criterio threshold percent reuse rule\"},\"minReusableTokens\":{\"label\":\"Mínimo de tokens reutilizables\",\"help\":\"Una caché reutilizable más pequeña no se evalúa.\",\"keywords\":\"mínimo tokens prompt pequeño minimum small\"},\"minRewrittenTokens\":{\"label\":\"Mínimo de tokens reescritos\",\"help\":\"No hay aviso si la respuesta escribió en la caché menos de esta cantidad.\",\"keywords\":\"mínimo tokens escritos minimum written\"},\"ignoreModels\":{\"label\":\"Modelos ignorados\",\"help\":\"Uno por línea. No hay aviso cuando el ID del modelo contiene el texto.\",\"keywords\":\"ignorar modelo excluir omitir ignore model skip exclude\",\"placeholder\":\"haiku\"},\"history\":{\"label\":\"Guardar historial\",\"help\":\"Registra las pérdidas de caché para el informe. Este dispositivo guarda las 200 más recientes.\",\"keywords\":\"historial registro informe history record report log\"},\"autoStart\":{\"label\":\"Iniciar el panel automáticamente\",\"help\":\"Registra el servidor del panel al inicio de cada sesión de Claude Code.\",\"keywords\":\"servidor iniciar servicio segundo plano server start launch service background\"},\"zgapUrl\":{\"label\":\"Dirección de la pasarela\",\"help\":\"Dirección de la pasarela ZGAP que explica las pérdidas. Si la cambias, ZGAP se desconecta en ese dispositivo.\",\"keywords\":\"zgap pasarela gateway url dirección proxy cuenta iniciar sesión\"}}},\"push\":{\"title\":\"Notificaciones push\",\"delivery\":\"Envío\",\"message\":\"Mensaje\",\"needsTopic\":\"Define un tema de ntfy o desactiva las notificaciones push.\",\"chipsHelp\":\"Marca las partes de la línea del chat que quieres enviar y ordénalas.\",\"placeholders\":\"Marcadores: haz clic en uno para insertarlo\",\"moveUp\":\"Subir {{name}}\",\"moveDown\":\"Bajar {{name}}\",\"field\":{\"pushNotification\":{\"label\":\"Enviar push\",\"help\":\"Suscríbete a {{url}} en la app de ntfy.\",\"helpNoTopic\":\"Envía las pérdidas de caché 🔴 a tu teléfono a través de ntfy. Primero define un tema.\",\"option\":{\"off\":\"Desactivado\",\"final\":\"Solo la última respuesta\",\"all\":\"Todas las respuestas\"}},\"ntfyServer\":{\"label\":\"Servidor ntfy\",\"help\":\"Si tienes tu propio servidor, escribe su dirección.\"},\"ntfyTopic\":{\"label\":\"Tema de ntfy\",\"help\":\"En un servidor público, cualquiera que conozca el nombre del tema puede leerlo.\",\"placeholder\":\"my-cache-alerts\"},\"mode\":{\"label\":\"Cuerpo\",\"help\":\"Elige partes de la línea del chat o escribe tú mismo el cuerpo.\",\"option\":{\"chips\":\"Partes\",\"template\":\"Plantilla\"}},\"body\":{\"label\":\"Plantilla del cuerpo\",\"help\":\"Escribe el mensaje con marcadores.\"},\"title\":{\"label\":\"Título\",\"help\":\"Déjalo vacío para usar el título predeterminado en el idioma del dispositivo.\"},\"tags\":{\"label\":\"Etiquetas\",\"help\":\"Etiquetas de ntfy separadas por comas. ntfy muestra las etiquetas conocidas como emoji.\"},\"priority\":{\"label\":\"Prioridad\",\"help\":\"Con qué intensidad te avisa el teléfono.\"}},\"priority\":{\"1\":\"Mínima\",\"2\":\"Baja\",\"3\":\"Predeterminada\",\"4\":\"Alta\",\"5\":\"Urgente\"},\"chip\":{\"status\":\"Estado\",\"hit\":\"Tasa de aciertos\",\"read\":\"Tokens leídos\",\"write\":\"Tokens escritos\",\"since\":\"Tiempo desde la anterior\",\"model\":\"Modelo\",\"cause\":\"Causa\",\"project\":\"Proyecto\",\"host\":\"Dispositivo\"},\"placeholder\":{\"status\":\"Emoji de estado\",\"statusText\":\"Estado en palabras\",\"hit\":\"Tasa de aciertos\",\"read\":\"Tokens leídos de la caché\",\"write\":\"Tokens escritos en la caché\",\"since\":\"Tiempo desde la respuesta anterior\",\"model\":\"Modelo\",\"cause\":\"Causa\",\"project\":\"Nombre de la carpeta del proyecto\",\"host\":\"Nombre del dispositivo\",\"line\":\"La línea completa del chat\"},\"error\":{\"required\":\"Escribe un cuerpo o cambia a Partes.\",\"length\":\"Usa como máximo {{max}} caracteres.\",\"placeholder\":\"{{name}} no es un marcador. Elige uno de la lista.\",\"noChips\":\"Marca al menos una parte.\",\"server\":\"Introduce una dirección http:// o https://.\",\"topic\":\"Usa de 1 a 64 letras, dígitos, - o _.\",\"tags\":\"Usa hasta 10 etiquetas de 64 caracteres como máximo, sin espacios.\"},\"token\":{\"label\":\"Token de acceso de ntfy\",\"help\":\"Para servidores que piden iniciar sesión. Solo se guarda en este dispositivo y no vuelve a mostrarse.\",\"peer\":\"Configura el token en el propio panel de {{name}}. Los tokens nunca viajan entre dispositivos.\",\"set\":\"Configurado\",\"notSet\":\"Sin configurar\",\"save\":\"Guardar token\",\"clear\":\"Borrar\",\"saved\":\"Token guardado\",\"cleared\":\"Token borrado\"},\"preview\":{\"title\":\"Vista previa de la notificación\",\"note\":\"Pérdida de ejemplo ({{language}})\",\"now\":\"ahora\",\"priority\":\"Prioridad {{level}} · {{name}}\"},\"test\":{\"button\":\"Enviar un push de prueba\",\"sent\":\"Se envió un push de prueba a {{url}}\",\"peer\":\"Los push de prueba solo salen de este dispositivo. Abre el panel de {{name}} para probar allí.\",\"unsaved\":\"Guarda primero los cambios. La prueba usa los ajustes guardados.\",\"noTopic\":\"Guarda primero un tema de ntfy.\"}},\"report\":{\"title\":\"Informe\",\"window\":\"Periodo\",\"windowOption\":{\"6h\":\"6 h\",\"24h\":\"24 h\",\"7d\":\"7 d\"},\"windowLong\":{\"6h\":\"las últimas 6 horas\",\"24h\":\"las últimas 24 horas\",\"7d\":\"los últimos 7 días\"},\"refresh\":\"Actualizar\",\"loading\":\"Cargando el informe…\",\"failed\":\"No se pudo cargar el informe: {{error}}\",\"responses_one\":\"respuesta\",\"responses_other\":\"respuestas\",\"breaks_one\":\"pérdida\",\"breaks_other\":\"pérdidas\",\"breakRate\":\"tasa de pérdida\",\"rateUnavailable\":\"No se pueden mostrar las respuestas ni la tasa de pérdida de este periodo. {{reasons}}\",\"countedSince\":\"{{name}} solo cuenta respuestas desde {{time}}.\",\"notCounted\":\"{{name}} todavía no ha contado ninguna respuesta.\",\"countsUnknown\":\"{{name}} usa una versión anterior que no indica cuándo empezó a contar.\",\"unreachable\":\"No se pudo llegar a {{name}}: {{reason}}. Faltan sus pérdidas de caché.\",\"partial\":\"La lista muestra {{shown}} de {{total}} pérdidas. Cada dispositivo guarda sus 200 pérdidas más recientes, y un dispositivo con el historial desactivado no guarda ninguna.\",\"empty\":\"No hubo pérdidas de caché en {{window}}.\",\"emptyRange\":\"No hay pérdidas en este intervalo.\",\"tokensWritten\":\"{{value}} tokens escritos\",\"fromGateway\":\"Pasarela\",\"gateway\":{\"connected\":\"ZGAP: conectado · causas de las transcripciones y la pasarela\",\"off\":\"ZGAP: desactivado · causas solo de las transcripciones\",\"unreachable\":\"ZGAP: inaccesible · causas solo de las transcripciones · {{reason}}\",\"error\":\"ZGAP: error · causas solo de las transcripciones · {{reason}}\",\"connect\":\"Conectar ZGAP\",\"settings\":\"Abrir ajustes de ZGAP\"},\"chart\":{\"title\":\"Pérdidas a lo largo del tiempo\",\"reset\":\"Mostrar todo\",\"label_one\":\"Gráfico de dispersión de {{count}} pérdida entre {{from}} y {{to}}, según los tokens escritos\",\"label_other\":\"Gráfico de dispersión de {{count}} pérdidas entre {{from}} y {{to}}, según los tokens escritos\",\"helpMouse\":\"Arrastra sobre el gráfico para ampliar. Haz clic en un espacio vacío para acercar. Haz clic en una causa para ver solo esa causa.\",\"helpTouch\":\"Arrastra hacia los lados para ampliar. Toca un espacio vacío para acercar. Toca una causa para ver solo esa causa.\"},\"causes\":{\"title\":\"Causas\",\"cause\":\"Causa\",\"count\":\"Pérdidas\",\"written\":\"Tokens escritos\",\"fromGateway_one\":\"{{count}} explicada por la pasarela\",\"fromGateway_other\":\"{{count}} explicadas por la pasarela\"},\"list\":{\"title_one\":\"{{count}} pérdida\",\"title_other\":\"{{count}} pérdidas\",\"details\":\"Detalles\",\"toggle\":\"Mostrar detalles de la pérdida ({{time}})\",\"time\":\"Hora\",\"cause\":\"Causa\",\"written\":\"Escritos\",\"device\":\"Dispositivo\",\"change\":\"Qué cambió\"},\"detail\":{\"device\":\"Dispositivo\",\"model\":\"Modelo\",\"tokens\":\"Tokens\",\"tokensValue\":\"{{read}} leídos · {{write}} escritos\",\"hit\":\"Tasa de aciertos\",\"project\":\"Proyecto\",\"cause\":\"Causa\",\"sourceLocal\":\"según la transcripción\",\"sourceGateway\":\"según la pasarela\",\"localCause\":\"Causa según la transcripción\",\"push\":\"Push\",\"responseId\":\"ID de respuesta\",\"responseModel\":\"Modelo de la pasarela\",\"cacheTtl\":\"Duración de la caché\",\"accountChanged\":\"Cuenta cambiada\"},\"cause\":{\"expired\":{\"label\":\"Caducada\",\"description\":\"Pasó más tiempo que la duración de la caché.\"},\"compaction\":{\"label\":\"Compactada\",\"description\":\"La conversación se compactó.\"},\"tools\":{\"label\":\"Herramientas cambiadas\",\"description\":\"Claude Code cargó o quitó herramientas, lo que reescribe el prompt.\"},\"model\":{\"label\":\"Modelo cambiado\",\"description\":\"La respuesta anterior usó otro modelo.\"},\"effort\":{\"label\":\"Effort cambiado\",\"description\":\"Las dos respuestas usaron niveles de effort distintos.\"},\"account\":{\"label\":\"Cuenta cambiada\",\"description\":\"La pasarela envió la solicitud a otra cuenta del proveedor.\"},\"system\":{\"label\":\"Prompt de sistema cambiado\",\"description\":\"El prompt de sistema era distinto al de la solicitud anterior.\"},\"edited\":{\"label\":\"Conversación editada\",\"description\":\"Los mensajes anteriores eran distintos a los de la solicitud anterior.\"},\"first\":{\"label\":\"Sin caché previa\",\"description\":\"Ninguna respuesta anterior había guardado el prompt en caché.\"},\"unknown\":{\"label\":\"Causa desconocida\",\"description\":\"Nada en la transcripción explica la pérdida.\"}}},\"devices\":{\"title\":\"Dispositivos\",\"pairing\":{\"title\":\"Emparejar con este dispositivo\",\"help\":\"Para gestionar este dispositivo desde otro, muestra aquí un código y escríbelo en la pantalla Dispositivos del otro dispositivo.\",\"hidden\":\"Los otros dispositivos todavía no pueden llegar a este. Activa Tailnet o LAN.\",\"show\":\"Mostrar código de emparejamiento\",\"showNew\":\"Mostrar un código nuevo\",\"codeLabel\":\"Código de emparejamiento {{code}}\",\"expiresIn\":\"Caduca en {{time}}\",\"expired\":\"Este código caducó.\"},\"exposure\":{\"title\":\"Permitir que otros dispositivos encuentren este\",\"on\":\"Activado\",\"applying\":\"Aplicando…\",\"active\":\"Otros dispositivos pueden llegar a este.\",\"activeAt\":\"Accesible en {{url}}\",\"tailnet\":{\"label\":\"Tailnet\",\"help\":\"Los dispositivos de tu tailnet llegan a este por HTTPS a través de tailscale serve.\"},\"lan\":{\"label\":\"LAN\",\"help\":\"Abre el puerto 47831 en la red local y anuncia este dispositivo con mDNS.\",\"warning\":\"El tráfico de la LAN no está cifrado. Cualquiera en la red puede leer lo que intercambian los dispositivos. Es preferible usar Tailnet.\"}},\"sources\":{\"tailnet\":\"Tailnet\",\"lan\":\"Red local\",\"available\":\"Disponible\",\"discoveredAt\":\"Última búsqueda: {{time}}\"},\"route\":{\"tailnet\":\"Tailnet\",\"lan\":\"LAN\",\"none\":\"Sin dirección\"},\"list\":{\"title\":\"Dispositivos\",\"discover\":\"Buscar\",\"discovering\":\"Buscando dispositivos…\",\"failed\":\"No se pudieron cargar los dispositivos: {{error}}\",\"empty\":\"No se encontraron otros dispositivos. Activa Tailnet o LAN en el otro dispositivo y vuelve a buscar.\",\"name\":\"Dispositivo\",\"route\":\"Dirección\",\"version\":\"Versión\",\"status\":\"Estado\",\"lastSeen\":\"Visto por última vez\",\"actions\":\"Acciones\",\"thisDevice\":\"Este dispositivo\",\"paired\":\"Emparejado\",\"running\":\"En marcha\",\"reachable\":\"Accesible\",\"unreachable\":\"No accesible\",\"never\":\"Nunca\",\"pair\":\"Emparejar\",\"unpair\":\"Desvincular\"},\"pair\":{\"title\":\"Emparejar con {{name}}\",\"help\":\"Escribe el código de 6 dígitos que muestra {{name}}. Muéstralo en la pantalla Dispositivos de ese dispositivo o ejecuta allí /cache-notice:pair.\",\"codeLabel\":\"Código de emparejamiento\",\"codeFormat\":\"Introduce los 6 dígitos del código.\",\"submit\":\"Emparejar\",\"done\":\"Emparejado con {{name}}\"},\"unpair\":{\"title\":\"¿Desvincular {{name}}?\",\"body\":\"Los dos dispositivos olvidan el emparejamiento. Para volver a gestionar {{name}}, necesitas un código nuevo.\",\"confirm\":\"Sí, desvincular\",\"done\":\"{{name}} desvinculado\",\"doneLocal\":\"{{name}} se desvinculó aquí. No se pudo llegar a él ({{reason}}), así que todavía muestra este dispositivo.\"}},\"status\":{\"title\":\"Estado de la instalación\",\"plugin\":\"Plugin {{version}}\",\"t3Missing\":\"No se encontraron los ajustes de T3 Code.\",\"failed\":\"No se pudo leer el estado de la instalación: {{error}}\"},\"zgap\":{\"title\":\"Conexión con ZGAP\",\"gateway\":\"Pasarela\",\"loading\":\"Comprobando la conexión con ZGAP…\",\"readFailed\":\"No se pudo comprobar la conexión con ZGAP: {{error}}\",\"pollFailed\":\"No se pudo comprobar el inicio de sesión. Se vuelve a intentar. ({{error}})\",\"help\":\"Conecta ZGAP para que el historial muestre causas que solo conoce la pasarela, como un cambio de cuenta. El panel envía ID de mensaje y una hora, nunca tu conversación.\",\"connect\":\"Conectar ZGAP\",\"connectAgain\":\"Volver a conectar\",\"saveUrlFirst\":\"Guarda primero la nueva dirección de la pasarela. Al conectar se usa la dirección guardada.\",\"pendingHelp\":\"Abre la página de inicio de sesión y aprueba con la cuenta que usan tus solicitudes de Claude Code. La página muestra el mismo código.\",\"codeLabel\":\"Código de inicio de sesión {{code}}\",\"expiresIn\":\"Caduca en {{time}}\",\"open\":\"Abrir página de inicio de sesión\",\"waiting\":\"Esperando la aprobación\",\"connectedHelp\":\"Este dispositivo ha iniciado sesión. El historial añade causas de la pasarela.\",\"disconnect\":\"Desconectar\",\"disconnectedToast\":\"ZGAP desconectado\",\"connectedToast\":\"ZGAP conectado\",\"expired\":\"La sesión de ZGAP caducó. Vuelve a conectar para obtener causas de la pasarela.\",\"peer\":\"Cada dispositivo se conecta a ZGAP desde su propio panel. Abre el panel de ese dispositivo para conectarlo.\",\"state\":{\"off\":\"Sin conectar\",\"pending\":\"En espera\",\"connected\":\"Conectado\",\"expired\":\"Caducado\"}}}"),
+		dash: /* @__PURE__ */ JSON.parse("{\"title\":\"Panel de cache-notice\",\"boot\":{\"loading\":\"Cargando el panel…\",\"failed\":\"No se pudo cargar el panel: {{error}}\"},\"common\":{\"retry\":\"Reintentar\",\"cancel\":\"Cancelar\",\"close\":\"Cerrar\",\"dismiss\":\"Ocultar\",\"on\":\"Activado\",\"off\":\"Desactivado\",\"none\":\"Ninguno\",\"yes\":\"Sí\",\"no\":\"No\",\"undo\":\"Deshacer\"},\"nav\":{\"label\":\"Menú principal\",\"open\":\"Abrir menú\",\"settings\":\"Ajustes\",\"push\":\"Notificaciones push\",\"report\":\"Informe\",\"devices\":\"Dispositivos\"},\"tab\":{\"settings\":\"Ajustes\",\"push\":\"Push\",\"report\":\"Informe\",\"devices\":\"Equipos\"},\"device\":{\"thisDevice\":\"Este dispositivo\",\"thisNamed\":\"Este dispositivo ({{name}})\",\"unreachableNamed\":\"{{name}} (no accesible)\",\"unknown\":\"Dispositivo desconocido\",\"loadingSettings\":\"Cargando los ajustes…\",\"loadFailed\":\"No se pudieron cargar los ajustes de {{name}}: {{error}}\"},\"scope\":{\"label\":\"Aplicar ajustes a\",\"all\":\"Todos los dispositivos ({{count}})\",\"loadFailed\":\"Los cambios de aquí no llegan a {{name}}. No se pudieron cargar sus ajustes: {{error}}\",\"previewUses\":\"La vista previa usa los ajustes de {{name}}.\"},\"field\":{\"integer\":\"Introduce un número entero entre {{min}} y {{max}}.\",\"lines\":\"Usa hasta {{lines}} líneas de {{length}} caracteres como máximo.\",\"url\":\"Introduce una dirección web que empiece por https://.\"},\"settings\":{\"title\":\"Ajustes\",\"search\":\"Buscar ajustes\",\"searchPlaceholder\":\"Buscar ajustes\",\"categories\":\"Categorías de ajustes\",\"allCategories\":\"Todos los ajustes\",\"results_one\":\"{{count}} ajuste encontrado\",\"results_other\":\"{{count}} ajustes encontrados\",\"noResults\":\"Ningún ajuste coincide con «{{query}}».\",\"category\":{\"notices\":\"Avisos en el chat\",\"appearance\":\"Apariencia\",\"rule\":\"Criterio de pérdida\",\"dashboard\":\"Panel e historial\",\"gateway\":\"Pasarela ZGAP\"},\"changedCount_one\":\"{{count}} cambiado\",\"changedCount_other\":\"{{count}} cambiados\",\"showChanged\":\"Mostrar ajustes cambiados\",\"changedTitle\":\"Ajustes cambiados\",\"changedEmpty\":\"Todos los ajustes usan su valor predeterminado. Los ajustes que cambies aparecerán aquí.\",\"modified\":\"Modificado\",\"mixed\":\"Mixto\",\"eachDevice\":\"Cada dispositivo: {{list}}\",\"named\":\"{{name}}: {{text}}\",\"saving\":\"Guardando…\",\"saved\":\"Guardado\",\"resetDone\":\"{{label}} restablecido al valor predeterminado\",\"result\":{\"rejected\":\"Rechazado\",\"unreachable\":\"No accesible\"},\"default\":\"Predeterminado: {{value}}\",\"reset\":\"Restablecer {{label}} al valor predeterminado ({{value}})\",\"thisBrowser\":\"Este navegador\",\"unsupported\":\"{{name}} todavía no tiene este ajuste. Actualiza cache-notice en ese dispositivo para cambiarlo.\",\"blocked\":{\"enabled\":\"Activa Mostrar avisos para cambiar esto.\",\"responseLines\":\"Elige en Línea de chat por respuesta una opción distinta de Desactivado para cambiar esto.\"},\"file\":\"Archivo de ajustes: {{path}}\",\"preview\":{\"title\":\"Vista previa del chat\",\"note\":\"Respuestas de ejemplo con estos ajustes\",\"empty\":\"No aparece nada en el chat.\"},\"field\":{\"enabled\":{\"label\":\"Mostrar avisos\",\"help\":\"Activa o desactiva todos los avisos de caché en el chat.\",\"keywords\":\"activar desactivar avisos chat enable disable on off\"},\"responseLines\":{\"label\":\"Línea de chat por respuesta\",\"help\":\"Qué respuestas reciben una línea en el chat.\",\"keywords\":\"línea todas pérdida line every break all\",\"option\":{\"breaks\":\"Solo cuando se pierde la caché\",\"all\":\"Todas las respuestas\",\"off\":\"Desactivado\"}},\"notifyOnToolResponses\":{\"label\":\"Respuestas que llaman a herramientas\",\"help\":\"Muestra la línea cuando terminan las herramientas.\",\"keywords\":\"herramientas tool posttoolbatch hook\"},\"notifyOnFinalResponse\":{\"label\":\"Última respuesta del turno\",\"help\":\"Muestra la línea justo después de la respuesta.\",\"keywords\":\"última respuesta final stop hook answer\"},\"turnSummary\":{\"label\":\"Resumen del turno\",\"help\":\"Una línea 📊 sobre todo el turno y líneas 📈 tras las llamadas a herramientas.\",\"keywords\":\"resumen turno total summary turn\",\"option\":{\"off\":\"Desactivado\",\"end\":\"Al final del turno\",\"every\":\"También tras cada llamada a herramientas\"}},\"theme\":{\"label\":\"Tema\",\"help\":\"Colores de este panel.\",\"keywords\":\"oscuro claro noche modo color dark light night mode\",\"option\":{\"system\":\"Sistema\",\"light\":\"Claro\",\"dark\":\"Oscuro\"}},\"language\":{\"label\":\"Idioma\",\"help\":\"Idioma del panel, de las líneas del chat y de las notificaciones push.\",\"keywords\":\"idioma traducción language locale translation\"},\"format\":{\"label\":\"Formato de línea\",\"help\":\"Compacto muestra solo el estado, la tasa de aciertos, los tokens escritos y la causa.\",\"keywords\":\"formato compacto detallado corto format compact detailed short\",\"option\":{\"detailed\":\"Detallado\",\"compact\":\"Compacto\"}},\"breakBelowPercent\":{\"label\":\"Umbral de reutilización\",\"help\":\"Una respuesta que vuelve a leer menos de este porcentaje de la caché reutilizable cuenta como caché perdida.\",\"keywords\":\"umbral porcentaje reutilización criterio threshold percent reuse rule\"},\"minReusableTokens\":{\"label\":\"Mínimo de tokens reutilizables\",\"help\":\"Una caché reutilizable más pequeña no se evalúa.\",\"keywords\":\"mínimo tokens prompt pequeño minimum small\"},\"minRewrittenTokens\":{\"label\":\"Mínimo de tokens reescritos\",\"help\":\"No hay aviso si la respuesta escribió en la caché menos de esta cantidad.\",\"keywords\":\"mínimo tokens escritos minimum written\"},\"ignoreModels\":{\"label\":\"Modelos ignorados\",\"help\":\"Uno por línea. No hay aviso cuando el ID del modelo contiene el texto.\",\"keywords\":\"ignorar modelo excluir omitir ignore model skip exclude\",\"placeholder\":\"haiku\"},\"history\":{\"label\":\"Guardar historial\",\"help\":\"Registra las pérdidas de caché para el informe. Este dispositivo guarda las 200 más recientes.\",\"keywords\":\"historial registro informe history record report log\"},\"autoStart\":{\"label\":\"Iniciar el panel automáticamente\",\"help\":\"Registra el servidor del panel al inicio de cada sesión de Claude Code.\",\"keywords\":\"servidor iniciar servicio segundo plano server start launch service background\"},\"zgapUrl\":{\"label\":\"Dirección de la pasarela\",\"help\":\"Dirección de la pasarela ZGAP que explica las pérdidas. Si la cambias, ZGAP se desconecta en ese dispositivo.\",\"keywords\":\"zgap pasarela gateway url dirección proxy cuenta iniciar sesión\"}}},\"push\":{\"title\":\"Notificaciones push\",\"delivery\":\"Envío\",\"message\":\"Mensaje\",\"chipsHelp\":\"Marca las partes de la línea del chat que quieres enviar y ordénalas.\",\"placeholders\":\"Marcadores: haz clic en uno para insertarlo\",\"moveUp\":\"Subir {{name}}\",\"moveDown\":\"Bajar {{name}}\",\"field\":{\"pushNotification\":{\"label\":\"Enviar push\",\"help\":\"Suscríbete a {{url}} en la app de ntfy.\",\"helpNoTopic\":\"Envía las pérdidas de caché 🔴 a tu teléfono a través de ntfy. Primero define un tema.\",\"option\":{\"off\":\"Desactivado\",\"final\":\"Solo la última respuesta\",\"all\":\"Todas las respuestas\"}},\"ntfyServer\":{\"label\":\"Servidor ntfy\",\"help\":\"Si tienes tu propio servidor, escribe su dirección.\"},\"ntfyTopic\":{\"label\":\"Tema de ntfy\",\"help\":\"En un servidor público, cualquiera que conozca el nombre del tema puede leerlo.\",\"placeholder\":\"my-cache-alerts\"},\"mode\":{\"label\":\"Cuerpo\",\"help\":\"Elige partes de la línea del chat o escribe tú mismo el cuerpo.\",\"option\":{\"chips\":\"Partes\",\"template\":\"Plantilla\"}},\"body\":{\"label\":\"Plantilla del cuerpo\",\"help\":\"Escribe el mensaje con marcadores.\"},\"title\":{\"label\":\"Título\",\"help\":\"Déjalo vacío para usar el título predeterminado en el idioma del dispositivo.\"},\"tags\":{\"label\":\"Etiquetas\",\"help\":\"Etiquetas de ntfy separadas por comas. ntfy muestra las etiquetas conocidas como emoji.\"},\"priority\":{\"label\":\"Prioridad\",\"help\":\"Con qué intensidad te avisa el teléfono.\"}},\"priority\":{\"1\":\"Mínima\",\"2\":\"Baja\",\"3\":\"Predeterminada\",\"4\":\"Alta\",\"5\":\"Urgente\"},\"chip\":{\"status\":\"Estado\",\"hit\":\"Tasa de aciertos\",\"read\":\"Tokens leídos\",\"write\":\"Tokens escritos\",\"since\":\"Tiempo desde la anterior\",\"model\":\"Modelo\",\"cause\":\"Causa\",\"project\":\"Proyecto\",\"host\":\"Dispositivo\"},\"placeholder\":{\"status\":\"Emoji de estado\",\"statusText\":\"Estado en palabras\",\"hit\":\"Tasa de aciertos\",\"read\":\"Tokens leídos de la caché\",\"write\":\"Tokens escritos en la caché\",\"since\":\"Tiempo desde la respuesta anterior\",\"model\":\"Modelo\",\"cause\":\"Causa\",\"project\":\"Nombre de la carpeta del proyecto\",\"host\":\"Nombre del dispositivo\",\"line\":\"La línea completa del chat\"},\"error\":{\"required\":\"Escribe un cuerpo o cambia a Partes.\",\"length\":\"Usa como máximo {{max}} caracteres.\",\"placeholder\":\"{{name}} no es un marcador. Elige uno de la lista.\",\"server\":\"Introduce una dirección http:// o https://.\",\"topic\":\"Usa de 1 a 64 letras, dígitos, - o _.\",\"tags\":\"Usa hasta 10 etiquetas de 64 caracteres como máximo, sin espacios.\"},\"token\":{\"label\":\"Token de acceso de ntfy\",\"help\":\"Para servidores que piden iniciar sesión. Solo se guarda en este dispositivo y no vuelve a mostrarse.\",\"peer\":\"Configura el token en el propio panel de {{name}}. Los tokens nunca viajan entre dispositivos.\",\"set\":\"Configurado\",\"notSet\":\"Sin configurar\",\"save\":\"Guardar token\",\"clear\":\"Borrar\",\"saved\":\"Token guardado\",\"cleared\":\"Token borrado\"},\"preview\":{\"title\":\"Vista previa de la notificación\",\"note\":\"Pérdida de ejemplo ({{language}})\",\"now\":\"ahora\",\"priority\":\"Prioridad {{level}} · {{name}}\"},\"test\":{\"button\":\"Enviar un push de prueba\",\"sent\":\"Se envió un push de prueba a {{url}}\",\"peer\":\"Los push de prueba solo salen de este dispositivo. Abre el panel de {{name}} para probar allí.\",\"noTopic\":\"Define primero un tema de ntfy.\"}},\"report\":{\"title\":\"Informe\",\"window\":\"Periodo\",\"windowOption\":{\"6h\":\"6 h\",\"24h\":\"24 h\",\"7d\":\"7 d\"},\"windowLong\":{\"6h\":\"las últimas 6 horas\",\"24h\":\"las últimas 24 horas\",\"7d\":\"los últimos 7 días\"},\"refresh\":\"Actualizar\",\"loading\":\"Cargando el informe…\",\"failed\":\"No se pudo cargar el informe: {{error}}\",\"responses_one\":\"respuesta\",\"responses_other\":\"respuestas\",\"breaks_one\":\"pérdida\",\"breaks_other\":\"pérdidas\",\"breakRate\":\"tasa de pérdida\",\"rateUnavailable\":\"No se pueden mostrar las respuestas ni la tasa de pérdida de este periodo. {{reasons}}\",\"countedSince\":\"{{name}} solo cuenta respuestas desde {{time}}.\",\"notCounted\":\"{{name}} todavía no ha contado ninguna respuesta.\",\"countsUnknown\":\"{{name}} usa una versión anterior que no indica cuándo empezó a contar.\",\"unreachable\":\"No se pudo llegar a {{name}}: {{reason}}. Faltan sus pérdidas de caché.\",\"partial\":\"La lista muestra {{shown}} de {{total}} pérdidas. Cada dispositivo guarda sus 200 pérdidas más recientes, y un dispositivo con el historial desactivado no guarda ninguna.\",\"empty\":\"No hubo pérdidas de caché en {{window}}.\",\"emptyRange\":\"No hay pérdidas en este intervalo.\",\"tokensWritten\":\"{{value}} tokens escritos\",\"fromGateway\":\"Pasarela\",\"gateway\":{\"connected\":\"ZGAP: conectado · causas de las transcripciones y la pasarela\",\"off\":\"ZGAP: desactivado · causas solo de las transcripciones\",\"unreachable\":\"ZGAP: inaccesible · causas solo de las transcripciones · {{reason}}\",\"error\":\"ZGAP: error · causas solo de las transcripciones · {{reason}}\",\"connect\":\"Conectar ZGAP\",\"settings\":\"Abrir ajustes de ZGAP\"},\"chart\":{\"title\":\"Pérdidas a lo largo del tiempo\",\"reset\":\"Mostrar todo\",\"label_one\":\"Gráfico de dispersión de {{count}} pérdida entre {{from}} y {{to}}, según los tokens escritos\",\"label_other\":\"Gráfico de dispersión de {{count}} pérdidas entre {{from}} y {{to}}, según los tokens escritos\",\"helpMouse\":\"Arrastra sobre el gráfico para ampliar. Haz clic en un espacio vacío para acercar. Haz clic en una causa para ver solo esa causa.\",\"helpTouch\":\"Arrastra hacia los lados para ampliar. Toca un espacio vacío para acercar. Toca una causa para ver solo esa causa.\"},\"causes\":{\"title\":\"Causas\",\"cause\":\"Causa\",\"count\":\"Pérdidas\",\"written\":\"Tokens escritos\",\"fromGateway_one\":\"{{count}} explicada por la pasarela\",\"fromGateway_other\":\"{{count}} explicadas por la pasarela\"},\"list\":{\"title_one\":\"{{count}} pérdida\",\"title_other\":\"{{count}} pérdidas\",\"details\":\"Detalles\",\"toggle\":\"Mostrar detalles de la pérdida ({{time}})\",\"time\":\"Hora\",\"cause\":\"Causa\",\"written\":\"Escritos\",\"device\":\"Dispositivo\",\"change\":\"Qué cambió\"},\"detail\":{\"device\":\"Dispositivo\",\"model\":\"Modelo\",\"tokens\":\"Tokens\",\"tokensValue\":\"{{read}} leídos · {{write}} escritos\",\"hit\":\"Tasa de aciertos\",\"project\":\"Proyecto\",\"cause\":\"Causa\",\"sourceLocal\":\"según la transcripción\",\"sourceGateway\":\"según la pasarela\",\"localCause\":\"Causa según la transcripción\",\"push\":\"Push\",\"responseId\":\"ID de respuesta\",\"responseModel\":\"Modelo de la pasarela\",\"cacheTtl\":\"Duración de la caché\",\"accountChanged\":\"Cuenta cambiada\"},\"cause\":{\"expired\":{\"label\":\"Caducada\",\"description\":\"Pasó más tiempo que la duración de la caché.\"},\"compaction\":{\"label\":\"Compactada\",\"description\":\"La conversación se compactó.\"},\"tools\":{\"label\":\"Herramientas cambiadas\",\"description\":\"Claude Code cargó o quitó herramientas, lo que reescribe el prompt.\"},\"model\":{\"label\":\"Modelo cambiado\",\"description\":\"La respuesta anterior usó otro modelo.\"},\"effort\":{\"label\":\"Effort cambiado\",\"description\":\"Las dos respuestas usaron niveles de effort distintos.\"},\"account\":{\"label\":\"Cuenta cambiada\",\"description\":\"La pasarela envió la solicitud a otra cuenta del proveedor.\"},\"system\":{\"label\":\"Prompt de sistema cambiado\",\"description\":\"El prompt de sistema era distinto al de la solicitud anterior.\"},\"edited\":{\"label\":\"Conversación editada\",\"description\":\"Los mensajes anteriores eran distintos a los de la solicitud anterior.\"},\"first\":{\"label\":\"Sin caché previa\",\"description\":\"Ninguna respuesta anterior había guardado el prompt en caché.\"},\"unknown\":{\"label\":\"Causa desconocida\",\"description\":\"Nada en la transcripción explica la pérdida.\"}}},\"devices\":{\"title\":\"Dispositivos\",\"pairing\":{\"title\":\"Emparejar con este dispositivo\",\"help\":\"Para gestionar este dispositivo desde otro, muestra aquí un código y escríbelo en la pantalla Dispositivos del otro dispositivo.\",\"hidden\":\"Los otros dispositivos todavía no pueden llegar a este. Activa Tailnet o LAN.\",\"show\":\"Mostrar código de emparejamiento\",\"showNew\":\"Mostrar un código nuevo\",\"codeLabel\":\"Código de emparejamiento {{code}}\",\"expiresIn\":\"Caduca en {{time}}\",\"expired\":\"Este código caducó.\"},\"exposure\":{\"title\":\"Permitir que otros dispositivos encuentren este\",\"on\":\"Activado\",\"applying\":\"Aplicando…\",\"active\":\"Otros dispositivos pueden llegar a este.\",\"activeAt\":\"Accesible en {{url}}\",\"tailnet\":{\"label\":\"Tailnet\",\"help\":\"Los dispositivos de tu tailnet llegan a este por HTTPS a través de tailscale serve.\"},\"lan\":{\"label\":\"LAN\",\"help\":\"Abre el puerto 47831 en la red local y anuncia este dispositivo con mDNS.\",\"warning\":\"El tráfico de la LAN no está cifrado. Cualquiera en la red puede leer lo que intercambian los dispositivos. Es preferible usar Tailnet.\"}},\"sources\":{\"tailnet\":\"Tailnet\",\"lan\":\"Red local\",\"available\":\"Disponible\",\"discoveredAt\":\"Última búsqueda: {{time}}\"},\"route\":{\"tailnet\":\"Tailnet\",\"lan\":\"LAN\",\"none\":\"Sin dirección\"},\"list\":{\"title\":\"Dispositivos\",\"discover\":\"Buscar\",\"discovering\":\"Buscando dispositivos…\",\"failed\":\"No se pudieron cargar los dispositivos: {{error}}\",\"empty\":\"No se encontraron otros dispositivos. Activa Tailnet o LAN en el otro dispositivo y vuelve a buscar.\",\"name\":\"Dispositivo\",\"route\":\"Dirección\",\"version\":\"Versión\",\"status\":\"Estado\",\"lastSeen\":\"Visto por última vez\",\"actions\":\"Acciones\",\"thisDevice\":\"Este dispositivo\",\"paired\":\"Emparejado\",\"running\":\"En marcha\",\"reachable\":\"Accesible\",\"unreachable\":\"No accesible\",\"never\":\"Nunca\",\"pair\":\"Emparejar\",\"unpair\":\"Desvincular\"},\"pair\":{\"title\":\"Emparejar con {{name}}\",\"help\":\"Escribe el código de 6 dígitos que muestra {{name}}. Muéstralo en la pantalla Dispositivos de ese dispositivo o ejecuta allí /cache-notice:pair.\",\"codeLabel\":\"Código de emparejamiento\",\"codeFormat\":\"Introduce los 6 dígitos del código.\",\"submit\":\"Emparejar\",\"done\":\"Emparejado con {{name}}\"},\"unpair\":{\"title\":\"¿Desvincular {{name}}?\",\"body\":\"Los dos dispositivos olvidan el emparejamiento. Para volver a gestionar {{name}}, necesitas un código nuevo.\",\"confirm\":\"Sí, desvincular\",\"done\":\"{{name}} desvinculado\",\"doneLocal\":\"{{name}} se desvinculó aquí. No se pudo llegar a él ({{reason}}), así que todavía muestra este dispositivo.\"}},\"status\":{\"title\":\"Estado de la instalación\",\"plugin\":\"Plugin {{version}}\",\"t3Missing\":\"No se encontraron los ajustes de T3 Code.\",\"failed\":\"No se pudo leer el estado de la instalación: {{error}}\"},\"zgap\":{\"title\":\"Conexión con ZGAP\",\"gateway\":\"Pasarela\",\"loading\":\"Comprobando la conexión con ZGAP…\",\"readFailed\":\"No se pudo comprobar la conexión con ZGAP: {{error}}\",\"pollFailed\":\"No se pudo comprobar el inicio de sesión. Se vuelve a intentar. ({{error}})\",\"help\":\"Conecta ZGAP para que el historial muestre causas que solo conoce la pasarela, como un cambio de cuenta. El panel envía ID de mensaje y una hora, nunca tu conversación.\",\"connect\":\"Conectar ZGAP\",\"connectAgain\":\"Volver a conectar\",\"pendingHelp\":\"Abre la página de inicio de sesión y aprueba con la cuenta que usan tus solicitudes de Claude Code. La página muestra el mismo código.\",\"codeLabel\":\"Código de inicio de sesión {{code}}\",\"expiresIn\":\"Caduca en {{time}}\",\"open\":\"Abrir página de inicio de sesión\",\"waiting\":\"Esperando la aprobación\",\"connectedHelp\":\"Este dispositivo ha iniciado sesión. El historial añade causas de la pasarela.\",\"disconnect\":\"Desconectar\",\"disconnectedToast\":\"ZGAP desconectado\",\"connectedToast\":\"ZGAP conectado\",\"expired\":\"La sesión de ZGAP caducó. Vuelve a conectar para obtener causas de la pasarela.\",\"peer\":\"Cada dispositivo se conecta a ZGAP desde su propio panel. Abre el panel de ese dispositivo para conectarlo.\",\"state\":{\"off\":\"Sin conectar\",\"pending\":\"En espera\",\"connected\":\"Conectado\",\"expired\":\"Caducado\"}}}"),
 		cli: {
 			"usage": "Uso: /cache-notice:dashboard [stop | status | url], /cache-notice:pair, o /cache-notice:t3 install | uninstall | status",
 			"unsupported": "El servidor del panel solo funciona en macOS y Linux. Los avisos en el chat siguen funcionando en este sistema.",
@@ -15941,7 +15976,7 @@ var LOCALES = Object.freeze({
 			"group": "{{key}}: muss ein Objekt sein",
 			"ntfyTopicRequired": "Lege ein ntfy-Thema fest, bevor du Push-Benachrichtigungen einschaltest"
 		},
-		dash: /* @__PURE__ */ JSON.parse("{\"title\":\"cache-notice-Dashboard\",\"boot\":{\"loading\":\"Dashboard wird geladen…\",\"failed\":\"Das Dashboard konnte nicht geladen werden: {{error}}\"},\"common\":{\"retry\":\"Erneut versuchen\",\"cancel\":\"Abbrechen\",\"close\":\"Schließen\",\"dismiss\":\"Ausblenden\",\"on\":\"An\",\"off\":\"Aus\",\"none\":\"Keine\",\"yes\":\"Ja\",\"no\":\"Nein\"},\"nav\":{\"label\":\"Hauptmenü\",\"open\":\"Menü öffnen\",\"settings\":\"Einstellungen\",\"push\":\"Push-Benachrichtigungen\",\"report\":\"Bericht\",\"devices\":\"Geräte\"},\"tab\":{\"settings\":\"Optionen\",\"push\":\"Push\",\"report\":\"Bericht\",\"devices\":\"Geräte\"},\"device\":{\"label\":\"Gerät\",\"thisDevice\":\"Dieses Gerät\",\"thisNamed\":\"Dieses Gerät ({{name}})\",\"unreachableNamed\":\"{{name}} (nicht erreichbar)\",\"unknown\":\"Unbekanntes Gerät\",\"loadingSettings\":\"Einstellungen werden geladen…\",\"loadFailed\":\"Die Einstellungen konnten nicht geladen werden: {{error}}\"},\"field\":{\"integer\":\"Gib eine ganze Zahl von {{min}} bis {{max}} ein.\",\"lines\":\"Verwende bis zu {{lines}} Zeilen mit je höchstens {{length}} Zeichen.\",\"url\":\"Gib eine Webadresse ein, die mit https:// beginnt.\"},\"save\":{\"unsaved_one\":\"{{count}} ungespeicherte Änderung\",\"unsaved_other\":\"{{count}} ungespeicherte Änderungen\",\"invalid_one\":\"Korrigiere vor dem Speichern {{count}} Feld.\",\"invalid_other\":\"Korrigiere vor dem Speichern {{count}} Felder.\",\"unsavedMark\":\"Ungespeicherte Änderungen\",\"alsoApply\":\"Auch anwenden auf\",\"discard\":\"Verwerfen\",\"save\":\"Speichern\",\"saveMany_one\":\"Auf {{count}} Gerät speichern\",\"saveMany_other\":\"Auf {{count}} Geräten speichern\",\"resultsTitle\":\"Ergebnisse\",\"result\":{\"ok\":\"Übernommen\",\"rejected\":\"Abgelehnt\",\"unreachable\":\"Nicht erreichbar\"},\"switchTitle\":\"Ungespeicherte Änderungen verwerfen?\",\"switchBody_one\":\"Es gibt {{count}} ungespeicherte Änderung. Beim Wechsel zu {{name}} geht sie verloren.\",\"switchBody_other\":\"Es gibt {{count}} ungespeicherte Änderungen. Beim Wechsel zu {{name}} gehen sie verloren.\",\"keepEditing\":\"Weiter bearbeiten\",\"discardAndSwitch\":\"Verwerfen und wechseln\"},\"settings\":{\"title\":\"Einstellungen\",\"search\":\"Einstellungen durchsuchen\",\"searchPlaceholder\":\"Einstellungen durchsuchen\",\"categories\":\"Kategorien der Einstellungen\",\"allCategories\":\"Alle Einstellungen\",\"results_one\":\"{{count}} Einstellung gefunden\",\"results_other\":\"{{count}} Einstellungen gefunden\",\"noResults\":\"Keine Einstellung passt zu „{{query}}“.\",\"category\":{\"notices\":\"Hinweise im Chat\",\"appearance\":\"Darstellung\",\"rule\":\"Regel für verlorenen Cache\",\"dashboard\":\"Dashboard und Verlauf\",\"gateway\":\"ZGAP-Gateway\"},\"changedCount_one\":\"{{count}} geändert\",\"changedCount_other\":\"{{count}} geändert\",\"showChanged\":\"Geänderte Einstellungen anzeigen\",\"changedTitle\":\"Geänderte Einstellungen\",\"changedEmpty\":\"Alle Einstellungen haben ihren Standardwert. Geänderte Einstellungen erscheinen hier.\",\"modified\":\"Geändert\",\"unsaved\":\"Nicht gespeichert\",\"default\":\"Standard: {{value}}\",\"reset\":\"{{label}} auf Standard ({{value}}) zurücksetzen\",\"thisBrowser\":\"Dieser Browser\",\"unsupported\":\"{{name}} hat diese Einstellung noch nicht. Aktualisiere cache-notice dort, um sie zu ändern.\",\"blocked\":{\"enabled\":\"Schalte „Hinweise anzeigen“ ein, um das zu ändern.\",\"responseLines\":\"Wähle bei „Chatzeile pro Antwort“ einen anderen Wert als „Aus“, um das zu ändern.\"},\"file\":\"Einstellungsdatei: {{path}}\",\"preview\":{\"title\":\"Chat-Vorschau\",\"note\":\"Beispielantworten mit diesen Einstellungen\",\"empty\":\"Im Chat erscheint nichts.\"},\"field\":{\"enabled\":{\"label\":\"Hinweise anzeigen\",\"help\":\"Schaltet alle Cache-Hinweise im Chat ein oder aus.\",\"keywords\":\"einschalten ausschalten an aus Hinweise Chat enable disable on off\"},\"responseLines\":{\"label\":\"Chatzeile pro Antwort\",\"help\":\"Legt fest, welche Antworten eine Zeile im Chat bekommen.\",\"keywords\":\"Zeile alle verloren line every break all\",\"option\":{\"breaks\":\"Nur wenn der Cache verloren ging\",\"all\":\"Alle Antworten\",\"off\":\"Aus\"}},\"notifyOnToolResponses\":{\"label\":\"Antworten mit Werkzeugaufrufen\",\"help\":\"Die Zeile erscheint, nachdem die Werkzeuge fertig sind.\",\"keywords\":\"Werkzeug tool posttoolbatch hook\"},\"notifyOnFinalResponse\":{\"label\":\"Letzte Antwort des Durchgangs\",\"help\":\"Die Zeile erscheint direkt nach der Antwort.\",\"keywords\":\"letzte Antwort final stop hook answer\"},\"turnSummary\":{\"label\":\"Zusammenfassung des Durchgangs\",\"help\":\"Eine 📊-Zeile über den ganzen Durchgang und 📈-Zeilen nach Werkzeugaufrufen.\",\"keywords\":\"Zusammenfassung Durchgang Summe summary turn total\",\"option\":{\"off\":\"Aus\",\"end\":\"Am Ende des Durchgangs\",\"every\":\"Auch nach jedem Werkzeugaufruf\"}},\"theme\":{\"label\":\"Design\",\"help\":\"Farben dieses Dashboards.\",\"keywords\":\"dunkel hell Nacht Modus Farbe dark light night mode color theme\",\"option\":{\"system\":\"System\",\"light\":\"Hell\",\"dark\":\"Dunkel\"}},\"language\":{\"label\":\"Sprache\",\"help\":\"Sprache des Dashboards, der Chatzeilen und der Push-Benachrichtigungen.\",\"keywords\":\"Sprache Übersetzung language locale translation\"},\"format\":{\"label\":\"Zeilenformat\",\"help\":\"Kompakt zeigt nur Status, Trefferquote, geschriebene Tokens und Ursache.\",\"keywords\":\"Format kompakt ausführlich kurz compact detailed short\",\"option\":{\"detailed\":\"Ausführlich\",\"compact\":\"Kompakt\"}},\"breakBelowPercent\":{\"label\":\"Schwelle für Wiederverwendung\",\"help\":\"Liest eine Antwort weniger als diesen Anteil des wiederverwendbaren Caches erneut, gilt der Cache als verloren.\",\"keywords\":\"Schwelle Prozent Wiederverwendung Regel threshold percent reuse rule\"},\"minReusableTokens\":{\"label\":\"Mindestens wiederverwendbare Tokens\",\"help\":\"Ein kleinerer wiederverwendbarer Cache wird nicht bewertet.\",\"keywords\":\"Minimum Tokens klein Prompt minimum small\"},\"minRewrittenTokens\":{\"label\":\"Mindestens neu geschriebene Tokens\",\"help\":\"Kein Hinweis, wenn die Antwort weniger als diese Menge in den Cache geschrieben hat.\",\"keywords\":\"Minimum geschrieben Tokens minimum written\"},\"ignoreModels\":{\"label\":\"Ignorierte Modelle\",\"help\":\"Eines pro Zeile. Kein Hinweis, wenn die Modell-ID diesen Text enthält.\",\"keywords\":\"ignorieren Modell ausschließen überspringen ignore model skip exclude\",\"placeholder\":\"haiku\"},\"history\":{\"label\":\"Verlauf speichern\",\"help\":\"Zeichnet verlorene Caches für den Bericht auf. Dieses Gerät behält die letzten 200.\",\"keywords\":\"Verlauf Aufzeichnung Bericht Protokoll history record report log\"},\"autoStart\":{\"label\":\"Dashboard automatisch starten\",\"help\":\"Registriert den Dashboard-Server beim Start jeder Sitzung von Claude Code.\",\"keywords\":\"Server starten Dienst Hintergrund server start launch service background\"},\"zgapUrl\":{\"label\":\"Gateway-Adresse\",\"help\":\"Adresse des ZGAP-Gateways, das Verluste erklärt. Wenn du sie änderst, wird ZGAP auf diesem Gerät getrennt.\",\"keywords\":\"zgap gateway url adresse proxy konto anmelden\"}}},\"push\":{\"title\":\"Push-Benachrichtigungen\",\"delivery\":\"Zustellung\",\"message\":\"Nachricht\",\"needsTopic\":\"Lege ein ntfy-Thema fest oder schalte Push aus.\",\"chipsHelp\":\"Kreuze die Teile der Chatzeile an, die gesendet werden sollen, und bring sie in die gewünschte Reihenfolge.\",\"placeholders\":\"Platzhalter: zum Einfügen anklicken\",\"moveUp\":\"{{name}} nach oben verschieben\",\"moveDown\":\"{{name}} nach unten verschieben\",\"field\":{\"pushNotification\":{\"label\":\"Push senden\",\"help\":\"Abonniere {{url}} in der ntfy-App.\",\"helpNoTopic\":\"Schickt 🔴 verlorene Caches über ntfy an dein Handy. Lege zuerst ein Thema fest.\",\"option\":{\"off\":\"Aus\",\"final\":\"Nur letzte Antwort\",\"all\":\"Alle Antworten\"}},\"ntfyServer\":{\"label\":\"ntfy-Server\",\"help\":\"Wenn du einen eigenen Server betreibst, gib seine Adresse ein.\"},\"ntfyTopic\":{\"label\":\"ntfy-Thema\",\"help\":\"Auf einem öffentlichen Server kann jeder mitlesen, der den Namen des Themas kennt.\",\"placeholder\":\"my-cache-alerts\"},\"mode\":{\"label\":\"Nachrichtentext\",\"help\":\"Wähle Teile der Chatzeile aus oder schreib den Text selbst.\",\"option\":{\"chips\":\"Teile\",\"template\":\"Vorlage\"}},\"body\":{\"label\":\"Textvorlage\",\"help\":\"Schreib die Nachricht mit Platzhaltern.\"},\"title\":{\"label\":\"Titel\",\"help\":\"Lass das Feld leer, um den Standardtitel in der Sprache des Geräts zu verwenden.\"},\"tags\":{\"label\":\"Tags\",\"help\":\"ntfy-Tags, durch Kommas getrennt. ntfy zeigt bekannte Tags als Emoji.\"},\"priority\":{\"label\":\"Priorität\",\"help\":\"Wie deutlich das Handy benachrichtigt.\"}},\"priority\":{\"1\":\"Minimal\",\"2\":\"Niedrig\",\"3\":\"Standard\",\"4\":\"Hoch\",\"5\":\"Dringend\"},\"chip\":{\"status\":\"Status\",\"hit\":\"Trefferquote\",\"read\":\"Gelesene Tokens\",\"write\":\"Geschriebene Tokens\",\"since\":\"Zeit seit letzter Antwort\",\"model\":\"Modell\",\"cause\":\"Ursache\",\"project\":\"Projekt\",\"host\":\"Gerät\"},\"placeholder\":{\"status\":\"Status-Emoji\",\"statusText\":\"Status als Text\",\"hit\":\"Trefferquote\",\"read\":\"Aus dem Cache gelesene Tokens\",\"write\":\"In den Cache geschriebene Tokens\",\"since\":\"Zeit seit der vorherigen Antwort\",\"model\":\"Modell\",\"cause\":\"Ursache\",\"project\":\"Name des Projektordners\",\"host\":\"Gerätename\",\"line\":\"Die ganze Chatzeile\"},\"error\":{\"required\":\"Schreib einen Text oder wechsle zu „Teile“.\",\"length\":\"Verwende höchstens {{max}} Zeichen.\",\"placeholder\":\"{{name}} ist kein Platzhalter. Wähle einen aus der Liste.\",\"noChips\":\"Kreuze mindestens einen Teil an.\",\"server\":\"Gib eine http://- oder https://-Adresse ein.\",\"topic\":\"Verwende 1 bis 64 Buchstaben, Ziffern, - oder _.\",\"tags\":\"Verwende bis zu 10 Tags mit je höchstens 64 Zeichen, ohne Leerzeichen.\"},\"token\":{\"label\":\"ntfy-Zugriffstoken\",\"help\":\"Für Server, die eine Anmeldung verlangen. Es wird nur auf diesem Gerät gespeichert und nie wieder angezeigt.\",\"peer\":\"Lege das Token im eigenen Dashboard von {{name}} fest. Tokens werden nie zwischen Geräten übertragen.\",\"set\":\"Gesetzt\",\"notSet\":\"Nicht gesetzt\",\"save\":\"Token speichern\",\"clear\":\"Löschen\",\"saved\":\"Token gespeichert\",\"cleared\":\"Token gelöscht\"},\"preview\":{\"title\":\"Vorschau der Benachrichtigung\",\"note\":\"Beispiel für verlorenen Cache ({{language}})\",\"now\":\"jetzt\",\"priority\":\"Priorität {{level}} · {{name}}\"},\"test\":{\"button\":\"Test-Push senden\",\"sent\":\"Test-Push an {{url}} gesendet\",\"peer\":\"Test-Pushes gehen nur von diesem Gerät aus. Öffne das Dashboard von {{name}}, um dort zu testen.\",\"unsaved\":\"Speichere zuerst deine Änderungen. Der Test verwendet die gespeicherten Einstellungen.\",\"noTopic\":\"Speichere zuerst ein ntfy-Thema.\"}},\"report\":{\"title\":\"Bericht\",\"window\":\"Zeitraum\",\"windowOption\":{\"6h\":\"6 Std.\",\"24h\":\"24 Std.\",\"7d\":\"7 Tage\"},\"windowLong\":{\"6h\":\"letzten 6 Stunden\",\"24h\":\"letzten 24 Stunden\",\"7d\":\"letzten 7 Tagen\"},\"refresh\":\"Aktualisieren\",\"loading\":\"Bericht wird geladen…\",\"failed\":\"Der Bericht konnte nicht geladen werden: {{error}}\",\"responses_one\":\"Antwort\",\"responses_other\":\"Antworten\",\"breaks_one\":\"verlorener Cache\",\"breaks_other\":\"verlorene Caches\",\"breakRate\":\"Verlustquote\",\"rateUnavailable\":\"Antworten und Verlustquote sind für diesen Zeitraum nicht verfügbar. {{reasons}}\",\"countedSince\":\"{{name}} zählt Antworten erst seit {{time}}.\",\"notCounted\":\"{{name}} hat noch keine Antworten gezählt.\",\"countsUnknown\":\"{{name}} nutzt eine ältere Version, die nicht meldet, seit wann sie zählt.\",\"unreachable\":\"{{name}} ist nicht erreichbar: {{reason}}. Die verlorenen Caches dieses Geräts fehlen.\",\"partial\":\"Die Liste zeigt {{shown}} von {{total}} verlorenen Caches. Jedes Gerät behält seine letzten 200, und ein Gerät mit ausgeschaltetem Verlauf behält keine.\",\"empty\":\"Keine verlorenen Caches in den {{window}}.\",\"emptyRange\":\"In diesem Bereich gibt es keine verlorenen Caches.\",\"tokensWritten\":\"{{value}} Tokens geschrieben\",\"fromGateway\":\"Gateway\",\"gateway\":{\"connected\":\"ZGAP: verbunden · Ursachen aus den Transkripten und vom Gateway\",\"off\":\"ZGAP: aus · Ursachen nur aus den Transkripten\",\"unreachable\":\"ZGAP: nicht erreichbar · Ursachen nur aus den Transkripten · {{reason}}\",\"error\":\"ZGAP: Fehler · Ursachen nur aus den Transkripten · {{reason}}\",\"connect\":\"ZGAP verbinden\",\"settings\":\"ZGAP-Einstellungen öffnen\"},\"chart\":{\"title\":\"Verlorene Caches im Zeitverlauf\",\"reset\":\"Alle anzeigen\",\"label_one\":\"Streudiagramm mit {{count}} verlorenem Cache von {{from}} bis {{to}}, nach geschriebenen Tokens\",\"label_other\":\"Streudiagramm mit {{count}} verlorenen Caches von {{from}} bis {{to}}, nach geschriebenen Tokens\",\"helpMouse\":\"Zieh über das Diagramm, um zu zoomen. Klicke auf eine leere Stelle, um hineinzuzoomen. Klicke auf eine Ursache, um nur diese Ursache zu zeigen.\",\"helpTouch\":\"Zieh seitlich, um zu zoomen. Tippe auf eine leere Stelle, um hineinzuzoomen. Tippe auf eine Ursache, um nur diese Ursache zu zeigen.\"},\"causes\":{\"title\":\"Ursachen\",\"cause\":\"Ursache\",\"count\":\"Verluste\",\"written\":\"Geschriebene Tokens\",\"fromGateway_one\":\"{{count}} vom Gateway erklärt\",\"fromGateway_other\":\"{{count}} vom Gateway erklärt\"},\"list\":{\"title_one\":\"{{count}} verlorener Cache\",\"title_other\":\"{{count}} verlorene Caches\",\"details\":\"Details\",\"toggle\":\"Details zum verlorenen Cache ({{time}}) anzeigen\",\"time\":\"Zeit\",\"cause\":\"Ursache\",\"written\":\"Geschrieben\",\"device\":\"Gerät\",\"change\":\"Was sich geändert hat\"},\"detail\":{\"device\":\"Gerät\",\"model\":\"Modell\",\"tokens\":\"Tokens\",\"tokensValue\":\"{{read}} gelesen · {{write}} geschrieben\",\"hit\":\"Trefferquote\",\"project\":\"Projekt\",\"cause\":\"Ursache\",\"sourceLocal\":\"aus dem Transkript\",\"sourceGateway\":\"vom Gateway\",\"localCause\":\"Ursache laut Transkript\",\"push\":\"Push\",\"responseId\":\"Antwort-ID\",\"responseModel\":\"Gateway-Modell\",\"cacheTtl\":\"Cache-Lebensdauer\",\"accountChanged\":\"Konto gewechselt\"},\"cause\":{\"expired\":{\"label\":\"Abgelaufen\",\"description\":\"Es verging mehr Zeit als die Lebensdauer des Caches.\"},\"compaction\":{\"label\":\"Komprimiert\",\"description\":\"Die Unterhaltung wurde komprimiert.\"},\"tools\":{\"label\":\"Tools geändert\",\"description\":\"Claude Code hat Tools geladen oder entfernt. Dadurch wird der Prompt neu geschrieben.\"},\"model\":{\"label\":\"Modell gewechselt\",\"description\":\"Die vorherige Antwort nutzte ein anderes Modell.\"},\"effort\":{\"label\":\"Effort geändert\",\"description\":\"Die beiden Antworten nutzten unterschiedliche Effort-Stufen.\"},\"account\":{\"label\":\"Konto gewechselt\",\"description\":\"Das Gateway hat die Anfrage an ein anderes Upstream-Konto geschickt.\"},\"system\":{\"label\":\"System-Prompt geändert\",\"description\":\"Der System-Prompt unterschied sich von dem der vorherigen Anfrage.\"},\"edited\":{\"label\":\"Unterhaltung bearbeitet\",\"description\":\"Frühere Nachrichten unterschieden sich von denen der vorherigen Anfrage.\"},\"first\":{\"label\":\"Kein früherer Cache\",\"description\":\"Keine vorherige Antwort hatte den Prompt im Cache gespeichert.\"},\"unknown\":{\"label\":\"Ursache unbekannt\",\"description\":\"Nichts im Transkript erklärt den Verlust.\"}}},\"devices\":{\"title\":\"Geräte\",\"pairing\":{\"title\":\"Mit diesem Gerät koppeln\",\"help\":\"Um dieses Gerät von einem anderen aus zu verwalten, zeig hier einen Code an und gib ihn auf dem Bildschirm „Geräte“ des anderen Geräts ein.\",\"hidden\":\"Andere Geräte können dieses Gerät noch nicht erreichen. Schalte Tailnet oder LAN ein.\",\"show\":\"Kopplungscode anzeigen\",\"showNew\":\"Neuen Code anzeigen\",\"codeLabel\":\"Kopplungscode {{code}}\",\"expiresIn\":\"Läuft in {{time}} ab\",\"expired\":\"Dieser Code ist abgelaufen.\"},\"exposure\":{\"title\":\"Anderen Geräten erlauben, dieses Gerät zu finden\",\"on\":\"An\",\"applying\":\"Wird angewendet…\",\"active\":\"Andere Geräte können dieses Gerät erreichen.\",\"activeAt\":\"Erreichbar unter {{url}}\",\"tailnet\":{\"label\":\"Tailnet\",\"help\":\"Geräte in deinem tailnet erreichen dieses Gerät per HTTPS über tailscale serve.\"},\"lan\":{\"label\":\"LAN\",\"help\":\"Öffnet Port 47831 im lokalen Netz und kündigt dieses Gerät per mDNS an.\",\"warning\":\"LAN-Verkehr ist nicht verschlüsselt. Jeder im Netz kann mitlesen, was die Geräte austauschen. Verwende lieber Tailnet.\"}},\"sources\":{\"tailnet\":\"Tailnet\",\"lan\":\"Lokales Netz\",\"available\":\"Verfügbar\",\"discoveredAt\":\"Zuletzt gesucht: {{time}}\"},\"route\":{\"tailnet\":\"Tailnet\",\"lan\":\"LAN\",\"none\":\"Keine Adresse\"},\"list\":{\"title\":\"Geräte\",\"discover\":\"Suchen\",\"discovering\":\"Geräte werden gesucht…\",\"failed\":\"Die Geräte konnten nicht geladen werden: {{error}}\",\"empty\":\"Keine anderen Geräte gefunden. Schalte auf dem anderen Gerät Tailnet oder LAN ein und suche dann erneut.\",\"name\":\"Gerät\",\"route\":\"Adresse\",\"version\":\"Version\",\"status\":\"Status\",\"lastSeen\":\"Zuletzt gesehen\",\"actions\":\"Aktionen\",\"thisDevice\":\"Dieses Gerät\",\"paired\":\"Gekoppelt\",\"running\":\"Läuft\",\"reachable\":\"Erreichbar\",\"unreachable\":\"Nicht erreichbar\",\"never\":\"Nie\",\"pair\":\"Koppeln\",\"unpair\":\"Entkoppeln\"},\"pair\":{\"title\":\"Mit {{name}} koppeln\",\"help\":\"Gib den 6-stelligen Code ein, der auf {{name}} angezeigt wird. Zeig ihn dort auf dem Bildschirm „Geräte“ an oder führe dort /cache-notice:pair aus.\",\"codeLabel\":\"Kopplungscode\",\"codeFormat\":\"Gib die 6 Ziffern des Codes ein.\",\"submit\":\"Koppeln\",\"done\":\"Mit {{name}} gekoppelt\"},\"unpair\":{\"title\":\"{{name}} entkoppeln?\",\"body\":\"Beide Geräte vergessen die Kopplung. Um {{name}} wieder zu verwalten, brauchst du einen neuen Code.\",\"confirm\":\"Ja, entkoppeln\",\"done\":\"{{name}} entkoppelt\",\"doneLocal\":\"{{name}} wurde hier entkoppelt. Das Gerät war nicht erreichbar ({{reason}}), daher führt es dieses Gerät weiterhin auf.\"}},\"status\":{\"title\":\"Installationsstatus\",\"plugin\":\"Plugin {{version}}\",\"t3Missing\":\"Die Einstellungen von T3 Code wurden nicht gefunden.\",\"failed\":\"Installationsstatus konnte nicht gelesen werden: {{error}}\"},\"zgap\":{\"title\":\"ZGAP-Verbindung\",\"gateway\":\"Gateway\",\"loading\":\"ZGAP-Verbindung wird geprüft…\",\"readFailed\":\"Die ZGAP-Verbindung konnte nicht geprüft werden: {{error}}\",\"pollFailed\":\"Die Anmeldung konnte nicht geprüft werden. Neuer Versuch läuft. ({{error}})\",\"help\":\"Verbinde ZGAP, damit der Verlauf Ursachen zeigt, die nur das Gateway kennt, zum Beispiel einen Kontowechsel. Das Dashboard sendet Nachrichten-IDs und eine Uhrzeit, nie deine Unterhaltung.\",\"connect\":\"ZGAP verbinden\",\"connectAgain\":\"Erneut verbinden\",\"saveUrlFirst\":\"Speichere zuerst die neue Gateway-Adresse. Verbinden nutzt die gespeicherte Adresse.\",\"pendingHelp\":\"Öffne die Anmeldeseite und bestätige mit dem Konto, das deine Claude-Code-Anfragen nutzen. Die Seite zeigt denselben Code.\",\"codeLabel\":\"Anmeldecode {{code}}\",\"expiresIn\":\"Läuft in {{time}} ab\",\"open\":\"Anmeldeseite öffnen\",\"waiting\":\"Warte auf Bestätigung\",\"connectedHelp\":\"Dieses Gerät ist angemeldet. Der Verlauf ergänzt Ursachen vom Gateway.\",\"disconnect\":\"Trennen\",\"disconnectedToast\":\"ZGAP getrennt\",\"connectedToast\":\"ZGAP verbunden\",\"expired\":\"Die ZGAP-Anmeldung ist abgelaufen. Verbinde erneut, um Ursachen vom Gateway zu erhalten.\",\"peer\":\"Jedes Gerät verbindet ZGAP in seinem eigenen Dashboard. Öffne das Dashboard dieses Geräts, um es zu verbinden.\",\"state\":{\"off\":\"Nicht verbunden\",\"pending\":\"Wartet\",\"connected\":\"Verbunden\",\"expired\":\"Abgelaufen\"}}}"),
+		dash: /* @__PURE__ */ JSON.parse("{\"title\":\"cache-notice-Dashboard\",\"boot\":{\"loading\":\"Dashboard wird geladen…\",\"failed\":\"Das Dashboard konnte nicht geladen werden: {{error}}\"},\"common\":{\"retry\":\"Erneut versuchen\",\"cancel\":\"Abbrechen\",\"close\":\"Schließen\",\"dismiss\":\"Ausblenden\",\"on\":\"An\",\"off\":\"Aus\",\"none\":\"Keine\",\"yes\":\"Ja\",\"no\":\"Nein\",\"undo\":\"Rückgängig\"},\"nav\":{\"label\":\"Hauptmenü\",\"open\":\"Menü öffnen\",\"settings\":\"Einstellungen\",\"push\":\"Push-Benachrichtigungen\",\"report\":\"Bericht\",\"devices\":\"Geräte\"},\"tab\":{\"settings\":\"Optionen\",\"push\":\"Push\",\"report\":\"Bericht\",\"devices\":\"Geräte\"},\"device\":{\"thisDevice\":\"Dieses Gerät\",\"thisNamed\":\"Dieses Gerät ({{name}})\",\"unreachableNamed\":\"{{name}} (nicht erreichbar)\",\"unknown\":\"Unbekanntes Gerät\",\"loadingSettings\":\"Einstellungen werden geladen…\",\"loadFailed\":\"Die Einstellungen von {{name}} konnten nicht geladen werden: {{error}}\"},\"scope\":{\"label\":\"Einstellungen anwenden auf\",\"all\":\"Alle Geräte ({{count}})\",\"loadFailed\":\"Änderungen hier erreichen {{name}} nicht. Die Einstellungen konnten nicht geladen werden: {{error}}\",\"previewUses\":\"Die Vorschau verwendet die Einstellungen von {{name}}.\"},\"field\":{\"integer\":\"Gib eine ganze Zahl von {{min}} bis {{max}} ein.\",\"lines\":\"Verwende bis zu {{lines}} Zeilen mit je höchstens {{length}} Zeichen.\",\"url\":\"Gib eine Webadresse ein, die mit https:// beginnt.\"},\"settings\":{\"title\":\"Einstellungen\",\"search\":\"Einstellungen durchsuchen\",\"searchPlaceholder\":\"Einstellungen durchsuchen\",\"categories\":\"Kategorien der Einstellungen\",\"allCategories\":\"Alle Einstellungen\",\"results_one\":\"{{count}} Einstellung gefunden\",\"results_other\":\"{{count}} Einstellungen gefunden\",\"noResults\":\"Keine Einstellung passt zu „{{query}}“.\",\"category\":{\"notices\":\"Hinweise im Chat\",\"appearance\":\"Darstellung\",\"rule\":\"Regel für verlorenen Cache\",\"dashboard\":\"Dashboard und Verlauf\",\"gateway\":\"ZGAP-Gateway\"},\"changedCount_one\":\"{{count}} geändert\",\"changedCount_other\":\"{{count}} geändert\",\"showChanged\":\"Geänderte Einstellungen anzeigen\",\"changedTitle\":\"Geänderte Einstellungen\",\"changedEmpty\":\"Alle Einstellungen haben ihren Standardwert. Geänderte Einstellungen erscheinen hier.\",\"modified\":\"Geändert\",\"mixed\":\"Gemischt\",\"eachDevice\":\"Je Gerät: {{list}}\",\"named\":\"{{name}}: {{text}}\",\"saving\":\"Wird gespeichert…\",\"saved\":\"Gespeichert\",\"resetDone\":\"{{label}} auf Standard zurückgesetzt\",\"result\":{\"rejected\":\"Abgelehnt\",\"unreachable\":\"Nicht erreichbar\"},\"default\":\"Standard: {{value}}\",\"reset\":\"{{label}} auf Standard ({{value}}) zurücksetzen\",\"thisBrowser\":\"Dieser Browser\",\"unsupported\":\"{{name}} hat diese Einstellung noch nicht. Aktualisiere cache-notice dort, um sie zu ändern.\",\"blocked\":{\"enabled\":\"Schalte „Hinweise anzeigen“ ein, um das zu ändern.\",\"responseLines\":\"Wähle bei „Chatzeile pro Antwort“ einen anderen Wert als „Aus“, um das zu ändern.\"},\"file\":\"Einstellungsdatei: {{path}}\",\"preview\":{\"title\":\"Chat-Vorschau\",\"note\":\"Beispielantworten mit diesen Einstellungen\",\"empty\":\"Im Chat erscheint nichts.\"},\"field\":{\"enabled\":{\"label\":\"Hinweise anzeigen\",\"help\":\"Schaltet alle Cache-Hinweise im Chat ein oder aus.\",\"keywords\":\"einschalten ausschalten an aus Hinweise Chat enable disable on off\"},\"responseLines\":{\"label\":\"Chatzeile pro Antwort\",\"help\":\"Legt fest, welche Antworten eine Zeile im Chat bekommen.\",\"keywords\":\"Zeile alle verloren line every break all\",\"option\":{\"breaks\":\"Nur wenn der Cache verloren ging\",\"all\":\"Alle Antworten\",\"off\":\"Aus\"}},\"notifyOnToolResponses\":{\"label\":\"Antworten mit Werkzeugaufrufen\",\"help\":\"Die Zeile erscheint, nachdem die Werkzeuge fertig sind.\",\"keywords\":\"Werkzeug tool posttoolbatch hook\"},\"notifyOnFinalResponse\":{\"label\":\"Letzte Antwort des Durchgangs\",\"help\":\"Die Zeile erscheint direkt nach der Antwort.\",\"keywords\":\"letzte Antwort final stop hook answer\"},\"turnSummary\":{\"label\":\"Zusammenfassung des Durchgangs\",\"help\":\"Eine 📊-Zeile über den ganzen Durchgang und 📈-Zeilen nach Werkzeugaufrufen.\",\"keywords\":\"Zusammenfassung Durchgang Summe summary turn total\",\"option\":{\"off\":\"Aus\",\"end\":\"Am Ende des Durchgangs\",\"every\":\"Auch nach jedem Werkzeugaufruf\"}},\"theme\":{\"label\":\"Design\",\"help\":\"Farben dieses Dashboards.\",\"keywords\":\"dunkel hell Nacht Modus Farbe dark light night mode color theme\",\"option\":{\"system\":\"System\",\"light\":\"Hell\",\"dark\":\"Dunkel\"}},\"language\":{\"label\":\"Sprache\",\"help\":\"Sprache des Dashboards, der Chatzeilen und der Push-Benachrichtigungen.\",\"keywords\":\"Sprache Übersetzung language locale translation\"},\"format\":{\"label\":\"Zeilenformat\",\"help\":\"Kompakt zeigt nur Status, Trefferquote, geschriebene Tokens und Ursache.\",\"keywords\":\"Format kompakt ausführlich kurz compact detailed short\",\"option\":{\"detailed\":\"Ausführlich\",\"compact\":\"Kompakt\"}},\"breakBelowPercent\":{\"label\":\"Schwelle für Wiederverwendung\",\"help\":\"Liest eine Antwort weniger als diesen Anteil des wiederverwendbaren Caches erneut, gilt der Cache als verloren.\",\"keywords\":\"Schwelle Prozent Wiederverwendung Regel threshold percent reuse rule\"},\"minReusableTokens\":{\"label\":\"Mindestens wiederverwendbare Tokens\",\"help\":\"Ein kleinerer wiederverwendbarer Cache wird nicht bewertet.\",\"keywords\":\"Minimum Tokens klein Prompt minimum small\"},\"minRewrittenTokens\":{\"label\":\"Mindestens neu geschriebene Tokens\",\"help\":\"Kein Hinweis, wenn die Antwort weniger als diese Menge in den Cache geschrieben hat.\",\"keywords\":\"Minimum geschrieben Tokens minimum written\"},\"ignoreModels\":{\"label\":\"Ignorierte Modelle\",\"help\":\"Eines pro Zeile. Kein Hinweis, wenn die Modell-ID diesen Text enthält.\",\"keywords\":\"ignorieren Modell ausschließen überspringen ignore model skip exclude\",\"placeholder\":\"haiku\"},\"history\":{\"label\":\"Verlauf speichern\",\"help\":\"Zeichnet verlorene Caches für den Bericht auf. Dieses Gerät behält die letzten 200.\",\"keywords\":\"Verlauf Aufzeichnung Bericht Protokoll history record report log\"},\"autoStart\":{\"label\":\"Dashboard automatisch starten\",\"help\":\"Registriert den Dashboard-Server beim Start jeder Sitzung von Claude Code.\",\"keywords\":\"Server starten Dienst Hintergrund server start launch service background\"},\"zgapUrl\":{\"label\":\"Gateway-Adresse\",\"help\":\"Adresse des ZGAP-Gateways, das Verluste erklärt. Wenn du sie änderst, wird ZGAP auf diesem Gerät getrennt.\",\"keywords\":\"zgap gateway url adresse proxy konto anmelden\"}}},\"push\":{\"title\":\"Push-Benachrichtigungen\",\"delivery\":\"Zustellung\",\"message\":\"Nachricht\",\"chipsHelp\":\"Kreuze die Teile der Chatzeile an, die gesendet werden sollen, und bring sie in die gewünschte Reihenfolge.\",\"placeholders\":\"Platzhalter: zum Einfügen anklicken\",\"moveUp\":\"{{name}} nach oben verschieben\",\"moveDown\":\"{{name}} nach unten verschieben\",\"field\":{\"pushNotification\":{\"label\":\"Push senden\",\"help\":\"Abonniere {{url}} in der ntfy-App.\",\"helpNoTopic\":\"Schickt 🔴 verlorene Caches über ntfy an dein Handy. Lege zuerst ein Thema fest.\",\"option\":{\"off\":\"Aus\",\"final\":\"Nur letzte Antwort\",\"all\":\"Alle Antworten\"}},\"ntfyServer\":{\"label\":\"ntfy-Server\",\"help\":\"Wenn du einen eigenen Server betreibst, gib seine Adresse ein.\"},\"ntfyTopic\":{\"label\":\"ntfy-Thema\",\"help\":\"Auf einem öffentlichen Server kann jeder mitlesen, der den Namen des Themas kennt.\",\"placeholder\":\"my-cache-alerts\"},\"mode\":{\"label\":\"Nachrichtentext\",\"help\":\"Wähle Teile der Chatzeile aus oder schreib den Text selbst.\",\"option\":{\"chips\":\"Teile\",\"template\":\"Vorlage\"}},\"body\":{\"label\":\"Textvorlage\",\"help\":\"Schreib die Nachricht mit Platzhaltern.\"},\"title\":{\"label\":\"Titel\",\"help\":\"Lass das Feld leer, um den Standardtitel in der Sprache des Geräts zu verwenden.\"},\"tags\":{\"label\":\"Tags\",\"help\":\"ntfy-Tags, durch Kommas getrennt. ntfy zeigt bekannte Tags als Emoji.\"},\"priority\":{\"label\":\"Priorität\",\"help\":\"Wie deutlich das Handy benachrichtigt.\"}},\"priority\":{\"1\":\"Minimal\",\"2\":\"Niedrig\",\"3\":\"Standard\",\"4\":\"Hoch\",\"5\":\"Dringend\"},\"chip\":{\"status\":\"Status\",\"hit\":\"Trefferquote\",\"read\":\"Gelesene Tokens\",\"write\":\"Geschriebene Tokens\",\"since\":\"Zeit seit letzter Antwort\",\"model\":\"Modell\",\"cause\":\"Ursache\",\"project\":\"Projekt\",\"host\":\"Gerät\"},\"placeholder\":{\"status\":\"Status-Emoji\",\"statusText\":\"Status als Text\",\"hit\":\"Trefferquote\",\"read\":\"Aus dem Cache gelesene Tokens\",\"write\":\"In den Cache geschriebene Tokens\",\"since\":\"Zeit seit der vorherigen Antwort\",\"model\":\"Modell\",\"cause\":\"Ursache\",\"project\":\"Name des Projektordners\",\"host\":\"Gerätename\",\"line\":\"Die ganze Chatzeile\"},\"error\":{\"required\":\"Schreib einen Text oder wechsle zu „Teile“.\",\"length\":\"Verwende höchstens {{max}} Zeichen.\",\"placeholder\":\"{{name}} ist kein Platzhalter. Wähle einen aus der Liste.\",\"server\":\"Gib eine http://- oder https://-Adresse ein.\",\"topic\":\"Verwende 1 bis 64 Buchstaben, Ziffern, - oder _.\",\"tags\":\"Verwende bis zu 10 Tags mit je höchstens 64 Zeichen, ohne Leerzeichen.\"},\"token\":{\"label\":\"ntfy-Zugriffstoken\",\"help\":\"Für Server, die eine Anmeldung verlangen. Es wird nur auf diesem Gerät gespeichert und nie wieder angezeigt.\",\"peer\":\"Lege das Token im eigenen Dashboard von {{name}} fest. Tokens werden nie zwischen Geräten übertragen.\",\"set\":\"Gesetzt\",\"notSet\":\"Nicht gesetzt\",\"save\":\"Token speichern\",\"clear\":\"Löschen\",\"saved\":\"Token gespeichert\",\"cleared\":\"Token gelöscht\"},\"preview\":{\"title\":\"Vorschau der Benachrichtigung\",\"note\":\"Beispiel für verlorenen Cache ({{language}})\",\"now\":\"jetzt\",\"priority\":\"Priorität {{level}} · {{name}}\"},\"test\":{\"button\":\"Test-Push senden\",\"sent\":\"Test-Push an {{url}} gesendet\",\"peer\":\"Test-Pushes gehen nur von diesem Gerät aus. Öffne das Dashboard von {{name}}, um dort zu testen.\",\"noTopic\":\"Lege zuerst ein ntfy-Thema fest.\"}},\"report\":{\"title\":\"Bericht\",\"window\":\"Zeitraum\",\"windowOption\":{\"6h\":\"6 Std.\",\"24h\":\"24 Std.\",\"7d\":\"7 Tage\"},\"windowLong\":{\"6h\":\"letzten 6 Stunden\",\"24h\":\"letzten 24 Stunden\",\"7d\":\"letzten 7 Tagen\"},\"refresh\":\"Aktualisieren\",\"loading\":\"Bericht wird geladen…\",\"failed\":\"Der Bericht konnte nicht geladen werden: {{error}}\",\"responses_one\":\"Antwort\",\"responses_other\":\"Antworten\",\"breaks_one\":\"verlorener Cache\",\"breaks_other\":\"verlorene Caches\",\"breakRate\":\"Verlustquote\",\"rateUnavailable\":\"Antworten und Verlustquote sind für diesen Zeitraum nicht verfügbar. {{reasons}}\",\"countedSince\":\"{{name}} zählt Antworten erst seit {{time}}.\",\"notCounted\":\"{{name}} hat noch keine Antworten gezählt.\",\"countsUnknown\":\"{{name}} nutzt eine ältere Version, die nicht meldet, seit wann sie zählt.\",\"unreachable\":\"{{name}} ist nicht erreichbar: {{reason}}. Die verlorenen Caches dieses Geräts fehlen.\",\"partial\":\"Die Liste zeigt {{shown}} von {{total}} verlorenen Caches. Jedes Gerät behält seine letzten 200, und ein Gerät mit ausgeschaltetem Verlauf behält keine.\",\"empty\":\"Keine verlorenen Caches in den {{window}}.\",\"emptyRange\":\"In diesem Bereich gibt es keine verlorenen Caches.\",\"tokensWritten\":\"{{value}} Tokens geschrieben\",\"fromGateway\":\"Gateway\",\"gateway\":{\"connected\":\"ZGAP: verbunden · Ursachen aus den Transkripten und vom Gateway\",\"off\":\"ZGAP: aus · Ursachen nur aus den Transkripten\",\"unreachable\":\"ZGAP: nicht erreichbar · Ursachen nur aus den Transkripten · {{reason}}\",\"error\":\"ZGAP: Fehler · Ursachen nur aus den Transkripten · {{reason}}\",\"connect\":\"ZGAP verbinden\",\"settings\":\"ZGAP-Einstellungen öffnen\"},\"chart\":{\"title\":\"Verlorene Caches im Zeitverlauf\",\"reset\":\"Alle anzeigen\",\"label_one\":\"Streudiagramm mit {{count}} verlorenem Cache von {{from}} bis {{to}}, nach geschriebenen Tokens\",\"label_other\":\"Streudiagramm mit {{count}} verlorenen Caches von {{from}} bis {{to}}, nach geschriebenen Tokens\",\"helpMouse\":\"Zieh über das Diagramm, um zu zoomen. Klicke auf eine leere Stelle, um hineinzuzoomen. Klicke auf eine Ursache, um nur diese Ursache zu zeigen.\",\"helpTouch\":\"Zieh seitlich, um zu zoomen. Tippe auf eine leere Stelle, um hineinzuzoomen. Tippe auf eine Ursache, um nur diese Ursache zu zeigen.\"},\"causes\":{\"title\":\"Ursachen\",\"cause\":\"Ursache\",\"count\":\"Verluste\",\"written\":\"Geschriebene Tokens\",\"fromGateway_one\":\"{{count}} vom Gateway erklärt\",\"fromGateway_other\":\"{{count}} vom Gateway erklärt\"},\"list\":{\"title_one\":\"{{count}} verlorener Cache\",\"title_other\":\"{{count}} verlorene Caches\",\"details\":\"Details\",\"toggle\":\"Details zum verlorenen Cache ({{time}}) anzeigen\",\"time\":\"Zeit\",\"cause\":\"Ursache\",\"written\":\"Geschrieben\",\"device\":\"Gerät\",\"change\":\"Was sich geändert hat\"},\"detail\":{\"device\":\"Gerät\",\"model\":\"Modell\",\"tokens\":\"Tokens\",\"tokensValue\":\"{{read}} gelesen · {{write}} geschrieben\",\"hit\":\"Trefferquote\",\"project\":\"Projekt\",\"cause\":\"Ursache\",\"sourceLocal\":\"aus dem Transkript\",\"sourceGateway\":\"vom Gateway\",\"localCause\":\"Ursache laut Transkript\",\"push\":\"Push\",\"responseId\":\"Antwort-ID\",\"responseModel\":\"Gateway-Modell\",\"cacheTtl\":\"Cache-Lebensdauer\",\"accountChanged\":\"Konto gewechselt\"},\"cause\":{\"expired\":{\"label\":\"Abgelaufen\",\"description\":\"Es verging mehr Zeit als die Lebensdauer des Caches.\"},\"compaction\":{\"label\":\"Komprimiert\",\"description\":\"Die Unterhaltung wurde komprimiert.\"},\"tools\":{\"label\":\"Tools geändert\",\"description\":\"Claude Code hat Tools geladen oder entfernt. Dadurch wird der Prompt neu geschrieben.\"},\"model\":{\"label\":\"Modell gewechselt\",\"description\":\"Die vorherige Antwort nutzte ein anderes Modell.\"},\"effort\":{\"label\":\"Effort geändert\",\"description\":\"Die beiden Antworten nutzten unterschiedliche Effort-Stufen.\"},\"account\":{\"label\":\"Konto gewechselt\",\"description\":\"Das Gateway hat die Anfrage an ein anderes Upstream-Konto geschickt.\"},\"system\":{\"label\":\"System-Prompt geändert\",\"description\":\"Der System-Prompt unterschied sich von dem der vorherigen Anfrage.\"},\"edited\":{\"label\":\"Unterhaltung bearbeitet\",\"description\":\"Frühere Nachrichten unterschieden sich von denen der vorherigen Anfrage.\"},\"first\":{\"label\":\"Kein früherer Cache\",\"description\":\"Keine vorherige Antwort hatte den Prompt im Cache gespeichert.\"},\"unknown\":{\"label\":\"Ursache unbekannt\",\"description\":\"Nichts im Transkript erklärt den Verlust.\"}}},\"devices\":{\"title\":\"Geräte\",\"pairing\":{\"title\":\"Mit diesem Gerät koppeln\",\"help\":\"Um dieses Gerät von einem anderen aus zu verwalten, zeig hier einen Code an und gib ihn auf dem Bildschirm „Geräte“ des anderen Geräts ein.\",\"hidden\":\"Andere Geräte können dieses Gerät noch nicht erreichen. Schalte Tailnet oder LAN ein.\",\"show\":\"Kopplungscode anzeigen\",\"showNew\":\"Neuen Code anzeigen\",\"codeLabel\":\"Kopplungscode {{code}}\",\"expiresIn\":\"Läuft in {{time}} ab\",\"expired\":\"Dieser Code ist abgelaufen.\"},\"exposure\":{\"title\":\"Anderen Geräten erlauben, dieses Gerät zu finden\",\"on\":\"An\",\"applying\":\"Wird angewendet…\",\"active\":\"Andere Geräte können dieses Gerät erreichen.\",\"activeAt\":\"Erreichbar unter {{url}}\",\"tailnet\":{\"label\":\"Tailnet\",\"help\":\"Geräte in deinem tailnet erreichen dieses Gerät per HTTPS über tailscale serve.\"},\"lan\":{\"label\":\"LAN\",\"help\":\"Öffnet Port 47831 im lokalen Netz und kündigt dieses Gerät per mDNS an.\",\"warning\":\"LAN-Verkehr ist nicht verschlüsselt. Jeder im Netz kann mitlesen, was die Geräte austauschen. Verwende lieber Tailnet.\"}},\"sources\":{\"tailnet\":\"Tailnet\",\"lan\":\"Lokales Netz\",\"available\":\"Verfügbar\",\"discoveredAt\":\"Zuletzt gesucht: {{time}}\"},\"route\":{\"tailnet\":\"Tailnet\",\"lan\":\"LAN\",\"none\":\"Keine Adresse\"},\"list\":{\"title\":\"Geräte\",\"discover\":\"Suchen\",\"discovering\":\"Geräte werden gesucht…\",\"failed\":\"Die Geräte konnten nicht geladen werden: {{error}}\",\"empty\":\"Keine anderen Geräte gefunden. Schalte auf dem anderen Gerät Tailnet oder LAN ein und suche dann erneut.\",\"name\":\"Gerät\",\"route\":\"Adresse\",\"version\":\"Version\",\"status\":\"Status\",\"lastSeen\":\"Zuletzt gesehen\",\"actions\":\"Aktionen\",\"thisDevice\":\"Dieses Gerät\",\"paired\":\"Gekoppelt\",\"running\":\"Läuft\",\"reachable\":\"Erreichbar\",\"unreachable\":\"Nicht erreichbar\",\"never\":\"Nie\",\"pair\":\"Koppeln\",\"unpair\":\"Entkoppeln\"},\"pair\":{\"title\":\"Mit {{name}} koppeln\",\"help\":\"Gib den 6-stelligen Code ein, der auf {{name}} angezeigt wird. Zeig ihn dort auf dem Bildschirm „Geräte“ an oder führe dort /cache-notice:pair aus.\",\"codeLabel\":\"Kopplungscode\",\"codeFormat\":\"Gib die 6 Ziffern des Codes ein.\",\"submit\":\"Koppeln\",\"done\":\"Mit {{name}} gekoppelt\"},\"unpair\":{\"title\":\"{{name}} entkoppeln?\",\"body\":\"Beide Geräte vergessen die Kopplung. Um {{name}} wieder zu verwalten, brauchst du einen neuen Code.\",\"confirm\":\"Ja, entkoppeln\",\"done\":\"{{name}} entkoppelt\",\"doneLocal\":\"{{name}} wurde hier entkoppelt. Das Gerät war nicht erreichbar ({{reason}}), daher führt es dieses Gerät weiterhin auf.\"}},\"status\":{\"title\":\"Installationsstatus\",\"plugin\":\"Plugin {{version}}\",\"t3Missing\":\"Die Einstellungen von T3 Code wurden nicht gefunden.\",\"failed\":\"Installationsstatus konnte nicht gelesen werden: {{error}}\"},\"zgap\":{\"title\":\"ZGAP-Verbindung\",\"gateway\":\"Gateway\",\"loading\":\"ZGAP-Verbindung wird geprüft…\",\"readFailed\":\"Die ZGAP-Verbindung konnte nicht geprüft werden: {{error}}\",\"pollFailed\":\"Die Anmeldung konnte nicht geprüft werden. Neuer Versuch läuft. ({{error}})\",\"help\":\"Verbinde ZGAP, damit der Verlauf Ursachen zeigt, die nur das Gateway kennt, zum Beispiel einen Kontowechsel. Das Dashboard sendet Nachrichten-IDs und eine Uhrzeit, nie deine Unterhaltung.\",\"connect\":\"ZGAP verbinden\",\"connectAgain\":\"Erneut verbinden\",\"pendingHelp\":\"Öffne die Anmeldeseite und bestätige mit dem Konto, das deine Claude-Code-Anfragen nutzen. Die Seite zeigt denselben Code.\",\"codeLabel\":\"Anmeldecode {{code}}\",\"expiresIn\":\"Läuft in {{time}} ab\",\"open\":\"Anmeldeseite öffnen\",\"waiting\":\"Warte auf Bestätigung\",\"connectedHelp\":\"Dieses Gerät ist angemeldet. Der Verlauf ergänzt Ursachen vom Gateway.\",\"disconnect\":\"Trennen\",\"disconnectedToast\":\"ZGAP getrennt\",\"connectedToast\":\"ZGAP verbunden\",\"expired\":\"Die ZGAP-Anmeldung ist abgelaufen. Verbinde erneut, um Ursachen vom Gateway zu erhalten.\",\"peer\":\"Jedes Gerät verbindet ZGAP in seinem eigenen Dashboard. Öffne das Dashboard dieses Geräts, um es zu verbinden.\",\"state\":{\"off\":\"Nicht verbunden\",\"pending\":\"Wartet\",\"connected\":\"Verbunden\",\"expired\":\"Abgelaufen\"}}}"),
 		cli: {
 			"usage": "Aufruf: /cache-notice:dashboard [stop | status | url], /cache-notice:pair oder /cache-notice:t3 install | uninstall | status",
 			"unsupported": "Der Dashboard-Server läuft nur unter macOS und Linux. Die Hinweise im Chat funktionieren auf diesem System trotzdem.",
@@ -16095,7 +16130,7 @@ var LOCALES = Object.freeze({
 			"group": "{{key}} : doit être un objet",
 			"ntfyTopicRequired": "Définissez un sujet ntfy avant d’activer les notifications push"
 		},
-		dash: /* @__PURE__ */ JSON.parse("{\"title\":\"Tableau de bord cache-notice\",\"boot\":{\"loading\":\"Chargement du tableau de bord…\",\"failed\":\"Impossible de charger le tableau de bord : {{error}}\"},\"common\":{\"retry\":\"Réessayer\",\"cancel\":\"Annuler\",\"close\":\"Fermer\",\"dismiss\":\"Masquer\",\"on\":\"Activé\",\"off\":\"Désactivé\",\"none\":\"Aucun\",\"yes\":\"Oui\",\"no\":\"Non\"},\"nav\":{\"label\":\"Menu principal\",\"open\":\"Ouvrir le menu\",\"settings\":\"Réglages\",\"push\":\"Notifications push\",\"report\":\"Rapport\",\"devices\":\"Appareils\"},\"tab\":{\"settings\":\"Réglages\",\"push\":\"Push\",\"report\":\"Rapport\",\"devices\":\"Appareils\"},\"device\":{\"label\":\"Appareil\",\"thisDevice\":\"Cet appareil\",\"thisNamed\":\"Cet appareil ({{name}})\",\"unreachableNamed\":\"{{name}} (injoignable)\",\"unknown\":\"Appareil inconnu\",\"loadingSettings\":\"Chargement des réglages…\",\"loadFailed\":\"Impossible de charger les réglages : {{error}}\"},\"field\":{\"integer\":\"Saisissez un nombre entier de {{min}} à {{max}}.\",\"lines\":\"Utilisez jusqu’à {{lines}} lignes de {{length}} caractères au plus.\",\"url\":\"Saisissez une adresse web qui commence par https://.\"},\"save\":{\"unsaved_one\":\"{{count}} modification non enregistrée\",\"unsaved_other\":\"{{count}} modifications non enregistrées\",\"invalid_one\":\"Corrigez {{count}} champ avant d’enregistrer.\",\"invalid_other\":\"Corrigez {{count}} champs avant d’enregistrer.\",\"unsavedMark\":\"Modifications non enregistrées\",\"alsoApply\":\"Appliquer aussi à\",\"discard\":\"Ignorer\",\"save\":\"Enregistrer\",\"saveMany_one\":\"Enregistrer sur {{count}} appareil\",\"saveMany_other\":\"Enregistrer sur {{count}} appareils\",\"resultsTitle\":\"Résultats\",\"result\":{\"ok\":\"Appliqué\",\"rejected\":\"Refusé\",\"unreachable\":\"Injoignable\"},\"switchTitle\":\"Ignorer les modifications non enregistrées ?\",\"switchBody_one\":\"Vous avez {{count}} modification non enregistrée. Passer à {{name}} la supprime.\",\"switchBody_other\":\"Vous avez {{count}} modifications non enregistrées. Passer à {{name}} les supprime.\",\"keepEditing\":\"Continuer à modifier\",\"discardAndSwitch\":\"Ignorer et changer\"},\"settings\":{\"title\":\"Réglages\",\"search\":\"Rechercher dans les réglages\",\"searchPlaceholder\":\"Rechercher dans les réglages\",\"categories\":\"Catégories de réglages\",\"allCategories\":\"Tous les réglages\",\"results_one\":\"{{count}} réglage trouvé\",\"results_other\":\"{{count}} réglages trouvés\",\"noResults\":\"Aucun réglage ne correspond à « {{query}} ».\",\"category\":{\"notices\":\"Alertes dans le chat\",\"appearance\":\"Apparence\",\"rule\":\"Règle de perte\",\"dashboard\":\"Tableau de bord et historique\",\"gateway\":\"Passerelle ZGAP\"},\"changedCount_one\":\"{{count}} modifié\",\"changedCount_other\":\"{{count}} modifiés\",\"showChanged\":\"Afficher les réglages modifiés\",\"changedTitle\":\"Réglages modifiés\",\"changedEmpty\":\"Tous les réglages utilisent leur valeur par défaut. Les réglages que vous modifiez apparaissent ici.\",\"modified\":\"Modifié\",\"unsaved\":\"Non enregistré\",\"default\":\"Par défaut : {{value}}\",\"reset\":\"Rétablir {{label}} à la valeur par défaut ({{value}})\",\"thisBrowser\":\"Ce navigateur\",\"unsupported\":\"{{name}} n’a pas encore ce réglage. Mettez à jour cache-notice sur cet appareil pour le modifier.\",\"blocked\":{\"enabled\":\"Activez Afficher les alertes pour modifier ce réglage.\",\"responseLines\":\"Pour modifier ce réglage, choisissez pour Ligne de chat par réponse une autre option que Désactivé.\"},\"file\":\"Fichier de réglages : {{path}}\",\"preview\":{\"title\":\"Aperçu du chat\",\"note\":\"Exemples de réponses avec ces réglages\",\"empty\":\"Rien n’apparaît dans le chat.\"},\"field\":{\"enabled\":{\"label\":\"Afficher les alertes\",\"help\":\"Active ou désactive toutes les alertes de cache dans le chat.\",\"keywords\":\"activer désactiver alertes chat enable disable on off\"},\"responseLines\":{\"label\":\"Ligne de chat par réponse\",\"help\":\"Les réponses qui reçoivent une ligne dans le chat.\",\"keywords\":\"ligne toutes perte line every break all\",\"option\":{\"breaks\":\"Seulement quand le cache est perdu\",\"all\":\"Toutes les réponses\",\"off\":\"Désactivé\"}},\"notifyOnToolResponses\":{\"label\":\"Réponses qui appellent des outils\",\"help\":\"Affiche la ligne une fois les outils terminés.\",\"keywords\":\"outil tool posttoolbatch hook\"},\"notifyOnFinalResponse\":{\"label\":\"Dernière réponse du tour\",\"help\":\"Affiche la ligne juste après la réponse.\",\"keywords\":\"dernière réponse final stop hook answer\"},\"turnSummary\":{\"label\":\"Résumé du tour\",\"help\":\"Une ligne 📊 sur tout le tour, et des lignes 📈 après les appels d’outils.\",\"keywords\":\"résumé tour total summary turn\",\"option\":{\"off\":\"Désactivé\",\"end\":\"À la fin du tour\",\"every\":\"Aussi après chaque appel d’outil\"}},\"theme\":{\"label\":\"Thème\",\"help\":\"Couleurs de ce tableau de bord.\",\"keywords\":\"sombre clair nuit mode couleur dark light night color theme\",\"option\":{\"system\":\"Système\",\"light\":\"Clair\",\"dark\":\"Sombre\"}},\"language\":{\"label\":\"Langue\",\"help\":\"Langue du tableau de bord, des lignes du chat et des notifications push.\",\"keywords\":\"langue traduction language locale translation\"},\"format\":{\"label\":\"Format de ligne\",\"help\":\"Compact n’affiche que l’état, le taux de succès, les tokens écrits et la cause.\",\"keywords\":\"format compact détaillé court detailed short\",\"option\":{\"detailed\":\"Détaillé\",\"compact\":\"Compact\"}},\"breakBelowPercent\":{\"label\":\"Seuil de réutilisation\",\"help\":\"Une réponse qui relit moins que cette part du cache réutilisable compte comme un cache perdu.\",\"keywords\":\"seuil pourcentage réutilisation règle threshold percent reuse rule\"},\"minReusableTokens\":{\"label\":\"Tokens réutilisables minimum\",\"help\":\"Un cache réutilisable plus petit n’est pas évalué.\",\"keywords\":\"minimum tokens petit prompt small\"},\"minRewrittenTokens\":{\"label\":\"Tokens réécrits minimum\",\"help\":\"Pas d’alerte si la réponse a écrit moins que cette quantité dans le cache.\",\"keywords\":\"minimum tokens écrits written\"},\"ignoreModels\":{\"label\":\"Modèles ignorés\",\"help\":\"Un par ligne. Pas d’alerte quand l’ID du modèle contient ce texte.\",\"keywords\":\"ignorer modèle exclure passer ignore model skip exclude\",\"placeholder\":\"haiku\"},\"history\":{\"label\":\"Garder l’historique\",\"help\":\"Enregistre les caches perdus pour le rapport. Cet appareil garde les 200 plus récents.\",\"keywords\":\"historique enregistrement rapport journal history record report log\"},\"autoStart\":{\"label\":\"Démarrer le tableau de bord automatiquement\",\"help\":\"Enregistre le serveur du tableau de bord au début de chaque session Claude Code.\",\"keywords\":\"serveur démarrer service arrière-plan server start launch background\"},\"zgapUrl\":{\"label\":\"Adresse de la passerelle\",\"help\":\"Adresse de la passerelle ZGAP qui explique les pertes. La modifier déconnecte ZGAP sur cet appareil.\",\"keywords\":\"zgap passerelle gateway url adresse proxy compte connexion\"}}},\"push\":{\"title\":\"Notifications push\",\"delivery\":\"Envoi\",\"message\":\"Message\",\"needsTopic\":\"Définissez un sujet ntfy ou désactivez les notifications push.\",\"chipsHelp\":\"Cochez les parties de la ligne de chat à envoyer, puis mettez-les dans l’ordre.\",\"placeholders\":\"Espaces réservés : cliquez sur l’un d’eux pour l’insérer\",\"moveUp\":\"Monter {{name}}\",\"moveDown\":\"Descendre {{name}}\",\"field\":{\"pushNotification\":{\"label\":\"Envoyer des push\",\"help\":\"Abonnez-vous à {{url}} dans l’app ntfy.\",\"helpNoTopic\":\"Envoie les caches perdus 🔴 sur votre téléphone via ntfy. Définissez d’abord un sujet.\",\"option\":{\"off\":\"Désactivé\",\"final\":\"Dernière réponse seulement\",\"all\":\"Toutes les réponses\"}},\"ntfyServer\":{\"label\":\"Serveur ntfy\",\"help\":\"Si vous gérez votre propre serveur, saisissez son adresse.\"},\"ntfyTopic\":{\"label\":\"Sujet ntfy\",\"help\":\"Sur un serveur public, toute personne qui connaît le nom du sujet peut le lire.\",\"placeholder\":\"my-cache-alerts\"},\"mode\":{\"label\":\"Corps\",\"help\":\"Choisissez des parties de la ligne de chat, ou rédigez le corps vous-même.\",\"option\":{\"chips\":\"Parties\",\"template\":\"Modèle\"}},\"body\":{\"label\":\"Modèle du corps\",\"help\":\"Rédigez le message avec des espaces réservés.\"},\"title\":{\"label\":\"Titre\",\"help\":\"Laissez vide pour utiliser le titre par défaut dans la langue de l’appareil.\"},\"tags\":{\"label\":\"Étiquettes\",\"help\":\"Étiquettes ntfy, séparées par des virgules. ntfy affiche les étiquettes connues sous forme d’emoji.\"},\"priority\":{\"label\":\"Priorité\",\"help\":\"L’intensité avec laquelle le téléphone vous alerte.\"}},\"priority\":{\"1\":\"Minimale\",\"2\":\"Basse\",\"3\":\"Par défaut\",\"4\":\"Haute\",\"5\":\"Urgente\"},\"chip\":{\"status\":\"État\",\"hit\":\"Taux de succès\",\"read\":\"Tokens lus\",\"write\":\"Tokens écrits\",\"since\":\"Temps depuis la précédente\",\"model\":\"Modèle\",\"cause\":\"Cause\",\"project\":\"Projet\",\"host\":\"Appareil\"},\"placeholder\":{\"status\":\"Emoji d’état\",\"statusText\":\"État en toutes lettres\",\"hit\":\"Taux de succès\",\"read\":\"Tokens lus dans le cache\",\"write\":\"Tokens écrits dans le cache\",\"since\":\"Temps depuis la réponse précédente\",\"model\":\"Modèle\",\"cause\":\"Cause\",\"project\":\"Nom du dossier du projet\",\"host\":\"Nom de l’appareil\",\"line\":\"La ligne de chat entière\"},\"error\":{\"required\":\"Rédigez un corps, ou passez à Parties.\",\"length\":\"Utilisez {{max}} caractères au plus.\",\"placeholder\":\"{{name}} n’est pas un espace réservé. Choisissez-en un dans la liste.\",\"noChips\":\"Cochez au moins une partie.\",\"server\":\"Saisissez une adresse http:// ou https://.\",\"topic\":\"Utilisez de 1 à 64 lettres, chiffres, - ou _.\",\"tags\":\"Utilisez jusqu’à 10 étiquettes de 64 caractères au plus, sans espace.\"},\"token\":{\"label\":\"Jeton d’accès ntfy\",\"help\":\"Pour les serveurs qui exigent une connexion. Il n’est enregistré que sur cet appareil et n’est plus jamais affiché.\",\"peer\":\"Définissez le jeton dans le tableau de bord de {{name}}. Les jetons ne circulent jamais entre appareils.\",\"set\":\"Défini\",\"notSet\":\"Non défini\",\"save\":\"Enregistrer le jeton\",\"clear\":\"Effacer\",\"saved\":\"Jeton enregistré\",\"cleared\":\"Jeton effacé\"},\"preview\":{\"title\":\"Aperçu de la notification\",\"note\":\"Exemple de cache perdu ({{language}})\",\"now\":\"maintenant\",\"priority\":\"Priorité {{level}} · {{name}}\"},\"test\":{\"button\":\"Envoyer un push de test\",\"sent\":\"Push de test envoyé à {{url}}\",\"peer\":\"Les push de test partent uniquement de cet appareil. Ouvrez le tableau de bord de {{name}} pour tester là-bas.\",\"unsaved\":\"Enregistrez d’abord vos modifications. Le test utilise les réglages enregistrés.\",\"noTopic\":\"Enregistrez d’abord un sujet ntfy.\"}},\"report\":{\"title\":\"Rapport\",\"window\":\"Période\",\"windowOption\":{\"6h\":\"6 h\",\"24h\":\"24 h\",\"7d\":\"7 j\"},\"windowLong\":{\"6h\":\"6 dernières heures\",\"24h\":\"24 dernières heures\",\"7d\":\"7 derniers jours\"},\"refresh\":\"Actualiser\",\"loading\":\"Chargement du rapport…\",\"failed\":\"Impossible de charger le rapport : {{error}}\",\"responses_one\":\"réponse\",\"responses_other\":\"réponses\",\"breaks_one\":\"cache perdu\",\"breaks_other\":\"caches perdus\",\"breakRate\":\"taux de perte\",\"rateUnavailable\":\"Le nombre de réponses et le taux de perte ne sont pas disponibles pour cette période. {{reasons}}\",\"countedSince\":\"{{name}} ne compte les réponses que depuis {{time}}.\",\"notCounted\":\"{{name}} n’a encore compté aucune réponse.\",\"countsUnknown\":\"{{name}} utilise une ancienne version qui n’indique pas depuis quand elle compte.\",\"unreachable\":\"Impossible de joindre {{name}} : {{reason}}. Ses caches perdus manquent.\",\"partial\":\"La liste affiche {{shown}} caches perdus sur {{total}}. Un appareil garde ses 200 derniers caches perdus, et un appareil dont l’historique est désactivé n’en garde aucun.\",\"empty\":\"Aucun cache perdu au cours des {{window}}.\",\"emptyRange\":\"Aucun cache perdu dans cette plage.\",\"tokensWritten\":\"{{value}} tokens écrits\",\"fromGateway\":\"Passerelle\",\"gateway\":{\"connected\":\"ZGAP : connecté · causes des transcriptions et de la passerelle\",\"off\":\"ZGAP : désactivé · causes des transcriptions uniquement\",\"unreachable\":\"ZGAP : injoignable · causes des transcriptions uniquement · {{reason}}\",\"error\":\"ZGAP : erreur · causes des transcriptions uniquement · {{reason}}\",\"connect\":\"Connecter ZGAP\",\"settings\":\"Ouvrir les réglages ZGAP\"},\"chart\":{\"title\":\"Caches perdus au fil du temps\",\"reset\":\"Tout afficher\",\"label_one\":\"Nuage de points de {{count}} cache perdu entre {{from}} et {{to}}, selon les tokens écrits\",\"label_other\":\"Nuage de points de {{count}} caches perdus entre {{from}} et {{to}}, selon les tokens écrits\",\"helpMouse\":\"Faites glisser sur le graphique pour zoomer. Cliquez sur un espace vide pour agrandir. Cliquez sur une cause pour n’afficher que cette cause.\",\"helpTouch\":\"Faites glisser latéralement pour zoomer. Touchez un espace vide pour agrandir. Touchez une cause pour n’afficher que cette cause.\"},\"causes\":{\"title\":\"Causes\",\"cause\":\"Cause\",\"count\":\"Pertes\",\"written\":\"Tokens écrits\",\"fromGateway_one\":\"{{count}} expliqué par la passerelle\",\"fromGateway_other\":\"{{count}} expliqués par la passerelle\"},\"list\":{\"title_one\":\"{{count}} cache perdu\",\"title_other\":\"{{count}} caches perdus\",\"details\":\"Détails\",\"toggle\":\"Afficher les détails du cache perdu ({{time}})\",\"time\":\"Heure\",\"cause\":\"Cause\",\"written\":\"Écrits\",\"device\":\"Appareil\",\"change\":\"Ce qui a changé\"},\"detail\":{\"device\":\"Appareil\",\"model\":\"Modèle\",\"tokens\":\"Tokens\",\"tokensValue\":\"{{read}} lus · {{write}} écrits\",\"hit\":\"Taux de succès\",\"project\":\"Projet\",\"cause\":\"Cause\",\"sourceLocal\":\"d’après la transcription\",\"sourceGateway\":\"d’après la passerelle\",\"localCause\":\"Cause selon la transcription\",\"push\":\"Push\",\"responseId\":\"ID de réponse\",\"responseModel\":\"Modèle de la passerelle\",\"cacheTtl\":\"Durée de vie du cache\",\"accountChanged\":\"Compte changé\"},\"cause\":{\"expired\":{\"label\":\"Expiré\",\"description\":\"Le délai a dépassé la durée de vie du cache.\"},\"compaction\":{\"label\":\"Compacté\",\"description\":\"La conversation a été compactée.\"},\"tools\":{\"label\":\"Outils modifiés\",\"description\":\"Claude Code a chargé ou retiré des outils, ce qui réécrit le prompt.\"},\"model\":{\"label\":\"Modèle changé\",\"description\":\"La réponse précédente utilisait un autre modèle.\"},\"effort\":{\"label\":\"Effort changé\",\"description\":\"Les deux réponses utilisaient des niveaux d’effort différents.\"},\"account\":{\"label\":\"Compte changé\",\"description\":\"La passerelle a envoyé la requête à un autre compte en amont.\"},\"system\":{\"label\":\"Prompt système modifié\",\"description\":\"Le prompt système différait de celui de la requête précédente.\"},\"edited\":{\"label\":\"Conversation modifiée\",\"description\":\"Les messages antérieurs différaient de ceux de la requête précédente.\"},\"first\":{\"label\":\"Aucun cache antérieur\",\"description\":\"Aucune réponse précédente n’avait mis le prompt en cache.\"},\"unknown\":{\"label\":\"Cause inconnue\",\"description\":\"Rien dans la transcription n’explique la perte.\"}}},\"devices\":{\"title\":\"Appareils\",\"pairing\":{\"title\":\"Appairer avec cet appareil\",\"help\":\"Pour gérer cet appareil depuis un autre, affichez un code ici et saisissez-le dans l’écran Appareils de l’autre appareil.\",\"hidden\":\"Les autres appareils ne peuvent pas encore joindre celui-ci. Activez Tailnet ou LAN.\",\"show\":\"Afficher le code d’appairage\",\"showNew\":\"Afficher un nouveau code\",\"codeLabel\":\"Code d’appairage {{code}}\",\"expiresIn\":\"Expire dans {{time}}\",\"expired\":\"Ce code a expiré.\"},\"exposure\":{\"title\":\"Permettre aux autres appareils de trouver celui-ci\",\"on\":\"Activé\",\"applying\":\"Application…\",\"active\":\"Les autres appareils peuvent joindre celui-ci.\",\"activeAt\":\"Joignable à {{url}}\",\"tailnet\":{\"label\":\"Tailnet\",\"help\":\"Les appareils de votre tailnet joignent celui-ci en HTTPS via tailscale serve.\"},\"lan\":{\"label\":\"LAN\",\"help\":\"Ouvre le port 47831 sur le réseau local et annonce cet appareil avec mDNS.\",\"warning\":\"Le trafic LAN n’est pas chiffré. Toute personne sur le réseau peut lire ce que les appareils échangent. Préférez Tailnet.\"}},\"sources\":{\"tailnet\":\"Tailnet\",\"lan\":\"Réseau local\",\"available\":\"Disponible\",\"discoveredAt\":\"Dernière recherche : {{time}}\"},\"route\":{\"tailnet\":\"Tailnet\",\"lan\":\"LAN\",\"none\":\"Aucune adresse\"},\"list\":{\"title\":\"Appareils\",\"discover\":\"Rechercher\",\"discovering\":\"Recherche d’appareils…\",\"failed\":\"Impossible de charger les appareils : {{error}}\",\"empty\":\"Aucun autre appareil trouvé. Activez Tailnet ou LAN sur l’autre appareil, puis relancez la recherche.\",\"name\":\"Appareil\",\"route\":\"Adresse\",\"version\":\"Version\",\"status\":\"État\",\"lastSeen\":\"Vu pour la dernière fois\",\"actions\":\"Actions\",\"thisDevice\":\"Cet appareil\",\"paired\":\"Appairé\",\"running\":\"En marche\",\"reachable\":\"Joignable\",\"unreachable\":\"Injoignable\",\"never\":\"Jamais\",\"pair\":\"Appairer\",\"unpair\":\"Dissocier\"},\"pair\":{\"title\":\"Appairer avec {{name}}\",\"help\":\"Saisissez le code à 6 chiffres affiché sur {{name}}. Affichez-le dans l’écran Appareils de cet appareil, ou lancez-y /cache-notice:pair.\",\"codeLabel\":\"Code d’appairage\",\"codeFormat\":\"Saisissez les 6 chiffres du code.\",\"submit\":\"Appairer\",\"done\":\"Appairé avec {{name}}\"},\"unpair\":{\"title\":\"Dissocier {{name}} ?\",\"body\":\"Les deux appareils oublient l’appairage. Pour gérer à nouveau {{name}}, il vous faudra un nouveau code.\",\"confirm\":\"Oui, dissocier\",\"done\":\"{{name}} dissocié\",\"doneLocal\":\"{{name}} a été dissocié ici. Il était injoignable ({{reason}}), il affiche donc toujours cet appareil.\"}},\"status\":{\"title\":\"État de l’installation\",\"plugin\":\"Plugin {{version}}\",\"t3Missing\":\"Les réglages de T3 Code sont introuvables.\",\"failed\":\"Impossible de lire l’état de l’installation : {{error}}\"},\"zgap\":{\"title\":\"Connexion ZGAP\",\"gateway\":\"Passerelle\",\"loading\":\"Vérification de la connexion ZGAP…\",\"readFailed\":\"Impossible de vérifier la connexion ZGAP : {{error}}\",\"pollFailed\":\"Impossible de vérifier la connexion. Nouvel essai en cours. ({{error}})\",\"help\":\"Connectez ZGAP pour que l’historique affiche les causes que seule la passerelle connaît, comme un changement de compte. Le tableau de bord envoie des ID de message et une heure, jamais votre conversation.\",\"connect\":\"Connecter ZGAP\",\"connectAgain\":\"Reconnecter\",\"saveUrlFirst\":\"Enregistrez d’abord la nouvelle adresse de la passerelle. La connexion utilise l’adresse enregistrée.\",\"pendingHelp\":\"Ouvrez la page de connexion et approuvez avec le compte qu’utilisent vos requêtes Claude Code. La page affiche le même code.\",\"codeLabel\":\"Code de connexion {{code}}\",\"expiresIn\":\"Expire dans {{time}}\",\"open\":\"Ouvrir la page de connexion\",\"waiting\":\"En attente d’approbation\",\"connectedHelp\":\"Cet appareil est connecté. L’historique ajoute les causes de la passerelle.\",\"disconnect\":\"Déconnecter\",\"disconnectedToast\":\"ZGAP déconnecté\",\"connectedToast\":\"ZGAP connecté\",\"expired\":\"La connexion ZGAP a expiré. Reconnectez-vous pour obtenir les causes de la passerelle.\",\"peer\":\"Chaque appareil se connecte à ZGAP depuis son propre tableau de bord. Ouvrez le tableau de bord de cet appareil pour le connecter.\",\"state\":{\"off\":\"Non connecté\",\"pending\":\"En attente\",\"connected\":\"Connecté\",\"expired\":\"Expiré\"}}}"),
+		dash: /* @__PURE__ */ JSON.parse("{\"title\":\"Tableau de bord cache-notice\",\"boot\":{\"loading\":\"Chargement du tableau de bord…\",\"failed\":\"Impossible de charger le tableau de bord : {{error}}\"},\"common\":{\"retry\":\"Réessayer\",\"cancel\":\"Annuler\",\"close\":\"Fermer\",\"dismiss\":\"Masquer\",\"on\":\"Activé\",\"off\":\"Désactivé\",\"none\":\"Aucun\",\"yes\":\"Oui\",\"no\":\"Non\",\"undo\":\"Annuler\"},\"nav\":{\"label\":\"Menu principal\",\"open\":\"Ouvrir le menu\",\"settings\":\"Réglages\",\"push\":\"Notifications push\",\"report\":\"Rapport\",\"devices\":\"Appareils\"},\"tab\":{\"settings\":\"Réglages\",\"push\":\"Push\",\"report\":\"Rapport\",\"devices\":\"Appareils\"},\"device\":{\"thisDevice\":\"Cet appareil\",\"thisNamed\":\"Cet appareil ({{name}})\",\"unreachableNamed\":\"{{name}} (injoignable)\",\"unknown\":\"Appareil inconnu\",\"loadingSettings\":\"Chargement des réglages…\",\"loadFailed\":\"Impossible de charger les réglages de {{name}} : {{error}}\"},\"scope\":{\"label\":\"Appliquer les réglages à\",\"all\":\"Tous les appareils ({{count}})\",\"loadFailed\":\"Les modifications faites ici n’atteignent pas {{name}}. Impossible de charger ses réglages : {{error}}\",\"previewUses\":\"L’aperçu utilise les réglages de {{name}}.\"},\"field\":{\"integer\":\"Saisissez un nombre entier de {{min}} à {{max}}.\",\"lines\":\"Utilisez jusqu’à {{lines}} lignes de {{length}} caractères au plus.\",\"url\":\"Saisissez une adresse web qui commence par https://.\"},\"settings\":{\"title\":\"Réglages\",\"search\":\"Rechercher dans les réglages\",\"searchPlaceholder\":\"Rechercher dans les réglages\",\"categories\":\"Catégories de réglages\",\"allCategories\":\"Tous les réglages\",\"results_one\":\"{{count}} réglage trouvé\",\"results_other\":\"{{count}} réglages trouvés\",\"noResults\":\"Aucun réglage ne correspond à « {{query}} ».\",\"category\":{\"notices\":\"Alertes dans le chat\",\"appearance\":\"Apparence\",\"rule\":\"Règle de perte\",\"dashboard\":\"Tableau de bord et historique\",\"gateway\":\"Passerelle ZGAP\"},\"changedCount_one\":\"{{count}} modifié\",\"changedCount_other\":\"{{count}} modifiés\",\"showChanged\":\"Afficher les réglages modifiés\",\"changedTitle\":\"Réglages modifiés\",\"changedEmpty\":\"Tous les réglages utilisent leur valeur par défaut. Les réglages que vous modifiez apparaissent ici.\",\"modified\":\"Modifié\",\"mixed\":\"Mixte\",\"eachDevice\":\"Par appareil : {{list}}\",\"named\":\"{{name}} : {{text}}\",\"saving\":\"Enregistrement…\",\"saved\":\"Enregistré\",\"resetDone\":\"{{label}} rétabli à la valeur par défaut\",\"result\":{\"rejected\":\"Refusé\",\"unreachable\":\"Injoignable\"},\"default\":\"Par défaut : {{value}}\",\"reset\":\"Rétablir {{label}} à la valeur par défaut ({{value}})\",\"thisBrowser\":\"Ce navigateur\",\"unsupported\":\"{{name}} n’a pas encore ce réglage. Mettez à jour cache-notice sur cet appareil pour le modifier.\",\"blocked\":{\"enabled\":\"Activez Afficher les alertes pour modifier ce réglage.\",\"responseLines\":\"Pour modifier ce réglage, choisissez pour Ligne de chat par réponse une autre option que Désactivé.\"},\"file\":\"Fichier de réglages : {{path}}\",\"preview\":{\"title\":\"Aperçu du chat\",\"note\":\"Exemples de réponses avec ces réglages\",\"empty\":\"Rien n’apparaît dans le chat.\"},\"field\":{\"enabled\":{\"label\":\"Afficher les alertes\",\"help\":\"Active ou désactive toutes les alertes de cache dans le chat.\",\"keywords\":\"activer désactiver alertes chat enable disable on off\"},\"responseLines\":{\"label\":\"Ligne de chat par réponse\",\"help\":\"Les réponses qui reçoivent une ligne dans le chat.\",\"keywords\":\"ligne toutes perte line every break all\",\"option\":{\"breaks\":\"Seulement quand le cache est perdu\",\"all\":\"Toutes les réponses\",\"off\":\"Désactivé\"}},\"notifyOnToolResponses\":{\"label\":\"Réponses qui appellent des outils\",\"help\":\"Affiche la ligne une fois les outils terminés.\",\"keywords\":\"outil tool posttoolbatch hook\"},\"notifyOnFinalResponse\":{\"label\":\"Dernière réponse du tour\",\"help\":\"Affiche la ligne juste après la réponse.\",\"keywords\":\"dernière réponse final stop hook answer\"},\"turnSummary\":{\"label\":\"Résumé du tour\",\"help\":\"Une ligne 📊 sur tout le tour, et des lignes 📈 après les appels d’outils.\",\"keywords\":\"résumé tour total summary turn\",\"option\":{\"off\":\"Désactivé\",\"end\":\"À la fin du tour\",\"every\":\"Aussi après chaque appel d’outil\"}},\"theme\":{\"label\":\"Thème\",\"help\":\"Couleurs de ce tableau de bord.\",\"keywords\":\"sombre clair nuit mode couleur dark light night color theme\",\"option\":{\"system\":\"Système\",\"light\":\"Clair\",\"dark\":\"Sombre\"}},\"language\":{\"label\":\"Langue\",\"help\":\"Langue du tableau de bord, des lignes du chat et des notifications push.\",\"keywords\":\"langue traduction language locale translation\"},\"format\":{\"label\":\"Format de ligne\",\"help\":\"Compact n’affiche que l’état, le taux de succès, les tokens écrits et la cause.\",\"keywords\":\"format compact détaillé court detailed short\",\"option\":{\"detailed\":\"Détaillé\",\"compact\":\"Compact\"}},\"breakBelowPercent\":{\"label\":\"Seuil de réutilisation\",\"help\":\"Une réponse qui relit moins que cette part du cache réutilisable compte comme un cache perdu.\",\"keywords\":\"seuil pourcentage réutilisation règle threshold percent reuse rule\"},\"minReusableTokens\":{\"label\":\"Tokens réutilisables minimum\",\"help\":\"Un cache réutilisable plus petit n’est pas évalué.\",\"keywords\":\"minimum tokens petit prompt small\"},\"minRewrittenTokens\":{\"label\":\"Tokens réécrits minimum\",\"help\":\"Pas d’alerte si la réponse a écrit moins que cette quantité dans le cache.\",\"keywords\":\"minimum tokens écrits written\"},\"ignoreModels\":{\"label\":\"Modèles ignorés\",\"help\":\"Un par ligne. Pas d’alerte quand l’ID du modèle contient ce texte.\",\"keywords\":\"ignorer modèle exclure passer ignore model skip exclude\",\"placeholder\":\"haiku\"},\"history\":{\"label\":\"Garder l’historique\",\"help\":\"Enregistre les caches perdus pour le rapport. Cet appareil garde les 200 plus récents.\",\"keywords\":\"historique enregistrement rapport journal history record report log\"},\"autoStart\":{\"label\":\"Démarrer le tableau de bord automatiquement\",\"help\":\"Enregistre le serveur du tableau de bord au début de chaque session Claude Code.\",\"keywords\":\"serveur démarrer service arrière-plan server start launch background\"},\"zgapUrl\":{\"label\":\"Adresse de la passerelle\",\"help\":\"Adresse de la passerelle ZGAP qui explique les pertes. La modifier déconnecte ZGAP sur cet appareil.\",\"keywords\":\"zgap passerelle gateway url adresse proxy compte connexion\"}}},\"push\":{\"title\":\"Notifications push\",\"delivery\":\"Envoi\",\"message\":\"Message\",\"chipsHelp\":\"Cochez les parties de la ligne de chat à envoyer, puis mettez-les dans l’ordre.\",\"placeholders\":\"Espaces réservés : cliquez sur l’un d’eux pour l’insérer\",\"moveUp\":\"Monter {{name}}\",\"moveDown\":\"Descendre {{name}}\",\"field\":{\"pushNotification\":{\"label\":\"Envoyer des push\",\"help\":\"Abonnez-vous à {{url}} dans l’app ntfy.\",\"helpNoTopic\":\"Envoie les caches perdus 🔴 sur votre téléphone via ntfy. Définissez d’abord un sujet.\",\"option\":{\"off\":\"Désactivé\",\"final\":\"Dernière réponse seulement\",\"all\":\"Toutes les réponses\"}},\"ntfyServer\":{\"label\":\"Serveur ntfy\",\"help\":\"Si vous gérez votre propre serveur, saisissez son adresse.\"},\"ntfyTopic\":{\"label\":\"Sujet ntfy\",\"help\":\"Sur un serveur public, toute personne qui connaît le nom du sujet peut le lire.\",\"placeholder\":\"my-cache-alerts\"},\"mode\":{\"label\":\"Corps\",\"help\":\"Choisissez des parties de la ligne de chat, ou rédigez le corps vous-même.\",\"option\":{\"chips\":\"Parties\",\"template\":\"Modèle\"}},\"body\":{\"label\":\"Modèle du corps\",\"help\":\"Rédigez le message avec des espaces réservés.\"},\"title\":{\"label\":\"Titre\",\"help\":\"Laissez vide pour utiliser le titre par défaut dans la langue de l’appareil.\"},\"tags\":{\"label\":\"Étiquettes\",\"help\":\"Étiquettes ntfy, séparées par des virgules. ntfy affiche les étiquettes connues sous forme d’emoji.\"},\"priority\":{\"label\":\"Priorité\",\"help\":\"L’intensité avec laquelle le téléphone vous alerte.\"}},\"priority\":{\"1\":\"Minimale\",\"2\":\"Basse\",\"3\":\"Par défaut\",\"4\":\"Haute\",\"5\":\"Urgente\"},\"chip\":{\"status\":\"État\",\"hit\":\"Taux de succès\",\"read\":\"Tokens lus\",\"write\":\"Tokens écrits\",\"since\":\"Temps depuis la précédente\",\"model\":\"Modèle\",\"cause\":\"Cause\",\"project\":\"Projet\",\"host\":\"Appareil\"},\"placeholder\":{\"status\":\"Emoji d’état\",\"statusText\":\"État en toutes lettres\",\"hit\":\"Taux de succès\",\"read\":\"Tokens lus dans le cache\",\"write\":\"Tokens écrits dans le cache\",\"since\":\"Temps depuis la réponse précédente\",\"model\":\"Modèle\",\"cause\":\"Cause\",\"project\":\"Nom du dossier du projet\",\"host\":\"Nom de l’appareil\",\"line\":\"La ligne de chat entière\"},\"error\":{\"required\":\"Rédigez un corps, ou passez à Parties.\",\"length\":\"Utilisez {{max}} caractères au plus.\",\"placeholder\":\"{{name}} n’est pas un espace réservé. Choisissez-en un dans la liste.\",\"server\":\"Saisissez une adresse http:// ou https://.\",\"topic\":\"Utilisez de 1 à 64 lettres, chiffres, - ou _.\",\"tags\":\"Utilisez jusqu’à 10 étiquettes de 64 caractères au plus, sans espace.\"},\"token\":{\"label\":\"Jeton d’accès ntfy\",\"help\":\"Pour les serveurs qui exigent une connexion. Il n’est enregistré que sur cet appareil et n’est plus jamais affiché.\",\"peer\":\"Définissez le jeton dans le tableau de bord de {{name}}. Les jetons ne circulent jamais entre appareils.\",\"set\":\"Défini\",\"notSet\":\"Non défini\",\"save\":\"Enregistrer le jeton\",\"clear\":\"Effacer\",\"saved\":\"Jeton enregistré\",\"cleared\":\"Jeton effacé\"},\"preview\":{\"title\":\"Aperçu de la notification\",\"note\":\"Exemple de cache perdu ({{language}})\",\"now\":\"maintenant\",\"priority\":\"Priorité {{level}} · {{name}}\"},\"test\":{\"button\":\"Envoyer un push de test\",\"sent\":\"Push de test envoyé à {{url}}\",\"peer\":\"Les push de test partent uniquement de cet appareil. Ouvrez le tableau de bord de {{name}} pour tester là-bas.\",\"noTopic\":\"Définissez d’abord un sujet ntfy.\"}},\"report\":{\"title\":\"Rapport\",\"window\":\"Période\",\"windowOption\":{\"6h\":\"6 h\",\"24h\":\"24 h\",\"7d\":\"7 j\"},\"windowLong\":{\"6h\":\"6 dernières heures\",\"24h\":\"24 dernières heures\",\"7d\":\"7 derniers jours\"},\"refresh\":\"Actualiser\",\"loading\":\"Chargement du rapport…\",\"failed\":\"Impossible de charger le rapport : {{error}}\",\"responses_one\":\"réponse\",\"responses_other\":\"réponses\",\"breaks_one\":\"cache perdu\",\"breaks_other\":\"caches perdus\",\"breakRate\":\"taux de perte\",\"rateUnavailable\":\"Le nombre de réponses et le taux de perte ne sont pas disponibles pour cette période. {{reasons}}\",\"countedSince\":\"{{name}} ne compte les réponses que depuis {{time}}.\",\"notCounted\":\"{{name}} n’a encore compté aucune réponse.\",\"countsUnknown\":\"{{name}} utilise une ancienne version qui n’indique pas depuis quand elle compte.\",\"unreachable\":\"Impossible de joindre {{name}} : {{reason}}. Ses caches perdus manquent.\",\"partial\":\"La liste affiche {{shown}} caches perdus sur {{total}}. Un appareil garde ses 200 derniers caches perdus, et un appareil dont l’historique est désactivé n’en garde aucun.\",\"empty\":\"Aucun cache perdu au cours des {{window}}.\",\"emptyRange\":\"Aucun cache perdu dans cette plage.\",\"tokensWritten\":\"{{value}} tokens écrits\",\"fromGateway\":\"Passerelle\",\"gateway\":{\"connected\":\"ZGAP : connecté · causes des transcriptions et de la passerelle\",\"off\":\"ZGAP : désactivé · causes des transcriptions uniquement\",\"unreachable\":\"ZGAP : injoignable · causes des transcriptions uniquement · {{reason}}\",\"error\":\"ZGAP : erreur · causes des transcriptions uniquement · {{reason}}\",\"connect\":\"Connecter ZGAP\",\"settings\":\"Ouvrir les réglages ZGAP\"},\"chart\":{\"title\":\"Caches perdus au fil du temps\",\"reset\":\"Tout afficher\",\"label_one\":\"Nuage de points de {{count}} cache perdu entre {{from}} et {{to}}, selon les tokens écrits\",\"label_other\":\"Nuage de points de {{count}} caches perdus entre {{from}} et {{to}}, selon les tokens écrits\",\"helpMouse\":\"Faites glisser sur le graphique pour zoomer. Cliquez sur un espace vide pour agrandir. Cliquez sur une cause pour n’afficher que cette cause.\",\"helpTouch\":\"Faites glisser latéralement pour zoomer. Touchez un espace vide pour agrandir. Touchez une cause pour n’afficher que cette cause.\"},\"causes\":{\"title\":\"Causes\",\"cause\":\"Cause\",\"count\":\"Pertes\",\"written\":\"Tokens écrits\",\"fromGateway_one\":\"{{count}} expliqué par la passerelle\",\"fromGateway_other\":\"{{count}} expliqués par la passerelle\"},\"list\":{\"title_one\":\"{{count}} cache perdu\",\"title_other\":\"{{count}} caches perdus\",\"details\":\"Détails\",\"toggle\":\"Afficher les détails du cache perdu ({{time}})\",\"time\":\"Heure\",\"cause\":\"Cause\",\"written\":\"Écrits\",\"device\":\"Appareil\",\"change\":\"Ce qui a changé\"},\"detail\":{\"device\":\"Appareil\",\"model\":\"Modèle\",\"tokens\":\"Tokens\",\"tokensValue\":\"{{read}} lus · {{write}} écrits\",\"hit\":\"Taux de succès\",\"project\":\"Projet\",\"cause\":\"Cause\",\"sourceLocal\":\"d’après la transcription\",\"sourceGateway\":\"d’après la passerelle\",\"localCause\":\"Cause selon la transcription\",\"push\":\"Push\",\"responseId\":\"ID de réponse\",\"responseModel\":\"Modèle de la passerelle\",\"cacheTtl\":\"Durée de vie du cache\",\"accountChanged\":\"Compte changé\"},\"cause\":{\"expired\":{\"label\":\"Expiré\",\"description\":\"Le délai a dépassé la durée de vie du cache.\"},\"compaction\":{\"label\":\"Compacté\",\"description\":\"La conversation a été compactée.\"},\"tools\":{\"label\":\"Outils modifiés\",\"description\":\"Claude Code a chargé ou retiré des outils, ce qui réécrit le prompt.\"},\"model\":{\"label\":\"Modèle changé\",\"description\":\"La réponse précédente utilisait un autre modèle.\"},\"effort\":{\"label\":\"Effort changé\",\"description\":\"Les deux réponses utilisaient des niveaux d’effort différents.\"},\"account\":{\"label\":\"Compte changé\",\"description\":\"La passerelle a envoyé la requête à un autre compte en amont.\"},\"system\":{\"label\":\"Prompt système modifié\",\"description\":\"Le prompt système différait de celui de la requête précédente.\"},\"edited\":{\"label\":\"Conversation modifiée\",\"description\":\"Les messages antérieurs différaient de ceux de la requête précédente.\"},\"first\":{\"label\":\"Aucun cache antérieur\",\"description\":\"Aucune réponse précédente n’avait mis le prompt en cache.\"},\"unknown\":{\"label\":\"Cause inconnue\",\"description\":\"Rien dans la transcription n’explique la perte.\"}}},\"devices\":{\"title\":\"Appareils\",\"pairing\":{\"title\":\"Appairer avec cet appareil\",\"help\":\"Pour gérer cet appareil depuis un autre, affichez un code ici et saisissez-le dans l’écran Appareils de l’autre appareil.\",\"hidden\":\"Les autres appareils ne peuvent pas encore joindre celui-ci. Activez Tailnet ou LAN.\",\"show\":\"Afficher le code d’appairage\",\"showNew\":\"Afficher un nouveau code\",\"codeLabel\":\"Code d’appairage {{code}}\",\"expiresIn\":\"Expire dans {{time}}\",\"expired\":\"Ce code a expiré.\"},\"exposure\":{\"title\":\"Permettre aux autres appareils de trouver celui-ci\",\"on\":\"Activé\",\"applying\":\"Application…\",\"active\":\"Les autres appareils peuvent joindre celui-ci.\",\"activeAt\":\"Joignable à {{url}}\",\"tailnet\":{\"label\":\"Tailnet\",\"help\":\"Les appareils de votre tailnet joignent celui-ci en HTTPS via tailscale serve.\"},\"lan\":{\"label\":\"LAN\",\"help\":\"Ouvre le port 47831 sur le réseau local et annonce cet appareil avec mDNS.\",\"warning\":\"Le trafic LAN n’est pas chiffré. Toute personne sur le réseau peut lire ce que les appareils échangent. Préférez Tailnet.\"}},\"sources\":{\"tailnet\":\"Tailnet\",\"lan\":\"Réseau local\",\"available\":\"Disponible\",\"discoveredAt\":\"Dernière recherche : {{time}}\"},\"route\":{\"tailnet\":\"Tailnet\",\"lan\":\"LAN\",\"none\":\"Aucune adresse\"},\"list\":{\"title\":\"Appareils\",\"discover\":\"Rechercher\",\"discovering\":\"Recherche d’appareils…\",\"failed\":\"Impossible de charger les appareils : {{error}}\",\"empty\":\"Aucun autre appareil trouvé. Activez Tailnet ou LAN sur l’autre appareil, puis relancez la recherche.\",\"name\":\"Appareil\",\"route\":\"Adresse\",\"version\":\"Version\",\"status\":\"État\",\"lastSeen\":\"Vu pour la dernière fois\",\"actions\":\"Actions\",\"thisDevice\":\"Cet appareil\",\"paired\":\"Appairé\",\"running\":\"En marche\",\"reachable\":\"Joignable\",\"unreachable\":\"Injoignable\",\"never\":\"Jamais\",\"pair\":\"Appairer\",\"unpair\":\"Dissocier\"},\"pair\":{\"title\":\"Appairer avec {{name}}\",\"help\":\"Saisissez le code à 6 chiffres affiché sur {{name}}. Affichez-le dans l’écran Appareils de cet appareil, ou lancez-y /cache-notice:pair.\",\"codeLabel\":\"Code d’appairage\",\"codeFormat\":\"Saisissez les 6 chiffres du code.\",\"submit\":\"Appairer\",\"done\":\"Appairé avec {{name}}\"},\"unpair\":{\"title\":\"Dissocier {{name}} ?\",\"body\":\"Les deux appareils oublient l’appairage. Pour gérer à nouveau {{name}}, il vous faudra un nouveau code.\",\"confirm\":\"Oui, dissocier\",\"done\":\"{{name}} dissocié\",\"doneLocal\":\"{{name}} a été dissocié ici. Il était injoignable ({{reason}}), il affiche donc toujours cet appareil.\"}},\"status\":{\"title\":\"État de l’installation\",\"plugin\":\"Plugin {{version}}\",\"t3Missing\":\"Les réglages de T3 Code sont introuvables.\",\"failed\":\"Impossible de lire l’état de l’installation : {{error}}\"},\"zgap\":{\"title\":\"Connexion ZGAP\",\"gateway\":\"Passerelle\",\"loading\":\"Vérification de la connexion ZGAP…\",\"readFailed\":\"Impossible de vérifier la connexion ZGAP : {{error}}\",\"pollFailed\":\"Impossible de vérifier la connexion. Nouvel essai en cours. ({{error}})\",\"help\":\"Connectez ZGAP pour que l’historique affiche les causes que seule la passerelle connaît, comme un changement de compte. Le tableau de bord envoie des ID de message et une heure, jamais votre conversation.\",\"connect\":\"Connecter ZGAP\",\"connectAgain\":\"Reconnecter\",\"pendingHelp\":\"Ouvrez la page de connexion et approuvez avec le compte qu’utilisent vos requêtes Claude Code. La page affiche le même code.\",\"codeLabel\":\"Code de connexion {{code}}\",\"expiresIn\":\"Expire dans {{time}}\",\"open\":\"Ouvrir la page de connexion\",\"waiting\":\"En attente d’approbation\",\"connectedHelp\":\"Cet appareil est connecté. L’historique ajoute les causes de la passerelle.\",\"disconnect\":\"Déconnecter\",\"disconnectedToast\":\"ZGAP déconnecté\",\"connectedToast\":\"ZGAP connecté\",\"expired\":\"La connexion ZGAP a expiré. Reconnectez-vous pour obtenir les causes de la passerelle.\",\"peer\":\"Chaque appareil se connecte à ZGAP depuis son propre tableau de bord. Ouvrez le tableau de bord de cet appareil pour le connecter.\",\"state\":{\"off\":\"Non connecté\",\"pending\":\"En attente\",\"connected\":\"Connecté\",\"expired\":\"Expiré\"}}}"),
 		cli: {
 			"usage": "Utilisation : /cache-notice:dashboard [stop | status | url], /cache-notice:pair, ou /cache-notice:t3 install | uninstall | status",
 			"unsupported": "Le serveur du tableau de bord ne fonctionne que sous macOS et Linux. Les alertes dans le chat fonctionnent quand même sur ce système.",
@@ -16217,22 +16252,9 @@ async function applyLanguage(language) {
 	await ui.changeLanguage(language);
 	document.documentElement.lang = language;
 }
-// web/src/settings-draft.ts
+// web/src/settings-path.ts
 var isGroup = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
-var same$2 = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-function changedPatch(saved, draft) {
-	const patch = {};
-	for (const key of Object.keys(draft)) {
-		const before = saved[key];
-		const after = draft[key];
-		if (isGroup(after) && isGroup(before)) {
-			const changed = Object.fromEntries(Object.entries(after).filter(([name, value]) => !same$2(before[name], value)));
-			if (Object.keys(changed).length) patch[key] = changed;
-		} else if (!same$2(before, after)) patch[key] = draft[key];
-	}
-	return patch;
-}
-var changeCount = (patch) => Object.values(patch).reduce((sum, value) => sum + (isGroup(value) ? Object.keys(value).length : 1), 0);
+var same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 function readPath(settings, path) {
 	return path.reduce((node, part) => isGroup(node) ? node[part] : void 0, settings);
 }
@@ -16250,22 +16272,37 @@ function writePath(settings, path, value) {
 		}
 	};
 }
-function rebase(previousSaved, draft, nextSaved) {
-	let next = draft;
-	for (const key of Object.keys(nextSaved)) {
-		const fresh = nextSaved[key];
-		if (isGroup(fresh) && isGroup(previousSaved[key]) && isGroup(draft[key])) {
-			for (const [name, value] of Object.entries(fresh)) if (same$2(previousSaved[key][name], draft[key][name])) next = writePath(next, [key, name], value);
-		} else if (same$2(previousSaved[key], draft[key])) next = writePath(next, [key], fresh);
-	}
-	return next;
+function patchOf(path, value) {
+	const [key, sub] = path;
+	return { [key]: sub === void 0 ? value : { [sub]: value } };
 }
 // web/src/state.tsx
+var SAVED_MS = 2e3;
 var AppContext = (0, import_react.createContext)(null);
 function useApp() {
 	const value = (0, import_react.useContext)(AppContext);
 	if (!value) throw new Error("useApp needs AppProvider");
 	return value;
+}
+var isReady = (slot) => slot.status === "ready";
+var supports = (slot, key) => slot.keys === null || slot.keys.includes(key);
+var keyOf = (path) => path.join(".");
+var without = (record, key) => Object.fromEntries(Object.entries(record).filter(([name]) => name !== key));
+function dropPending(pending, key, id) {
+	const values = pending[key];
+	if (!values || !(id in values)) return pending;
+	const rest = without(values, id);
+	return Object.keys(rest).length ? {
+		...pending,
+		[key]: rest
+	} : without(pending, key);
+}
+var overlay = (settings, pending, id) => Object.entries(pending).reduce((next, [key, values]) => id in values ? writePath(next, key.split("."), values[id]) : next, settings);
+function scopeKeyOf(device, fleet) {
+	if (device === null) return "self";
+	if (device !== "all") return device;
+	if (!fleet) return null;
+	return ["self", ...fleet.devices.filter((entry) => entry.paired).map((entry) => entry.id).sort()].join(",");
 }
 function useFleetState() {
 	const [fleet, setFleet] = (0, import_react.useState)(null);
@@ -16295,169 +16332,246 @@ function useFleetState() {
 		reload
 	};
 }
-function useWorkspaceState(target, meta, setMeta) {
-	const [state, setState] = (0, import_react.useState)(() => target.self ? {
-		status: "ready",
-		saved: meta.settings,
-		draft: meta.settings,
-		ntfyTokenSet: meta.ntfyTokenSet,
-		keys: null
-	} : { status: "loading" });
-	const [invalidFields, setInvalidFields] = (0, import_react.useState)([]);
-	const [saving, setSaving] = (0, import_react.useState)(false);
-	const [results, setResults] = (0, import_react.useState)(null);
-	const [generation, setGeneration] = (0, import_react.useState)(0);
-	const metaRef = (0, import_react.useRef)(meta);
-	metaRef.current = meta;
-	const startedReady = (0, import_react.useRef)(target.self);
-	(0, import_react.useEffect)(() => {
-		let current = true;
-		setInvalidFields([]);
-		setResults(null);
-		if (startedReady.current) {
-			startedReady.current = false;
-			return;
-		}
-		if (target.self) {
-			setState({ status: "loading" });
-			api.get("api/settings").then((fresh) => {
-				if (!current) return;
-				setMeta(fresh);
-				setState({
-					status: "ready",
-					saved: fresh.settings,
-					draft: fresh.settings,
-					ntfyTokenSet: fresh.ntfyTokenSet,
-					keys: null
-				});
-			}).catch((failure) => current && setState({
-				status: "error",
-				error: errorText(failure)
+function useWorkspaceState(device, fleet, meta, setMeta) {
+	const { t } = useTranslation();
+	const [loads, setLoads] = (0, import_react.useState)({ self: { status: "ready" } });
+	const [peers, setPeers] = (0, import_react.useState)({});
+	const [pending, setPending] = (0, import_react.useState)({});
+	const [outcomes, setOutcomes] = (0, import_react.useState)({});
+	const requests = (0, import_react.useRef)(/* @__PURE__ */ new Map());
+	const selfFresh = (0, import_react.useRef)(true);
+	const queues = (0, import_react.useRef)(/* @__PURE__ */ new Map());
+	const runs = (0, import_react.useRef)(/* @__PURE__ */ new Map());
+	const timers = (0, import_react.useRef)(/* @__PURE__ */ new Map());
+	const stamps = (0, import_react.useRef)({
+		next: 0,
+		latest: /* @__PURE__ */ new Map()
+	});
+	const scopeKey = scopeKeyOf(device, fleet.fleet);
+	const load = (0, import_react.useCallback)((id, retry) => {
+		const request = (requests.current.get(id) ?? 0) + 1;
+		requests.current.set(id, request);
+		setLoads((all) => {
+			const previous = all[id];
+			return {
+				...all,
+				[id]: retry && previous?.status === "error" ? {
+					...previous,
+					retrying: true
+				} : { status: "loading" }
+			};
+		});
+		const settle = (next, loaded) => {
+			if (requests.current.get(id) !== request) return;
+			if (loaded) setPeers((all) => ({
+				...all,
+				[id]: loaded
 			}));
-		} else {
-			setState({ status: "loading" });
-			api.get(`api/fleet/peers/${encodeURIComponent(target.id)}/settings`).then((peer) => current && setState({
-				status: "ready",
-				saved: peer.settings,
-				draft: peer.settings,
-				ntfyTokenSet: peer.ntfyTokenSet,
-				keys: peer.keys
-			})).catch((failure) => current && setState({
-				status: "error",
-				error: errorText(failure)
+			setLoads((all) => ({
+				...all,
+				[id]: next
 			}));
-		}
-		return () => {
-			current = false;
 		};
-	}, [
-		target.id,
-		target.self,
-		generation,
-		setMeta
-	]);
-	const patch = state.status === "ready" ? changedPatch(state.saved, state.draft) : {};
-	const dirty = changeCount(patch);
-	const setDraft = (0, import_react.useCallback)((update) => {
-		setResults(null);
-		setState((previous) => previous.status === "ready" ? {
-			...previous,
-			draft: update(previous.draft)
-		} : previous);
-	}, []);
-	const setInvalid = (0, import_react.useCallback)((field, invalid) => {
-		setInvalidFields((list) => invalid ? list.includes(field) ? list : [...list, field] : list.filter((name) => name !== field));
-	}, []);
-	const syncSaved = (0, import_react.useCallback)((settings, extra = {}) => {
-		setState((previous) => previous.status === "ready" ? {
-			...previous,
-			...extra,
-			saved: settings,
-			draft: rebase(previous.saved, previous.draft, settings)
-		} : previous);
-	}, []);
-	const save = async (also) => {
-		if (state.status !== "ready" || dirty === 0) return;
-		setSaving(true);
-		setResults(null);
-		try {
-			const targets = [target.self ? "self" : target.id, ...also];
-			const { results: answers } = await api.post("api/fleet/apply", {
-				targets,
-				patch
-			});
-			const own = answers[0];
-			if (own.result === "ok" && own.settings) {
-				const previousLanguage = state.saved.language;
-				setState({
-					...state,
-					saved: own.settings,
-					draft: own.settings
-				});
-				if (target.self) {
-					setMeta({
-						...metaRef.current,
-						settings: own.settings
-					});
-					if (own.settings.language !== previousLanguage) await applyLanguage(own.settings.language);
-				}
+		const fail = (failure) => settle({
+			status: "error",
+			error: errorText(failure),
+			retrying: false
+		});
+		if (id === "self") api.get("api/settings").then((fresh) => {
+			setMeta(() => fresh);
+			settle({ status: "ready" });
+		}, fail);
+		else api.get(`api/fleet/peers/${encodeURIComponent(id)}/settings`).then((peer) => settle({ status: "ready" }, {
+			settings: peer.settings,
+			ntfyTokenSet: peer.ntfyTokenSet,
+			keys: peer.keys
+		}), fail);
+	}, [setMeta]);
+	(0, import_react.useEffect)(() => {
+		if (scopeKey === null) return;
+		const fresh = selfFresh.current;
+		selfFresh.current = false;
+		setOutcomes({});
+		for (const id of scopeKey.split(",")) if (!(fresh && id === "self")) load(id, false);
+	}, [scopeKey, load]);
+	const selfName = fleet.fleet?.devices.find((entry) => entry.self)?.name ?? t("dash.device.thisDevice");
+	const nameOf = (id) => id === "self" ? selfName : fleet.fleet?.devices.find((entry) => entry.id === id)?.name ?? t("dash.device.unknown");
+	const slots = (scopeKey?.split(",") ?? []).sort((a, b) => Number(b === "self") - Number(a === "self") || nameOf(a).localeCompare(nameOf(b))).map((id) => {
+		const base = {
+			id,
+			name: nameOf(id),
+			self: id === "self"
+		};
+		const state = loads[id] ?? { status: "loading" };
+		if (state.status !== "ready") return {
+			...base,
+			...state
+		};
+		const loaded = id === "self" ? {
+			settings: meta.settings,
+			ntfyTokenSet: meta.ntfyTokenSet,
+			keys: null
+		} : peers[id];
+		return {
+			...base,
+			status: "ready",
+			...loaded,
+			settings: overlay(loaded.settings, pending, id)
+		};
+	});
+	const ready = slots.filter(isReady);
+	let gate = { status: "ready" };
+	if (scopeKey === null) gate = fleet.error ? {
+		status: "error",
+		error: fleet.error
+	} : { status: "loading" };
+	else if (slots.some((slot) => slot.status === "loading")) gate = { status: "loading" };
+	else if (slots.every((slot) => slot.status === "error")) gate = { status: "failed" };
+	const mergeSlot = (id, path, value) => {
+		if (id === "self") setMeta((current) => ({
+			...current,
+			settings: writePath(current.settings, path, value)
+		}));
+		else setPeers((all) => all[id] ? {
+			...all,
+			[id]: {
+				...all[id],
+				settings: writePath(all[id].settings, path, value)
 			}
-			setResults(answers);
-		} catch (failure) {
-			setResults([{
-				id: target.id,
-				name: null,
-				result: "rejected",
-				reason: errorText(failure)
-			}]);
-		} finally {
-			setSaving(false);
-		}
+		} : all);
 	};
-	const discard = () => {
-		setInvalidFields([]);
-		setResults(null);
-		if (state.status === "ready") setState({
-			...state,
-			draft: state.saved
+	const send = async (path, targets, failures, stamp) => {
+		const key = keyOf(path);
+		const groups = /* @__PURE__ */ new Map();
+		for (const target of targets) {
+			const group = JSON.stringify(target.value);
+			groups.set(group, [...groups.get(group) ?? [], target]);
+		}
+		await Promise.all([...groups.values()].map(async (group) => {
+			const value = group[0].value;
+			let results;
+			try {
+				({results} = await api.post("api/fleet/apply", {
+					targets: group.map((target) => target.id),
+					patch: patchOf(path, value)
+				}));
+			} catch (failure) {
+				const result = failure instanceof RequestError ? "rejected" : "unreachable";
+				results = group.map((target) => ({
+					id: target.id,
+					name: target.name,
+					result,
+					reason: errorText(failure)
+				}));
+			}
+			group.forEach((target, index) => {
+				const answer = results[index];
+				if (stamps.current.latest.get(`${key}|${target.id}`) === stamp) setPending((all) => dropPending(all, key, target.id));
+				if (answer.result === "ok") {
+					const saved = answer.settings ? readPath(answer.settings, path) : value;
+					failures.delete(target.id);
+					mergeSlot(target.id, path, saved);
+					if (target.id === "self" && path[0] === "language") applyLanguage(String(saved));
+				} else failures.set(target.id, {
+					...target,
+					result: answer.result,
+					reason: answer.reason ?? ""
+				});
+			});
+		}));
+	};
+	const enqueue = (path, targets) => {
+		if (!targets.length) return;
+		const key = keyOf(path);
+		const stamp = stamps.current.next += 1;
+		for (const target of targets) stamps.current.latest.set(`${key}|${target.id}`, stamp);
+		setPending((all) => ({
+			...all,
+			[key]: {
+				...all[key],
+				...Object.fromEntries(targets.map((target) => [target.id, target.value]))
+			}
+		}));
+		window.clearTimeout(timers.current.get(key));
+		setOutcomes((all) => ({
+			...all,
+			[key]: { status: "saving" }
+		}));
+		const run = runs.current.get(key) ?? {
+			count: 0,
+			failures: /* @__PURE__ */ new Map()
+		};
+		run.count += 1;
+		runs.current.set(key, run);
+		const job = (queues.current.get(key) ?? Promise.resolve()).then(() => send(path, targets, run.failures, stamp));
+		queues.current.set(key, job);
+		job.then(() => {
+			if (queues.current.get(key) === job) queues.current.delete(key);
+			run.count -= 1;
+			if (run.count > 0) return;
+			runs.current.delete(key);
+			const failures = [...run.failures.values()];
+			setOutcomes((all) => ({
+				...all,
+				[key]: failures.length ? {
+					status: "failed",
+					failures
+				} : { status: "saved" }
+			}));
+			if (!failures.length) timers.current.set(key, window.setTimeout(() => setOutcomes((all) => without(all, key)), SAVED_MS));
 		});
 	};
+	const field = (path) => {
+		const fallback = readPath(meta.defaults, path);
+		const values = ready.filter((slot) => supports(slot, path[0])).map((slot) => ({
+			id: slot.id,
+			name: slot.name,
+			value: readPath(slot.settings, path)
+		}));
+		const mixed = values.some((entry) => !same(entry.value, values[0].value));
+		return {
+			values,
+			mixed,
+			value: mixed ? null : values.length ? values[0].value : fallback,
+			modified: values.some((entry) => !same(entry.value, fallback)),
+			unsupported: ready.filter((slot) => !supports(slot, path[0])).map((slot) => slot.name)
+		};
+	};
+	const outcome = (path) => outcomes[keyOf(path)] ?? null;
 	return {
-		target,
-		state,
-		dirty,
-		invalid: invalidFields,
-		saving,
-		results,
-		setDraft,
-		setInvalid,
-		discard,
-		save,
-		reload: () => setGeneration((value) => value + 1),
-		clearResults: () => setResults(null),
-		syncSaved
+		gate,
+		slots,
+		primary: ready.find((slot) => slot.self) ?? ready[0] ?? null,
+		field,
+		outcome,
+		write: (path, value) => enqueue(path, field(path).values.map((entry) => ({
+			...entry,
+			value
+		}))),
+		restore: enqueue,
+		retry: (path) => {
+			const last = outcome(path);
+			if (last?.status === "failed") enqueue(path, last.failures.map(({ id, name, value }) => ({
+				id,
+				name,
+				value
+			})));
+		},
+		reload: (id) => load(id, true)
 	};
 }
-function AppProvider({ initial, deviceId, children }) {
+function AppProvider({ initial, device, children }) {
 	const [meta, setMeta] = (0, import_react.useState)(initial);
 	const fleet = useFleetState();
-	const workspace = useWorkspaceState((0, import_react.useMemo)(() => deviceId ? {
-		id: deviceId,
-		self: false
-	} : {
-		id: "self",
-		self: true
-	}, [deviceId]), meta, setMeta);
-	(0, import_react.useEffect)(() => {
-		if (workspace.dirty === 0) return;
-		const warn = (event) => event.preventDefault();
-		window.addEventListener("beforeunload", warn);
-		return () => window.removeEventListener("beforeunload", warn);
-	}, [workspace.dirty]);
+	const workspace = useWorkspaceState(device, fleet, meta, setMeta);
+	const updateSelf = (0, import_react.useCallback)((update) => setMeta((current) => ({
+		...current,
+		...update
+	})), []);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppContext.Provider, {
 		value: {
 			meta,
-			setMeta,
+			updateSelf,
 			fleet,
 			workspace
 		},
@@ -16467,11 +16581,6 @@ function AppProvider({ initial, deviceId, children }) {
 function useSelfName() {
 	const { fleet } = useApp();
 	return fleet.fleet?.devices.find((device) => device.self)?.name ?? null;
-}
-function useTargetName() {
-	const { fleet, workspace } = useApp();
-	if (workspace.target.self) return fleet.fleet?.devices.find((device) => device.self)?.name ?? null;
-	return fleet.fleet?.devices.find((device) => device.id === workspace.target.id)?.name ?? null;
 }
 // web/src/screens/Devices.tsx
 var POLL_MS$1 = 1e3;
@@ -16727,7 +16836,7 @@ function PairDialog({ device, onClose, onPaired }) {
 }
 function Devices() {
 	const { t, i18n } = useTranslation();
-	const { fleet, meta, setMeta, workspace } = useApp();
+	const { fleet, meta, updateSelf } = useApp();
 	const notify = useToast();
 	const [pairing, setPairing] = (0, import_react.useState)(null);
 	const [unpairing, setUnpairing] = (0, import_react.useState)(null);
@@ -16739,11 +16848,7 @@ function Devices() {
 		setExposureError(null);
 		try {
 			const { settings } = await api.patch("api/settings", { patch: { server: { [kind]: value } } });
-			setMeta({
-				...meta,
-				settings
-			});
-			if (workspace.target.self) workspace.syncSaved(settings);
+			updateSelf({ settings });
 			for (let attempt = 0; attempt < POLL_TRIES; attempt += 1) {
 				await new Promise((resolve) => window.setTimeout(resolve, POLL_MS$1));
 				const state = (await fleet.reload())?.exposure[kind];
@@ -16752,7 +16857,7 @@ function Devices() {
 		} catch (failure) {
 			setExposureError(errorText(failure));
 			const fresh = await api.get("api/settings").catch(() => null);
-			if (fresh) setMeta(fresh);
+			if (fresh) updateSelf({ settings: fresh.settings });
 		}
 	};
 	const unpair = async () => {
@@ -16767,7 +16872,7 @@ function Devices() {
 			setUnpairing(null);
 			await fleet.reload();
 		} catch (failure) {
-			notify(errorText(failure), "critical");
+			notify(errorText(failure), { tone: "critical" });
 		} finally {
 			setUnpairPending(false);
 		}
@@ -17335,21 +17440,18 @@ function previewLines(format, language) {
 	};
 }
 // web/src/components/fields.tsx
-function useCommittedText(value, commit, onValidity) {
-	const [text, setText] = (0, import_react.useState)(value);
+function useCommittedText(shown, commit) {
+	const [text, setText] = (0, import_react.useState)(shown);
 	const [error, setError] = (0, import_react.useState)(null);
 	const [focused, setFocused] = (0, import_react.useState)(false);
 	(0, import_react.useEffect)(() => {
 		if (focused) return;
-		setText(value);
+		setText(shown);
 		setError(null);
-		onValidity(false);
-	}, [value]);
+	}, [shown]);
 	const finish = () => {
 		setFocused(false);
-		const result = commit(text);
-		setError(result.ok ? null : result.error);
-		onValidity(!result.ok);
+		setError(text === shown ? null : commit(text));
 	};
 	return {
 		text,
@@ -17359,20 +17461,17 @@ function useCommittedText(value, commit, onValidity) {
 		focus: () => setFocused(true)
 	};
 }
-function NumberField({ id, value, min, max, suffix, onCommit, onValidity, disabled }) {
+function NumberField({ id, value, min, max, suffix, onCommit, disabled }) {
 	const { t } = useTranslation();
-	const field = useCommittedText(String(value), (text) => {
+	const field = useCommittedText(value === null ? "" : String(value), (text) => {
 		const parsed = Number(text.trim().replaceAll(",", ""));
-		if (text.trim() === "" || !Number.isInteger(parsed) || parsed < min || parsed > max) return {
-			ok: false,
-			error: t("dash.field.integer", {
-				min: min.toLocaleString(),
-				max: max.toLocaleString()
-			})
-		};
+		if (text.trim() === "" || !Number.isInteger(parsed) || parsed < min || parsed > max) return t("dash.field.integer", {
+			min: min.toLocaleString(),
+			max: max.toLocaleString()
+		});
 		if (parsed !== value) onCommit(parsed);
-		return { ok: true };
-	}, onValidity);
+		return null;
+	});
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "flex flex-col items-end gap-1",
 		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -17383,6 +17482,7 @@ function NumberField({ id, value, min, max, suffix, onCommit, onValidity, disabl
 				inputMode: "numeric",
 				value: field.text,
 				disabled,
+				placeholder: value === null ? t("dash.settings.mixed") : void 0,
 				"aria-invalid": field.error ? true : void 0,
 				"aria-describedby": field.error ? `${id}-error` : void 0,
 				onFocus: field.focus,
@@ -17402,20 +17502,17 @@ function NumberField({ id, value, min, max, suffix, onCommit, onValidity, disabl
 		})]
 	});
 }
-function LinesField({ id, value, maxLines, maxLength, onCommit, onValidity, placeholder, disabled }) {
+function LinesField({ id, value, maxLines, maxLength, onCommit, placeholder, disabled }) {
 	const { t } = useTranslation();
-	const field = useCommittedText(value.join("\n"), (text) => {
+	const field = useCommittedText(value === null ? "" : value.join("\n"), (text) => {
 		const lines = [...new Set(text.split("\n").map((line) => line.trim()).filter(Boolean))];
-		if (lines.length > maxLines || lines.some((line) => line.length > maxLength)) return {
-			ok: false,
-			error: t("dash.field.lines", {
-				lines: maxLines,
-				length: maxLength
-			})
-		};
-		if (lines.join("\n") !== value.join("\n")) onCommit(lines);
-		return { ok: true };
-	}, onValidity);
+		if (lines.length > maxLines || lines.some((line) => line.length > maxLength)) return t("dash.field.lines", {
+			lines: maxLines,
+			length: maxLength
+		});
+		if (value === null || lines.join("\n") !== value.join("\n")) onCommit(lines);
+		return null;
+	});
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "flex flex-col gap-1",
 		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
@@ -17423,7 +17520,7 @@ function LinesField({ id, value, maxLines, maxLength, onCommit, onValidity, plac
 			rows: 3,
 			value: field.text,
 			disabled,
-			placeholder,
+			placeholder: value === null ? t("dash.settings.mixed") : placeholder,
 			spellCheck: false,
 			"aria-invalid": field.error ? true : void 0,
 			"aria-describedby": field.error ? `${id}-error` : void 0,
@@ -17439,17 +17536,15 @@ function LinesField({ id, value, maxLines, maxLength, onCommit, onValidity, plac
 		})]
 	});
 }
-function TextField({ id, value, onCommit, validate, onValidity, placeholder, disabled, className }) {
-	const field = useCommittedText(value, (text) => {
+function TextField({ id, value, onCommit, validate, placeholder, disabled, className }) {
+	const { t } = useTranslation();
+	const field = useCommittedText(value ?? "", (text) => {
 		const trimmed = text.trim();
 		const error = validate?.(trimmed) ?? null;
-		if (error) return {
-			ok: false,
-			error
-		};
+		if (error) return error;
 		if (trimmed !== value) onCommit(trimmed);
-		return { ok: true };
-	}, onValidity);
+		return null;
+	});
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: cn("flex min-w-0 flex-col gap-1", className),
 		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
@@ -17457,7 +17552,7 @@ function TextField({ id, value, onCommit, validate, onValidity, placeholder, dis
 			type: "text",
 			value: field.text,
 			disabled,
-			placeholder,
+			placeholder: value === null ? t("dash.settings.mixed") : placeholder,
 			spellCheck: false,
 			autoCapitalize: "off",
 			autoCorrect: "off",
@@ -17477,40 +17572,37 @@ function TextField({ id, value, onCommit, validate, onValidity, placeholder, dis
 	});
 }
 // web/src/components/workspace-ui.tsx
-function DeviceSwitcher({ device }) {
+function ScopePicker({ device }) {
 	const { t } = useTranslation();
-	const { fleet, workspace } = useApp();
+	const { fleet } = useApp();
 	const route = useRoute();
 	const id = (0, import_react.useId)();
-	const [pending, setPending] = (0, import_react.useState)(null);
 	const selfName = useSelfName();
 	const peers = fleet.fleet?.devices.filter((entry) => entry.paired) ?? [];
 	const value = device ?? "self";
-	const known = value === "self" || peers.some((peer) => peer.id === value);
-	const go = (next) => {
-		workspace.discard();
-		navigate(href(route.path, {
-			...Object.fromEntries(route.params),
-			device: next === "self" ? null : next
-		}));
-	};
-	const choose = (next) => workspace.dirty > 0 ? setPending(next) : go(next);
-	const pendingName = pending === "self" ? selfName ?? t("dash.device.thisDevice") : peers.find((peer) => peer.id === pending)?.name;
+	const known = value === "self" || value === "all" || peers.some((peer) => peer.id === value);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "flex min-w-0 items-center gap-2",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 				htmlFor: id,
 				className: "text-caption text-muted-foreground",
-				children: t("dash.device.label")
+				children: t("dash.scope.label")
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PopUpButton, {
 				id,
-				label: t("dash.device.label"),
+				label: t("dash.scope.label"),
 				value,
-				onChange: choose,
+				onChange: (next) => navigate(href(route.path, {
+					...Object.fromEntries(route.params),
+					device: next === "self" ? null : next
+				})),
 				className: "max-w-60",
 				options: [
+					...peers.length > 0 || value === "all" ? [{
+						value: "all",
+						label: t("dash.scope.all", { count: peers.length + 1 })
+					}] : [],
 					{
 						value: "self",
 						label: selfName ? t("dash.device.thisNamed", { name: selfName }) : t("dash.device.thisDevice")
@@ -17525,36 +17617,82 @@ function DeviceSwitcher({ device }) {
 					}]
 				]
 			}),
-			fleet.loading && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Spinner, {}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Dialog, {
-				open: pending !== null,
-				onClose: () => setPending(null),
-				alert: true,
-				title: t("dash.save.switchTitle"),
-				description: t("dash.save.switchBody", {
-					count: workspace.dirty,
-					name: pendingName ?? ""
-				}),
-				footer: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-					variant: "secondary",
-					onClick: () => setPending(null),
-					children: t("dash.save.keepEditing")
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-					variant: "destructive",
-					onClick: () => {
-						const next = pending;
-						setPending(null);
-						go(next);
-					},
-					children: t("dash.save.discardAndSwitch")
-				})] })
-			})
+			fleet.loading && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Spinner, {})
 		]
 	});
 }
-function SettingRow({ label, description, defaultText, modified = false, unsaved = false, resetLabel, onReset, extraBadge, blocked, control, stacked = false, inline = false, controlId, rowClick }) {
+function useListText() {
+	const { i18n } = useTranslation();
+	return (items) => new Intl.ListFormat(i18n.language, { type: "conjunction" }).format(items);
+}
+function useUndoToast() {
 	const { t } = useTranslation();
-	const reset = modified && onReset && resetLabel && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+	const notify = useToast();
+	return (label, undo) => notify(t("dash.settings.resetDone", { label }), { action: {
+		label: t("dash.common.undo"),
+		run: undo
+	} });
+}
+function useSetting(path, label, format) {
+	const { t } = useTranslation();
+	const { meta, workspace } = useApp();
+	const listText = useListText();
+	const undoToast = useUndoToast();
+	const field = workspace.field(path);
+	const fallback = readPath(meta.defaults, path);
+	const defaultText = format(fallback);
+	return {
+		field,
+		set: (value) => {
+			if (field.mixed || !same(value, field.value)) workspace.write(path, value);
+		},
+		row: {
+			label,
+			defaultText,
+			modified: field.modified,
+			resetLabel: t("dash.settings.reset", {
+				label,
+				value: defaultText
+			}),
+			onReset: () => {
+				const previous = field.values.filter((entry) => !same(entry.value, fallback));
+				workspace.write(path, fallback);
+				undoToast(label, () => workspace.restore(path, previous));
+			},
+			eachDevice: field.mixed ? t("dash.settings.eachDevice", { list: listText(field.values.map((entry) => t("dash.settings.named", {
+				name: entry.name,
+				text: format(entry.value)
+			}))) }) : null,
+			warnings: field.unsupported.map((name) => t("dash.settings.unsupported", { name })),
+			outcome: workspace.outcome(path),
+			onRetry: () => workspace.retry(path)
+		}
+	};
+}
+function OutcomeMark({ outcome }) {
+	const { t } = useTranslation();
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+		"aria-live": "polite",
+		className: "inline-flex items-center",
+		children: [outcome?.status === "saving" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+			className: "inline-flex items-center gap-1.5 text-caption text-muted-foreground",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Spinner, {}), t("dash.settings.saving")]
+		}), outcome?.status === "saved" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, {
+			"aria-hidden": true,
+			className: "size-4 text-muted-foreground"
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+			className: "sr-only",
+			children: t("dash.settings.saved")
+		})] })]
+	});
+}
+var RESULT_TONES = {
+	rejected: "critical",
+	unreachable: "warning"
+};
+function SettingRow({ label, description, defaultText, modified = false, disabled = false, resetLabel, onReset, extraBadge, eachDevice, warnings = [], outcome = null, onRetry, control, stacked = false, inline = false, controlId, rowClick }) {
+	const { t } = useTranslation();
+	const reset = modified && !disabled && onReset && resetLabel && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
 		variant: "ghost",
 		size: "icon",
 		"aria-label": resetLabel,
@@ -17585,11 +17723,16 @@ function SettingRow({ label, description, defaultText, modified = false, unsaved
 						children: label
 					}),
 					extraBadge,
-					modified && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Badge, { children: t("dash.settings.modified") }),
-					unsaved && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Badge, {
+					eachDevice && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Badge, {
 						tone: "warning",
-						children: t("dash.settings.unsaved")
-					})
+						className: "gap-1",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Layers, {
+							"aria-hidden": true,
+							className: "size-3"
+						}), t("dash.settings.mixed")]
+					}),
+					modified && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Badge, { children: t("dash.settings.modified") }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(OutcomeMark, { outcome })
 				]
 			}),
 			(description || defaultText) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
@@ -17600,9 +17743,38 @@ function SettingRow({ label, description, defaultText, modified = false, unsaved
 					defaultText && t("dash.settings.default", { value: defaultText })
 				]
 			}),
-			blocked && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+			eachDevice && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				className: "mt-0.5 text-caption text-muted-foreground",
+				children: eachDevice
+			}),
+			warnings.map((warning) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 				className: "mt-0.5 text-caption text-warning",
-				children: blocked
+				children: warning
+			}, warning)),
+			outcome?.status === "failed" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				role: "alert",
+				className: "mt-1 flex flex-col items-start gap-1",
+				children: [outcome.failures.map((failure) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+					className: "flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-caption",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Badge, {
+						tone: RESULT_TONES[failure.result],
+						children: t(`dash.settings.result.${failure.result}`)
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "min-w-0",
+						children: t("dash.settings.named", {
+							name: failure.name,
+							text: failure.reason
+						})
+					})]
+				}, failure.id)), onRetry && outcome.failures.some((failure) => failure.result === "unreachable") && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+					size: "sm",
+					variant: "ghost",
+					onClick: (event) => {
+						event.stopPropagation();
+						onRetry();
+					},
+					children: t("dash.common.retry")
+				})]
 			})
 		]
 	});
@@ -17616,6 +17788,15 @@ function SettingRow({ label, description, defaultText, modified = false, unsaved
 			className: cn("flex shrink-0 items-center gap-2", inline ? "flex-row-reverse" : "@md:flex-row-reverse"),
 			children: [control, reset]
 		})] })
+	});
+}
+function PreviewCaption() {
+	const { t } = useTranslation();
+	const { workspace } = useApp();
+	if (!workspace.primary || workspace.slots.filter(isReady).length < 2) return null;
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+		className: "text-caption text-muted-foreground",
+		children: t("dash.scope.previewUses", { name: workspace.primary.name })
 	});
 }
 function RowGroup({ title, children, actions }) {
@@ -17635,136 +17816,47 @@ function RowGroup({ title, children, actions }) {
 }
 function WorkspaceGate({ children }) {
 	const { t } = useTranslation();
-	const { workspace } = useApp();
-	if (workspace.state.status === "loading") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+	const { workspace, fleet } = useApp();
+	const { gate } = workspace;
+	if (gate.status === "loading") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 		"aria-busy": true,
 		className: "grid min-h-48 place-items-center",
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Spinner, { label: t("dash.device.loadingSettings") })
 	});
-	if (workspace.state.status === "error") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Notice, {
+	if (gate.status === "error") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Notice, {
 		tone: "critical",
 		action: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-			onClick: workspace.reload,
+			onClick: () => fleet.reload(),
 			children: t("dash.common.retry")
 		}),
-		children: t("dash.device.loadFailed", { error: workspace.state.error })
+		children: t("dash.devices.list.failed", { error: gate.error })
 	});
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_jsx_runtime.Fragment, { children });
-}
-var RESULT_TONES = {
-	ok: "neutral",
-	rejected: "critical",
-	unreachable: "warning"
-};
-function SaveBar() {
-	const { t } = useTranslation();
-	const { workspace, fleet } = useApp();
-	const selfName = useSelfName();
-	const [also, setAlso] = (0, import_react.useState)([]);
-	const { target, dirty, invalid, saving, results } = workspace;
-	(0, import_react.useEffect)(() => setAlso([]), [target.id]);
-	const candidates = [...target.self ? [] : [{
-		id: "self",
-		name: selfName ? t("dash.device.thisNamed", { name: selfName }) : t("dash.device.thisDevice"),
-		reachable: true
-	}], ...fleet.fleet?.devices.filter((entry) => entry.paired && entry.id !== target.id) ?? []];
-	if (dirty === 0 && !results) return null;
-	const toggle = (id, checked) => setAlso((list) => checked ? [...list, id] : list.filter((entry) => entry !== id));
-	const nameOf = (id, name) => name ?? (id === "self" ? selfName ?? t("dash.device.thisDevice") : id.slice(0, 8));
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		className: "sticky bottom-0 z-20 -mx-4 mt-8 border-t bg-card px-[max(1rem,env(safe-area-inset-left))] py-3 max-md:pointer-coarse:bottom-[calc(3.5rem+env(safe-area-inset-bottom))]",
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "mx-auto flex max-w-6xl flex-col gap-3",
-			children: [
-				results && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					role: "status",
-					className: "flex flex-col gap-1.5",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex items-center justify-between gap-2",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: "text-caption font-medium text-muted-foreground",
-							children: t("dash.save.resultsTitle")
-						}), dirty === 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-							size: "sm",
-							variant: "ghost",
-							onClick: workspace.clearResults,
-							children: t("dash.common.dismiss")
-						})]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
-						className: "flex flex-col gap-1 select-text",
-						children: results.map((result) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
-							className: "flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5 text-body",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "font-medium",
-									children: nameOf(result.id, result.name)
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Badge, {
-									tone: RESULT_TONES[result.result],
-									children: t(`dash.save.result.${result.result}`)
-								}),
-								result.reason && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "min-w-0 text-caption text-muted-foreground",
-									children: result.reason
-								})
-							]
-						}, result.id))
-					})]
-				}),
-				dirty > 0 && candidates.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("fieldset", {
-					className: "flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("legend", {
-						className: "float-left mr-1 text-caption text-muted-foreground",
-						children: t("dash.save.alsoApply")
-					}), candidates.map((candidate) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-						className: "relative inline-flex min-h-7 items-center gap-2 text-body any-pointer-coarse:min-h-10",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-							type: "checkbox",
-							checked: also.includes(candidate.id),
-							onChange: (event) => toggle(candidate.id, event.target.checked),
-							className: "size-4 accent-primary"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: candidate.reachable ? candidate.name : t("dash.device.unreachableNamed", { name: candidate.name }) })]
-					}, candidate.id))]
-				}),
-				dirty > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex flex-wrap items-center justify-between gap-x-3 gap-y-2",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						"aria-live": "polite",
-						className: cn("text-body", invalid.length ? "text-warning" : "text-muted-foreground"),
-						children: invalid.length ? t("dash.save.invalid", { count: invalid.length }) : t("dash.save.unsaved", { count: dirty })
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex flex-1 justify-end gap-2",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-							variant: "secondary",
-							onClick: workspace.discard,
-							disabled: saving,
-							className: "pointer-coarse:flex-3 sm:pointer-coarse:flex-none",
-							children: t("dash.save.discard")
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-							variant: "primary",
-							loading: saving,
-							disabled: invalid.length > 0,
-							onClick: () => workspace.save(also),
-							className: "pointer-coarse:flex-7 sm:pointer-coarse:flex-none",
-							children: also.length ? t("dash.save.saveMany", { count: also.length + 1 }) : t("dash.save.save")
-						})]
-					})]
-				})
-			]
+	const notices = workspace.slots.filter((slot) => slot.status === "error").map((slot) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Notice, {
+		tone: gate.status === "failed" ? "critical" : "warning",
+		action: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+			loading: slot.retrying,
+			onClick: () => workspace.reload(slot.id),
+			children: t("dash.common.retry")
+		}),
+		children: t(gate.status === "failed" ? "dash.device.loadFailed" : "dash.scope.loadFailed", {
+			name: slot.name,
+			error: slot.error
 		})
+	}, slot.id));
+	if (gate.status === "failed") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		className: "flex flex-col gap-2",
+		children: notices
 	});
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [notices.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		className: "mb-4 flex flex-col gap-2",
+		children: notices
+	}), children] });
 }
 // web/src/screens/PushFormat.tsx
 var TOPIC = /^[A-Za-z0-9_-]{1,64}$/;
 var TAG = /^[^,\s]{1,64}$/;
 var TITLE_MAX = 250;
 var BODY_MAX = 2e3;
-var PUSH_KEYS = [
-	"pushNotification",
-	"ntfyServer",
-	"ntfyTopic",
-	"pushFormat"
-];
 var PRIORITIES = [
 	1,
 	2,
@@ -17772,59 +17864,45 @@ var PRIORITIES = [
 	4,
 	5
 ];
-var same$1 = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-function useRowState(path) {
-	const { meta, workspace } = useApp();
-	if (workspace.state.status !== "ready") throw new Error("workspace not ready");
-	const { draft, saved } = workspace.state;
-	const value = readPath(draft, path);
-	return {
-		value,
-		modified: !same$1(value, readPath(meta.defaults, path)),
-		unsaved: !same$1(value, readPath(saved, path)),
-		set: (next) => workspace.setDraft((current) => writePath(current, path, next)),
-		reset: () => workspace.setDraft((current) => writePath(current, path, readPath(meta.defaults, path)))
-	};
-}
+var PUSH_PATHS = [
+	["pushNotification"],
+	["ntfyServer"],
+	["ntfyTopic"],
+	...[
+		"mode",
+		"chips",
+		"title",
+		"body",
+		"tags",
+		"priority"
+	].map((part) => ["pushFormat", part])
+];
 function templateError(text, max, required, t) {
 	if (required && text.trim() === "") return t("dash.push.error.required");
 	if (text.length > max) return t("dash.push.error.length", { max });
 	const [unknown] = unknownPlaceholders(text);
 	return unknown ? t("dash.push.error.placeholder", { name: `{${unknown}}` }) : null;
 }
-function DeliveryRows() {
+function DeliveryRows({ preview }) {
 	const { t } = useTranslation();
 	const { workspace } = useApp();
-	const push = useRowState(["pushNotification"]);
-	const server = useRowState(["ntfyServer"]);
-	const topic = useRowState(["ntfyTopic"]);
-	const draft = workspace.state.draft;
-	const missingTopic = draft.ntfyTopic === "" && draft.pushNotification !== "off";
-	(0, import_react.useEffect)(() => {
-		workspace.setInvalid("pushTopic", missingTopic);
-	}, [missingTopic]);
-	const subscribeUrl = `${draft.ntfyServer}/${draft.ntfyTopic}`;
+	const push = useSetting(["pushNotification"], t("dash.push.field.pushNotification.label"), (value) => t(`dash.push.field.pushNotification.option.${value}`));
+	const server = useSetting(["ntfyServer"], t("dash.push.field.ntfyServer.label"), String);
+	const topic = useSetting(["ntfyTopic"], t("dash.push.field.ntfyTopic.label"), (value) => String(value) || t("dash.common.none"));
+	const pushUnavailable = workspace.slots.filter(isReady).every((slot) => slot.settings.ntfyTopic === "" && slot.settings.pushNotification === "off");
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(RowGroup, {
 		title: t("dash.push.delivery"),
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SettingRow, {
-				label: t("dash.push.field.pushNotification.label"),
-				description: draft.ntfyTopic ? t("dash.push.field.pushNotification.help", { url: subscribeUrl }) : t("dash.push.field.pushNotification.helpNoTopic"),
-				defaultText: t("dash.push.field.pushNotification.option.off"),
-				modified: push.modified,
-				unsaved: push.unsaved,
-				onReset: push.reset,
-				resetLabel: t("dash.settings.reset", {
-					label: t("dash.push.field.pushNotification.label"),
-					value: t("dash.push.field.pushNotification.option.off")
-				}),
-				blocked: missingTopic ? t("dash.push.needsTopic") : null,
+				...push.row,
+				description: preview.ntfyTopic ? t("dash.push.field.pushNotification.help", { url: `${preview.ntfyServer}/${preview.ntfyTopic}` }) : t("dash.push.field.pushNotification.helpNoTopic"),
 				controlId: "push-mode",
 				control: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PopUpButton, {
 					id: "push-mode",
 					label: t("dash.push.field.pushNotification.label"),
-					value: draft.pushNotification,
-					disabled: draft.ntfyTopic === "" && draft.pushNotification === "off",
+					value: push.field.mixed ? null : String(push.field.value),
+					placeholder: t("dash.settings.mixed"),
+					disabled: pushUnavailable,
 					onChange: push.set,
 					options: [
 						"off",
@@ -17837,45 +17915,27 @@ function DeliveryRows() {
 				})
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SettingRow, {
-				label: t("dash.push.field.ntfyServer.label"),
+				...server.row,
 				description: t("dash.push.field.ntfyServer.help"),
-				defaultText: "https://ntfy.sh",
-				modified: server.modified,
-				unsaved: server.unsaved,
-				onReset: server.reset,
-				resetLabel: t("dash.settings.reset", {
-					label: t("dash.push.field.ntfyServer.label"),
-					value: "https://ntfy.sh"
-				}),
 				controlId: "ntfy-server",
 				stacked: true,
 				control: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TextField, {
 					id: "ntfy-server",
-					value: String(server.value),
+					value: server.field.mixed ? null : String(server.field.value),
 					onCommit: server.set,
-					onValidity: (invalid) => workspace.setInvalid("ntfyServer", invalid),
 					validate: (text) => /^https?:\/\/[^\s/?#]+[^\s?#]*$/i.test(text) ? null : t("dash.push.error.server")
 				})
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SettingRow, {
-				label: t("dash.push.field.ntfyTopic.label"),
+				...topic.row,
 				description: t("dash.push.field.ntfyTopic.help"),
-				defaultText: t("dash.common.none"),
-				modified: topic.modified,
-				unsaved: topic.unsaved,
-				onReset: topic.reset,
-				resetLabel: t("dash.settings.reset", {
-					label: t("dash.push.field.ntfyTopic.label"),
-					value: t("dash.common.none")
-				}),
 				controlId: "ntfy-topic",
 				stacked: true,
 				control: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TextField, {
 					id: "ntfy-topic",
-					value: String(topic.value),
+					value: topic.field.mixed ? null : String(topic.field.value),
 					placeholder: t("dash.push.field.ntfyTopic.placeholder"),
 					onCommit: topic.set,
-					onValidity: (invalid) => workspace.setInvalid("ntfyTopic", invalid),
 					validate: (text) => text === "" || TOPIC.test(text) ? null : t("dash.push.error.topic")
 				})
 			}),
@@ -17885,20 +17945,19 @@ function DeliveryRows() {
 }
 function TokenRow() {
 	const { t } = useTranslation();
-	const { workspace } = useApp();
+	const { workspace, updateSelf } = useApp();
 	const notify = useToast();
-	const targetName = useTargetName();
 	const [token, setToken] = (0, import_react.useState)("");
 	const [pending, setPending] = (0, import_react.useState)(null);
 	const [error, setError] = (0, import_react.useState)(null);
-	const ready = workspace.state;
-	const local = workspace.target.self;
+	const owner = workspace.primary;
+	if (!owner) return null;
 	const send = async (value) => {
 		setPending(value === null ? "clear" : "save");
 		setError(null);
 		try {
 			const { ntfyTokenSet } = await api.put("api/ntfy-token", { token: value });
-			workspace.syncSaved(ready.saved, { ntfyTokenSet });
+			updateSelf({ ntfyTokenSet });
 			setToken("");
 			notify(t(value === null ? "dash.push.token.cleared" : "dash.push.token.saved"));
 		} catch (failure) {
@@ -17909,14 +17968,14 @@ function TokenRow() {
 	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SettingRow, {
 		label: t("dash.push.token.label"),
-		description: local ? t("dash.push.token.help") : t("dash.push.token.peer", { name: targetName ?? t("dash.device.unknown") }),
-		extraBadge: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Badge, {
-			tone: ready.ntfyTokenSet ? "primary" : "neutral",
-			children: t(ready.ntfyTokenSet ? "dash.push.token.set" : "dash.push.token.notSet")
-		}),
+		description: owner.self ? t("dash.push.token.help") : t("dash.push.token.peer", { name: owner.name }),
+		extraBadge: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [owner.self && workspace.slots.length > 1 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Badge, { children: t("dash.device.thisDevice") }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Badge, {
+			tone: owner.ntfyTokenSet ? "primary" : "neutral",
+			children: t(owner.ntfyTokenSet ? "dash.push.token.set" : "dash.push.token.notSet")
+		})] }),
 		controlId: "ntfy-token",
 		stacked: true,
-		control: local ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		control: owner.self ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 			className: "flex flex-col gap-1",
 			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "flex flex-wrap items-center gap-2",
@@ -17942,7 +18001,7 @@ function TokenRow() {
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
 						variant: "outline",
 						loading: pending === "clear",
-						disabled: !ready.ntfyTokenSet || pending !== null,
+						disabled: !owner.ntfyTokenSet || pending !== null,
 						onClick: () => send(null),
 						children: t("dash.push.token.clear")
 					})
@@ -17955,42 +18014,49 @@ function TokenRow() {
 		}) : null
 	});
 }
-function ChipsEditor({ draft }) {
+function useSampleHost() {
+	const { workspace } = useApp();
+	const selfName = useSelfName();
+	const primary = workspace.primary;
+	return ((primary?.self ? selfName : primary?.name) ?? "laptop").split(".")[0];
+}
+function ChipsRow({ preview }) {
 	const { t } = useTranslation();
-	const { meta, workspace } = useApp();
+	const { meta } = useApp();
+	const listText = useListText();
+	const chipName = (id) => t(`dash.push.chip.${id}`);
+	const chips = useSetting(["pushFormat", "chips"], t("dash.push.field.mode.option.chips"), (value) => listText(value.map(chipName)));
 	const dragged = (0, import_react.useRef)(null);
-	const [dragging, setDragging] = (0, import_react.useState)(null);
-	const chips = draft.pushFormat.chips;
-	const order = [...chips, ...meta.chips.filter((id) => !chips.includes(id))];
+	const [dragOrder, setDragOrder] = (0, import_react.useState)(null);
+	const list = dragOrder ?? preview.pushFormat.chips;
+	const order = [...list, ...meta.chips.filter((id) => !list.includes(id))];
 	const host = useSampleHost();
 	const context = {
-		project: translator(draft.language)("push.testProject"),
+		project: translator(preview.language)("push.testProject"),
 		host
 	};
-	const setChips = (next) => workspace.setDraft((current) => writePath(current, ["pushFormat", "chips"], next));
+	const moved = (id, index) => list.filter((chip) => chip !== id).toSpliced(index, 0, id);
 	const place = (id, index) => {
 		const focused = document.activeElement;
-		setChips(chips.filter((chip) => chip !== id).toSpliced(index, 0, id));
+		chips.set(moved(id, index));
 		if (focused instanceof HTMLElement) requestAnimationFrame(() => focused.focus({ preventScroll: true }));
 	};
-	const empty = chips.length === 0;
-	(0, import_react.useEffect)(() => {
-		workspace.setInvalid("pushChips", empty);
-	}, [empty]);
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "flex flex-col gap-2 px-3 pb-3",
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SettingRow, {
+		...chips.row,
+		description: t("dash.push.chipsHelp"),
+		stacked: true,
+		control: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
 			className: "divide-y rounded-lg border",
 			children: order.map((id) => {
-				const index = chips.indexOf(id);
+				const index = list.indexOf(id);
 				const included = index !== -1;
-				const sample = renderChips([id], SAMPLE_BROKE, context, draft) || "—";
+				const sample = renderChips([id], SAMPLE_BROKE, context, preview) || "—";
 				return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
 					onDragOver: (event) => {
 						const drag = dragged.current;
 						if (!drag || !included) return;
 						event.preventDefault();
-						if (drag.id !== id) place(drag.id, index);
+						if (drag.id !== id) setDragOrder(moved(drag.id, index));
 					},
 					onDrop: (event) => {
 						event.preventDefault();
@@ -18001,11 +18067,11 @@ function ChipsEditor({ draft }) {
 							ArrowUp: -1,
 							ArrowDown: 1
 						}[event.key] : void 0;
-						if (!step || chips[index + step] === void 0) return;
+						if (!step || list[index + step] === void 0) return;
 						event.preventDefault();
 						place(id, index + step);
 					},
-					className: cn("flex min-w-0 items-center gap-1.5 py-1.5 pr-2.5 pl-1", dragging === id && "opacity-50"),
+					className: cn("flex min-w-0 items-center gap-1.5 py-1.5 pr-2.5 pl-1", dragged.current?.id === id && dragOrder && "opacity-50"),
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 							"aria-hidden": true,
@@ -18014,19 +18080,18 @@ function ChipsEditor({ draft }) {
 								const row = event.currentTarget.parentElement;
 								const box = row.getBoundingClientRect();
 								event.dataTransfer.effectAllowed = "move";
-								event.dataTransfer.setData("text/plain", t(`dash.push.chip.${id}`));
+								event.dataTransfer.setData("text/plain", chipName(id));
 								event.dataTransfer.setDragImage(row, event.clientX - box.left, event.clientY - box.top);
 								dragged.current = {
 									id,
-									before: chips,
 									dropped: false
 								};
-								setDragging(id);
+								setDragOrder(list);
 							},
 							onDragEnd: () => {
-								if (dragged.current && !dragged.current.dropped) setChips(dragged.current.before);
+								if (dragged.current?.dropped && dragOrder) chips.set(dragOrder);
 								dragged.current = null;
-								setDragging(null);
+								setDragOrder(null);
 							},
 							className: cn("grid size-6 shrink-0 place-items-center text-muted-foreground", included ? "cursor-grab active:cursor-grabbing" : "invisible"),
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(GripVertical, { className: "size-4" })
@@ -18037,13 +18102,14 @@ function ChipsEditor({ draft }) {
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 									type: "checkbox",
 									checked: included,
+									disabled: included && list.length === 1,
 									"aria-keyshortcuts": included ? "Alt+ArrowUp Alt+ArrowDown" : void 0,
-									onChange: (event) => setChips(event.target.checked ? [...chips, id] : chips.filter((chip) => chip !== id)),
+									onChange: (event) => chips.set(event.target.checked ? [...list, id] : list.filter((chip) => chip !== id)),
 									className: "size-4 shrink-0 accent-primary"
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 									className: cn("shrink-0 text-body", !included && "text-muted-foreground"),
-									children: t(`dash.push.chip.${id}`)
+									children: chipName(id)
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 									className: "min-w-0 truncate font-mono text-caption text-muted-foreground",
@@ -18056,15 +18122,15 @@ function ChipsEditor({ draft }) {
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
 								variant: "ghost",
 								size: "icon",
-								"aria-label": t("dash.push.moveUp", { name: t(`dash.push.chip.${id}`) }),
+								"aria-label": t("dash.push.moveUp", { name: chipName(id) }),
 								disabled: !included || index === 0,
 								onClick: () => place(id, index - 1),
 								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowUp, { "aria-hidden": true })
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
 								variant: "ghost",
 								size: "icon",
-								"aria-label": t("dash.push.moveDown", { name: t(`dash.push.chip.${id}`) }),
-								disabled: !included || index === chips.length - 1,
+								"aria-label": t("dash.push.moveDown", { name: chipName(id) }),
+								disabled: !included || index === list.length - 1,
 								onClick: () => place(id, index + 1),
 								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowDown, { "aria-hidden": true })
 							})]
@@ -18072,44 +18138,41 @@ function ChipsEditor({ draft }) {
 					]
 				}, id);
 			})
-		}), empty && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-			role: "alert",
-			className: "text-caption text-destructive",
-			children: t("dash.push.error.noChips")
-		})]
+		})
 	});
 }
-function useSampleHost() {
-	const selfName = useSelfName();
-	return (useTargetName() ?? selfName ?? "laptop").split(".")[0];
-}
-function FormatRows({ draft }) {
+function FormatRows({ preview }) {
 	const { t } = useTranslation();
-	const { meta, workspace } = useApp();
-	const mode = useRowState(["pushFormat", "mode"]);
-	const title = useRowState(["pushFormat", "title"]);
-	const body = useRowState(["pushFormat", "body"]);
-	const tags = useRowState(["pushFormat", "tags"]);
-	const priority = useRowState(["pushFormat", "priority"]);
+	const { meta } = useApp();
+	const defaultTitle = translator(preview.language)("push.defaultTitle");
+	const mode = useSetting(["pushFormat", "mode"], t("dash.push.field.mode.label"), (value) => t(`dash.push.field.mode.option.${value}`));
+	const title = useSetting(["pushFormat", "title"], t("dash.push.field.title.label"), (value) => String(value) || defaultTitle);
+	const body = useSetting(["pushFormat", "body"], t("dash.push.field.body.label"), String);
+	const tags = useSetting(["pushFormat", "tags"], t("dash.push.field.tags.label"), (value) => value.join(", ") || t("dash.common.none"));
+	const priority = useSetting(["pushFormat", "priority"], t("dash.push.field.priority.label"), (value) => t(`dash.push.priority.${value}`));
+	const showChips = mode.field.mixed || mode.field.value === "chips";
+	const showBody = mode.field.mixed || mode.field.value === "template";
+	const titleText = useCommittedText(title.field.mixed ? "" : String(title.field.value), (text) => {
+		const error = templateError(text, TITLE_MAX, false, t);
+		if (!error) title.set(text);
+		return error;
+	});
+	const bodyText = useCommittedText(body.field.mixed ? "" : String(body.field.value), (text) => {
+		const error = templateError(text, BODY_MAX, true, t);
+		if (!error) body.set(text);
+		return error;
+	});
 	const lastField = (0, import_react.useRef)(null);
 	const titleId = (0, import_react.useId)();
 	const bodyId = (0, import_react.useId)();
-	const titleError = templateError(draft.pushFormat.title, TITLE_MAX, false, t);
-	const bodyError = draft.pushFormat.mode === "template" ? templateError(draft.pushFormat.body, BODY_MAX, true, t) : null;
-	const defaultTitle = translator(draft.language)("push.defaultTitle");
-	(0, import_react.useEffect)(() => {
-		workspace.setInvalid("pushTitle", titleError !== null);
-		workspace.setInvalid("pushBody", bodyError !== null);
-	}, [titleError, bodyError]);
 	const insert = (name) => {
-		const field = lastField.current ?? document.getElementById(draft.pushFormat.mode === "template" ? bodyId : titleId);
+		const field = (lastField.current?.isConnected ? lastField.current : null) ?? document.getElementById(showBody ? bodyId : titleId);
 		if (!field) return;
-		const isBody = field.id === bodyId;
-		const current = isBody ? draft.pushFormat.body : draft.pushFormat.title;
-		const start = field.selectionStart ?? current.length;
-		const end = field.selectionEnd ?? current.length;
+		const target = field.id === bodyId ? bodyText : titleText;
+		const start = field.selectionStart ?? target.text.length;
+		const end = field.selectionEnd ?? target.text.length;
 		const token = `{${name}}`;
-		(isBody ? body : title).set(current.slice(0, start) + token + current.slice(end));
+		target.setText(target.text.slice(0, start) + token + target.text.slice(end));
 		requestAnimationFrame(() => {
 			field.focus({ preventScroll: true });
 			field.setSelectionRange(start + token.length, start + token.length);
@@ -18136,19 +18199,11 @@ function FormatRows({ draft }) {
 		title: t("dash.push.message"),
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SettingRow, {
-				label: t("dash.push.field.mode.label"),
+				...mode.row,
 				description: t("dash.push.field.mode.help"),
-				defaultText: t("dash.push.field.mode.option.chips"),
-				modified: mode.modified,
-				unsaved: mode.unsaved,
-				onReset: mode.reset,
-				resetLabel: t("dash.settings.reset", {
-					label: t("dash.push.field.mode.label"),
-					value: t("dash.push.field.mode.option.chips")
-				}),
 				control: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Segmented, {
-					label: t("dash.push.field.mode.label"),
-					value: draft.pushFormat.mode,
+					label: mode.row.label,
+					value: mode.field.mixed ? null : String(mode.field.value),
 					onChange: mode.set,
 					options: ["chips", "template"].map((option) => ({
 						value: option,
@@ -18156,20 +18211,10 @@ function FormatRows({ draft }) {
 					}))
 				})
 			}),
-			draft.pushFormat.mode === "chips" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				className: "px-3 pt-3 pb-2 text-caption text-muted-foreground",
-				children: t("dash.push.chipsHelp")
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChipsEditor, { draft })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SettingRow, {
-				label: t("dash.push.field.body.label"),
+			showChips && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChipsRow, { preview }),
+			showBody && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SettingRow, {
+				...body.row,
 				description: t("dash.push.field.body.help"),
-				defaultText: "{line}",
-				modified: body.modified,
-				unsaved: body.unsaved,
-				onReset: body.reset,
-				resetLabel: t("dash.settings.reset", {
-					label: t("dash.push.field.body.label"),
-					value: "{line}"
-				}),
 				controlId: bodyId,
 				stacked: true,
 				control: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -18178,35 +18223,32 @@ function FormatRows({ draft }) {
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
 							id: bodyId,
 							rows: 3,
-							value: draft.pushFormat.body,
+							value: bodyText.text,
+							placeholder: body.field.mixed ? t("dash.settings.mixed") : void 0,
 							spellCheck: false,
-							"aria-invalid": bodyError ? true : void 0,
-							"aria-describedby": bodyError ? `${bodyId}-error` : void 0,
-							onFocus: (event) => lastField.current = event.currentTarget,
-							onChange: (event) => body.set(event.target.value),
+							"aria-invalid": bodyText.error ? true : void 0,
+							"aria-describedby": bodyText.error ? `${bodyId}-error` : void 0,
+							onFocus: (event) => {
+								lastField.current = event.currentTarget;
+								bodyText.focus();
+							},
+							onChange: (event) => bodyText.setText(event.target.value),
+							onBlur: bodyText.finish,
 							className: cn(FIELD, "h-auto max-h-48 min-h-20 w-full py-1.5 font-mono any-pointer-coarse:h-auto")
 						}),
-						bodyError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						bodyText.error && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 							id: `${bodyId}-error`,
 							role: "alert",
 							className: "text-caption text-destructive",
-							children: bodyError
+							children: bodyText.error
 						}),
 						placeholderList
 					]
 				})
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SettingRow, {
-				label: t("dash.push.field.title.label"),
+				...title.row,
 				description: t("dash.push.field.title.help"),
-				defaultText: defaultTitle,
-				modified: title.modified,
-				unsaved: title.unsaved,
-				onReset: title.reset,
-				resetLabel: t("dash.settings.reset", {
-					label: t("dash.push.field.title.label"),
-					value: defaultTitle
-				}),
 				controlId: titleId,
 				stacked: true,
 				control: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -18215,43 +18257,39 @@ function FormatRows({ draft }) {
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 							id: titleId,
 							type: "text",
-							value: draft.pushFormat.title,
-							placeholder: defaultTitle,
+							value: titleText.text,
+							placeholder: title.field.mixed ? t("dash.settings.mixed") : defaultTitle,
 							spellCheck: false,
-							"aria-invalid": titleError ? true : void 0,
-							"aria-describedby": titleError ? `${titleId}-error` : void 0,
-							onFocus: (event) => lastField.current = event.currentTarget,
-							onChange: (event) => title.set(event.target.value),
+							"aria-invalid": titleText.error ? true : void 0,
+							"aria-describedby": titleText.error ? `${titleId}-error` : void 0,
+							onFocus: (event) => {
+								lastField.current = event.currentTarget;
+								titleText.focus();
+							},
+							onChange: (event) => titleText.setText(event.target.value),
+							onBlur: titleText.finish,
+							onKeyDown: (event) => event.key === "Enter" && event.currentTarget.blur(),
 							className: cn(FIELD, "w-full font-mono")
 						}),
-						titleError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						titleText.error && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 							id: `${titleId}-error`,
 							role: "alert",
 							className: "text-caption text-destructive",
-							children: titleError
+							children: titleText.error
 						}),
-						draft.pushFormat.mode === "chips" && placeholderList
+						!showBody && placeholderList
 					]
 				})
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SettingRow, {
-				label: t("dash.push.field.tags.label"),
+				...tags.row,
 				description: t("dash.push.field.tags.help"),
-				defaultText: "warning",
-				modified: tags.modified,
-				unsaved: tags.unsaved,
-				onReset: tags.reset,
-				resetLabel: t("dash.settings.reset", {
-					label: t("dash.push.field.tags.label"),
-					value: "warning"
-				}),
 				controlId: "push-tags",
 				stacked: true,
 				control: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TextField, {
 					id: "push-tags",
-					value: draft.pushFormat.tags.join(", "),
+					value: tags.field.mixed ? null : tags.field.value.join(", "),
 					placeholder: "warning, robot",
-					onValidity: (invalid) => workspace.setInvalid("pushTags", invalid),
 					validate: (text) => {
 						const list = text.split(/[\s,]+/).filter(Boolean);
 						return list.length <= 10 && list.every((tag) => TAG.test(tag)) ? null : t("dash.push.error.tags");
@@ -18260,21 +18298,14 @@ function FormatRows({ draft }) {
 				})
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SettingRow, {
-				label: t("dash.push.field.priority.label"),
+				...priority.row,
 				description: t("dash.push.field.priority.help"),
-				defaultText: t("dash.push.priority.3"),
-				modified: priority.modified,
-				unsaved: priority.unsaved,
-				onReset: priority.reset,
-				resetLabel: t("dash.settings.reset", {
-					label: t("dash.push.field.priority.label"),
-					value: t("dash.push.priority.3")
-				}),
 				controlId: "push-priority",
 				control: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PopUpButton, {
 					id: "push-priority",
 					label: t("dash.push.field.priority.label"),
-					value: String(draft.pushFormat.priority),
+					value: priority.field.mixed ? null : String(priority.field.value),
+					placeholder: t("dash.settings.mixed"),
 					onChange: (level) => priority.set(Number(level)),
 					options: PRIORITIES.map((level) => ({
 						value: String(level),
@@ -18285,22 +18316,21 @@ function FormatRows({ draft }) {
 		]
 	});
 }
-function PreviewCard({ draft }) {
+function PreviewCard({ preview }) {
 	const { t } = useTranslation();
 	const { meta, workspace } = useApp();
 	const notify = useToast();
 	const host = useSampleHost();
-	const targetName = useTargetName();
 	const [sending, setSending] = (0, import_react.useState)(false);
 	const [error, setError] = (0, import_react.useState)(null);
 	const content = pushContent(SAMPLE_BROKE, {
-		project: translator(draft.language)("push.testProject"),
+		project: translator(preview.language)("push.testProject"),
 		host
-	}, draft);
-	const ready = workspace.state;
-	const unsavedPush = PUSH_KEYS.some((key) => key in changedPatch(ready.saved, draft));
-	const language = meta.languages.find(({ code }) => code === draft.language)?.name ?? draft.language;
-	const blocked = !workspace.target.self ? t("dash.push.test.peer", { name: targetName ?? t("dash.device.unknown") }) : unsavedPush ? t("dash.push.test.unsaved") : ready.saved.ntfyTopic === "" ? t("dash.push.test.noTopic") : null;
+	}, preview);
+	const language = meta.languages.find(({ code }) => code === preview.language)?.name ?? preview.language;
+	const self = workspace.slots.filter(isReady).find((slot) => slot.self);
+	const saving = PUSH_PATHS.some((path) => workspace.outcome(path)?.status === "saving");
+	const blocked = !self ? t("dash.push.test.peer", { name: workspace.primary?.name ?? t("dash.device.unknown") }) : self.settings.ntfyTopic === "" ? t("dash.push.test.noTopic") : null;
 	const test = async () => {
 		setSending(true);
 		setError(null);
@@ -18361,10 +18391,11 @@ function PreviewCard({ draft }) {
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "mt-3 flex flex-col gap-2",
 				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PreviewCaption, {}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
 						variant: "secondary",
 						loading: sending,
-						disabled: blocked !== null,
+						disabled: blocked !== null || saving,
 						onClick: test,
 						className: "self-start",
 						children: t("dash.push.test.button")
@@ -18384,18 +18415,18 @@ function PreviewCard({ draft }) {
 }
 function PushBody() {
 	const { workspace } = useApp();
-	if (workspace.state.status !== "ready") return null;
-	const { draft } = workspace.state;
+	if (!workspace.primary) return null;
+	const preview = workspace.primary.settings;
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 		className: "@container",
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 			className: "grid gap-4 @3xl:grid-cols-[minmax(0,1fr)_20rem] @3xl:items-start",
 			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "flex min-w-0 flex-col gap-8",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DeliveryRows, {}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormatRows, { draft })]
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DeliveryRows, { preview }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormatRows, { preview })]
 			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 				className: "@3xl:sticky @3xl:top-4",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PreviewCard, { draft })
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PreviewCard, { preview })
 			})]
 		})
 	});
@@ -18403,21 +18434,14 @@ function PushBody() {
 function PushFormat({ device }) {
 	const { t } = useTranslation();
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "flex min-h-[calc(100dvh-4rem)] flex-col",
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "mb-4 flex flex-wrap items-center justify-between gap-3",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-					className: "text-title font-semibold",
-					children: t("dash.push.title")
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DeviceSwitcher, { device })]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "flex-1",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(WorkspaceGate, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PushBody, {}) })
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SaveBar, {})
-		]
+		className: "pb-8",
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "mb-4 flex flex-wrap items-center justify-between gap-3",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
+				className: "text-title font-semibold",
+				children: t("dash.push.title")
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ScopePicker, { device })]
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(WorkspaceGate, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PushBody, {}) })]
 	});
 }
 // web/src/components/Scatter.tsx
@@ -19495,14 +19519,14 @@ var CATEGORIES = [
 	"gateway"
 ];
 var MAX_TOKENS = 1e8;
-var needsNotices = (draft) => draft.enabled ? null : "enabled";
-var needsResponseLines = (draft) => !draft.enabled ? "enabled" : draft.responseLines === "off" ? "responseLines" : null;
+var needsNotices = (settings) => settings.enabled ? null : "enabled";
+var needsResponseLines = (settings) => !settings.enabled ? "enabled" : settings.responseLines === "off" ? "responseLines" : null;
 var DEFS = [
 	{
 		id: "enabled",
 		path: ["enabled"],
 		category: "notices",
-		control: { kind: "checkbox" }
+		control: { kind: "switch" }
 	},
 	{
 		id: "responseLines",
@@ -19522,14 +19546,14 @@ var DEFS = [
 		id: "notifyOnToolResponses",
 		path: ["notifyOnToolResponses"],
 		category: "notices",
-		control: { kind: "checkbox" },
+		control: { kind: "switch" },
 		blockedBy: needsResponseLines
 	},
 	{
 		id: "notifyOnFinalResponse",
 		path: ["notifyOnFinalResponse"],
 		category: "notices",
-		control: { kind: "checkbox" },
+		control: { kind: "switch" },
 		blockedBy: needsResponseLines
 	},
 	{
@@ -19612,13 +19636,13 @@ var DEFS = [
 		id: "history",
 		path: ["history"],
 		category: "dashboard",
-		control: { kind: "checkbox" }
+		control: { kind: "switch" }
 	},
 	{
 		id: "autoStart",
 		path: ["server", "autoStart"],
 		category: "dashboard",
-		control: { kind: "checkbox" }
+		control: { kind: "switch" }
 	},
 	{
 		id: "zgapUrl",
@@ -19637,11 +19661,9 @@ var STATE_TONES = {
 };
 function ZgapPanel() {
 	const { t } = useTranslation();
-	const { workspace } = useApp();
+	const { meta } = useApp();
 	const notify = useToast();
-	const ready = workspace.state.status === "ready" ? workspace.state : null;
-	const savedUrl = ready?.saved.zgap.url ?? "";
-	const urlUnsaved = ready !== null && ready.draft.zgap.url !== ready.saved.zgap.url;
+	const url = meta.settings.zgap.url;
 	const [status, setStatus] = (0, import_react.useState)(null);
 	const [readError, setReadError] = (0, import_react.useState)(null);
 	const [busy, setBusy] = (0, import_react.useState)(null);
@@ -19660,7 +19682,7 @@ function ZgapPanel() {
 		setStatus(null);
 		setActionError(null);
 		load();
-	}, [load, savedUrl]);
+	}, [load, url]);
 	(0, import_react.useEffect)(() => {
 		if (!pending) return;
 		let current = true;
@@ -19703,18 +19725,12 @@ function ZgapPanel() {
 	};
 	const connect = () => act("connect", "api/zgap/connect");
 	const disconnect = (toast) => act("disconnect", "api/zgap/disconnect", toast);
-	const connectButton = (label) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "flex flex-col items-start gap-1",
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-			variant: "primary",
-			loading: busy === "connect",
-			disabled: urlUnsaved,
-			onClick: connect,
-			children: label
-		}), urlUnsaved && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-			className: "text-caption text-warning",
-			children: t("dash.zgap.saveUrlFirst")
-		})]
+	const connectButton = (label) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+		variant: "primary",
+		loading: busy === "connect",
+		onClick: connect,
+		className: "self-start",
+		children: label
 	});
 	let body;
 	if (!status) body = readError ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Notice, {
@@ -19807,7 +19823,7 @@ function ZgapPanel() {
 					className: "flex min-w-0 flex-wrap items-baseline gap-x-2 text-caption text-muted-foreground",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t("dash.zgap.gateway") }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", {
 						className: "min-w-0 font-mono text-foreground wrap-anywhere",
-						children: status?.url ?? savedUrl
+						children: status?.url ?? url
 					})]
 				}),
 				body,
@@ -19824,7 +19840,6 @@ function ZgapPanel() {
 	});
 }
 // web/src/screens/Settings.tsx
-var same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 var PREVIEW_CATEGORIES = ["notices", "appearance"];
 function webAddress(text) {
 	try {
@@ -19833,23 +19848,16 @@ function webAddress(text) {
 		return false;
 	}
 }
-function useDefState() {
-	const { meta, workspace } = useApp();
+function useIsModified() {
+	const { workspace } = useApp();
 	const [theme] = useTheme();
-	if (workspace.state.status !== "ready") return null;
-	const { saved, draft, keys } = workspace.state;
-	return {
-		draft,
-		value: (def) => def.control.kind === "theme" ? theme : readPath(draft, def.path),
-		modified: (def) => def.control.kind === "theme" ? theme !== "system" : !same(readPath(draft, def.path), readPath(meta.defaults, def.path)),
-		unsaved: (def) => def.control.kind !== "theme" && !same(readPath(draft, def.path), readPath(saved, def.path)),
-		supported: (def) => def.control.kind === "theme" || keys === null || keys.includes(def.path[0])
-	};
+	return (def) => def.control.kind === "theme" ? theme !== "system" : workspace.field(def.path).modified;
 }
 function useChangedCount() {
-	const state = useDefState();
-	if (!state) return null;
-	return (category) => DEFS.filter((def) => def.category === category && state.modified(def)).length;
+	const { workspace } = useApp();
+	const isModified = useIsModified();
+	if (workspace.gate.status !== "ready") return null;
+	return (category) => DEFS.filter((def) => def.category === category && isModified(def)).length;
 }
 function useLabels() {
 	const { t } = useTranslation();
@@ -19857,7 +19865,7 @@ function useLabels() {
 	const optionLabel = (def, option) => t(`dash.settings.field.${def.id}.option.${option}`);
 	const valueText = (def, value) => {
 		switch (def.control.kind) {
-			case "checkbox": return t(value ? "dash.common.on" : "dash.common.off");
+			case "switch": return t(value ? "dash.common.on" : "dash.common.off");
 			case "select":
 			case "segmented": return optionLabel(def, String(value));
 			case "language": return meta.languages.find(({ code }) => code === value)?.name ?? String(value);
@@ -19867,58 +19875,84 @@ function useLabels() {
 			case "url": return String(value);
 		}
 	};
-	const defaultValue = (def) => def.control.kind === "theme" ? "system" : readPath(meta.defaults, def.path);
 	return {
 		optionLabel,
 		valueText,
-		defaultValue,
 		label: (def) => t(`dash.settings.field.${def.id}.label`)
 	};
 }
-function DefRow({ def, showPath = false }) {
+function Description({ def, showPath }) {
 	const { t } = useTranslation();
-	const { meta, workspace } = useApp();
-	const [, setTheme] = useTheme();
-	const state = useDefState();
-	const labels = useLabels();
-	const targetName = useTargetLabel();
-	if (!state) return null;
-	const controlId = `setting-${def.id}`;
-	const value = state.value(def);
-	const supported = state.supported(def);
-	const blockedKey = supported ? def.blockedBy?.(state.draft) ?? null : null;
-	const disabled = !supported || blockedKey !== null;
-	const label = labels.label(def);
-	const set = (next) => {
-		if (def.control.kind === "theme") setTheme(next);
-		else workspace.setDraft((draft) => writePath(draft, def.path, next));
-	};
-	const reset = () => set(labels.defaultValue(def));
-	const validity = (invalid) => workspace.setInvalid(def.id, invalid);
-	const defaultText = labels.valueText(def, labels.defaultValue(def));
-	const blocked = !supported ? t("dash.settings.unsupported", { name: targetName }) : blockedKey ? t(`dash.settings.blocked.${blockedKey}`) : null;
-	const description = /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [showPath && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [showPath && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 		className: "text-foreground",
 		children: [t(`dash.settings.category.${def.category}`), " › "]
 	}), t(`dash.settings.field.${def.id}.help`)] });
+}
+function ThemeRow({ def, showPath }) {
+	const { t } = useTranslation();
+	const [theme, setTheme] = useTheme();
+	const labels = useLabels();
+	const undoToast = useUndoToast();
+	const label = labels.label(def);
+	const defaultText = labels.valueText(def, "system");
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SettingRow, {
+		label,
+		description: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Description, {
+			def,
+			showPath
+		}),
+		defaultText,
+		modified: theme !== "system",
+		resetLabel: t("dash.settings.reset", {
+			label,
+			value: defaultText
+		}),
+		onReset: () => {
+			const previous = theme;
+			setTheme("system");
+			undoToast(label, () => setTheme(previous));
+		},
+		extraBadge: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Badge, { children: t("dash.settings.thisBrowser") }),
+		controlId: `setting-${def.id}`,
+		control: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Segmented, {
+			label,
+			value: theme,
+			onChange: setTheme,
+			options: THEMES.map((option) => ({
+				value: option,
+				label: labels.optionLabel(def, option)
+			}))
+		})
+	});
+}
+function DefRow({ def, showPath }) {
+	const { t } = useTranslation();
+	const { meta, workspace } = useApp();
+	const labels = useLabels();
+	const label = labels.label(def);
+	const { field, set, row } = useSetting(def.path, label, (value) => labels.valueText(def, value));
+	const controlId = `setting-${def.id}`;
+	const blockedKeys = workspace.slots.filter(isReady).filter((slot) => supports(slot, def.path[0])).map((slot) => def.blockedBy?.(slot.settings) ?? null);
+	const blockedKey = blockedKeys.length > 0 && blockedKeys.every(Boolean) ? blockedKeys[0] : null;
+	const disabled = field.values.length === 0 || blockedKey !== null;
 	let control;
 	switch (def.control.kind) {
-		case "checkbox":
-			control = /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+		case "switch":
+			control = /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Switch, {
 				id: controlId,
-				type: "checkbox",
-				checked: Boolean(value),
+				checked: field.value === true,
+				mixed: field.mixed,
 				disabled,
-				onChange: (event) => set(event.target.checked),
-				onClick: (event) => event.stopPropagation(),
-				className: "size-4 accent-primary"
+				label,
+				onChange: set
 			});
 			break;
 		case "select":
 			control = /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PopUpButton, {
 				id: controlId,
 				label,
-				value: String(value),
+				value: field.mixed ? null : String(field.value),
+				placeholder: t("dash.settings.mixed"),
 				disabled,
 				onChange: set,
 				options: def.control.options.map((option) => ({
@@ -19931,7 +19965,8 @@ function DefRow({ def, showPath = false }) {
 			control = /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PopUpButton, {
 				id: controlId,
 				label,
-				value: String(value),
+				value: field.mixed ? null : String(field.value),
+				placeholder: t("dash.settings.mixed"),
 				disabled,
 				onChange: set,
 				options: meta.languages.map(({ code, name }) => ({
@@ -19944,7 +19979,7 @@ function DefRow({ def, showPath = false }) {
 		case "segmented":
 			control = /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Segmented, {
 				label,
-				value: String(value),
+				value: field.mixed ? null : String(field.value),
 				disabled,
 				onChange: set,
 				options: def.control.options.map((option) => ({
@@ -19953,80 +19988,64 @@ function DefRow({ def, showPath = false }) {
 				}))
 			});
 			break;
-		case "theme":
-			control = /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Segmented, {
-				label,
-				value: String(value),
-				onChange: set,
-				options: THEMES.map((option) => ({
-					value: option,
-					label: labels.optionLabel(def, option)
-				}))
-			});
-			break;
 		case "number":
 			control = /* @__PURE__ */ (0, import_jsx_runtime.jsx)(NumberField, {
 				id: controlId,
-				value: Number(value),
+				value: field.mixed ? null : Number(field.value),
 				min: def.control.min,
 				max: def.control.max,
 				suffix: def.control.suffix,
 				disabled,
-				onCommit: set,
-				onValidity: validity
+				onCommit: set
 			});
 			break;
 		case "lines":
 			control = /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LinesField, {
 				id: controlId,
-				value,
+				value: field.mixed ? null : field.value,
 				maxLines: def.control.maxLines,
 				maxLength: def.control.maxLength,
 				disabled,
 				onCommit: set,
-				onValidity: validity,
 				placeholder: t("dash.settings.field.ignoreModels.placeholder")
 			});
 			break;
 		case "url": control = /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TextField, {
 			id: controlId,
-			value: String(value),
+			value: field.mixed ? null : String(field.value),
 			disabled,
 			onCommit: set,
-			onValidity: validity,
 			validate: (text) => webAddress(text) ? null : t("dash.field.url")
 		});
 	}
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SettingRow, {
-		label,
-		description,
-		defaultText,
-		modified: state.modified(def),
-		unsaved: state.unsaved(def),
-		onReset: disabled ? void 0 : reset,
-		resetLabel: t("dash.settings.reset", {
-			label,
-			value: defaultText
+		...row,
+		description: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Description, {
+			def,
+			showPath
 		}),
-		extraBadge: def.control.kind === "theme" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Badge, { children: t("dash.settings.thisBrowser") }) : void 0,
-		blocked,
+		disabled,
+		warnings: blockedKey ? [...row.warnings, t(`dash.settings.blocked.${blockedKey}`)] : row.warnings,
 		control,
 		controlId,
 		stacked: def.control.kind === "lines" || def.control.kind === "url",
-		inline: def.control.kind === "checkbox",
-		rowClick: def.control.kind === "checkbox" && !disabled ? () => set(!value) : void 0
+		inline: def.control.kind === "switch",
+		rowClick: def.control.kind === "switch" && !disabled ? () => set(field.mixed || !field.value) : void 0
 	});
 }
-function useTargetLabel() {
-	const { t } = useTranslation();
-	const { fleet, workspace } = useApp();
-	if (workspace.target.self) return t("dash.device.thisDevice");
-	return fleet.fleet?.devices.find((entry) => entry.id === workspace.target.id)?.name ?? t("dash.device.unknown");
+function SettingDefRow({ def, showPath = false }) {
+	return def.control.kind === "theme" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ThemeRow, {
+		def,
+		showPath
+	}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DefRow, {
+		def,
+		showPath
+	});
 }
-function ChatPreview({ draft }) {
+function ChatPreview({ settings }) {
 	const { t } = useTranslation();
-	const lines = previewLines(draft.format, draft.language);
-	const shown = draft.enabled ? {
+	const lines = previewLines(settings.format, settings.language);
+	const shown = settings.enabled ? {
 		breaks: [lines.broke],
 		all: [
 			lines.kept,
@@ -20034,29 +20053,36 @@ function ChatPreview({ draft }) {
 			lines.broke
 		],
 		off: []
-	}[draft.responseLines] : [];
-	if (draft.enabled && draft.turnSummary === "every") shown.push(lines.running);
-	if (draft.enabled && draft.turnSummary !== "off") shown.push(lines.turn);
+	}[settings.responseLines] : [];
+	if (settings.enabled && settings.turnSummary === "every") shown.push(lines.running);
+	if (settings.enabled && settings.turnSummary !== "off") shown.push(lines.turn);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Card, {
 		"aria-labelledby": "chat-preview-title",
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 px-3 pt-3",
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-				id: "chat-preview-title",
-				className: "text-caption font-medium text-muted-foreground",
-				children: t("dash.settings.preview.title")
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-				className: "text-caption text-muted-foreground",
-				children: t("dash.settings.preview.note")
-			})]
-		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-			"aria-live": "polite",
-			className: "min-h-[calc(5lh+1.5rem)] overflow-x-auto p-3 font-mono text-caption whitespace-pre select-text",
-			children: shown.length ? shown.join("\n") : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-				className: "font-sans whitespace-normal text-muted-foreground",
-				children: t("dash.settings.preview.empty")
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 px-3 pt-3",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+					id: "chat-preview-title",
+					className: "text-caption font-medium text-muted-foreground",
+					children: t("dash.settings.preview.title")
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "text-caption text-muted-foreground",
+					children: t("dash.settings.preview.note")
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				"aria-live": "polite",
+				className: "min-h-[calc(5lh+1.5rem)] overflow-x-auto p-3 font-mono text-caption whitespace-pre select-text",
+				children: shown.length ? shown.join("\n") : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "font-sans whitespace-normal text-muted-foreground",
+					children: t("dash.settings.preview.empty")
+				})
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "px-3 pb-3 empty:hidden",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PreviewCaption, {})
 			})
-		})]
+		]
 	});
 }
 function InstallStatus() {
@@ -20212,20 +20238,21 @@ function BackLink({ device }) {
 function SettingsBody({ route, device }) {
 	const { t } = useTranslation();
 	const { meta, workspace } = useApp();
-	const state = useDefState();
-	if (!state || workspace.state.status !== "ready") return null;
+	const isModified = useIsModified();
+	if (!workspace.primary) return null;
+	const selfInScope = workspace.slots.some((slot) => slot.self);
 	const query = route.params.get("q")?.trim() ?? "";
 	const segment = route.path[1];
 	const view = segment === "changed" ? "changed" : CATEGORIES.includes(segment) ? segment : "notices";
 	const atRoot = segment === void 0 && query === "";
-	const changed = DEFS.filter((def) => state.modified(def));
+	const changed = DEFS.filter(isModified);
 	const changedIn = (category) => changed.filter((def) => def.category === category).length;
 	let column;
 	if (query) {
 		const found = DEFS.filter((def) => matches(def, query, t));
 		column = found.length ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RowGroup, {
 			title: t("dash.settings.results", { count: found.length }),
-			children: found.map((def) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DefRow, {
+			children: found.map((def) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SettingDefRow, {
 				def,
 				showPath: true
 			}, def.id))
@@ -20246,7 +20273,7 @@ function SettingsBody({ route, device }) {
 			}),
 			CATEGORIES.filter((category) => changedIn(category) > 0).map((category) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RowGroup, {
 				title: t(`dash.settings.category.${category}`),
-				children: changed.filter((def) => def.category === category).map((def) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DefRow, { def }, def.id))
+				children: changed.filter((def) => def.category === category).map((def) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SettingDefRow, { def }, def.id))
 			}, category))
 		]
 	});
@@ -20264,11 +20291,11 @@ function SettingsBody({ route, device }) {
 					children: t("dash.settings.showChanged")
 				})]
 			}),
-			PREVIEW_CATEGORIES.includes(view) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChatPreview, { draft: workspace.state.draft }),
-			view === "gateway" && (workspace.target.self ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ZgapPanel, {}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Notice, { children: t("dash.zgap.peer") })),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RowGroup, { children: DEFS.filter((def) => def.category === view).map((def) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DefRow, { def }, def.id)) }),
-			view === "dashboard" && workspace.target.self && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(InstallStatus, {}),
-			view === "dashboard" && workspace.target.self && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+			PREVIEW_CATEGORIES.includes(view) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChatPreview, { settings: workspace.primary.settings }),
+			view === "gateway" && (selfInScope ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ZgapPanel, {}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Notice, { children: t("dash.zgap.peer") })),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RowGroup, { children: DEFS.filter((def) => def.category === view).map((def) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SettingDefRow, { def }, def.id)) }),
+			view === "dashboard" && selfInScope && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(InstallStatus, {}),
+			view === "dashboard" && selfInScope && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 				className: "px-1 text-caption text-muted-foreground",
 				children: t("dash.settings.file", { path: meta.path })
 			})
@@ -20288,14 +20315,14 @@ function SettingsBody({ route, device }) {
 function SettingsScreen({ route, device }) {
 	const { t } = useTranslation();
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "flex min-h-[calc(100dvh-4rem)] flex-col",
+		className: "pb-8",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "mb-4 flex flex-wrap items-center justify-between gap-3",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
 					className: "text-title font-semibold",
 					children: t("dash.settings.title")
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DeviceSwitcher, { device })]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ScopePicker, { device })]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 				className: "mb-4",
@@ -20304,14 +20331,10 @@ function SettingsScreen({ route, device }) {
 					device
 				})
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "flex-1",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(WorkspaceGate, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SettingsBody, {
-					route,
-					device
-				}) })
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SaveBar, {})
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(WorkspaceGate, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SettingsBody, {
+				route,
+				device
+			}) })
 		]
 	});
 }
@@ -20369,13 +20392,11 @@ function SettingsTree({ device, active, onNavigate }) {
 }
 function NavList({ screen, device, onNavigate, rootOpensFirst }) {
 	const { t } = useTranslation();
-	const { workspace } = useApp();
 	const route = useRoute();
 	const category = screen === "settings" ? openCategory(route, rootOpensFirst) : null;
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
 		className: "flex flex-col gap-0.5",
 		children: useLinks(device).map(({ screen: target, href: link, Icon }) => {
-			const unsaved = workspace.dirty > 0 && (target === "settings" || target === "push");
 			const expanded = target === "settings" && screen === "settings";
 			const current = target === screen && !(expanded && category);
 			return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
@@ -20384,20 +20405,13 @@ function NavList({ screen, device, onNavigate, rootOpensFirst }) {
 				"aria-current": current ? "page" : void 0,
 				"aria-expanded": target === "settings" ? expanded : void 0,
 				className: cn(NAV_ITEM, "h-8", current ? NAV_CURRENT : expanded ? "font-medium text-foreground hover:bg-sidebar-accent" : NAV_OTHER),
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, {
-						"aria-hidden": true,
-						className: "size-4 shrink-0"
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						className: "min-w-0 flex-1",
-						children: t(`dash.nav.${target}`)
-					}),
-					unsaved && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						"aria-label": t("dash.save.unsavedMark"),
-						className: "size-1.5 rounded-full bg-warning forced-colors:bg-[CanvasText]"
-					})
-				]
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, {
+					"aria-hidden": true,
+					className: "size-4 shrink-0"
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "min-w-0 flex-1",
+					children: t(`dash.nav.${target}`)
+				})]
 			}), expanded && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SettingsTree, {
 				device,
 				active: category,
@@ -20599,7 +20613,7 @@ function Boot() {
 	});
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppProvider, {
 		initial: boot.meta,
-		deviceId: device,
+		device,
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Shell, {
 			screen,
 			device

@@ -2,39 +2,30 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn, FIELD } from "./ui";
 
-type CommitResult = { ok: true } | { ok: false; error: string };
-
-function useCommittedText(value: string, commit: (text: string) => CommitResult, onValidity: (invalid: boolean) => void) {
-  const [text, setText] = useState(value);
+export function useCommittedText(shown: string, commit: (text: string) => string | null) {
+  const [text, setText] = useState(shown);
   const [error, setError] = useState<string | null>(null);
   const [focused, setFocused] = useState(false);
   useEffect(() => {
     if (focused) return;
-    setText(value);
+    setText(shown);
     setError(null);
-    onValidity(false);
-  }, [value]);
+  }, [shown]);
   const finish = () => {
     setFocused(false);
-    const result = commit(text);
-    setError(result.ok ? null : result.error);
-    onValidity(!result.ok);
+    setError(text === shown ? null : commit(text));
   };
   return { text, setText, error, finish, focus: () => setFocused(true) };
 }
 
-export function NumberField({ id, value, min, max, suffix, onCommit, onValidity, disabled }: { id: string; value: number; min: number; max: number; suffix?: string; onCommit: (value: number) => void; onValidity: (invalid: boolean) => void; disabled?: boolean }) {
+export function NumberField({ id, value, min, max, suffix, onCommit, disabled }: { id: string; value: number | null; min: number; max: number; suffix?: string; onCommit: (value: number) => void; disabled?: boolean }) {
   const { t } = useTranslation();
-  const field = useCommittedText(
-    String(value),
-    (text) => {
-      const parsed = Number(text.trim().replaceAll(",", ""));
-      if (text.trim() === "" || !Number.isInteger(parsed) || parsed < min || parsed > max) return { ok: false, error: t("dash.field.integer", { min: min.toLocaleString(), max: max.toLocaleString() }) };
-      if (parsed !== value) onCommit(parsed);
-      return { ok: true };
-    },
-    onValidity,
-  );
+  const field = useCommittedText(value === null ? "" : String(value), (text) => {
+    const parsed = Number(text.trim().replaceAll(",", ""));
+    if (text.trim() === "" || !Number.isInteger(parsed) || parsed < min || parsed > max) return t("dash.field.integer", { min: min.toLocaleString(), max: max.toLocaleString() });
+    if (parsed !== value) onCommit(parsed);
+    return null;
+  });
   return (
     <div className="flex flex-col items-end gap-1">
       <div className="flex items-center gap-1.5">
@@ -44,6 +35,7 @@ export function NumberField({ id, value, min, max, suffix, onCommit, onValidity,
           inputMode="numeric"
           value={field.text}
           disabled={disabled}
+          placeholder={value === null ? t("dash.settings.mixed") : undefined}
           aria-invalid={field.error ? true : undefined}
           aria-describedby={field.error ? `${id}-error` : undefined}
           onFocus={field.focus}
@@ -63,18 +55,14 @@ export function NumberField({ id, value, min, max, suffix, onCommit, onValidity,
   );
 }
 
-export function LinesField({ id, value, maxLines, maxLength, onCommit, onValidity, placeholder, disabled }: { id: string; value: string[]; maxLines: number; maxLength: number; onCommit: (value: string[]) => void; onValidity: (invalid: boolean) => void; placeholder?: string; disabled?: boolean }) {
+export function LinesField({ id, value, maxLines, maxLength, onCommit, placeholder, disabled }: { id: string; value: string[] | null; maxLines: number; maxLength: number; onCommit: (value: string[]) => void; placeholder?: string; disabled?: boolean }) {
   const { t } = useTranslation();
-  const field = useCommittedText(
-    value.join("\n"),
-    (text) => {
-      const lines = [...new Set(text.split("\n").map((line) => line.trim()).filter(Boolean))];
-      if (lines.length > maxLines || lines.some((line) => line.length > maxLength)) return { ok: false, error: t("dash.field.lines", { lines: maxLines, length: maxLength }) };
-      if (lines.join("\n") !== value.join("\n")) onCommit(lines);
-      return { ok: true };
-    },
-    onValidity,
-  );
+  const field = useCommittedText(value === null ? "" : value.join("\n"), (text) => {
+    const lines = [...new Set(text.split("\n").map((line) => line.trim()).filter(Boolean))];
+    if (lines.length > maxLines || lines.some((line) => line.length > maxLength)) return t("dash.field.lines", { lines: maxLines, length: maxLength });
+    if (value === null || lines.join("\n") !== value.join("\n")) onCommit(lines);
+    return null;
+  });
   return (
     <div className="flex flex-col gap-1">
       <textarea
@@ -82,7 +70,7 @@ export function LinesField({ id, value, maxLines, maxLength, onCommit, onValidit
         rows={3}
         value={field.text}
         disabled={disabled}
-        placeholder={placeholder}
+        placeholder={value === null ? t("dash.settings.mixed") : placeholder}
         spellCheck={false}
         aria-invalid={field.error ? true : undefined}
         aria-describedby={field.error ? `${id}-error` : undefined}
@@ -105,31 +93,26 @@ export function TextField({
   value,
   onCommit,
   validate,
-  onValidity,
   placeholder,
   disabled,
   className,
 }: {
   id: string;
-  value: string;
+  value: string | null;
   onCommit: (value: string) => void;
   validate?: (text: string) => string | null;
-  onValidity: (invalid: boolean) => void;
   placeholder?: string;
   disabled?: boolean;
   className?: string;
 }) {
-  const field = useCommittedText(
-    value,
-    (text) => {
-      const trimmed = text.trim();
-      const error = validate?.(trimmed) ?? null;
-      if (error) return { ok: false, error };
-      if (trimmed !== value) onCommit(trimmed);
-      return { ok: true };
-    },
-    onValidity,
-  );
+  const { t } = useTranslation();
+  const field = useCommittedText(value ?? "", (text) => {
+    const trimmed = text.trim();
+    const error = validate?.(trimmed) ?? null;
+    if (error) return error;
+    if (trimmed !== value) onCommit(trimmed);
+    return null;
+  });
   return (
     <div className={cn("flex min-w-0 flex-col gap-1", className)}>
       <input
@@ -137,7 +120,7 @@ export function TextField({
         type="text"
         value={field.text}
         disabled={disabled}
-        placeholder={placeholder}
+        placeholder={value === null ? t("dash.settings.mixed") : placeholder}
         spellCheck={false}
         autoCapitalize="off"
         autoCorrect="off"

@@ -86,7 +86,7 @@ The chat-line preview, the push preview, and the report import `src/lines.mjs`, 
 
 ### The dashboard acts like a native Mac app
 
-The dashboard follows these interaction rules of the `design-native-mac-magpie` skill: R1, R2, R3, R4, R7, R10, and R17. The touch target sizes, the phone layout, and the Save bar stay, because the same page opens in a phone browser and one save can apply to several devices.
+The dashboard follows these interaction rules of the `design-native-mac-magpie` skill: R1, R2, R3, R4, R7, R10, and R17. The touch target sizes and the phone layout stay, because the same page opens in a phone browser.
 
 - Controls and navigation show the arrow cursor. Only links that open a URL keep the pointing hand. `test/web-rules.test.mjs` fails on `cursor-pointer`.
 - A choice of one value is a `PopUpButton`, never a `<select>`. The same test fails on `<select>`.
