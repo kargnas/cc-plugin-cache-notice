@@ -1,4 +1,5 @@
-import { ensureDevice } from "./data.mjs";
+import { countResponse } from "./counts.mjs";
+import { appendLog, ensureDevice, errorText } from "./data.mjs";
 import { appendHistory, historyEntry } from "./history.mjs";
 import { cacheReuse, turnSummary } from "./judge.mjs";
 import { responseLine, summaryLine } from "./lines.mjs";
@@ -12,6 +13,7 @@ export async function runNotice(input, { paths, send = sendPush, hostname } = {}
   const finalResponse = input.hook_event_name === "Stop";
   const pair = await waitForResponse(input.transcript_path, input);
   const stats = cacheReuse(pair, settings);
+  if (stats) await countResponse(paths.counts, { at: pair.latest.at, broken: stats.broken }).catch((error) => appendLog(paths, `counts: ${errorText(error)}`));
   const lines = [];
   const showResponse = finalResponse ? settings.notifyOnFinalResponse : settings.notifyOnToolResponses;
   if (stats && showResponse && (settings.responseLines === "all" || (settings.responseLines === "breaks" && stats.broken))) {

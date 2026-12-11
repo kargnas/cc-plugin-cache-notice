@@ -34,6 +34,65 @@ function writeFileAtomic(file, content, mode = 384) {
   fs.renameSync(temporary, file);
 }
 var readJsonFile = (file) => fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : null;
+var LOCK_STALE_MS = 5e3;
+var LOCK_WAIT_MS = 2e3;
+var LOCK_POLL_MS = 10;
+function takeLock(lock) {
+  try {
+    const fd = fs.openSync(lock, "wx", 384);
+    const { ino } = fs.fstatSync(fd);
+    fs.closeSync(fd);
+    return ino;
+  } catch (error) {
+    if (error.code === "EEXIST") return null;
+    throw error;
+  }
+}
+var statOrNull = (file) => {
+  try {
+    return fs.statSync(file);
+  } catch (error) {
+    if (error.code === "ENOENT") return null;
+    throw error;
+  }
+};
+function breakStaleLock(lock) {
+  const stale = statOrNull(lock);
+  if (!stale || Date.now() - stale.mtimeMs < LOCK_STALE_MS) return;
+  const moved = `${lock}.${process.pid}.${randomBytes(4).toString("hex")}.stale`;
+  try {
+    fs.renameSync(lock, moved);
+  } catch (error) {
+    if (error.code === "ENOENT") return;
+    throw error;
+  }
+  try {
+    if (fs.statSync(moved).ino !== stale.ino) fs.linkSync(moved, lock);
+  } catch (error) {
+    if (error.code !== "EEXIST") throw error;
+  } finally {
+    fs.rmSync(moved, { force: true });
+  }
+}
+function releaseLock(lock, ino) {
+  if (statOrNull(lock)?.ino === ino) fs.rmSync(lock, { force: true });
+}
+async function withFileLock(lock, task, { waitMs = LOCK_WAIT_MS } = {}) {
+  ensureParent(lock);
+  const deadline = Date.now() + waitMs;
+  let ino = takeLock(lock);
+  while (ino === null) {
+    if (Date.now() >= deadline) throw new Error(`${path.basename(lock)} stayed locked for ${waitMs} ms`);
+    breakStaleLock(lock);
+    await new Promise((resolve) => setTimeout(resolve, LOCK_POLL_MS));
+    ino = takeLock(lock);
+  }
+  try {
+    return await task();
+  } finally {
+    releaseLock(lock, ino);
+  }
+}
 
 // src/data.mjs
 function dataPaths(data2) {
@@ -42,6 +101,7 @@ function dataPaths(data2) {
     data: data2,
     settings: path2.join(data2, "settings.json"),
     history: path2.join(data2, "history.jsonl"),
+    counts: path2.join(data2, "counts.json"),
     ntfyToken: path2.join(data2, "ntfy.token"),
     device: path2.join(data2, "device.json"),
     currentRoot: path2.join(data2, "current-root"),
@@ -74,6 +134,22 @@ function ensureDevice(paths) {
     fs2.rmSync(temporary, { force: true });
   }
   return readJsonFile(paths.device);
+}
+
+// src/counts.mjs
+var COUNTS_RETENTION_MS = 90 * 864e5;
+var hourKey = (ms) => new Date(ms).toISOString().slice(0, 13);
+async function countResponse(file, { at, broken }, { now = Date.now() } = {}) {
+  await withFileLock(`${file}.lock`, () => {
+    const counts = readJsonFile(file) ?? {};
+    const hour = hourKey(at);
+    const bucket = counts[hour] ?? { responses: 0, breaks: 0 };
+    counts[hour] = { responses: bucket.responses + 1, breaks: bucket.breaks + (broken ? 1 : 0) };
+    const cutoff = hourKey(now - COUNTS_RETENTION_MS);
+    const kept = Object.keys(counts).filter((key) => key >= cutoff).sort();
+    writeFileAtomic(file, `${JSON.stringify(Object.fromEntries(kept.map((key) => [key, counts[key]])))}
+`);
+  });
 }
 
 // src/history.mjs
@@ -4779,6 +4855,7 @@ async function runNotice(input, { paths, send = sendPush, hostname } = {}) {
   const finalResponse = input.hook_event_name === "Stop";
   const pair = await waitForResponse(input.transcript_path, input);
   const stats = cacheReuse(pair, settings);
+  if (stats) await countResponse(paths.counts, { at: pair.latest.at, broken: stats.broken }).catch((error) => appendLog(paths, `counts: ${errorText(error)}`));
   const lines = [];
   const showResponse = finalResponse ? settings.notifyOnFinalResponse : settings.notifyOnToolResponses;
   if (stats && showResponse && (settings.responseLines === "all" || settings.responseLines === "breaks" && stats.broken)) {

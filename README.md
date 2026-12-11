@@ -56,7 +56,7 @@ A 🟡 or 🔴 line names a cause only when the transcript shows it. The first m
 
 What the hook reads from the local transcript: token usage, model, effort level, timestamps, prompt IDs, message IDs, tool call IDs, the types of content blocks (text, thinking, tool call), stop reasons, compaction markers, and the names of tools that Claude Code loaded or removed. It never reads or stores prompt text, response text, thinking, or tool input and output.
 
-What it stores, all in the plugin's data directory (`~/.claude/plugins/data/cache-notice-cc-plugin-cache-notice/`): your settings, the ntfy access token if you set one, the device ID and dashboard URL key, and a history of breaks. A history entry holds the time, device ID, session ID, message ID, model, token counts, hit rate, cause (with tool names for a tools cause), the project folder name, and the push result.
+What it stores, all in the plugin's data directory (`~/.claude/plugins/data/cache-notice-cc-plugin-cache-notice/`): your settings, the ntfy access token if you set one, the device ID and dashboard URL key, a history of breaks, and hourly counters. A history entry holds the time, device ID, session ID, message ID, model, token counts, hit rate, cause (with tool names for a tools cause), the project folder name, and the push result. The counters (`counts.json`) hold, per UTC hour, how many main responses were judged and how many of them broke, so a break rate can be shown for any time window. They count every judged response whether or not history is kept, and drop hours older than 90 days.
 
 What goes over the network: nothing, unless you turn on one of these.
 

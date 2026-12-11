@@ -30,6 +30,7 @@ function dataPaths(data2) {
     data: data2,
     settings: path2.join(data2, "settings.json"),
     history: path2.join(data2, "history.jsonl"),
+    counts: path2.join(data2, "counts.json"),
     ntfyToken: path2.join(data2, "ntfy.token"),
     device: path2.join(data2, "device.json"),
     currentRoot: path2.join(data2, "current-root"),

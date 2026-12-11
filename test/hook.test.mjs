@@ -4,7 +4,8 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { readHistory } from "../src/history.mjs";
-import { MINUTE, ROOT, T0, entry, tempData, toolsRecord, transcript, userLine } from "./helpers.mjs";
+import { runNotice } from "../src/notice.mjs";
+import { MINUTE, ROOT, T0, entry, synthetic, tempData, toolsRecord, transcript, userLine } from "./helpers.mjs";
 
 const HOOK = path.join(ROOT, "src", "hook.mjs");
 
@@ -49,6 +50,19 @@ test("the hook writes the response line and the turn summary in the chosen langu
       push: "off",
     },
   ]);
+  assert.deepEqual(JSON.parse(fs.readFileSync(paths.counts, "utf8")), { "2026-12-10T09": { responses: 1, breaks: 1 } });
+});
+
+test("the hour counters count every judged main response, and skip subagent and Claude Code's own responses", async () => {
+  const paths = tempData();
+  const turn = [userLine("p1", T0 - 30_000, "prompt"), entry("msg_a", T0, { read: 0, write: 200_000 }, { content: [{ type: "tool_use", id: "t1" }] }), userLine("p1", T0 + 10_000)];
+  const stop = (lines, extra = {}) => runNotice({ hook_event_name: "Stop", transcript_path: transcript(lines), prompt_id: "p1", ...extra }, { paths });
+  await stop([...turn, entry("msg_b", T0 + MINUTE, { read: 200_000, write: 1_000 })], { agent_id: "agent-1" });
+  await stop([...turn, synthetic("syn_1", T0 + MINUTE)]);
+  assert.equal(fs.existsSync(paths.counts), false);
+  await stop([...turn, entry("msg_b", T0 + MINUTE, { read: 200_000, write: 1_000 })]);
+  await stop([...turn, entry("msg_c", T0 + MINUTE, { read: 5_000, write: 196_000 })]);
+  assert.deepEqual(JSON.parse(fs.readFileSync(paths.counts, "utf8")), { "2026-12-10T09": { responses: 2, breaks: 1 } });
 });
 
 test("turn summary end shows only after the final response, and every also shows a running summary after tool calls", () => {

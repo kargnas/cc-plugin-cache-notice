@@ -9,6 +9,7 @@ export function dataPaths(data) {
     data,
     settings: path.join(data, "settings.json"),
     history: path.join(data, "history.jsonl"),
+    counts: path.join(data, "counts.json"),
     ntfyToken: path.join(data, "ntfy.token"),
     device: path.join(data, "device.json"),
     currentRoot: path.join(data, "current-root"),
