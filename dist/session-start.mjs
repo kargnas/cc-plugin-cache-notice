@@ -240,6 +240,7 @@ function launchdService({ home, uid, paths, run, wait }) {
   return {
     file,
     registered: loaded,
+    owned: () => (readText(file) ?? run("launchctl", ["print", target]).stdout ?? "").includes(paths.serverLauncher),
     ensure() {
       const want = launchAgentPlist({ paths, file, uid });
       const same = readText(file) === want;
@@ -272,6 +273,7 @@ function systemdService({ home, env, paths, run }) {
   return {
     file,
     registered: enabled,
+    owned: () => (readText(file) ?? systemctl("cat", SYSTEMD_UNIT).stdout ?? "").includes(paths.serverLauncher),
     ensure() {
       const want = systemdUnit({ paths, file });
       const changed = readText(file) !== want;

@@ -82,8 +82,11 @@ export async function startServer({
     if (cleaning || fs.existsSync(paths.currentRoot)) return;
     cleaning = true;
     try {
-      await exposure.removeTailnetForUninstall();
-      createService({ ...system, paths })?.unregister({ self: true });
+      const service = createService({ ...system, paths });
+      if (service?.owned()) {
+        await exposure.removeTailnetForUninstall();
+        service.unregister({ self: true });
+      } else log(`cache-notice self-cleanup: the registered service does not run ${paths.serverLauncher}, so the service and the tailscale serve entry are left alone`);
     } catch (error) {
       log(`cache-notice self-cleanup failed, trying again in ${pollMs / 1000} s: ${errorText(error)}`);
       cleaning = false;
