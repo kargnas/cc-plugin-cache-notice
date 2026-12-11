@@ -8086,6 +8086,10 @@ function runningServer(paths) {
   const state = readServerState(paths);
   return state && Number.isInteger(state.pid) && isAlive(state.pid) ? state : null;
 }
+function runsOldCode(paths, running) {
+  const root = readCurrentRoot(paths);
+  return running.root !== root || running.version !== pluginVersion(root);
+}
 function refreshInstall({ paths, root, platform, node = process.execPath }) {
   const current = writeCurrentRoot(paths, root);
   if (SERVICE_PLATFORMS.includes(platform)) writeLaunchers({ paths, node });
@@ -8094,7 +8098,7 @@ function refreshInstall({ paths, root, platform, node = process.execPath }) {
 function startService({ paths, service }) {
   const result = service.ensure();
   const running = runningServer(paths);
-  if (running && running.root !== readCurrentRoot(paths)) {
+  if (running && runsOldCode(paths, running)) {
     service.restart();
     return "restarted";
   }

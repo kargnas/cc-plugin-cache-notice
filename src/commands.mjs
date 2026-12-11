@@ -1,8 +1,7 @@
 import { ensureDevice, readDevice } from "./data.mjs";
 import { DEFAULT_LANGUAGE, translator } from "./i18n.mjs";
-import { readCurrentRoot } from "./launchers.mjs";
 import { createService, runCommand, SERVER_PORT, SERVICE_PLATFORMS } from "./service.mjs";
-import { refreshInstall, runningServer, startService } from "./session.mjs";
+import { refreshInstall, runningServer, runsOldCode, startService } from "./session.mjs";
 import { readSettings } from "./settings.mjs";
 import { installT3, t3Status, uninstallT3 } from "./t3.mjs";
 
@@ -60,7 +59,7 @@ function dashboard(sub, { paths, root, system, settings, t, out, port, waitMs, o
     out(t("cli.status.autoStart", { value: t(settings.server.autoStart ? "cli.on" : "cli.off") }));
     out(t("cli.status.service", { value: t(service.registered() ? "cli.status.registered" : "cli.status.notRegistered") }));
     if (!running) out(t("cli.status.server", { value: t("cli.status.stopped") }));
-    else if (running.root !== readCurrentRoot(paths)) out(t("cli.status.server", { value: t("cli.status.runningOld", { pid: running.pid }) }));
+    else if (runsOldCode(paths, running)) out(t("cli.status.server", { value: t("cli.status.runningOld", { pid: running.pid }) }));
     else out(t("cli.status.server", { value: t("cli.status.running", { pid: running.pid, version: running.version }) }));
     if (url) out(t("cli.status.address", { url }));
     return 0;
