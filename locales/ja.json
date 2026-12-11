@@ -10,6 +10,7 @@
   "cause": {
     "expired": "期限切れ {{gap}} > {{lifetime}}",
     "compaction": "会話を圧縮",
+    "tools": "ツール {{names}}",
     "model": "モデル {{from}}→{{to}}",
     "effort": "effort {{from}}→{{to}}",
     "first": "以前のキャッシュなし",

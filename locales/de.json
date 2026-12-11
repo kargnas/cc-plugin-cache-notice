@@ -11,6 +11,7 @@
   "cause": {
     "expired": "abgelaufen {{gap}} > {{lifetime}}",
     "compaction": "Unterhaltung komprimiert",
+    "tools": "Tools {{names}}",
     "model": "Modell {{from}}→{{to}}",
     "effort": "Effort {{from}}→{{to}}",
     "first": "kein früherer Cache",

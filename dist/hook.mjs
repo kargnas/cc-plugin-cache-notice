@@ -169,6 +169,12 @@ function isCacheReuseBreak(previousCachedTokens, currentTokens, cacheRead, rule 
 }
 
 // src/causes.mjs
+var SHOWN_TOOL_NAMES = 3;
+function toolNames({ added, removed }) {
+  const names = [...added.map((name) => `+${name}`), ...removed.map((name) => `−${name}`)];
+  const hidden = names.length - SHOWN_TOOL_NAMES;
+  return [...names.slice(0, SHOWN_TOOL_NAMES), ...hidden > 0 ? [`+${hidden}`] : []].join(" ");
+}
 var CAUSES = Object.freeze([
   {
     kind: "expired",
@@ -184,6 +190,11 @@ var CAUSES = Object.freeze([
     kind: "compaction",
     fact: ({ compacted }) => compacted ? {} : null,
     params: () => ({})
+  },
+  {
+    kind: "tools",
+    fact: ({ previous, tools }) => previous ? tools : null,
+    params: (cause) => ({ names: toolNames(cause) })
   },
   {
     kind: "model",
@@ -2770,6 +2781,7 @@ var de_default = {
   cause: {
     expired: "abgelaufen {{gap}} > {{lifetime}}",
     compaction: "Unterhaltung komprimiert",
+    tools: "Tools {{names}}",
     model: "Modell {{from}}→{{to}}",
     effort: "Effort {{from}}→{{to}}",
     first: "kein früherer Cache",
@@ -2984,6 +2996,7 @@ var en_default = {
   cause: {
     expired: "expired {{gap}} > {{lifetime}}",
     compaction: "conversation compacted",
+    tools: "tools {{names}}",
     model: "model {{from}}→{{to}}",
     effort: "effort {{from}}→{{to}}",
     first: "no earlier cache",
@@ -3198,6 +3211,7 @@ var es_default = {
   cause: {
     expired: "caducada {{gap}} > {{lifetime}}",
     compaction: "conversación compactada",
+    tools: "herramientas {{names}}",
     model: "modelo {{from}}→{{to}}",
     effort: "effort {{from}}→{{to}}",
     first: "sin caché previa",
@@ -3412,6 +3426,7 @@ var fr_default = {
   cause: {
     expired: "expiré {{gap}} > {{lifetime}}",
     compaction: "conversation compactée",
+    tools: "outils {{names}}",
     model: "modèle {{from}}→{{to}}",
     effort: "effort {{from}}→{{to}}",
     first: "aucun cache antérieur",
@@ -3625,6 +3640,7 @@ var ja_default = {
   cause: {
     expired: "期限切れ {{gap}} > {{lifetime}}",
     compaction: "会話を圧縮",
+    tools: "ツール {{names}}",
     model: "モデル {{from}}→{{to}}",
     effort: "effort {{from}}→{{to}}",
     first: "以前のキャッシュなし",
@@ -3838,6 +3854,7 @@ var ko_default = {
   cause: {
     expired: "만료 {{gap}} > {{lifetime}}",
     compaction: "대화 압축됨",
+    tools: "도구 {{names}}",
     model: "모델 {{from}}→{{to}}",
     effort: "effort {{from}}→{{to}}",
     first: "이전 캐시 없음",
@@ -4051,6 +4068,7 @@ var zh_CN_default = {
   cause: {
     expired: "已过期 {{gap}} > {{lifetime}}",
     compaction: "对话已压缩",
+    tools: "工具 {{names}}",
     model: "模型 {{from}}→{{to}}",
     effort: "effort {{from}}→{{to}}",
     first: "此前没有缓存",
@@ -4539,6 +4557,10 @@ var RECORD_POLL_MS = 25;
 var SYNTHETIC_MODEL = "<synthetic>";
 var COMPACTION = Object.freeze({ compaction: true });
 var CONTINUATION_STOP_REASONS = /* @__PURE__ */ new Set(["tool_use", "max_tokens", "pause_turn"]);
+var TOOL_ATTACHMENTS = Object.freeze({
+  deferred_tools_record: (attachment) => ({ added: (attachment.entries ?? []).map((tool) => tool.name), removed: [] }),
+  deferred_tools_delta: (attachment) => ({ added: [...attachment.addedNames ?? [], ...attachment.readdedNames ?? []], removed: attachment.removedNames ?? [] })
+});
 function parseLine(line) {
   try {
     return JSON.parse(line);
@@ -4562,20 +4584,34 @@ function responseFrom(entry) {
     effort: entry.perTurnEffort ?? null
   };
 }
+function toolsChange(attachment) {
+  const read = TOOL_ATTACHMENTS[attachment?.type];
+  if (!read) return null;
+  const { added, removed } = read(attachment);
+  const names = { added: added.filter(Boolean), removed: removed.filter(Boolean) };
+  return names.added.length || names.removed.length ? { tools: names } : null;
+}
+var uniqueNames = (names) => [...new Set(names)];
+function mergeTools(changes) {
+  if (changes.length === 0) return null;
+  return { added: uniqueNames(changes.flatMap((change) => change.added)), removed: uniqueNames(changes.flatMap((change) => change.removed)) };
+}
 function mergeLine(response, line) {
   for (const type of line.blockTypes) response.blockTypes.add(type);
   for (const id of line.toolUseIds) response.toolUseIds.add(id);
   for (const reason of line.stopReasons) response.stopReasons.add(reason);
 }
 function timelineItem(line, { users }) {
-  if (!line.includes('"assistant"') && !line.includes('"compact_boundary"') && !(users && line.includes('"promptId"'))) return null;
+  if (!line.includes('"assistant"') && !line.includes('"compact_boundary"') && !line.includes('"deferred_tools_') && !(users && line.includes('"promptId"'))) return null;
   const entry = parseLine(line);
   if (entry.isSidechain) return null;
   if (entry.type === "system" && entry.subtype === "compact_boundary") return COMPACTION;
+  if (entry.type === "attachment") return toolsChange(entry.attachment);
   if (entry.type === "user") return users && entry.promptId ? { promptId: entry.promptId, meta: entry.isMeta === true, at: Date.parse(entry.timestamp) } : null;
   return entry.type === "assistant" ? responseFrom(entry) : null;
 }
 var isUser = (item) => item.promptId !== void 0;
+var isResponse = (item) => item.id !== void 0;
 function readLinesBackward(transcriptPath, visit) {
   const fd = fs5.openSync(transcriptPath, "r");
   try {
@@ -4610,10 +4646,13 @@ function pairAt(timeline, index) {
   let previous = null;
   let sameModel = null;
   let compacted = false;
+  const toolChanges = [];
   for (let earlier = index - 1; earlier >= 0; earlier -= 1) {
     const item = timeline[earlier];
-    if (item === COMPACTION) {
-      compacted ||= previous === null;
+    if (!isResponse(item)) {
+      if (previous !== null) continue;
+      if (item === COMPACTION) compacted = true;
+      else toolChanges.unshift(item.tools);
       continue;
     }
     previous ??= item;
@@ -4623,7 +4662,7 @@ function pairAt(timeline, index) {
       break;
     }
   }
-  return { latest, previous, sameModel, compacted };
+  return { latest, previous, sameModel, compacted, tools: mergeTools(toolChanges) };
 }
 function latestResponsePair(transcriptPath, { promptId = null } = {}) {
   const items = [];
@@ -4644,7 +4683,7 @@ function latestResponsePair(transcriptPath, { promptId = null } = {}) {
       }
       return pairDone && turnKnown;
     }
-    if (item === COMPACTION) {
+    if (!isResponse(item)) {
       if (latest) items.push(item);
       return false;
     }
@@ -4664,7 +4703,7 @@ function latestResponsePair(transcriptPath, { promptId = null } = {}) {
     pairDone ||= item.model === latest.model || latest.at - item.at > ONE_HOUR_MS;
     return pairDone && turnKnown;
   });
-  if (items.length === 0) return { latest: null, previous: null, sameModel: null, compacted: false, usersAfter, turnPromptId };
+  if (items.length === 0) return { latest: null, previous: null, sameModel: null, compacted: false, tools: null, usersAfter, turnPromptId };
   const timeline = items.reverse();
   return { ...pairAt(timeline, timeline.length - 1), usersAfter, turnPromptId };
 }
@@ -4688,23 +4727,23 @@ function turnPairs(transcriptPath, promptId) {
         startedAt = startedAt === null ? item.at : Math.min(startedAt, item.at);
         return false;
       }
-      const turn = items.slice(0, turnSize).filter((entry) => entry !== COMPACTION);
+      const turn = items.slice(0, turnSize).filter(isResponse);
       if (turn.length === 0) return true;
       first = turn.at(-1);
       missing = new Set(turn.map((response) => response.model));
-      return items.slice(turnSize).filter((entry) => entry !== COMPACTION).some(foundAll);
+      return items.slice(turnSize).filter(isResponse).some(foundAll);
     }
-    if (item !== COMPACTION) {
+    if (isResponse(item)) {
       if (item.synthetic || seen.has(item.id)) return false;
       seen.add(item.id);
     }
     items.push(item);
-    return missing !== null && item !== COMPACTION && foundAll(item);
+    return missing !== null && isResponse(item) && foundAll(item);
   });
   const timeline = items.reverse();
   const pairs = [];
   for (let index = timeline.length - turnSize; index < timeline.length; index += 1) {
-    if (timeline[index] !== COMPACTION) pairs.push(pairAt(timeline, index));
+    if (isResponse(timeline[index])) pairs.push(pairAt(timeline, index));
   }
   return { startedAt, pairs };
 }

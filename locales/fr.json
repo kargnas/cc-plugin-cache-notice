@@ -11,6 +11,7 @@
   "cause": {
     "expired": "expiré {{gap}} > {{lifetime}}",
     "compaction": "conversation compactée",
+    "tools": "outils {{names}}",
     "model": "modèle {{from}}→{{to}}",
     "effort": "effort {{from}}→{{to}}",
     "first": "aucun cache antérieur",

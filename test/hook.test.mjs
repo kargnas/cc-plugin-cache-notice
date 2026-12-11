@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { readHistory } from "../src/history.mjs";
-import { MINUTE, ROOT, T0, entry, tempData, transcript, userLine } from "./helpers.mjs";
+import { MINUTE, ROOT, T0, entry, tempData, toolsRecord, transcript, userLine } from "./helpers.mjs";
 
 const HOOK = path.join(ROOT, "src", "hook.mjs");
 
@@ -81,14 +81,17 @@ test("prompt text, response text, and tool output never reach the hook's output 
   const paths = tempData();
   const file = transcript([
     userLine("p1", T0 - 30_000, `prompt with ${marker}`),
+    toolsRecord(T0 - 10_000, ["SendMessage"], { description: marker }),
     entry("msg_a", T0, { read: 0, write: 200_000 }, { content: [{ type: "thinking", thinking: marker }, { type: "text", text: marker }, { type: "tool_use", id: "toolu_a", input: { command: marker } }] }),
   ]);
   const settings = { responseLines: "all", turnSummary: "every", history: true };
   const outputs = [runHook(paths, settings, { hook_event_name: "PostToolBatch", transcript_path: file, prompt_id: "p1", cwd: "/tmp/p", tool_calls: [{ tool_use_id: "toolu_a", tool_input: { command: marker }, tool_response: marker }] }).out];
   fs.appendFileSync(file, `${userLine("p1", T0 + 10_000, [{ type: "tool_result", tool_use_id: "toolu_a", content: `output ${marker}` }])}\n`);
+  fs.appendFileSync(file, `${toolsRecord(T0 + 20_000, ["Monitor"], { description: marker })}\n`);
   fs.appendFileSync(file, `${entry("msg_b", T0 + MINUTE, { read: 10_000, write: 195_000 }, { content: [{ type: "text", text: `answer ${marker}` }] })}\n`);
   outputs.push(runHook(paths, settings, { hook_event_name: "Stop", transcript_path: file, prompt_id: "p1", cwd: "/tmp/p", last_assistant_message: `answer ${marker}` }).out);
   assert.ok(outputs.every(Boolean), "the hook produced lines to check");
+  assert.match(outputs[1], /tools \+Monitor/, "the tool name is shown while its description is not");
   fs.appendFileSync(file, `{"type":"assistant","broken ${marker}\n`);
   runHook(paths, settings, { hook_event_name: "Stop", transcript_path: file, prompt_id: "p1", cwd: "/tmp/p" });
   assert.ok(fs.readFileSync(paths.log, "utf8").includes("not valid JSON"), "the malformed line was reported");

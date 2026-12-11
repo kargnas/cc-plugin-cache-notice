@@ -6,7 +6,7 @@ import { cacheBreak, cacheReuse, turnSummary } from "../src/judge.mjs";
 import { causeText, responseLine, summaryLine } from "../src/lines.mjs";
 import { CACHE_REUSE_RULE, isCacheReuseBreak, promptTokens } from "../src/rule.mjs";
 import { latestResponsePair, turnPairs, waitForResponse } from "../src/transcript.mjs";
-import { DEFAULTS, KO, MINUTE, T0, compaction, entry, settingsWith, synthetic, transcript, usage, userLine } from "./helpers.mjs";
+import { DEFAULTS, KO, MINUTE, T0, compaction, entry, settingsWith, synthetic, toolsDelta, toolsRecord, transcript, usage, userLine } from "./helpers.mjs";
 
 const lastStats = (lines, settings = DEFAULTS) => cacheReuse(latestResponsePair(transcript(lines)), settings);
 
@@ -180,6 +180,30 @@ const CAUSE_FACTS = {
   compaction: () => {
     const cause = causeOf([prior, compaction(T0 + MINUTE), broke(T0 + 2 * MINUTE, { effort: "xhigh" })]);
     assert.deepEqual([causeText(cause, "en"), causeText(cause, "ko")], ["conversation compacted", "대화 압축됨"]);
+  },
+  tools: () => {
+    const observed = lastStats([entry("msg_a", T0, { read: 247_000, write: 1_200 }), toolsRecord(T0 + 20_000, ["SendMessage"]), entry("msg_b", T0 + 30_000, { read: 24_785, write: 192_635 })]);
+    assert.deepEqual(observed.cause, { kind: "tools", added: ["SendMessage"], removed: [] });
+    assert.equal(responseLine(observed, DEFAULTS), "🔴 11.3% ｜ 📥 24,785 ｜ ✍️ 192,635 ｜ ⏱ 30s ｜ opus-5-5 ｜ cache broke: tools +SendMessage");
+    assert.equal(responseLine(observed, KO), "🔴 11.3% ｜ 📥 24,785 ｜ ✍️ 192,635 ｜ ⏱ 30초 ｜ opus-5-5 ｜ 캐시 깨짐: 도구 +SendMessage");
+
+    const mcp = causeOf([
+      prior,
+      toolsDelta(T0 + 10_000, { added: ["mcp__exa__web_search_exa", "mcp__exa__web_fetch_exa"], removed: [], readded: [] }),
+      toolsDelta(T0 + 20_000, { added: [], removed: ["mcp__notion__notion-search"], readded: ["mcp__exa__web_search_exa", "WebFetch"] }),
+      toolsRecord(T0 + 30_000, []),
+      broke(T0 + MINUTE, { effort: "xhigh" }),
+    ]);
+    assert.deepEqual(mcp, { kind: "tools", added: ["mcp__exa__web_search_exa", "mcp__exa__web_fetch_exa", "WebFetch"], removed: ["mcp__notion__notion-search"] });
+    assert.equal(causeText(mcp, "en"), "tools +mcp__exa__web_search_exa +mcp__exa__web_fetch_exa +WebFetch +1");
+    assert.equal(causeText({ kind: "tools", added: [], removed: ["Monitor"] }, "ja"), "ツール −Monitor");
+
+    assert.equal(causeOf([fiveMinute, toolsRecord(T0 + MINUTE, ["SendMessage"]), broke(T0 + 12 * MINUTE)]).kind, "expired", "expiry comes before tools");
+    assert.equal(causeOf([prior, toolsRecord(T0 + 30_000, ["SendMessage"]), broke(T0 + MINUTE, { effort: "high" })]).kind, "tools", "tools come before effort");
+    const quiet = [toolsRecord(T0 + 10_000, []), toolsDelta(T0 + 20_000, {}), toolsDelta(T0 + 25_000, { added: ["Monitor"] }, { sidechain: true })];
+    assert.deepEqual(causeOf([prior, ...quiet, broke(T0 + MINUTE, { effort: "high" })]), { kind: "effort", from: "xhigh", to: "high" }, "empty and subagent attachments change nothing");
+    assert.equal(causeOf([toolsRecord(T0 - MINUTE, ["SendMessage"]), prior, broke(T0 + MINUTE, { effort: "xhigh" })]).kind, "unknown", "tools loaded before the previous response are already in its cache");
+    assert.equal(causeOf([toolsRecord(T0 - MINUTE, ["SendMessage"]), entry("msg_b", T0, { read: 0, write: 200_000 })]).kind, "first");
   },
   model: () => {
     const haiku = entry("msg_h", T0 + MINUTE, { read: 0, write: 300_000 }, { model: "anthropic/claude-haiku-5-5", effort: "xhigh" });

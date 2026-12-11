@@ -74,3 +74,11 @@ export function fakeRunner(responder = () => ({ status: 0 })) {
   };
   return { run, calls };
 }
+
+const attachment = (at, body, { sidechain = false } = {}) => JSON.stringify({ type: "attachment", isSidechain: sidechain, timestamp: new Date(at).toISOString(), attachment: body });
+
+export const toolsRecord = (at, names, { description = "loads a tool" } = {}) =>
+  attachment(at, { type: "deferred_tools_record", entries: names.map((name) => ({ name, description, input_schema: { type: "object" } })), toolInputCopies: [] });
+
+export const toolsDelta = (at, { added = [], removed = [], readded = [] } = {}, options) =>
+  attachment(at, { type: "deferred_tools_delta", addedNames: added, addedLines: added, removedNames: removed, wireHiddenNames: [], readdedNames: readded }, options);

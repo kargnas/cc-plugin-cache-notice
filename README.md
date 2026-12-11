@@ -46,16 +46,17 @@ A 🟡 or 🔴 line names a cause only when the transcript shows it. The first m
 
 1. **expired**: more time passed since the previous main response than its cache lifetime (`expired 12m 30s > 5m`).
 2. **conversation compacted**: the conversation was compacted between the two responses.
-3. **model**: the previous main response used another model (`model haiku-5-5→opus-5-5`).
-4. **effort**: the two responses used different effort levels (`effort xhigh→high`).
-5. **no earlier cache**: there is no previous main response, or it cached nothing.
-6. **cause unknown**: none of the above.
+3. **tools**: Claude Code loaded or removed tools between the two responses, which rewrites the cached prompt (`tools +SendMessage`). Added tools get `+`, removed tools get `−`. The line lists 3 names and then the count of the rest (`+2`); history and push `{cause}` keep the same text, and history keeps every name.
+4. **model**: the previous main response used another model (`model haiku-5-5→opus-5-5`).
+5. **effort**: the two responses used different effort levels (`effort xhigh→high`).
+6. **no earlier cache**: there is no previous main response, or it cached nothing.
+7. **cause unknown**: none of the above.
 
 ## Privacy
 
-What the hook reads from the local transcript: token usage, model, effort level, timestamps, prompt IDs, message IDs, tool call IDs, the types of content blocks (text, thinking, tool call), stop reasons, and compaction markers. It never reads or stores prompt text, response text, thinking, or tool input and output.
+What the hook reads from the local transcript: token usage, model, effort level, timestamps, prompt IDs, message IDs, tool call IDs, the types of content blocks (text, thinking, tool call), stop reasons, compaction markers, and the names of tools that Claude Code loaded or removed. It never reads or stores prompt text, response text, thinking, or tool input and output.
 
-What it stores, all in the plugin's data directory (`~/.claude/plugins/data/cache-notice-cc-plugin-cache-notice/`): your settings, the ntfy access token if you set one, the device ID and dashboard URL key, and a history of breaks. A history entry holds the time, device ID, session ID, message ID, model, token counts, hit rate, cause, the project folder name, and the push result.
+What it stores, all in the plugin's data directory (`~/.claude/plugins/data/cache-notice-cc-plugin-cache-notice/`): your settings, the ntfy access token if you set one, the device ID and dashboard URL key, and a history of breaks. A history entry holds the time, device ID, session ID, message ID, model, token counts, hit rate, cause (with tool names for a tools cause), the project folder name, and the push result.
 
 What goes over the network: nothing, unless you turn on one of these.
 

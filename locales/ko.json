@@ -10,6 +10,7 @@
   "cause": {
     "expired": "만료 {{gap}} > {{lifetime}}",
     "compaction": "대화 압축됨",
+    "tools": "도구 {{names}}",
     "model": "모델 {{from}}→{{to}}",
     "effort": "effort {{from}}→{{to}}",
     "first": "이전 캐시 없음",

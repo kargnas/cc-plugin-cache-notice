@@ -7,6 +7,10 @@ const RECORD_POLL_MS = 25;
 const SYNTHETIC_MODEL = "<synthetic>";
 const COMPACTION = Object.freeze({ compaction: true });
 const CONTINUATION_STOP_REASONS = new Set(["tool_use", "max_tokens", "pause_turn"]);
+const TOOL_ATTACHMENTS = Object.freeze({
+  deferred_tools_record: (attachment) => ({ added: (attachment.entries ?? []).map((tool) => tool.name), removed: [] }),
+  deferred_tools_delta: (attachment) => ({ added: [...(attachment.addedNames ?? []), ...(attachment.readdedNames ?? [])], removed: attachment.removedNames ?? [] }),
+});
 
 function parseLine(line) {
   try {
@@ -33,6 +37,21 @@ function responseFrom(entry) {
   };
 }
 
+function toolsChange(attachment) {
+  const read = TOOL_ATTACHMENTS[attachment?.type];
+  if (!read) return null;
+  const { added, removed } = read(attachment);
+  const names = { added: added.filter(Boolean), removed: removed.filter(Boolean) };
+  return names.added.length || names.removed.length ? { tools: names } : null;
+}
+
+const uniqueNames = (names) => [...new Set(names)];
+
+function mergeTools(changes) {
+  if (changes.length === 0) return null;
+  return { added: uniqueNames(changes.flatMap((change) => change.added)), removed: uniqueNames(changes.flatMap((change) => change.removed)) };
+}
+
 function mergeLine(response, line) {
   for (const type of line.blockTypes) response.blockTypes.add(type);
   for (const id of line.toolUseIds) response.toolUseIds.add(id);
@@ -40,15 +59,17 @@ function mergeLine(response, line) {
 }
 
 function timelineItem(line, { users }) {
-  if (!line.includes('"assistant"') && !line.includes('"compact_boundary"') && !(users && line.includes('"promptId"'))) return null;
+  if (!line.includes('"assistant"') && !line.includes('"compact_boundary"') && !line.includes('"deferred_tools_') && !(users && line.includes('"promptId"'))) return null;
   const entry = parseLine(line);
   if (entry.isSidechain) return null;
   if (entry.type === "system" && entry.subtype === "compact_boundary") return COMPACTION;
+  if (entry.type === "attachment") return toolsChange(entry.attachment);
   if (entry.type === "user") return users && entry.promptId ? { promptId: entry.promptId, meta: entry.isMeta === true, at: Date.parse(entry.timestamp) } : null;
   return entry.type === "assistant" ? responseFrom(entry) : null;
 }
 
 const isUser = (item) => item.promptId !== undefined;
+const isResponse = (item) => item.id !== undefined;
 
 function readLinesBackward(transcriptPath, visit) {
   const fd = fs.openSync(transcriptPath, "r");
@@ -85,10 +106,13 @@ function pairAt(timeline, index) {
   let previous = null;
   let sameModel = null;
   let compacted = false;
+  const toolChanges = [];
   for (let earlier = index - 1; earlier >= 0; earlier -= 1) {
     const item = timeline[earlier];
-    if (item === COMPACTION) {
-      compacted ||= previous === null;
+    if (!isResponse(item)) {
+      if (previous !== null) continue;
+      if (item === COMPACTION) compacted = true;
+      else toolChanges.unshift(item.tools);
       continue;
     }
     previous ??= item;
@@ -98,7 +122,7 @@ function pairAt(timeline, index) {
       break;
     }
   }
-  return { latest, previous, sameModel, compacted };
+  return { latest, previous, sameModel, compacted, tools: mergeTools(toolChanges) };
 }
 
 export function latestResponsePair(transcriptPath, { promptId = null } = {}) {
@@ -120,7 +144,7 @@ export function latestResponsePair(transcriptPath, { promptId = null } = {}) {
       }
       return pairDone && turnKnown;
     }
-    if (item === COMPACTION) {
+    if (!isResponse(item)) {
       if (latest) items.push(item);
       return false;
     }
@@ -140,7 +164,7 @@ export function latestResponsePair(transcriptPath, { promptId = null } = {}) {
     pairDone ||= item.model === latest.model || latest.at - item.at > ONE_HOUR_MS;
     return pairDone && turnKnown;
   });
-  if (items.length === 0) return { latest: null, previous: null, sameModel: null, compacted: false, usersAfter, turnPromptId };
+  if (items.length === 0) return { latest: null, previous: null, sameModel: null, compacted: false, tools: null, usersAfter, turnPromptId };
   const timeline = items.reverse();
   return { ...pairAt(timeline, timeline.length - 1), usersAfter, turnPromptId };
 }
@@ -165,23 +189,23 @@ export function turnPairs(transcriptPath, promptId) {
         startedAt = startedAt === null ? item.at : Math.min(startedAt, item.at);
         return false;
       }
-      const turn = items.slice(0, turnSize).filter((entry) => entry !== COMPACTION);
+      const turn = items.slice(0, turnSize).filter(isResponse);
       if (turn.length === 0) return true;
       first = turn.at(-1);
       missing = new Set(turn.map((response) => response.model));
-      return items.slice(turnSize).filter((entry) => entry !== COMPACTION).some(foundAll);
+      return items.slice(turnSize).filter(isResponse).some(foundAll);
     }
-    if (item !== COMPACTION) {
+    if (isResponse(item)) {
       if (item.synthetic || seen.has(item.id)) return false;
       seen.add(item.id);
     }
     items.push(item);
-    return missing !== null && item !== COMPACTION && foundAll(item);
+    return missing !== null && isResponse(item) && foundAll(item);
   });
   const timeline = items.reverse();
   const pairs = [];
   for (let index = timeline.length - turnSize; index < timeline.length; index += 1) {
-    if (timeline[index] !== COMPACTION) pairs.push(pairAt(timeline, index));
+    if (isResponse(timeline[index])) pairs.push(pairAt(timeline, index));
   }
   return { startedAt, pairs };
 }

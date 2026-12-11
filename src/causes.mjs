@@ -1,5 +1,13 @@
 import { cacheLifetimeMs, cachedPromptTokens } from "./rule.mjs";
 
+const SHOWN_TOOL_NAMES = 3;
+
+function toolNames({ added, removed }) {
+  const names = [...added.map((name) => `+${name}`), ...removed.map((name) => `−${name}`)];
+  const hidden = names.length - SHOWN_TOOL_NAMES;
+  return [...names.slice(0, SHOWN_TOOL_NAMES), ...(hidden > 0 ? [`+${hidden}`] : [])].join(" ");
+}
+
 export const CAUSES = Object.freeze([
   {
     kind: "expired",
@@ -15,6 +23,11 @@ export const CAUSES = Object.freeze([
     kind: "compaction",
     fact: ({ compacted }) => (compacted ? {} : null),
     params: () => ({}),
+  },
+  {
+    kind: "tools",
+    fact: ({ previous, tools }) => (previous ? tools : null),
+    params: (cause) => ({ names: toolNames(cause) }),
   },
   {
     kind: "model",

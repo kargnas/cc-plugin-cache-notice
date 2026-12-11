@@ -2587,6 +2587,7 @@ var de_default = {
   cause: {
     expired: "abgelaufen {{gap}} > {{lifetime}}",
     compaction: "Unterhaltung komprimiert",
+    tools: "Tools {{names}}",
     model: "Modell {{from}}→{{to}}",
     effort: "Effort {{from}}→{{to}}",
     first: "kein früherer Cache",
@@ -2801,6 +2802,7 @@ var en_default = {
   cause: {
     expired: "expired {{gap}} > {{lifetime}}",
     compaction: "conversation compacted",
+    tools: "tools {{names}}",
     model: "model {{from}}→{{to}}",
     effort: "effort {{from}}→{{to}}",
     first: "no earlier cache",
@@ -3015,6 +3017,7 @@ var es_default = {
   cause: {
     expired: "caducada {{gap}} > {{lifetime}}",
     compaction: "conversación compactada",
+    tools: "herramientas {{names}}",
     model: "modelo {{from}}→{{to}}",
     effort: "effort {{from}}→{{to}}",
     first: "sin caché previa",
@@ -3229,6 +3232,7 @@ var fr_default = {
   cause: {
     expired: "expiré {{gap}} > {{lifetime}}",
     compaction: "conversation compactée",
+    tools: "outils {{names}}",
     model: "modèle {{from}}→{{to}}",
     effort: "effort {{from}}→{{to}}",
     first: "aucun cache antérieur",
@@ -3442,6 +3446,7 @@ var ja_default = {
   cause: {
     expired: "期限切れ {{gap}} > {{lifetime}}",
     compaction: "会話を圧縮",
+    tools: "ツール {{names}}",
     model: "モデル {{from}}→{{to}}",
     effort: "effort {{from}}→{{to}}",
     first: "以前のキャッシュなし",
@@ -3655,6 +3660,7 @@ var ko_default = {
   cause: {
     expired: "만료 {{gap}} > {{lifetime}}",
     compaction: "대화 압축됨",
+    tools: "도구 {{names}}",
     model: "모델 {{from}}→{{to}}",
     effort: "effort {{from}}→{{to}}",
     first: "이전 캐시 없음",
@@ -3868,6 +3874,7 @@ var zh_CN_default = {
   cause: {
     expired: "已过期 {{gap}} > {{lifetime}}",
     compaction: "对话已压缩",
+    tools: "工具 {{names}}",
     model: "模型 {{from}}→{{to}}",
     effort: "effort {{from}}→{{to}}",
     first: "此前没有缓存",
@@ -4314,6 +4321,12 @@ function cacheLifetimeMs(usage) {
 }
 
 // src/causes.mjs
+var SHOWN_TOOL_NAMES = 3;
+function toolNames({ added, removed }) {
+  const names = [...added.map((name) => `+${name}`), ...removed.map((name) => `−${name}`)];
+  const hidden = names.length - SHOWN_TOOL_NAMES;
+  return [...names.slice(0, SHOWN_TOOL_NAMES), ...hidden > 0 ? [`+${hidden}`] : []].join(" ");
+}
 var CAUSES = Object.freeze([
   {
     kind: "expired",
@@ -4329,6 +4342,11 @@ var CAUSES = Object.freeze([
     kind: "compaction",
     fact: ({ compacted }) => compacted ? {} : null,
     params: () => ({})
+  },
+  {
+    kind: "tools",
+    fact: ({ previous, tools }) => previous ? tools : null,
+    params: (cause) => ({ names: toolNames(cause) })
   },
   {
     kind: "model",
