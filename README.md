@@ -162,6 +162,11 @@ Each Claude Code session start makes sure the dashboard server is registered wit
 
 The server listens on `127.0.0.1:47830`. Every page sits under a random key in the address (`http://127.0.0.1:47830/<key>/`), requests with another `Host` are refused, and changes must come from the dashboard's own page. If another program uses port 47830, the server logs the reason and the service manager retries. The log is `server.log` in the plugin's data directory.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dashboard-report-dark.webp">
+  <img src="docs/screenshots/dashboard-report-light.webp" alt="Report screen: breaks of the last 24 hours from two devices on a chart, one shape and color per cause, and the cause table">
+</picture>
+
 | Screen | Shows |
 |---|---|
 | Settings | The settings above for the devices chosen at the top: this device, one paired device, or all devices. Search finds a setting by name or by a word people use for it, and a preview shows the chat lines with your changes |
@@ -238,6 +243,11 @@ The history covers paired devices too, so the dashboard asks about their breaks 
 ## T3 Code
 
 T3 Code hides the notices of the `Stop` hook and shows a multi-line notice as one row. A small wrapper fixes both.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/t3-code-dark.webp">
+  <img src="docs/screenshots/t3-code-light.webp" alt="Cache notices in a T3 Code thread with the wrapper, one notice per line">
+</picture>
 
 ```text
 /cache-notice:t3 install
