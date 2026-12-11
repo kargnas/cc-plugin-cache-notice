@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { api, errorText } from "../api";
 import { CauseMark, Scatter, type Point } from "../components/Scatter";
 import { Badge, Button, Card, CardHeader, cn, Notice, Segmented, Spinner } from "../components/ui";
-import { causeTable, DEFAULT_WINDOW, describeBreak, gatewayFacts, gatewayLine, reportTotals, uncoveredText, WINDOWS } from "../report.mjs";
+import { causeTable, DEFAULT_WINDOW, describeBreak, gatewayFacts, gatewayLine, hiddenKinds, reportTotals, toggleHidden, uncoveredText, WINDOWS } from "../report.mjs";
 import { href, navigate, type Route } from "../router";
 
 type Gateway = { accountChanged: boolean | null; account?: string | null; prevAccount?: string | null; causes: { kind: string; from?: string; to?: string }[]; responseModel: string | null; cacheTtl: string | null };
@@ -42,6 +42,8 @@ export function Report({ route }: { route: Route }) {
   const language = i18n.language;
   const windowParam = route.params.get("window") ?? DEFAULT_WINDOW;
   const windowKey = (Object.hasOwn(WINDOWS, windowParam) ? windowParam : DEFAULT_WINDOW) as WindowKey;
+  const hideParam = route.params.get("hide");
+  const hidden = hiddenKinds(hideParam);
   const [data, setData] = useState<{ status: "loading" } | { status: "error"; error: string } | ({ status: "ready" } & Loaded)>({ status: "loading" });
   const [generation, setGeneration] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
@@ -61,7 +63,7 @@ export function Report({ route }: { route: Route }) {
     };
   }, [windowKey, generation]);
 
-  const setParams = (params: Record<string, string | null>, replace = false) => navigate(href(["report"], { window: windowKey === DEFAULT_WINDOW ? null : windowKey, from: route.params.get("from"), to: route.params.get("to"), ...params }), { replace });
+  const setParams = (params: Record<string, string | null>, replace = false) => navigate(href(["report"], { window: windowKey === DEFAULT_WINDOW ? null : windowKey, from: route.params.get("from"), to: route.params.get("to"), hide: hideParam, ...params }), { replace });
 
   const header = (
     <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -70,7 +72,7 @@ export function Report({ route }: { route: Route }) {
         <Segmented
           label={t("dash.report.window")}
           value={windowKey}
-          onChange={(next) => navigate(href(["report"], { window: next === DEFAULT_WINDOW ? null : next }))}
+          onChange={(next) => navigate(href(["report"], { window: next === DEFAULT_WINDOW ? null : next, hide: hideParam }))}
           options={(Object.keys(WINDOWS) as WindowKey[]).map((key) => ({ value: key, label: t(`dash.report.windowOption.${key}`) }))}
         />
         <Button variant="ghost" size="icon" aria-label={t("dash.report.refresh")} title={t("dash.report.refresh")} loading={data.status === "loading"} onClick={() => setGeneration((value) => value + 1)}>
@@ -119,7 +121,7 @@ export function Report({ route }: { route: Route }) {
   const gateway = gatewayLine(history.gateway, t);
   const devices = new Set(rows.map((row) => row.entry.device));
   const points: Point[] = rows
-    .filter((row) => Number.isFinite(row.entry.write))
+    .filter((row) => Number.isFinite(row.entry.write) && !hidden.includes(row.kind))
     .map((row) => ({
       id: row.id,
       x: row.time,
@@ -129,6 +131,8 @@ export function Report({ route }: { route: Route }) {
     }));
   const table = causeTable(inRange);
   const kinds = [...new Set(rows.map((row) => row.kind))];
+  const allHidden = kinds.every((kind) => hidden.includes(kind));
+  const drawn = points.filter((point) => point.x >= domain[0] && point.x <= domain[1]).length;
   const select = (id: string) => {
     setSelected(id);
     setOpen(id);
@@ -188,23 +192,37 @@ export function Report({ route }: { route: Route }) {
             <p className="grid min-h-40 place-items-center text-body text-muted-foreground">{t("dash.report.empty", { window: t(`dash.report.windowLong.${windowKey}`) })}</p>
           ) : (
             <>
-              <Scatter
-                points={points}
-                domain={domain}
-                language={language}
-                selected={selected}
-                label={t("dash.report.chart.label", { count: inRange.length, from: timeFormat.format(domain[0]), to: timeFormat.format(domain[1]) })}
-                onZoom={([from, to]) => setParams({ from: String(Math.round(from)), to: String(Math.round(to)) })}
-                onSelect={select}
-              />
+              {allHidden ? (
+                <p className="grid h-60 place-items-center text-center text-body text-muted-foreground">{t("dash.report.chart.allHidden")}</p>
+              ) : (
+                <Scatter
+                  points={points}
+                  domain={domain}
+                  language={language}
+                  selected={selected}
+                  label={t("dash.report.chart.label", { count: drawn, from: timeFormat.format(domain[0]), to: timeFormat.format(domain[1]) })}
+                  onZoom={([from, to]) => setParams({ from: String(Math.round(from)), to: String(Math.round(to)) })}
+                  onSelect={select}
+                />
+              )}
               <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-                <ul className="flex flex-wrap gap-x-3 gap-y-1">
-                  {kinds.map((kind) => (
-                    <li key={kind} className="flex items-center gap-1.5 text-caption">
-                      <CauseMark kind={kind} />
-                      {t(`dash.report.cause.${kind}.label`)}
-                    </li>
-                  ))}
+                <ul aria-label={t("dash.report.chart.legend")} className="flex flex-wrap gap-x-3 gap-y-1">
+                  {kinds.map((kind) => {
+                    const shown = !hidden.includes(kind);
+                    return (
+                      <li key={kind}>
+                        <button
+                          type="button"
+                          aria-pressed={shown}
+                          onClick={() => setParams({ hide: toggleHidden(hidden, kind) }, true)}
+                          className={cn("relative touch-hit -mx-1 flex items-center gap-1.5 rounded-md px-1 text-caption outline-hidden hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50", !shown && "text-muted-foreground line-through opacity-60")}
+                        >
+                          <CauseMark kind={kind} />
+                          {t(`dash.report.cause.${kind}.label`)}
+                        </button>
+                      </li>
+                    );
+                  })}
                 </ul>
                 <p className="text-caption text-muted-foreground">
                   <span className="pointer-coarse:hidden">{t("dash.report.chart.helpMouse")}</span>

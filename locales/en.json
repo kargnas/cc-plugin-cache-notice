@@ -422,8 +422,10 @@
         "reset": "Reset zoom",
         "label_one": "Scatter chart of {{count}} break from {{from}} to {{to}}, by tokens written",
         "label_other": "Scatter chart of {{count}} breaks from {{from}} to {{to}}, by tokens written",
-        "helpMouse": "Drag across the chart to zoom. Click empty space to zoom in.",
-        "helpTouch": "Drag sideways to zoom. Tap empty space to zoom in."
+        "helpMouse": "Drag across the chart to zoom. Click empty space to zoom in. Click a cause to hide or show it.",
+        "helpTouch": "Drag sideways to zoom. Tap empty space to zoom in. Tap a cause to hide or show it.",
+        "legend": "Causes shown in the chart",
+        "allHidden": "Every cause is hidden. Pick a cause below to show it again."
       },
       "causes": {
         "title": "Causes",

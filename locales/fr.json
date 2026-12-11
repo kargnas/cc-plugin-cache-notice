@@ -422,8 +422,10 @@
         "reset": "Réinitialiser le zoom",
         "label_one": "Nuage de points de {{count}} cache perdu entre {{from}} et {{to}}, selon les tokens écrits",
         "label_other": "Nuage de points de {{count}} caches perdus entre {{from}} et {{to}}, selon les tokens écrits",
-        "helpMouse": "Faites glisser sur le graphique pour zoomer. Cliquez sur un espace vide pour agrandir.",
-        "helpTouch": "Faites glisser latéralement pour zoomer. Touchez un espace vide pour agrandir."
+        "helpMouse": "Faites glisser sur le graphique pour zoomer. Cliquez sur un espace vide pour agrandir. Cliquez sur une cause pour la masquer ou l’afficher dans le graphique.",
+        "helpTouch": "Faites glisser latéralement pour zoomer. Touchez un espace vide pour agrandir. Touchez une cause pour la masquer ou l’afficher dans le graphique.",
+        "legend": "Causes affichées dans le graphique",
+        "allHidden": "Toutes les causes sont masquées. Choisissez une cause ci-dessous pour l’afficher à nouveau."
       },
       "causes": {
         "title": "Causes",

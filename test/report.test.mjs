@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { translator } from "../src/i18n.mjs";
-import { causeTable, describeBreak, gatewayFacts, gatewayLine, reportTotals, uncoveredText } from "../web/src/report.mjs";
+import { causeTable, describeBreak, gatewayFacts, gatewayLine, hiddenKinds, reportTotals, toggleHidden, uncoveredText } from "../web/src/report.mjs";
 
 const t = translator("en");
 const entry = (cause, gateway) => ({ at: "2026-12-11T04:27:26.000Z", device: "d", responseId: "msg_1", write: 192_635, cause, ...(gateway ? { gateway } : {}) });
@@ -70,4 +70,12 @@ test("the cause table groups by the shown cause", () => {
     { kind: "expired", count: 1, written: 192_635, fromGateway: 0 },
     { kind: "account", count: 2, written: 385_270, fromGateway: 2 },
   ]);
+});
+
+test("the hidden causes read from the address keep only known kinds, and toggling writes them back in one order", () => {
+  assert.deepEqual(hiddenKinds("unknown,first,from-a-newer-peer,first"), ["first", "unknown"]);
+  assert.deepEqual(hiddenKinds(null), []);
+  assert.equal(toggleHidden(["unknown"], "first"), "first,unknown");
+  assert.equal(toggleHidden(["first", "unknown"], "first"), "unknown");
+  assert.equal(toggleHidden(["first"], "first"), null);
 });

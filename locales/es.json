@@ -422,8 +422,10 @@
         "reset": "Restablecer zoom",
         "label_one": "Gráfico de dispersión de {{count}} pérdida entre {{from}} y {{to}}, según los tokens escritos",
         "label_other": "Gráfico de dispersión de {{count}} pérdidas entre {{from}} y {{to}}, según los tokens escritos",
-        "helpMouse": "Arrastra sobre el gráfico para ampliar. Haz clic en un espacio vacío para acercar.",
-        "helpTouch": "Arrastra hacia los lados para ampliar. Toca un espacio vacío para acercar."
+        "helpMouse": "Arrastra sobre el gráfico para ampliar. Haz clic en un espacio vacío para acercar. Haz clic en una causa para ocultarla o mostrarla en el gráfico.",
+        "helpTouch": "Arrastra hacia los lados para ampliar. Toca un espacio vacío para acercar. Toca una causa para ocultarla o mostrarla en el gráfico.",
+        "legend": "Causas mostradas en el gráfico",
+        "allHidden": "Todas las causas están ocultas. Elige una causa abajo para volver a mostrarla."
       },
       "causes": {
         "title": "Causas",

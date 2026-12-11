@@ -422,8 +422,10 @@
         "reset": "Zoom zurücksetzen",
         "label_one": "Streudiagramm mit {{count}} verlorenem Cache von {{from}} bis {{to}}, nach geschriebenen Tokens",
         "label_other": "Streudiagramm mit {{count}} verlorenen Caches von {{from}} bis {{to}}, nach geschriebenen Tokens",
-        "helpMouse": "Zieh über das Diagramm, um zu zoomen. Klicke auf eine leere Stelle, um hineinzuzoomen.",
-        "helpTouch": "Zieh seitlich, um zu zoomen. Tippe auf eine leere Stelle, um hineinzuzoomen."
+        "helpMouse": "Zieh über das Diagramm, um zu zoomen. Klicke auf eine leere Stelle, um hineinzuzoomen. Klicke auf eine Ursache, um sie im Diagramm aus- oder einzublenden.",
+        "helpTouch": "Zieh seitlich, um zu zoomen. Tippe auf eine leere Stelle, um hineinzuzoomen. Tippe auf eine Ursache, um sie im Diagramm aus- oder einzublenden.",
+        "legend": "Im Diagramm gezeigte Ursachen",
+        "allHidden": "Alle Ursachen sind ausgeblendet. Wähle unten eine Ursache, um sie wieder einzublenden."
       },
       "causes": {
         "title": "Ursachen",

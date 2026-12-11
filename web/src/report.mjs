@@ -10,6 +10,15 @@ const GATEWAY_EXPLAINS = new Set(["unknown", "first"]);
 
 const knownKind = (cause) => typeof cause?.kind === "string" && CAUSE_KINDS.includes(cause.kind);
 
+export function hiddenKinds(param) {
+  const listed = new Set(typeof param === "string" ? param.split(",") : []);
+  return CAUSE_KINDS.filter((kind) => listed.has(kind));
+}
+
+export function toggleHidden(hidden, kind) {
+  return CAUSE_KINDS.filter((item) => (item === kind ? !hidden.includes(item) : hidden.includes(item))).join(",") || null;
+}
+
 export function entryCauses(entry) {
   const local = knownKind(entry.cause) ? entry.cause : { kind: "unknown" };
   const fromGateway = Array.isArray(entry.gateway?.causes) ? entry.gateway.causes.filter(knownKind) : [];
