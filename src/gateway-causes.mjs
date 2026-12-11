@@ -44,6 +44,8 @@ export function gatewayDetail(event, localCause) {
     causes: EXPLAINED_BY_GATEWAY.has(localCause?.kind) ? gatewayCauses(event) : [],
     responseModel: event.responseModel ?? null,
     cacheTtl: event.cacheTtl ?? null,
+    clientTool: event.clientTool ?? null,
+    clientVersion: event.clientVersion ?? null,
   };
 }
 

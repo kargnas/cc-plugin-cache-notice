@@ -436,10 +436,12 @@
         "cause": "原因",
         "written": "写入",
         "device": "设备",
-        "change": "变化内容"
+        "change": "变化内容",
+        "pluginVersion": "cache-notice {{version}}"
       },
       "detail": {
         "device": "设备",
+        "pluginVersion": "cache-notice 版本",
         "model": "模型",
         "tokens": "Token",
         "tokensValue": "读取 {{read}} · 写入 {{write}}",
@@ -454,6 +456,7 @@
         "responseId": "响应 ID",
         "responseModel": "网关模型",
         "cacheTtl": "缓存有效期",
+        "client": "客户端",
         "account": "账号",
         "accountChanged": "账号已切换"
       },

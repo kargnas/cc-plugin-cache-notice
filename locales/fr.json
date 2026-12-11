@@ -444,10 +444,12 @@
         "cause": "Cause",
         "written": "Écrits",
         "device": "Appareil",
-        "change": "Ce qui a changé"
+        "change": "Ce qui a changé",
+        "pluginVersion": "cache-notice {{version}}"
       },
       "detail": {
         "device": "Appareil",
+        "pluginVersion": "Version de cache-notice",
         "model": "Modèle",
         "tokens": "Tokens",
         "tokensValue": "{{read}} lus · {{write}} écrits",
@@ -462,6 +464,7 @@
         "responseId": "ID de réponse",
         "responseModel": "Modèle de la passerelle",
         "cacheTtl": "Durée de vie du cache",
+        "client": "Client",
         "account": "Compte",
         "accountChanged": "Compte changé"
       },

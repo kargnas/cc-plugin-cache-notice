@@ -4,10 +4,10 @@ import { useTranslation } from "react-i18next";
 import { api, errorText } from "../api";
 import { CauseMark, Scatter, type Point } from "../components/Scatter";
 import { Badge, Button, Card, CardHeader, cn, endsTextSelection, Notice, Segmented, Spinner } from "../components/ui";
-import { causeTable, DEFAULT_WINDOW, describeBreak, deviceTable, gatewayFacts, gatewayLine, hiddenKinds, reportTotals, toggleHidden, uncoveredText, WINDOWS } from "../report.mjs";
+import { causeTable, DEFAULT_WINDOW, describeBreak, deviceTable, gatewayFacts, gatewayLine, hiddenKinds, reportTotals, toggleHidden, uncoveredText, versionsText, WINDOWS } from "../report.mjs";
 import { href, navigate, type Route } from "../router";
 
-type Gateway = { accountChanged: boolean | null; account?: string | null; prevAccount?: string | null; causes: { kind: string; from?: string; to?: string }[]; responseModel: string | null; cacheTtl: string | null };
+type Gateway = { accountChanged: boolean | null; account?: string | null; prevAccount?: string | null; causes: { kind: string; from?: string; to?: string }[]; responseModel: string | null; cacheTtl: string | null; clientTool?: string | null; clientVersion?: string | null };
 
 type Entry = {
   at: string;
@@ -25,6 +25,7 @@ type Entry = {
   causeText: string;
   project: string | null;
   push: string | null;
+  pluginVersion?: string | null;
   gateway?: Gateway;
 };
 
@@ -397,6 +398,7 @@ export function Report({ route }: { route: Route }) {
                   const expanded = open.has(row.id);
                   const entry = row.entry;
                   const facts = gatewayFacts(entry.gateway, t);
+                  const versions = versionsText(entry, t);
                   return (
                     <Fragment key={row.id}>
                       <tr
@@ -435,7 +437,10 @@ export function Report({ route }: { route: Route }) {
                           {row.change && <p className="mt-0.5 font-mono text-caption text-muted-foreground wrap-anywhere @3xl:hidden">{row.change}</p>}
                         </td>
                         <td className="px-2 py-2 text-right font-mono tabular-nums">{entry.write === null ? "—" : number.format(entry.write)}</td>
-                        <td className="hidden px-2 py-2 whitespace-nowrap @2xl:table-cell">{entry.deviceName}</td>
+                        <td className="hidden px-2 py-2 whitespace-nowrap @2xl:table-cell">
+                          {entry.deviceName}
+                          {versions && <p className="mt-0.5 font-mono text-caption text-muted-foreground">{versions}</p>}
+                        </td>
                         <td className="hidden px-4 py-2 font-mono text-caption @3xl:table-cell">{row.change || "—"}</td>
                       </tr>
                       {expanded && (
@@ -444,6 +449,7 @@ export function Report({ route }: { route: Route }) {
                           <td colSpan={5} className="px-2 py-3">
                             <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(12rem,100%),1fr))] gap-x-4 gap-y-2">
                               <Detail label={t("dash.report.detail.device")} value={entry.deviceName} />
+                              <Detail label={t("dash.report.detail.pluginVersion")} value={entry.pluginVersion ?? "—"} mono />
                               <Detail label={t("dash.report.detail.model")} value={entry.model ?? "—"} mono />
                               <Detail label={t("dash.report.detail.tokens")} value={t("dash.report.detail.tokensValue", { read: entry.read === null ? "—" : number.format(entry.read), write: entry.write === null ? "—" : number.format(entry.write) })} mono />
                               <Detail label={t("dash.report.detail.hit")} value={entry.hit === null ? "—" : `${entry.hit}%`} mono />

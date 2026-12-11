@@ -5,6 +5,7 @@ import path from "node:path";
 import test from "node:test";
 import { historySince } from "../src/history.mjs";
 import { runNotice } from "../src/notice.mjs";
+import { pluginVersion } from "../src/plugin.mjs";
 import { MINUTE, ROOT, T0, apiRequest, entry, requestShape, synthetic, tempData, transcript, userLine } from "./helpers.mjs";
 
 const HOOK = path.join(ROOT, "src", "hook.mjs");
@@ -49,6 +50,7 @@ test("the hook writes the response line and the turn summary in the chosen langu
       cause: { kind: "effort", from: "xhigh", to: "high" },
       project: "project-x",
       push: "off",
+      pluginVersion: pluginVersion(ROOT),
     },
   ]);
   assert.deepEqual(JSON.parse(fs.readFileSync(paths.counts, "utf8")), { "2026-12-10T09": { responses: 1, breaks: 1 } });

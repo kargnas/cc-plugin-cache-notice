@@ -60,11 +60,21 @@ export function describeBreak(entry, t) {
   };
 }
 
+const clientText = ({ clientTool, clientVersion }) => (clientVersion ? `${clientTool} ${clientVersion}` : clientTool);
+
+export function versionsText(entry, t) {
+  return [
+    ...(entry.pluginVersion ? [t("dash.report.list.pluginVersion", { version: entry.pluginVersion })] : []),
+    ...(entry.gateway?.clientTool ? [clientText(entry.gateway)] : []),
+  ].join(" · ");
+}
+
 export function gatewayFacts(gateway, t) {
   if (!gateway) return [];
   const facts = [];
   if (gateway.responseModel) facts.push({ label: t("dash.report.detail.responseModel"), value: shortModel(gateway.responseModel) });
   if (gateway.cacheTtl) facts.push({ label: t("dash.report.detail.cacheTtl"), value: String(gateway.cacheTtl) });
+  if (gateway.clientTool) facts.push({ label: t("dash.report.detail.client"), value: clientText(gateway) });
   if (gateway.account) facts.push({ label: t("dash.report.detail.account"), value: gateway.account });
   if (gateway.accountChanged !== null && gateway.accountChanged !== undefined) {
     const value = gateway.accountChanged ? arrow(gateway.prevAccount, gateway.account) || t("dash.common.yes") : t("dash.common.no");
