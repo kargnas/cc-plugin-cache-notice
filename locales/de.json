@@ -419,11 +419,11 @@
       },
       "chart": {
         "title": "Verlorene Caches im Zeitverlauf",
-        "reset": "Zoom zurücksetzen",
+        "reset": "Alle anzeigen",
         "label_one": "Streudiagramm mit {{count}} verlorenem Cache von {{from}} bis {{to}}, nach geschriebenen Tokens",
         "label_other": "Streudiagramm mit {{count}} verlorenen Caches von {{from}} bis {{to}}, nach geschriebenen Tokens",
-        "helpMouse": "Zieh über das Diagramm, um zu zoomen. Klicke auf eine leere Stelle, um hineinzuzoomen. Klicke auf eine Ursache, um sie im Diagramm aus- oder einzublenden.",
-        "helpTouch": "Zieh seitlich, um zu zoomen. Tippe auf eine leere Stelle, um hineinzuzoomen. Tippe auf eine Ursache, um sie im Diagramm aus- oder einzublenden.",
+        "helpMouse": "Zieh über das Diagramm, um zu zoomen. Klicke auf eine leere Stelle, um hineinzuzoomen. Klicke auf eine Ursache, um sie im Diagramm aus- oder einzublenden, oder auf eine Zeile unter „Ursachen“, um nur diese Ursache zu zeigen.",
+        "helpTouch": "Zieh seitlich, um zu zoomen. Tippe auf eine leere Stelle, um hineinzuzoomen. Tippe auf eine Ursache, um sie im Diagramm aus- oder einzublenden, oder auf eine Zeile unter „Ursachen“, um nur diese Ursache zu zeigen.",
         "legend": "Im Diagramm gezeigte Ursachen",
         "allHidden": "Alle Ursachen sind ausgeblendet. Wähle unten eine Ursache, um sie wieder einzublenden."
       },

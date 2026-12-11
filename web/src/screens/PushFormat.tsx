@@ -1,5 +1,5 @@
 import type { TFunction } from "i18next";
-import { ArrowDown, ArrowUp } from "lucide-react";
+import { ArrowDown, ArrowUp, GripVertical } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { translator } from "../../../src/i18n.mjs";
@@ -9,7 +9,7 @@ import { SAMPLE_BROKE } from "../../../src/server/samples.mjs";
 import { unknownPlaceholders } from "../../../src/template.mjs";
 import { api, errorText, type Settings } from "../api";
 import { TextField } from "../components/fields";
-import { Badge, Button, Card, cn, FIELD, Notice, Segmented, useToast } from "../components/ui";
+import { Badge, Button, Card, cn, FIELD, Notice, PopUpButton, Segmented, useToast } from "../components/ui";
 import { DeviceSwitcher, RowGroup, SaveBar, SettingRow, WorkspaceGate } from "../components/workspace-ui";
 import { changedPatch, readPath, writePath } from "../settings-draft";
 import { useApp, useSelfName, useTargetName } from "../state";
@@ -71,13 +71,14 @@ function DeliveryRows() {
         blocked={missingTopic ? t("dash.push.needsTopic") : null}
         controlId="push-mode"
         control={
-          <select id="push-mode" value={draft.pushNotification} disabled={draft.ntfyTopic === "" && draft.pushNotification === "off"} onChange={(event) => push.set(event.target.value)} className={FIELD}>
-            {["off", "final", "all"].map((option) => (
-              <option key={option} value={option}>
-                {t(`dash.push.field.pushNotification.option.${option}`)}
-              </option>
-            ))}
-          </select>
+          <PopUpButton
+            id="push-mode"
+            label={t("dash.push.field.pushNotification.label")}
+            value={draft.pushNotification}
+            disabled={draft.ntfyTopic === "" && draft.pushNotification === "off"}
+            onChange={push.set}
+            options={["off", "final", "all"].map((option) => ({ value: option, label: t(`dash.push.field.pushNotification.option.${option}`) }))}
+          />
         }
       />
       <SettingRow
@@ -196,15 +197,17 @@ function TokenRow() {
 function ChipsEditor({ draft }: { draft: Settings }) {
   const { t } = useTranslation();
   const { meta, workspace } = useApp();
+  const dragged = useRef<{ id: string; before: string[]; dropped: boolean } | null>(null);
+  const [dragging, setDragging] = useState<string | null>(null);
   const chips = draft.pushFormat.chips;
   const order = [...chips, ...meta.chips.filter((id) => !chips.includes(id))];
   const host = useSampleHost();
   const context = { project: translator(draft.language)("push.testProject"), host };
   const setChips = (next: string[]) => workspace.setDraft((current) => writePath(current, ["pushFormat", "chips"], next));
-  const move = (index: number, step: number) => {
-    const next = [...chips];
-    [next[index], next[index + step]] = [next[index + step], next[index]];
-    setChips(next);
+  const place = (id: string, index: number) => {
+    const focused = document.activeElement;
+    setChips(chips.filter((chip) => chip !== id).toSpliced(index, 0, id));
+    if (focused instanceof HTMLElement) requestAnimationFrame(() => focused.focus({ preventScroll: true }));
   };
   const empty = chips.length === 0;
 
@@ -220,17 +223,63 @@ function ChipsEditor({ draft }: { draft: Settings }) {
           const included = index !== -1;
           const sample = renderChips([id], SAMPLE_BROKE, context, draft) || "—";
           return (
-            <li key={id} className="flex min-w-0 items-center gap-2 px-2.5 py-1.5">
+            <li
+              key={id}
+              onDragOver={(event) => {
+                const drag = dragged.current;
+                if (!drag || !included) return;
+                event.preventDefault();
+                if (drag.id !== id) place(drag.id, index);
+              }}
+              onDrop={(event) => {
+                event.preventDefault();
+                if (dragged.current) dragged.current.dropped = true;
+              }}
+              onKeyDown={(event) => {
+                const step = event.altKey && included ? { ArrowUp: -1, ArrowDown: 1 }[event.key] : undefined;
+                if (!step || chips[index + step] === undefined) return;
+                event.preventDefault();
+                place(id, index + step);
+              }}
+              className={cn("flex min-w-0 items-center gap-1.5 py-1.5 pr-2.5 pl-1", dragging === id && "opacity-50")}
+            >
+              <span
+                aria-hidden
+                draggable={included}
+                onDragStart={(event) => {
+                  const row = event.currentTarget.parentElement as HTMLElement;
+                  const box = row.getBoundingClientRect();
+                  event.dataTransfer.effectAllowed = "move";
+                  event.dataTransfer.setData("text/plain", t(`dash.push.chip.${id}`));
+                  event.dataTransfer.setDragImage(row, event.clientX - box.left, event.clientY - box.top);
+                  dragged.current = { id, before: chips, dropped: false };
+                  setDragging(id);
+                }}
+                onDragEnd={() => {
+                  if (dragged.current && !dragged.current.dropped) setChips(dragged.current.before);
+                  dragged.current = null;
+                  setDragging(null);
+                }}
+                className={cn("grid size-6 shrink-0 place-items-center text-muted-foreground", included ? "cursor-grab active:cursor-grabbing" : "invisible")}
+              >
+                <GripVertical className="size-4" />
+              </span>
               <label className="flex min-w-0 flex-1 items-center gap-2.5 py-1">
-                <input type="checkbox" checked={included} onChange={(event) => setChips(event.target.checked ? [...chips, id] : chips.filter((chip) => chip !== id))} className="size-4 shrink-0 accent-primary" />
+                <input
+                  type="checkbox"
+                  checked={included}
+                  aria-keyshortcuts={included ? "Alt+ArrowUp Alt+ArrowDown" : undefined}
+                  onChange={(event) => setChips(event.target.checked ? [...chips, id] : chips.filter((chip) => chip !== id))}
+                  className="size-4 shrink-0 accent-primary"
+                />
                 <span className={cn("shrink-0 text-body", !included && "text-muted-foreground")}>{t(`dash.push.chip.${id}`)}</span>
                 <span className="min-w-0 truncate font-mono text-caption text-muted-foreground">{sample}</span>
               </label>
               <div className="flex shrink-0 gap-1">
-                <Button variant="ghost" size="icon" aria-label={t("dash.push.moveUp", { name: t(`dash.push.chip.${id}`) })} disabled={!included || index === 0} onClick={() => move(index, -1)}>
+                <Button variant="ghost" size="icon" aria-label={t("dash.push.moveUp", { name: t(`dash.push.chip.${id}`) })} disabled={!included || index === 0} onClick={() => place(id, index - 1)}>
                   <ArrowUp aria-hidden />
                 </Button>
-                <Button variant="ghost" size="icon" aria-label={t("dash.push.moveDown", { name: t(`dash.push.chip.${id}`) })} disabled={!included || index === chips.length - 1} onClick={() => move(index, 1)}>
+                <Button variant="ghost" size="icon" aria-label={t("dash.push.moveDown", { name: t(`dash.push.chip.${id}`) })} disabled={!included || index === chips.length - 1} onClick={() => place(id, index + 1)}>
                   <ArrowDown aria-hidden />
                 </Button>
               </div>
@@ -283,7 +332,7 @@ function FormatRows({ draft }: { draft: Settings }) {
     const token = `{${name}}`;
     (isBody ? body : title).set(current.slice(0, start) + token + current.slice(end));
     requestAnimationFrame(() => {
-      field.focus();
+      field.focus({ preventScroll: true });
       field.setSelectionRange(start + token.length, start + token.length);
     });
   };
@@ -426,13 +475,13 @@ function FormatRows({ draft }: { draft: Settings }) {
         resetLabel={t("dash.settings.reset", { label: t("dash.push.field.priority.label"), value: t("dash.push.priority.3") })}
         controlId="push-priority"
         control={
-          <select id="push-priority" value={draft.pushFormat.priority} onChange={(event) => priority.set(Number(event.target.value))} className={FIELD}>
-            {PRIORITIES.map((level) => (
-              <option key={level} value={level}>
-                {`${level} · ${t(`dash.push.priority.${level}`)}`}
-              </option>
-            ))}
-          </select>
+          <PopUpButton
+            id="push-priority"
+            label={t("dash.push.field.priority.label")}
+            value={String(draft.pushFormat.priority)}
+            onChange={(level) => priority.set(Number(level))}
+            options={PRIORITIES.map((level) => ({ value: String(level), label: `${level} · ${t(`dash.push.priority.${level}`)}` }))}
+          />
         }
       />
     </RowGroup>

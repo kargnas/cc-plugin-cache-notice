@@ -1,10 +1,18 @@
-import { CircleAlert, Info, LoaderCircle, TriangleAlert } from "lucide-react";
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ButtonHTMLAttributes, type KeyboardEvent, type ReactNode } from "react";
+import { Check, ChevronsUpDown, CircleAlert, Info, LoaderCircle, TriangleAlert } from "lucide-react";
+import { createContext, useCallback, useContext, useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type KeyboardEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 export const cn = (...classes: (string | false | null | undefined)[]) => classes.filter(Boolean).join(" ");
 
 const FOCUS = "outline-hidden focus-visible:ring-[3px] focus-visible:ring-ring/50";
+
+let selectionAtPress = "";
+document.addEventListener("pointerdown", () => (selectionAtPress = window.getSelection()?.toString() ?? ""), true);
+
+export function endsTextSelection(element: Element) {
+  const selection = window.getSelection();
+  return selection !== null && !selection.isCollapsed && selection.containsNode(element, true) && selection.toString() !== selectionAtPress;
+}
 
 const BUTTON_VARIANTS = {
   primary: "bg-primary text-primary-foreground hover:bg-primary/90 active:bg-primary/90",
@@ -103,7 +111,7 @@ export function Notice({ tone = "info", children, action, className }: { tone?: 
   return (
     <div role={tone === "critical" ? "alert" : undefined} className={cn("flex min-w-0 items-start gap-2 rounded-lg p-3 text-body", toneClass, className)}>
       <Icon aria-hidden className={cn("mt-0.5 size-4 shrink-0", iconClass)} />
-      <div className="min-w-0 flex-1">{children}</div>
+      <div className="min-w-0 flex-1 select-text">{children}</div>
       {action}
     </div>
   );
@@ -171,6 +179,130 @@ export function Segmented<T extends string>({ value, options, onChange, label, d
   );
 }
 
+export type PopUpOption<T extends string> = { value: T; label: string; lang?: string };
+
+export function PopUpButton<T extends string>({ id, value, options, onChange, label, disabled, className }: { id?: string; value: T; options: PopUpOption<T>[]; onChange: (value: T) => void; label: string; disabled?: boolean; className?: string }) {
+  const menuId = useId();
+  const trigger = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLUListElement>(null);
+  const typed = useRef({ text: "", at: 0 });
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(0);
+  const chosen = options.findIndex((option) => option.value === value);
+
+  const place = () => {
+    const button = trigger.current;
+    const list = menu.current;
+    if (!button || !list) return;
+    const rect = button.getBoundingClientRect();
+    list.style.minWidth = `${rect.width}px`;
+    const below = rect.bottom + 4;
+    const fitsBelow = below + list.offsetHeight <= window.innerHeight - 8;
+    const top = fitsBelow ? below : Math.max(8, rect.top - 4 - list.offsetHeight);
+    list.style.top = `${top + window.scrollY}px`;
+    list.style.left = `${Math.max(8, Math.min(rect.left, window.innerWidth - list.offsetWidth - 8)) + window.scrollX}px`;
+    list.style.transformOrigin = fitsBelow ? "top" : "bottom";
+  };
+
+  useEffect(() => {
+    if (!open) return;
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, [open]);
+  const close = () => {
+    menu.current?.hidePopover();
+    trigger.current?.focus({ preventScroll: true });
+  };
+  const pick = (index: number) => {
+    close();
+    if (index !== chosen) onChange(options[index].value);
+  };
+  const menuKey = (event: KeyboardEvent<HTMLUListElement>) => {
+    const last = options.length - 1;
+    const target = ({ ArrowDown: Math.min(active + 1, last), ArrowUp: Math.max(active - 1, 0), Home: 0, End: last } as Record<string, number>)[event.key];
+    if (target !== undefined) setActive(target);
+    else if (event.key === "Enter" || event.key === " ") pick(active);
+    else if (event.key === "Escape") close();
+    else if (event.key === "Tab") {
+      close();
+      return;
+    } else if (event.key.length === 1 && !event.metaKey && !event.ctrlKey && !event.altKey) {
+      const now = Date.now();
+      const text = (now - typed.current.at < 700 ? typed.current.text : "") + event.key.toLocaleLowerCase();
+      typed.current = { text, at: now };
+      const match = options.findIndex((option) => option.label.toLocaleLowerCase().startsWith(text));
+      if (match !== -1) setActive(match);
+    } else return;
+    event.preventDefault();
+  };
+
+  return (
+    <>
+      <button
+        ref={trigger}
+        id={id}
+        type="button"
+        role="combobox"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls={menuId}
+        aria-label={label}
+        popoverTarget={menuId}
+        disabled={disabled}
+        onKeyDown={(event) => {
+          if ((event.key === "ArrowDown" || event.key === "ArrowUp") && !open) {
+            event.preventDefault();
+            menu.current?.showPopover();
+          }
+        }}
+        className={cn("relative touch-hit inline-flex h-8 max-w-full min-w-0 items-center gap-1.5 rounded-md bg-secondary pr-1.5 pl-2.5 text-body font-medium tabular-nums transition-colors hover:bg-foreground/7 disabled:opacity-50 aria-expanded:bg-foreground/7 any-pointer-coarse:h-10", FOCUS, className)}
+      >
+        <span lang={options[chosen]?.lang} className="min-w-0 flex-1 truncate text-start">
+          {options[chosen]?.label ?? value}
+        </span>
+        <ChevronsUpDown aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
+      </button>
+      <ul
+        ref={menu}
+        id={menuId}
+        popover="auto"
+        role="listbox"
+        tabIndex={-1}
+        aria-label={label}
+        aria-activedescendant={open ? `${menuId}-${active}` : undefined}
+        onBeforeToggle={(event) => {
+          const opening = event.newState === "open";
+          setOpen(opening);
+          if (!opening) return;
+          setActive(Math.max(0, chosen));
+          requestAnimationFrame(() => {
+            place();
+            menu.current?.focus({ preventScroll: true });
+          });
+        }}
+        onKeyDown={menuKey}
+        className="absolute inset-auto m-0 max-h-[min(360px,70vh)] max-w-[min(20rem,calc(100vw-1rem))] overflow-y-auto rounded-xl border bg-popover p-1 text-popover-foreground shadow-menu outline-hidden motion-safe:animate-menu-in motion-reduce:animate-fade-in"
+      >
+        {options.map((option, index) => (
+          <li
+            key={option.value}
+            id={`${menuId}-${index}`}
+            role="option"
+            aria-selected={index === chosen}
+            lang={option.lang}
+            onPointerMove={() => setActive(index)}
+            onClick={() => pick(index)}
+            className={cn("flex h-7.5 items-center gap-6 rounded-md px-2 text-body any-pointer-coarse:h-11", index === active && "bg-primary/10 dark:bg-primary/14")}
+          >
+            <span className="min-w-0 flex-1 truncate">{option.label}</span>
+            <Check aria-hidden className={cn("size-4 shrink-0 text-primary", index !== chosen && "invisible")} />
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
 export function Dialog({ open, onClose, title, description, children, footer, alert = false }: { open: boolean; onClose: () => void; title: string; description?: ReactNode; children?: ReactNode; footer: ReactNode; alert?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -229,7 +361,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {toasts.map((toast) => (
           <div key={toast.id} role={toast.tone === "critical" ? "alert" : "status"} className={cn("pointer-events-auto flex max-w-md items-start gap-2 rounded-lg border p-3 text-body shadow-card dark:shadow-none", toast.tone === "critical" ? "bg-card text-foreground" : "bg-foreground text-background")}>
             {toast.tone === "critical" && <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-destructive" />}
-            <span className="min-w-0 flex-1">{toast.text}</span>
+            <span className="min-w-0 flex-1 select-text">{toast.text}</span>
             <button type="button" onClick={() => dismiss(toast.id)} className={cn("relative touch-hit -my-0.5 rounded px-1 text-caption underline-offset-2 hover:underline", FOCUS)}>
               {t("dash.common.dismiss")}
             </button>

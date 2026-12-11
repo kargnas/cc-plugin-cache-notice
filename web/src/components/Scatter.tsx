@@ -58,17 +58,21 @@ export function Scatter({
   domain,
   language,
   selected,
+  highlighted,
   label,
   onZoom,
   onSelect,
+  onHover,
 }: {
   points: Point[];
   domain: [number, number];
   language: string;
   selected: string | null;
+  highlighted: string | null;
   label: string;
   onZoom: (range: [number, number]) => void;
   onSelect: (id: string) => void;
+  onHover: (id: string | null) => void;
 }) {
   const wrapper = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
@@ -121,13 +125,19 @@ export function Scatter({
     return best;
   };
 
+  const showHover = (point: Point | null) => {
+    if (point?.id === hover?.id) return;
+    setHover(point);
+    onHover(point?.id ?? null);
+  };
+
   const down = (event: PointerEvent<SVGRectElement>) => {
     event.currentTarget.setPointerCapture(event.pointerId);
     setDrag({ start: localX(event), current: localX(event) });
   };
   const moveTo = (event: PointerEvent<SVGRectElement>) => {
     if (drag) setDrag({ ...drag, current: localX(event) });
-    else if (event.pointerType === "mouse") setHover(nearest(localX(event), localY(event)));
+    else if (event.pointerType === "mouse") showHover(nearest(localX(event), localY(event)));
   };
   const up = (event: PointerEvent<SVGRectElement>) => {
     if (!drag) return;
@@ -152,7 +162,8 @@ export function Scatter({
     onZoom([start, start + 2 * half]);
   };
 
-  const tooltipLeft = hover ? Math.min(Math.max(xOf(hover.x) - 90, 0), width - 180) : 0;
+  const tip = hover ?? visible.find((point) => point.id === highlighted) ?? null;
+  const tooltipLeft = tip ? Math.min(Math.max(xOf(tip.x) - 90, 0), width - 180) : 0;
 
   return (
     <div ref={wrapper} className="relative w-full select-none" style={{ height: HEIGHT }}>
@@ -180,6 +191,7 @@ export function Scatter({
           return (
             <g key={point.id} transform={`translate(${xOf(point.x)},${yOf(point.y)})`}>
               {isSelected && <circle r={RADIUS + 5} fill="none" stroke="var(--foreground)" strokeWidth={1.5} />}
+              {!isSelected && point.id === highlighted && <circle r={RADIUS + 4} fill="none" stroke="var(--muted-foreground)" strokeWidth={1.5} />}
               <path d={shape.path(RADIUS)} fill={shape.hollow ? "var(--card)" : `var(--cause-${point.kind})`} stroke={`var(--cause-${point.kind})`} strokeWidth={shape.hollow ? 1.75 : 0.75} />
             </g>
           );
@@ -198,12 +210,12 @@ export function Scatter({
           onPointerMove={moveTo}
           onPointerUp={up}
           onPointerCancel={() => setDrag(null)}
-          onPointerLeave={() => setHover(null)}
+          onPointerLeave={() => showHover(null)}
         />
       </svg>}
-      {hover && (
-        <div aria-hidden className="pointer-events-none absolute z-10 w-45 rounded-md border bg-popover p-2 text-caption text-popover-foreground shadow-card dark:shadow-none" style={{ left: tooltipLeft, top: Math.max(0, yOf(hover.y) - 72) }}>
-          {hover.title.split("\n").map((line, index) => (
+      {tip && (
+        <div aria-hidden className="pointer-events-none absolute z-10 w-45 rounded-md border bg-popover p-2 text-caption text-popover-foreground shadow-card dark:shadow-none" style={{ left: tooltipLeft, top: Math.max(0, yOf(tip.y) - 72) }}>
+          {tip.title.split("\n").map((line, index) => (
             <div key={index} className={index === 0 ? "font-medium" : "font-mono text-muted-foreground"}>
               {line}
             </div>

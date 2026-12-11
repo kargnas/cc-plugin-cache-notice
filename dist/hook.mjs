@@ -3297,11 +3297,11 @@ var de_default = {
       },
       chart: {
         title: "Verlorene Caches im Zeitverlauf",
-        reset: "Zoom zurücksetzen",
+        reset: "Alle anzeigen",
         label_one: "Streudiagramm mit {{count}} verlorenem Cache von {{from}} bis {{to}}, nach geschriebenen Tokens",
         label_other: "Streudiagramm mit {{count}} verlorenen Caches von {{from}} bis {{to}}, nach geschriebenen Tokens",
-        helpMouse: "Zieh über das Diagramm, um zu zoomen. Klicke auf eine leere Stelle, um hineinzuzoomen. Klicke auf eine Ursache, um sie im Diagramm aus- oder einzublenden.",
-        helpTouch: "Zieh seitlich, um zu zoomen. Tippe auf eine leere Stelle, um hineinzuzoomen. Tippe auf eine Ursache, um sie im Diagramm aus- oder einzublenden.",
+        helpMouse: "Zieh über das Diagramm, um zu zoomen. Klicke auf eine leere Stelle, um hineinzuzoomen. Klicke auf eine Ursache, um sie im Diagramm aus- oder einzublenden, oder auf eine Zeile unter „Ursachen“, um nur diese Ursache zu zeigen.",
+        helpTouch: "Zieh seitlich, um zu zoomen. Tippe auf eine leere Stelle, um hineinzuzoomen. Tippe auf eine Ursache, um sie im Diagramm aus- oder einzublenden, oder auf eine Zeile unter „Ursachen“, um nur diese Ursache zu zeigen.",
         legend: "Im Diagramm gezeigte Ursachen",
         allHidden: "Alle Ursachen sind ausgeblendet. Wähle unten eine Ursache, um sie wieder einzublenden."
       },
@@ -4017,11 +4017,11 @@ var en_default = {
       },
       chart: {
         title: "Breaks over time",
-        reset: "Reset zoom",
+        reset: "Show all",
         label_one: "Scatter chart of {{count}} break from {{from}} to {{to}}, by tokens written",
         label_other: "Scatter chart of {{count}} breaks from {{from}} to {{to}}, by tokens written",
-        helpMouse: "Drag across the chart to zoom. Click empty space to zoom in. Click a cause to hide or show it.",
-        helpTouch: "Drag sideways to zoom. Tap empty space to zoom in. Tap a cause to hide or show it.",
+        helpMouse: "Drag across the chart to zoom. Click empty space to zoom in. Click a cause to hide or show it in the chart, or a row under Causes to show only that cause.",
+        helpTouch: "Drag sideways to zoom. Tap empty space to zoom in. Tap a cause to hide or show it in the chart, or a row under Causes to show only that cause.",
         legend: "Causes shown in the chart",
         allHidden: "Every cause is hidden. Pick a cause below to show it again."
       },
@@ -4737,11 +4737,11 @@ var es_default = {
       },
       chart: {
         title: "Pérdidas a lo largo del tiempo",
-        reset: "Restablecer zoom",
+        reset: "Mostrar todo",
         label_one: "Gráfico de dispersión de {{count}} pérdida entre {{from}} y {{to}}, según los tokens escritos",
         label_other: "Gráfico de dispersión de {{count}} pérdidas entre {{from}} y {{to}}, según los tokens escritos",
-        helpMouse: "Arrastra sobre el gráfico para ampliar. Haz clic en un espacio vacío para acercar. Haz clic en una causa para ocultarla o mostrarla en el gráfico.",
-        helpTouch: "Arrastra hacia los lados para ampliar. Toca un espacio vacío para acercar. Toca una causa para ocultarla o mostrarla en el gráfico.",
+        helpMouse: "Arrastra sobre el gráfico para ampliar. Haz clic en un espacio vacío para acercar. Haz clic en una causa para ocultarla o mostrarla en el gráfico, o en una fila de «Causas» para ver solo esa causa.",
+        helpTouch: "Arrastra hacia los lados para ampliar. Toca un espacio vacío para acercar. Toca una causa para ocultarla o mostrarla en el gráfico, o una fila de «Causas» para ver solo esa causa.",
         legend: "Causas mostradas en el gráfico",
         allHidden: "Todas las causas están ocultas. Elige una causa abajo para volver a mostrarla."
       },
@@ -5457,11 +5457,11 @@ var fr_default = {
       },
       chart: {
         title: "Caches perdus au fil du temps",
-        reset: "Réinitialiser le zoom",
+        reset: "Tout afficher",
         label_one: "Nuage de points de {{count}} cache perdu entre {{from}} et {{to}}, selon les tokens écrits",
         label_other: "Nuage de points de {{count}} caches perdus entre {{from}} et {{to}}, selon les tokens écrits",
-        helpMouse: "Faites glisser sur le graphique pour zoomer. Cliquez sur un espace vide pour agrandir. Cliquez sur une cause pour la masquer ou l’afficher dans le graphique.",
-        helpTouch: "Faites glisser latéralement pour zoomer. Touchez un espace vide pour agrandir. Touchez une cause pour la masquer ou l’afficher dans le graphique.",
+        helpMouse: "Faites glisser sur le graphique pour zoomer. Cliquez sur un espace vide pour agrandir. Cliquez sur une cause pour la masquer ou l’afficher dans le graphique, ou sur une ligne de « Causes » pour n’afficher que cette cause.",
+        helpTouch: "Faites glisser latéralement pour zoomer. Touchez un espace vide pour agrandir. Touchez une cause pour la masquer ou l’afficher dans le graphique, ou une ligne de « Causes » pour n’afficher que cette cause.",
         legend: "Causes affichées dans le graphique",
         allHidden: "Toutes les causes sont masquées. Choisissez une cause ci-dessous pour l’afficher à nouveau."
       },
@@ -6168,10 +6168,10 @@ var ja_default = {
       },
       chart: {
         title: "キャッシュ切れの推移",
-        reset: "ズームをリセット",
+        reset: "すべて表示",
         label_other: "{{from}}〜{{to}} のキャッシュ切れ {{count}} 件を書き込みトークン数で示した散布図",
-        helpMouse: "チャート上を横にドラッグすると拡大します。空いている所をクリックしても拡大します。原因をクリックするとチャートから隠し、もう一度クリックすると表示します。",
-        helpTouch: "横にドラッグすると拡大します。空いている所をタップしても拡大します。原因をタップするとチャートから隠し、もう一度タップすると表示します。",
+        helpMouse: "チャート上を横にドラッグすると拡大します。空いている所をクリックしても拡大します。原因をクリックするとチャートでの表示・非表示を切り替え、「原因」表の行をクリックするとその原因だけを表示します。",
+        helpTouch: "横にドラッグすると拡大します。空いている所をタップしても拡大します。原因をタップするとチャートでの表示・非表示を切り替え、「原因」表の行をタップするとその原因だけを表示します。",
         legend: "チャートに表示する原因",
         allHidden: "すべての原因を非表示にしています。下の原因を選ぶと再び表示します。"
       },
@@ -6875,10 +6875,10 @@ var ko_default = {
       },
       chart: {
         title: "시간별 깨짐",
-        reset: "확대 초기화",
+        reset: "전체 보기",
         label_other: "{{from}}부터 {{to}}까지 깨짐 {{count}}개를 쓴 토큰으로 나타낸 산점도",
-        helpMouse: "차트를 가로로 끌어 확대하세요. 빈 곳을 누르면 확대돼요. 원인을 누르면 차트에서 숨겨지고, 다시 누르면 보여요.",
-        helpTouch: "옆으로 끌어 확대하세요. 빈 곳을 탭하면 확대돼요. 원인을 탭하면 차트에서 숨겨지고, 다시 탭하면 보여요.",
+        helpMouse: "차트를 가로로 끌어 확대하세요. 빈 곳을 누르면 확대돼요. 원인을 누르면 차트에서 숨기거나 다시 표시하고, 원인 표의 행을 누르면 그 원인만 보여요.",
+        helpTouch: "옆으로 끌어 확대하세요. 빈 곳을 탭하면 확대돼요. 원인을 탭하면 차트에서 숨기거나 다시 표시하고, 원인 표의 행을 탭하면 그 원인만 보여요.",
         legend: "차트에 표시할 원인",
         allHidden: "모든 원인을 숨겼어요. 아래에서 원인을 눌러 다시 표시하세요."
       },
@@ -7582,10 +7582,10 @@ var zh_CN_default = {
       },
       chart: {
         title: "失效随时间分布",
-        reset: "重置缩放",
+        reset: "显示全部",
         label_other: "{{from}} 至 {{to}} 的 {{count}} 次失效散点图，按写入的 token 数绘制",
-        helpMouse: "在图表上横向拖动即可放大。点击空白处也可放大。点击原因可在图表中隐藏或显示。",
-        helpTouch: "横向拖动即可放大。轻点空白处也可放大。轻点原因可在图表中隐藏或显示。",
+        helpMouse: "在图表上横向拖动即可放大。点击空白处也可放大。点击某个原因可在图表中隐藏或显示它，点击“原因”表中的行则只显示该原因。",
+        helpTouch: "横向拖动即可放大。轻点空白处也可放大。轻点某个原因可在图表中隐藏或显示它，轻点“原因”表中的行则只显示该原因。",
         legend: "图表中显示的原因",
         allHidden: "所有原因均已隐藏。点击下方的原因即可重新显示。"
       },
