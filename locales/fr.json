@@ -1,0 +1,212 @@
+{
+  "language": {
+    "name": "Français"
+  },
+  "line": {
+    "broke": "cache perdu : {{cause}}",
+    "low": "peu de succès : {{cause}}",
+    "responses_one": "{{count}} réponse",
+    "responses_other": "{{count}} réponses"
+  },
+  "cause": {
+    "expired": "expiré {{gap}} > {{lifetime}}",
+    "compaction": "conversation compactée",
+    "model": "modèle {{from}}→{{to}}",
+    "effort": "effort {{from}}→{{to}}",
+    "first": "aucun cache antérieur",
+    "unknown": "cause inconnue"
+  },
+  "status": {
+    "kept": "cache conservé",
+    "low": "peu de succès",
+    "broke": "cache perdu"
+  },
+  "duration": {
+    "d": "{{value}} j",
+    "h": "{{value}} h",
+    "m": "{{value}} min",
+    "s": "{{value}} s",
+    "pair": "{{first}} {{second}}"
+  },
+  "push": {
+    "defaultTitle": "Cache du prompt perdu · {project}",
+    "testProject": "envoi de test"
+  },
+  "error": {
+    "notObject": "Les réglages doivent être un objet",
+    "unknownKeys": "Réglages inconnus : {{keys}}",
+    "boolean": "{{key}} : doit valoir true ou false",
+    "oneOf": "{{key}} : doit être l’une des valeurs {{allowed}}",
+    "integerRange": "{{key}} : doit être un nombre entier de {{min}} à {{max}}",
+    "httpUrl": "{{key}} : doit être l’adresse d’un serveur http(s)",
+    "ntfyTopic": "{{key}} : utilisez de 1 à 64 lettres, chiffres, - ou _",
+    "ignoreModels": "{{key}} : jusqu’à 50 entrées de 200 caractères au plus",
+    "ntfyToken": "ntfyToken : doit être un jeton sans espace de 200 caractères au plus",
+    "bodyTooLarge": "Le corps de la requête est trop volumineux",
+    "bodyNotJson": "Le corps de la requête n’est pas du JSON",
+    "pushFailed": "Échec de l’envoi ntfy : {{reason}}",
+    "text": "{{key}} : doit être du texte",
+    "required": "{{key}} : ne peut pas être vide",
+    "textLength": "{{key}} : {{max}} caractères au plus",
+    "unknownPlaceholder": "{{key}} : espace réservé inconnu {{name}}",
+    "chips": "{{key}} : choisissez un ou plusieurs éléments parmi {{allowed}}, chacun une seule fois",
+    "unknownChip": "{{key}} : élément inconnu {{name}}",
+    "tags": "{{key}} : jusqu’à 10 étiquettes de 64 caractères au plus, sans espace ni virgule",
+    "group": "{{key}} : doit être un objet",
+    "ntfyTopicRequired": "Définissez un sujet ntfy avant d’activer les notifications push"
+  },
+  "page": {
+    "title": "Réglages des alertes de cache",
+    "heading": "Alertes de cache",
+    "subtitle": "Claude Code affiche dans le chat l’état du cache de prompt de chaque réponse. Les modifications sont enregistrées aussitôt.",
+    "reset": "Rétablir les valeurs par défaut",
+    "notices": "Alertes",
+    "enabled": {
+      "label": "Afficher les alertes",
+      "help": "Active ou désactive toutes les alertes de cache."
+    },
+    "responseLines": {
+      "label": "Ligne de chat par réponse",
+      "help": "Choisissez les réponses qui affichent une ligne dans le chat. Avec toutes les réponses, chaque appel d’outil ajoute une ligne, et T3 affiche chaque ligne comme un avertissement.",
+      "breaks": "Seulement quand le cache est perdu",
+      "all": "Toutes les réponses",
+      "off": "Désactivé"
+    },
+    "notifyOnToolResponses": {
+      "label": "Réponses qui appellent des outils",
+      "help": "La ligne apparaît une fois les outils terminés (hook PostToolBatch)."
+    },
+    "notifyOnFinalResponse": {
+      "label": "Dernière réponse du tour",
+      "help": "La ligne apparaît juste après la réponse (hook Stop)."
+    },
+    "turnSummary": {
+      "label": "Résumé du tour",
+      "help": "Une ligne sur tout le tour : nombre de réponses, taux de succès du cache sur tout le tour, tokens lus dans le cache et écrits dans le cache, réponses avec cache perdu et durée du tour. 📊 marque le résumé de fin de tour, et 📈 le résumé jusqu’ici après chaque appel d’outil. Ce réglage ne dépend pas de « Ligne de chat par réponse » ni des deux interrupteurs de réponse ci-dessus.",
+      "off": "Désactivé",
+      "end": "À la fin du tour",
+      "every": "Aussi après chaque appel d’outil"
+    },
+    "push": {
+      "label": "Notification push (ntfy)",
+      "help": "Envoie aussi l’alerte sur votre téléphone. Abonnez-vous à {{topic}} dans l’app ntfy.",
+      "off": "Désactivé",
+      "final": "Dernière réponse seulement",
+      "all": "Toutes les réponses",
+      "test": "Tester",
+      "noTopic": "Envoie aussi l’alerte sur votre téléphone. Définissez d’abord un sujet ntfy."
+    },
+    "ntfyServer": {
+      "label": "Serveur ntfy",
+      "help": "Si vous gérez votre propre serveur, saisissez son adresse."
+    },
+    "ntfyTopic": {
+      "label": "Sujet ntfy",
+      "help": "Sur un serveur public, toute personne qui connaît le nom du sujet peut le lire."
+    },
+    "ntfyToken": {
+      "label": "Jeton d’accès ntfy",
+      "help": "À saisir quand le serveur demande une connexion (un jeton <code>tk_…</code> créé avec <code>ntfy token add</code>). Il n’est enregistré que dans un fichier 0600 sur cet appareil et n’est plus jamais affiché.",
+      "save": "Enregistrer",
+      "clear": "Effacer",
+      "set": "Défini",
+      "none": "Aucun"
+    },
+    "format": {
+      "label": "Format",
+      "help": "Détaillé affiche toute la ligne. Compact n’affiche que l’état, le taux de succès, les tokens écrits et la cause.",
+      "detailed": "Détaillé",
+      "compact": "Compact"
+    },
+    "language": {
+      "label": "Langue",
+      "help": "Langue de cette page, des lignes du chat et des notifications push."
+    },
+    "previewEmpty": "Rien n’apparaît dans le chat.",
+    "criteria": "Règle de perte",
+    "breakBelowPercent": {
+      "label": "Seuil de réutilisation (%)",
+      "help": "Une réponse qui lit moins que cette part du cache réutilisable compte comme un cache perdu. Si le cache n’est pas perdu mais que la réutilisation et le taux de succès sur tout le prompt restent tous deux sous cette part, la réponse s’affiche en 🟡. Valeur par défaut de la passerelle : {{value}}."
+    },
+    "minReusableTokens": {
+      "label": "Tokens réutilisables minimum",
+      "help": "Les petits prompts ne sont pas évalués. Valeur par défaut de la passerelle : {{value}}."
+    },
+    "minRewrittenTokens": {
+      "label": "Tokens réécrits minimum",
+      "help": "N’alerte que si la réponse a écrit au moins cette quantité dans le cache."
+    },
+    "ignoreModels": {
+      "label": "Modèles ignorés",
+      "help": "Un par ligne. Pas d’alerte quand l’ID du modèle contient ce texte."
+    },
+    "history": {
+      "title": "Caches perdus récemment",
+      "keep": "Garder l’historique",
+      "refresh": "Actualiser",
+      "loading": "Chargement…",
+      "empty": "Aucun cache perdu enregistré pour l’instant.",
+      "failed": "Impossible de charger l’historique : {{error}}",
+      "time": "Heure",
+      "model": "Modèle",
+      "hit": "Succès (lus)",
+      "written": "Écrits",
+      "reason": "Cause",
+      "project": "Projet",
+      "push": "Push"
+    },
+    "status": {
+      "title": "État de l’installation",
+      "plugin": "Plugin {{version}}",
+      "t3": "T3 « {{name}} »",
+      "t3Off": "T3 « {{name}} » (désactivé)",
+      "t3Missing": "Les réglages de T3 Code sont introuvables.",
+      "failed": "Impossible de lire l’état de l’installation : {{error}}"
+    },
+    "settingsFile": "Fichier de réglages :",
+    "toast": {
+      "saved": "Enregistré",
+      "saveFailed": "Échec de l’enregistrement : {{error}}",
+      "tokenSaved": "Jeton enregistré",
+      "tokenCleared": "Jeton effacé",
+      "tokenFailed": "Impossible d’enregistrer le jeton : {{error}}",
+      "testSent": "Push de test envoyé à {{url}}"
+    }
+  },
+  "cli": {
+    "usage": "Utilisation : /cache-notice:dashboard [stop | status | url], ou /cache-notice:t3 install | uninstall | status",
+    "unsupported": "Le serveur du tableau de bord ne fonctionne que sous macOS et Linux. Les alertes dans le chat fonctionnent quand même sur ce système.",
+    "on": "activé",
+    "off": "désactivé",
+    "dashboard": {
+      "url": "Tableau de bord : {{url}}",
+      "notAnswering": "Le serveur du tableau de bord n’a pas répondu en {{seconds}} secondes. Voir {{log}}.",
+      "openFailed": "Impossible d’ouvrir le navigateur. Ouvrez vous-même l’adresse ci-dessus.",
+      "stopped": "Le serveur du tableau de bord est arrêté. Il redémarre avec la prochaine session Claude Code.",
+      "stoppedManual": "Le serveur du tableau de bord est arrêté. Le démarrage automatique est désactivé, il reste donc arrêté.",
+      "noAddress": "Le tableau de bord n’a pas encore d’adresse. Lancez /cache-notice:dashboard pour le démarrer."
+    },
+    "status": {
+      "autoStart": "Démarrage automatique : {{value}}",
+      "service": "Service : {{value}}",
+      "server": "Serveur : {{value}}",
+      "address": "Adresse : {{url}}",
+      "registered": "enregistré",
+      "notRegistered": "non enregistré",
+      "running": "en cours d’exécution (version {{version}}, processus {{pid}})",
+      "runningOld": "tourne avec une ancienne version du plugin (processus {{pid}}) ; il redémarre à la prochaine session",
+      "stopped": "arrêté"
+    },
+    "t3": {
+      "notFound": "Les réglages de T3 Code sont introuvables à {{path}}.",
+      "installed": "T3 Code lance désormais Claude via {{wrapper}} pour : {{instances}}.",
+      "unchanged": "Toutes les instances Claude de T3 Code qui peuvent utiliser le wrapper utilisent déjà {{wrapper}}.",
+      "custom": "Inchangées, car elles utilisent un autre programme : {{instances}}.",
+      "uninstalled": "Chemin de l’exécutable Claude rétabli pour : {{instances}}.",
+      "nothing": "Aucune instance Claude de T3 Code n’utilise le wrapper.",
+      "wrapper": "Wrapper {{path}} : {{state}}",
+      "present": "installé",
+      "absent": "non installé"
+    }
+  }
+}

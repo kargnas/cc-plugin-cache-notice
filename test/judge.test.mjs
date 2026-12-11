@@ -1,0 +1,237 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import test from "node:test";
+import { CAUSES, findCause } from "../src/causes.mjs";
+import { cacheBreak, cacheReuse, turnSummary } from "../src/judge.mjs";
+import { causeText, responseLine, summaryLine } from "../src/lines.mjs";
+import { CACHE_REUSE_RULE, isCacheReuseBreak, promptTokens } from "../src/rule.mjs";
+import { latestResponsePair, turnPairs, waitForResponse } from "../src/transcript.mjs";
+import { DEFAULTS, KO, MINUTE, T0, compaction, entry, settingsWith, synthetic, transcript, usage, userLine } from "./helpers.mjs";
+
+const lastStats = (lines, settings = DEFAULTS) => cacheReuse(latestResponsePair(transcript(lines)), settings);
+
+test("a response that rereads 5% of a 1-hour cache written 30 minutes earlier is reported as a break", () => {
+  const file = transcript([entry("msg_a", T0, { read: 0, write: 200_000 }), entry("msg_b", T0 + 30 * MINUTE, { read: 10_000, write: 195_000 })]);
+  assert.equal(responseLine(cacheBreak(latestResponsePair(file), DEFAULTS), DEFAULTS), "🔴 4.8% ｜ 📥 10,000 ｜ ✍️ 195,000 ｜ ⏱ 30m ｜ opus-5-5 ｜ cache broke: cause unknown");
+});
+
+test("no break is judged when the cache expired, the reusable cache is small, or the cache was reused", () => {
+  const expired = transcript([entry("msg_a", T0, { read: 0, write: 200_000, oneHour: false }), entry("msg_b", T0 + 6 * MINUTE, { read: 0, write: 200_000 })]);
+  assert.equal(cacheBreak(latestResponsePair(expired), DEFAULTS), null);
+  const small = transcript([entry("msg_a", T0, { read: 0, write: 40_000 }), entry("msg_b", T0 + MINUTE, { read: 0, write: 40_000 })]);
+  assert.equal(cacheBreak(latestResponsePair(small), DEFAULTS), null);
+  const reused = transcript([entry("msg_a", T0, { read: 0, write: 200_000 }), entry("msg_b", T0 + MINUTE, { read: 150_000, write: 50_000 })]);
+  assert.equal(cacheBreak(latestResponsePair(reused), DEFAULTS), null);
+});
+
+test("the lines of one response count once, the break is judged against the same model, and subagent responses are skipped", () => {
+  const file = transcript([
+    entry("msg_a", T0, { read: 0, write: 200_000 }),
+    entry("msg_haiku", T0 + MINUTE, { read: 0, write: 300_000 }, { model: "claude-haiku-5-5" }),
+    entry("msg_side", T0 + MINUTE, { read: 0, write: 300_000 }, { sidechain: true }),
+    entry("msg_b", T0 + 2 * MINUTE, { read: 10_000, write: 195_000 }, { content: [{ type: "text", text: "first" }], stop: "tool_use" }),
+    entry("msg_b", T0 + 2 * MINUTE, { read: 10_000, write: 195_000 }, { content: [{ type: "tool_use", id: "toolu_1" }] }),
+  ]);
+  const pair = latestResponsePair(file);
+  assert.equal(pair.sameModel.id, "msg_a");
+  assert.equal(pair.previous.id, "msg_haiku");
+  assert.deepEqual([...pair.latest.blockTypes].sort(), ["text", "tool_use"]);
+  assert.deepEqual([...pair.latest.toolUseIds], ["toolu_1"]);
+});
+
+test("a last line without a newline is still being written and is not read", () => {
+  const partial = entry("msg_b", T0 + MINUTE, { read: 10_000, write: 195_000 });
+  const file = transcript([entry("msg_a", T0, { read: 0, write: 200_000 }), partial.slice(0, 40)], { trailingNewline: false });
+  assert.equal(latestResponsePair(file).latest.id, "msg_a");
+});
+
+test("the previous response is found in a transcript larger than 1 MiB", () => {
+  const filler = JSON.stringify({ type: "user", message: { content: "x".repeat(700_000) } });
+  const file = transcript([entry("msg_a", T0, { read: 0, write: 200_000 }), filler, filler, entry("msg_b", T0 + MINUTE, { read: 10_000, write: 195_000 })]);
+  assert.equal(latestResponsePair(file).previous.id, "msg_a");
+});
+
+test("PostToolBatch waits for the response with its tool calls to reach the transcript", async () => {
+  const file = transcript([entry("msg_a", T0, { read: 0, write: 200_000 }, { content: [{ type: "tool_use", id: "toolu_a" }] })]);
+  setTimeout(() => fs.appendFileSync(file, `${entry("msg_b", T0 + MINUTE, { read: 5_000, write: 200_000 }, { content: [{ type: "tool_use", id: "toolu_b" }] })}\n`), 100);
+  const pair = await waitForResponse(file, { hook_event_name: "PostToolBatch", tool_calls: [{ tool_use_id: "toolu_b" }] });
+  assert.equal(pair.latest.id, "msg_b");
+  assert.equal(cacheBreak(pair, DEFAULTS).hit, 2.4);
+  await assert.rejects(waitForResponse(file, { hook_event_name: "PostToolBatch", tool_calls: [{ tool_use_id: "toolu_never" }] }, { waitMs: 100 }), /not in the transcript/);
+});
+
+const stopInput = (extra = {}) => ({ hook_event_name: "Stop", prompt_id: "p2", ...extra });
+
+test("Stop judges the final response of its turn, found by turn position and stop reason", async () => {
+  const turn = [userLine("p1", T0 - 30_000, "earlier"), entry("msg_prev", T0, { read: 0, write: 200_000 }), userLine("p2", T0 + 10_000, "now")];
+  const toolCall = entry("msg_tool", T0 + MINUTE, { read: 200_000, write: 1_000 }, { content: [{ type: "tool_use", id: "t1" }] });
+  const final = entry("msg_final", T0 + 2 * MINUTE, { read: 201_000, write: 500 });
+  const quick = { waitMs: 60 };
+  await assert.rejects(waitForResponse(transcript(turn), stopInput(), quick), /not in the transcript/, "the previous turn's answer is not this turn's");
+  await assert.rejects(waitForResponse(transcript([...turn, toolCall]), stopInput(), quick), /not in the transcript/, "a response that called a tool is not final");
+  await assert.rejects(waitForResponse(transcript([...turn, toolCall, userLine("p2", T0 + 70_000)]), stopInput(), quick), /not in the transcript/);
+  assert.equal((await waitForResponse(transcript([...turn, toolCall, userLine("p2", T0 + 70_000), final]), stopInput(), quick)).latest.id, "msg_final");
+  const thinkingOnly = entry("msg_think", T0 + MINUTE, { read: 200_000, write: 1_000 }, { content: [{ type: "thinking", thinking: "" }] });
+  await assert.rejects(waitForResponse(transcript([...turn, thinkingOnly]), stopInput(), quick), /not in the transcript/, "a response without text is not final");
+  const cut = entry("msg_cut", T0 + MINUTE, { read: 200_000, write: 1_000 }, { stop: "max_tokens" });
+  await assert.rejects(waitForResponse(transcript([...turn, cut]), stopInput(), quick), /not in the transcript/, "max_tokens continues the turn");
+});
+
+test("Stop ignores another hook's feedback written after the final response, except when Claude is answering that feedback", async () => {
+  const lines = [userLine("p2", T0, "now"), entry("msg_final", T0 + MINUTE, { read: 0, write: 200_000 }), userLine("p2", T0 + 70_000, "hook feedback", { meta: true })];
+  assert.equal((await waitForResponse(transcript(lines), stopInput(), { waitMs: 60 })).latest.id, "msg_final");
+  await assert.rejects(waitForResponse(transcript(lines), stopInput({ stop_hook_active: true }), { waitMs: 60 }), /not in the transcript/);
+  const answered = [...lines, entry("msg_again", T0 + 2 * MINUTE, { read: 200_000, write: 300 })];
+  assert.equal((await waitForResponse(transcript(answered), stopInput({ stop_hook_active: true }), { waitMs: 60 })).latest.id, "msg_again");
+  await assert.rejects(waitForResponse(transcript(lines), { hook_event_name: "Stop" }, { waitMs: 60 }), /no prompt_id/);
+});
+
+test("the default judgement equals isCacheReuseBreak with CACHE_REUSE_RULE", () => {
+  assert.equal(DEFAULTS.breakBelowPercent, CACHE_REUSE_RULE.minReusePercent);
+  assert.equal(DEFAULTS.minReusableTokens, CACHE_REUSE_RULE.minReusableTokens);
+  for (const previous of [40_000, 50_000, 120_000, 400_000]) {
+    for (const read of [0, 24_999, 25_000, 60_000, 199_999]) {
+      for (const write of [1_000, 150_000]) {
+        const earlier = { at: T0, model: "m", usage: usage({ read: 0, write: previous }) };
+        const pair = { previous: earlier, sameModel: earlier, compacted: false, latest: { at: T0 + MINUTE, model: "m", usage: { input_tokens: 4, cache_read_input_tokens: read, cache_creation_input_tokens: write } } };
+        assert.equal(cacheBreak(pair, DEFAULTS) !== null, isCacheReuseBreak(previous, promptTokens(4, read, write), read), `previous=${previous} read=${read} write=${write}`);
+      }
+    }
+  }
+});
+
+test("the threshold, the rewrite minimum, and ignored models from settings change the judgement", () => {
+  const model = "Group/Claude-Opus-5-5";
+  const pair = latestResponsePair(transcript([entry("msg_a", T0, { read: 0, write: 200_000 }, { model }), entry("msg_b", T0 + MINUTE, { read: 120_000, write: 80_000 }, { model })]));
+  assert.equal(cacheBreak(pair, DEFAULTS), null);
+  const strict = settingsWith({ breakBelowPercent: 80 });
+  assert.equal(cacheBreak(pair, strict).hit, 59.9);
+  assert.equal(cacheBreak(pair, settingsWith({ breakBelowPercent: 80, minRewrittenTokens: 100_000 })), null);
+  assert.equal(cacheBreak(pair, settingsWith({ breakBelowPercent: 80, ignoreModels: ["claude-opus"] })), null);
+  assert.equal(responseLine(cacheBreak(pair, strict), { ...strict, format: "compact" }), "🔴 59.9% ｜ ✍️ 80K ｜ cause unknown");
+  assert.equal(responseLine(cacheBreak(pair, strict), strict), "🔴 59.9% ｜ 📥 120,000 ｜ ✍️ 80,000 ｜ ⏱ 1m ｜ Group/Opus-5-5 ｜ cache broke: cause unknown");
+});
+
+test("kept responses and responses with nothing to compare also get a line", () => {
+  const stats = lastStats([entry("msg_a", T0, { read: 0, write: 200_000 }), entry("msg_b", T0 + MINUTE, { read: 198_000, write: 1_400 })]);
+  assert.equal(stats.status, "kept");
+  assert.equal(stats.cause, null);
+  assert.equal(responseLine(stats, DEFAULTS), "🟢 99.2% ｜ 📥 198,000 ｜ ✍️ 1,400 ｜ ⏱ 1m ｜ opus-5-5");
+  assert.equal(responseLine(stats, { ...DEFAULTS, format: "compact" }), "🟢 99.2% ｜ ✍️ 1.4K");
+  const first = lastStats([entry("msg_a", T0, { read: 0, write: 200_000 })]);
+  assert.equal(first.status, "low");
+  assert.equal(responseLine(first, DEFAULTS), "🟡 0% ｜ 📥 0 ｜ ✍️ 200,000 ｜ opus-5-5 ｜ low hit: no earlier cache");
+  assert.equal(responseLine(first, KO), "🟡 0% ｜ 📥 0 ｜ ✍️ 200,000 ｜ opus-5-5 ｜ 적중 낮음: 이전 캐시 없음");
+});
+
+test("a turn summary pairs the responses of one promptId with the response before the turn", () => {
+  const file = transcript([
+    userLine("p1", T0 - 30_000, "earlier prompt"),
+    entry("msg_a", T0, { read: 0, write: 200_000 }),
+    userLine("p2", T0 + 30_000, "this prompt"),
+    entry("msg_b", T0 + MINUTE, { read: 200_000, write: 5_000 }, { content: [{ type: "tool_use", id: "t1" }] }),
+    entry("msg_b", T0 + MINUTE, { read: 200_000, write: 5_000 }, { content: [{ type: "text", text: 'mentions "promptId" and "user"' }], stop: "tool_use" }),
+    userLine("p2", T0 + 90_000),
+    entry("msg_c", T0 + 2 * MINUTE, { read: 0, write: 210_000 }),
+  ]);
+  const turn = turnPairs(file, "p2");
+  assert.equal(turn.startedAt, T0 + 30_000);
+  assert.deepEqual(turn.pairs.map(({ latest, previous }) => [latest.id, previous?.id ?? null]), [["msg_b", "msg_a"], ["msg_c", "msg_b"]]);
+  const summary = turnSummary(turn, DEFAULTS);
+  assert.deepEqual(summary, { responses: 2, read: 200_000, write: 215_000, hit: 48.1, status: "low", broke: 1, duration: 90_000 });
+  assert.equal(summaryLine(summary, DEFAULTS), "📊 2 responses ｜ 🟡 48.1% ｜ 📥 200,000 ｜ ✍️ 215,000 ｜ 🔴 1 ｜ ⏱ 1m 30s");
+  assert.equal(summaryLine(summary, { ...DEFAULTS, format: "compact" }), "📊 2 responses ｜ 🟡 48.1% ｜ ✍️ 215K ｜ 🔴 1");
+  assert.equal(summaryLine(summary, KO), "📊 응답 2 ｜ 🟡 48.1% ｜ 📥 200,000 ｜ ✍️ 215,000 ｜ 🔴 1 ｜ ⏱ 1분 30초");
+  assert.equal(summaryLine(summary, DEFAULTS, { running: true }), "📈 2 responses ｜ 🟡 48.1% ｜ 📥 200,000 ｜ ✍️ 215,000 ｜ 🔴 1 ｜ ⏱ 1m 30s");
+  assert.equal(summaryLine(summary, KO, { running: true }), "📈 응답 2 ｜ 🟡 48.1% ｜ 📥 200,000 ｜ ✍️ 215,000 ｜ 🔴 1 ｜ ⏱ 1분 30초");
+  assert.deepEqual(turnPairs(file, "p-missing").pairs, []);
+});
+
+test("the first response after a compaction inside a turn names the compaction as the cause", () => {
+  const file = transcript([userLine("p1", T0 - 30_000, "prompt"), entry("msg_a", T0, { read: 0, write: 200_000 }), userLine("p1", T0 + 10_000), compaction(T0 + 90_000), entry("msg_b", T0 + 2 * MINUTE, { read: 20_000, write: 30_000 })]);
+  const { pairs } = turnPairs(file, "p1");
+  assert.deepEqual(pairs.map(({ latest, compacted }) => [latest.id, compacted]), [["msg_a", false], ["msg_b", true]]);
+  assert.deepEqual(cacheReuse(pairs[1], DEFAULTS).cause, { kind: "compaction" });
+});
+
+test("the hit rate floors to one decimal, and a turn divides the sums", () => {
+  const pair = (input, read, write) => ({ latest: { at: T0, model: "m", usage: { input_tokens: input, cache_read_input_tokens: read, cache_creation_input_tokens: write } }, previous: null, sameModel: null, compacted: false });
+  const hit = (...tokens) => cacheReuse(pair(...tokens), DEFAULTS).hit;
+  assert.equal(hit(1, 999, 0), 99.9);
+  assert.equal(hit(5, 9_995, 0), 99.9, "99.95 is floored, not rounded");
+  assert.equal(hit(0, 1_000, 0), 100);
+  assert.equal(hit(981, 19, 0), 1.9);
+  assert.equal(hit(1, 0, 999), 0);
+  assert.equal(responseLine(cacheReuse(pair(0, 1_000, 0), DEFAULTS), { ...DEFAULTS, format: "compact" }), "🟢 100% ｜ ✍️ 0");
+  assert.equal(turnSummary({ startedAt: T0, pairs: [pair(1, 999, 0), pair(0, 0, 1_000)] }, DEFAULTS).hit, 49.9);
+});
+
+const causeOf = (lines) => cacheReuse(latestResponsePair(transcript(lines)), DEFAULTS).cause;
+const prior = entry("msg_a", T0, { read: 0, write: 200_000 }, { effort: "xhigh" });
+const fiveMinute = entry("msg_a", T0, { read: 0, write: 200_000, oneHour: false });
+const broke = (at, options) => entry("msg_b", at, { read: 10_000, write: 195_000 }, options);
+
+const CAUSE_FACTS = {
+  expired: () => {
+    const cause = causeOf([fiveMinute, entry("msg_b", T0 + 12 * MINUTE, { read: 0, write: 200_000 })]);
+    assert.deepEqual([causeText(cause, "en"), causeText(cause, "ko")], ["expired 12m > 5m", "만료 12분 > 5분"]);
+    assert.equal(causeOf([fiveMinute, compaction(T0 + MINUTE), broke(T0 + 12 * MINUTE)]).kind, "expired", "expiry comes before compaction");
+  },
+  compaction: () => {
+    const cause = causeOf([prior, compaction(T0 + MINUTE), broke(T0 + 2 * MINUTE, { effort: "xhigh" })]);
+    assert.deepEqual([causeText(cause, "en"), causeText(cause, "ko")], ["conversation compacted", "대화 압축됨"]);
+  },
+  model: () => {
+    const haiku = entry("msg_h", T0 + MINUTE, { read: 0, write: 300_000 }, { model: "anthropic/claude-haiku-5-5", effort: "xhigh" });
+    const cause = causeOf([prior, haiku, broke(T0 + 2 * MINUTE, { effort: "xhigh" })]);
+    assert.deepEqual([causeText(cause, "en"), causeText(cause, "ko")], ["model haiku-5-5→opus-5-5", "모델 haiku-5-5→opus-5-5"]);
+  },
+  effort: () => {
+    const cause = causeOf([prior, broke(T0 + MINUTE, { effort: "high" })]);
+    assert.deepEqual([causeText(cause, "en"), causeText(cause, "ko")], ["effort xhigh→high", "effort xhigh→high"]);
+    assert.equal(causeOf([entry("msg_a", T0, { read: 0, write: 200_000 }), broke(T0 + MINUTE, { effort: "high" })]).kind, "unknown", "a response without effort is not compared");
+  },
+  first: () => {
+    const cause = causeOf([entry("msg_b", T0, { read: 0, write: 200_000 })]);
+    assert.deepEqual([causeText(cause, "en"), causeText(cause, "ko")], ["no earlier cache", "이전 캐시 없음"]);
+    assert.equal(causeOf([entry("msg_a", T0, { read: 0, write: 0 }), entry("msg_b", T0 + MINUTE, { read: 0, write: 200_000 })]).kind, "first");
+  },
+};
+
+test("every cause in the table has a fact test, and a transcript without a matching fact gives an unknown cause", () => {
+  assert.deepEqual(CAUSES.map(({ kind }) => kind), Object.keys(CAUSE_FACTS));
+  for (const check of Object.values(CAUSE_FACTS)) check();
+  const unknown = causeOf([entry("msg_a", T0, { read: 0, write: 200_000 }), broke(T0 + MINUTE)]);
+  assert.deepEqual(unknown, findCause({ latest: { at: T0 + MINUTE, model: "claude-opus-5-5" }, previous: { at: T0, model: "claude-opus-5-5", usage: usage({ read: 0, write: 200_000 }) }, compacted: false }));
+  assert.deepEqual([causeText(unknown, "en"), causeText(unknown, "ko")], ["cause unknown", "원인 모름"]);
+});
+
+test("responses that Claude Code wrote itself are not judged and are not used as the previous response", () => {
+  const pair = latestResponsePair(transcript([entry("msg_a", T0, { read: 0, write: 200_000 }), synthetic("syn_1", T0 + MINUTE), entry("msg_b", T0 + 2 * MINUTE, { read: 199_000, write: 1_000 })]));
+  assert.equal(pair.previous.id, "msg_a");
+  assert.equal(cacheReuse(pair, DEFAULTS).status, "kept");
+  const last = latestResponsePair(transcript([entry("msg_a", T0, { read: 0, write: 200_000 }), synthetic("syn_1", T0 + MINUTE)]));
+  assert.equal(last.latest.id, "syn_1");
+  assert.equal(cacheReuse(last, DEFAULTS), null);
+});
+
+test("lines use the chosen language, while emoji and numbers stay the same in every language", () => {
+  const kept = { model: "anthropic/claude-opus-5-5", read: 751_960, write: 560, hit: 99.9, since: 8_000, status: "kept", cause: null };
+  const low = { model: "group/auto-claude-opus-5-5", read: 22_634, write: 78_515, hit: 22.3, since: 256 * MINUTE, status: "low", cause: { kind: "expired", gapMs: 256 * MINUTE, lifetimeMs: 60 * MINUTE } };
+  const brokeStats = { model: "claude-opus-5-5", read: 4_000, write: 200_000, hit: 1.9, since: 95_000, status: "broke", cause: { kind: "model", from: "claude-haiku-5-5", to: "claude-opus-5-5" } };
+  const turn = { responses: 1, read: 6_300_000, write: 245_000, hit: 96.3, status: "kept", broke: 0, duration: 0 };
+  const lines = (settings) => [responseLine(kept, settings), responseLine(low, settings), responseLine(brokeStats, settings), summaryLine(turn, settings)];
+  assert.deepEqual(lines(DEFAULTS), [
+    "🟢 99.9% ｜ 📥 751,960 ｜ ✍️ 560 ｜ ⏱ 8s ｜ opus-5-5",
+    "🟡 22.3% ｜ 📥 22,634 ｜ ✍️ 78,515 ｜ ⏱ 4h 16m ｜ group/auto-opus-5-5 ｜ low hit: expired 4h 16m > 1h",
+    "🔴 1.9% ｜ 📥 4,000 ｜ ✍️ 200,000 ｜ ⏱ 1m 35s ｜ opus-5-5 ｜ cache broke: model haiku-5-5→opus-5-5",
+    "📊 1 response ｜ 🟢 96.3% ｜ 📥 6,300,000 ｜ ✍️ 245,000 ｜ ⏱ 0s",
+  ]);
+  assert.deepEqual(lines(KO), [
+    "🟢 99.9% ｜ 📥 751,960 ｜ ✍️ 560 ｜ ⏱ 8초 ｜ opus-5-5",
+    "🟡 22.3% ｜ 📥 22,634 ｜ ✍️ 78,515 ｜ ⏱ 4시간 16분 ｜ group/auto-opus-5-5 ｜ 적중 낮음: 만료 4시간 16분 > 1시간",
+    "🔴 1.9% ｜ 📥 4,000 ｜ ✍️ 200,000 ｜ ⏱ 1분 35초 ｜ opus-5-5 ｜ 캐시 깨짐: 모델 haiku-5-5→opus-5-5",
+    "📊 응답 1 ｜ 🟢 96.3% ｜ 📥 6,300,000 ｜ ✍️ 245,000 ｜ ⏱ 0초",
+  ]);
+  assert.deepEqual(lines({ ...KO, format: "compact" }), ["🟢 99.9% ｜ ✍️ 560", "🟡 22.3% ｜ ✍️ 78.5K ｜ 만료 4시간 16분 > 1시간", "🔴 1.9% ｜ ✍️ 200K ｜ 모델 haiku-5-5→opus-5-5", "📊 응답 1 ｜ 🟢 96.3% ｜ ✍️ 245K"]);
+});

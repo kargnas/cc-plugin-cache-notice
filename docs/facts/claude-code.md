@@ -1,0 +1,44 @@
+# Claude Code facts
+
+How Claude Code behaves where the code depends on it. Each fact names the version and how it was confirmed. "Docs" means the Claude Code documentation fetched on 2026-12-11 (hooks reference and plugins reference).
+
+## Hook notices
+
+- **A hook's `systemMessage` reaches SDK clients as an informational message, and every line gets the hook name.** A Stop hook that returned `systemMessage: "ZZA line1\nZZB line2"` produced `{"type":"system","subtype":"informational","level":"notice","content":"Stop says: ZZA line1\nStop says: ZZB line2"}` in `--output-format stream-json`. Claude Code 2.1.337, measured on 2026-12-11 with `claude -p --settings <file>` and a Stop hook.
+- **A command hook runs for up to 600 seconds unless it sets `timeout`.** Every hook in `hooks/hooks.json` sets 10 seconds. Docs (hooks reference, Timeouts).
+
+## Hook input fields used
+
+| Event | Fields |
+|---|---|
+| `PostToolBatch` | `transcript_path`, `prompt_id`, `session_id`, `cwd`, `agent_id`, `tool_calls[].tool_use_id` |
+| `Stop` | `transcript_path`, `prompt_id`, `stop_hook_active`, `session_id`, `cwd`, `agent_id` |
+
+`agent_id` is present when the hook fires inside a subagent; those responses are not in the main transcript, so the hook skips them. `last_assistant_message` and `tool_response` carry response text and tool output, and the hook never reads them. Docs (hooks reference, common input fields, PostToolBatch input, Stop input).
+
+## The transcript
+
+- **The transcript is written asynchronously.** When a hook fires, the response it fired for may not be in the file yet, so the hook polls the file for up to 2 seconds (`waitForResponse` in `src/transcript.mjs`). Docs (common input fields, `transcript_path`) and observed with the earlier version of this hook.
+- **Every user entry carries `promptId`; assistant entries do not.** Prompts, tool results, meta entries, and compaction summaries all had it: 14,684 tool results, 894 prompts, 239 meta entries, and 15 compaction summaries in the transcripts of 3 days. Claude Code 2.1.3xx, counted on 2026-12-11 over local transcripts.
+- **One response is written as several lines, one per content block, with the same `message.id` and `usage`.** Lines of one response can be interleaved with the tool result of an earlier block (parallel tool calls). Every line carries the final `stop_reason`: it was missing on 2 of about 30,000 main assistant lines. Counted on 2026-12-11.
+- **`perTurnEffort` on an assistant entry is the effort level that request used.** Entries written before that field existed lack it, and the effort cause is not reported against them.
+- **`usage.cache_creation.ephemeral_1h_input_tokens > 0` means the response wrote a 1-hour cache;** otherwise the cache lives 5 minutes.
+- **`{"type":"system","subtype":"compact_boundary"}` marks a compaction,** and entries with `isSidechain: true` belong to a subagent.
+- **Claude Code writes some responses itself with model `<synthetic>`** (API errors, "No response requested."). They are not requests, so they are never judged or used as the previous response.
+
+## Finding the Stop hook's response without reading text
+
+The Stop input has no response ID, only the final text, which the hook must not read. The hook therefore picks the latest main response when all of these hold (`hookTarget` in `src/transcript.mjs`):
+
+1. The nearest user entry before it has the Stop input's `prompt_id`.
+2. It has a `text` block and no `tool_use` block.
+3. Its `stop_reason` is not one that continues the turn: `tool_use`, `max_tokens`, or `pause_turn`. Claude Code continues after `max_tokens` responses and after thinking-only `end_turn` responses by writing a meta user entry.
+4. No user entry with the same `promptId` comes after it, ignoring meta entries unless `stop_hook_active` is true. Another plugin's Stop hook feedback is written as a meta user entry (`isMeta: true`, `rowSource: "hook"`) right after the final response, while the Stop hooks run: 39 of 829 Stops on 2026-12-11. When `stop_hook_active` is true, Claude is answering such feedback, so the new final response comes after it.
+
+Replay on 2026-12-11 over 17,888 Stops in 2,189 local transcripts from 60 days (Claude Code 2.1.3xx): for every prefix of the transcript between the last prompt or tool result and the Stop, the rule picked either the true final response or nothing (the hook waits). It never picked a wrong response. In 2 re-Stops, a second hook's feedback was written after the new final response, and the rule waits until the hook times out; the line is then missing and the reason is in `server.log`.
+
+## Plugins
+
+- `${CLAUDE_PLUGIN_ROOT}` and `${CLAUDE_PLUGIN_DATA}` are substituted in hook `command` and `args`. Docs (plugins reference, Environment variables).
+- `${CLAUDE_PLUGIN_ROOT}` is a new directory after every update, and `${CLAUDE_PLUGIN_DATA}` (`~/.claude/plugins/data/<id>/`, with every character other than a letter, digit, `_`, or `-` replaced by `-`) survives updates and is deleted when the plugin is uninstalled. Docs (plugins reference).
+- Exec-form hooks (`command` plus `args`) pass each argument unchanged, so paths with spaces need no quoting. Docs (hooks reference, Exec form and shell form).

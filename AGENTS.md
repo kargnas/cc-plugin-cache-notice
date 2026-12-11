@@ -1,0 +1,123 @@
+# AGENTS.md
+
+Rules for coding agents working in this repository. `README.md` owns the user contract: install, what the plugin reads, what it sends, and the settings. This file owns how to change the code without breaking that contract.
+
+## What this repository is
+
+`cache-notice` is a Claude Code plugin. After each main-conversation response, a hook reads the local transcript, decides whether the prompt cache was reused or broke, and shows one line in the chat. A local dashboard server edits settings on this device and on paired devices.
+
+| Path | Holds |
+|---|---|
+| `.claude-plugin/` | Plugin and marketplace manifests |
+| `hooks/hooks.json` | `PostToolBatch`, `Stop`, and `SessionStart` hooks |
+| `commands/` | Slash commands (`/cache-notice:…`) |
+| `src/` | Hook, judge, settings, push, server, and CLI source |
+| `web/` | Dashboard source (React, Tailwind CSS 4, react-i18next) |
+| `locales/` | One JSON file per language. Hook, server, and dashboard share them |
+| `dist/` | Built output. Committed, because a plugin install runs no build step |
+| `test/` | `node --test` suites |
+
+## Commands
+
+- `npm test` runs the test suites.
+- `npm run build` regenerates `dist/`.
+- `npm run check` is the gate. Run it before every commit. It runs the tests, rebuilds, fails when `dist/` differs from the fresh build, and fails on the public-repository scan below.
+- `claude plugin validate .` checks the manifests. Run it after you change `.claude-plugin/`, `hooks/`, or `commands/`.
+
+## Rules
+
+Each rule names the check that enforces it. A rule without a check needs judgment, so it shows the failure it prevents.
+
+### The hook never hurts the conversation
+
+A hook runs inside every Claude Code turn. A slow hook delays every user, and a broken hook prints an error after every response.
+
+- Every hook in `hooks/hooks.json` has a timeout, and each one exits 0 on internal errors.
+- `PostToolBatch` and `Stop` write nothing to stdout except one JSON object with `systemMessage`. `SessionStart` writes nothing to stdout.
+- Errors go to `${CLAUDE_PLUGIN_DATA}/server.log`, never to the chat.
+- Failure this prevents: a settings file with a stale key makes the hook throw, and the user sees a hook error after every response until they find the file.
+
+### Judge only from facts in the transcript
+
+- The cache-reuse rule lives in one module, and every caller imports it. Never copy its threshold values.
+- A cause (expired, compaction, model change, effort change, no previous cache) is reported only when a transcript fact shows it. If no fact matches, the line says the cause is unknown. Do not add a cause that the transcript cannot prove.
+- Causes are entries in one table. Add a cause by adding an entry and its fact test, not by adding a branch at the place where the line is rendered.
+
+### Read the minimum, send nothing by default
+
+- The hook reads `usage`, `model`, `effort`, timestamps, prompt IDs, and compaction markers. It never reads or stores prompt text, response text, or tool output. A test feeds a transcript with secret marker text and asserts that the marker appears in no output and no file.
+- Nothing leaves the machine unless the user turns it on: ntfy push, or network exposure of the dashboard server.
+- The ntfy token and peer tokens are returned by no API and are sent to no peer.
+- If you change what is read or sent, update the README section about privacy in the same commit.
+
+### Plugin paths change on every update
+
+- `${CLAUDE_PLUGIN_ROOT}` is a new directory after each update. Never write state there, and never let anything outside Claude Code point into it.
+- State lives in `${CLAUDE_PLUGIN_DATA}`. The launchd job, the systemd unit, and the T3 Code wrapper start through stable launchers that read `${CLAUDE_PLUGIN_DATA}/current-root`.
+- The T3 wrapper lives in `~/.local/bin`, so it survives an uninstall. When the plugin is gone, it runs the real `claude` unchanged.
+- In slash commands, write `${CLAUDE_PLUGIN_ROOT}` and `${CLAUDE_PLUGIN_DATA}` in the Markdown body and pass them as arguments. The Bash tool does not receive them as environment variables.
+
+### Every lifecycle step converges
+
+`SessionStart`, service registration, `tailscale serve`, the T3 install, and server self-cleanup each read the current state and apply only the difference. Running one twice changes nothing. A run that stopped halfway is repaired by the next run. Tests run each step twice and from a half-finished state, with a temporary `HOME` and an injected command runner.
+
+### Network exposure is a trust boundary
+
+- The dashboard binds `127.0.0.1`. Every page and API path sits under the device's URL key. Every request checks `Host`, and every mutating request checks `Origin`.
+- A fresh install never opens a non-loopback port and never changes Tailscale configuration. Tailnet and LAN exposure are settings that the user turns on, and both default to off.
+- The unauthenticated peer endpoint `hello` returns identity only: app, version, protocol, device ID, and name.
+- A pairing code is shown only on the device that owns it. It is single use, it expires, and wrong attempts lock it. It never travels over the network except when a user types it on another device.
+- The browser talks only to its own local server, which calls peers. Do not add CORS headers.
+
+### One validator for every way settings arrive
+
+The local dashboard, the peer `PATCH`, and the settings file all go through the same validator table. Unknown keys are rejected with their names, because that is how an older peer reports a version mismatch. When a stored setting changes shape, ship a migration that rewrites the stored file once, with a test. Code that reads both the old and the new shape is not allowed.
+
+### Strings and line prefixes
+
+- Every user-facing string is a key in `locales/*.json`. English is the source. A test fails when a key is missing from any language.
+- Every chat line starts with an emoji from the prefix list that the T3 wrapper uses to find cache lines. A test renders every line kind and checks the first character against that list.
+
+### Dependencies are bundled
+
+A plugin install runs no `npm install`. Runtime dependencies are bundled into `dist/` without minification, so a reviewer can read them. Before you add a dependency, check that its GitHub repository has at least 50 stars and recent releases, and say why a few lines of code could not replace it.
+
+### Public repository hygiene
+
+`npm run check` scans tracked files for tailnet host names, MagicDNS suffixes, private server URLs, email addresses, and absolute home paths. Use `example.ts.net`, `ntfy.example.com`, and `~/` in examples. Test fixtures are built in the test, never copied from a real transcript.
+
+### Platform facts
+
+Claude Code and T3 Code behave in ways their docs do not state. Notes live in `docs/facts/`, with the version and how each fact was confirmed. Read them before you change hook output or the T3 wrapper. Add a fact in the same commit that relies on it.
+
+## Done means proven on the real thing
+
+A green `npm run check` is necessary, not sufficient. Also run the checks that match your change:
+
+| You changed | Also run |
+|---|---|
+| Hook output or judging | Claude Code with `--plugin-dir .` on a real session, and read the line in the chat |
+| Server lifecycle or launchers | Install, update by changing `version`, and uninstall on a scratch `HOME`. Confirm that nothing stays running |
+| Fleet or pairing | Two server instances with different data directories and ports. Discover, pair, apply, reject an unknown key, unpair |
+| Push format | One real publish to a throwaway ntfy topic, read back with `?poll=1` |
+| Dashboard | A browser at 375, 800, and 1280 px wide, in light and dark themes, in English and one other language |
+
+Report each command with its exit code. If you could not run a check, say which check and why.
+
+## Code
+
+- Node 20 or later, ES modules only.
+- Write no comments, except for a constraint that the code cannot express, such as an external API limit. Rename or restructure instead.
+- Tests assert what a user of the module can observe, such as return values, errors, files written, and requests sent. A test that breaks when only the internals change is rewritten.
+- Remove code that a change makes unused in the same commit. Leave no compatibility shims and no notes about removed code.
+
+## Releases
+
+`version` in `.claude-plugin/plugin.json` pins every install to that version. A change to `dist/`, `hooks/`, or `commands/` that ships without a version bump never reaches users. Bump `version` in the same pull request.
+
+## Git
+
+- Work on a branch and open a pull request. Do not push to `main`.
+- Commit titles follow Conventional Commits in Korean, such as `feat: 푸시 템플릿 미리보기 추가`. Bodies explain why. Non-trivial commits carry Lore trailers (`Decision:`, `Tested:`, `Rejected:`).
+- Stage files by name. Never run `git add .` or `git commit -a`.
+- `.agents/ai-tasks/` holds local plans and specs. It is ignored and never committed.

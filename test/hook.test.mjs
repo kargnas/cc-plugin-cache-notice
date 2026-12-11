@@ -1,0 +1,125 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+import test from "node:test";
+import { readHistory } from "../src/history.mjs";
+import { MINUTE, ROOT, T0, entry, tempData, transcript, userLine } from "./helpers.mjs";
+
+const HOOK = path.join(ROOT, "src", "hook.mjs");
+
+function runHook(paths, settings, input) {
+  if (settings) {
+    fs.mkdirSync(paths.data, { recursive: true });
+    fs.writeFileSync(paths.settings, JSON.stringify(settings));
+  }
+  const result = spawnSync("node", [HOOK, "--data", paths.data], { input: JSON.stringify(input) });
+  assert.equal(result.status, 0, result.stderr.toString());
+  const out = result.stdout.toString();
+  return { out, lines: out ? JSON.parse(out).systemMessage.split("\n") : [] };
+}
+
+const filesUnder = (dir) => (fs.existsSync(dir) ? fs.readdirSync(dir, { withFileTypes: true }).flatMap((item) => (item.isDirectory() ? filesUnder(path.join(dir, item.name)) : [path.join(dir, item.name)])) : []);
+
+test("the hook writes the response line and the turn summary in the chosen language as one systemMessage and records the break", () => {
+  const paths = tempData();
+  const file = transcript([
+    userLine("p1", T0 - 30_000, "prompt"),
+    entry("msg_a", T0, { read: 0, write: 200_000 }, { effort: "xhigh", content: [{ type: "tool_use", id: "t1" }] }),
+    userLine("p1", T0 + 10_000),
+    entry("msg_b", T0 + MINUTE, { read: 10_000, write: 195_000 }, { effort: "high", content: [{ type: "text", text: "done" }] }),
+  ]);
+  const { lines } = runHook(paths, { responseLines: "all", turnSummary: "end", language: "ko" }, { hook_event_name: "Stop", transcript_path: file, prompt_id: "p1", session_id: "session-1", cwd: "/tmp/project-x" });
+  assert.deepEqual(lines, ["🔴 4.8% ｜ 📥 10,000 ｜ ✍️ 195,000 ｜ ⏱ 1분 ｜ opus-5-5 ｜ 캐시 깨짐: effort xhigh→high", "📊 응답 2 ｜ 🟡 2.4% ｜ 📥 10,000 ｜ ✍️ 395,000 ｜ 🔴 1 ｜ ⏱ 1분 30초"]);
+  const device = JSON.parse(fs.readFileSync(paths.device, "utf8"));
+  assert.deepEqual(readHistory(paths.history, 1, device.id), [
+    {
+      v: 1,
+      at: new Date(T0 + MINUTE).toISOString(),
+      device: device.id,
+      session: "session-1",
+      responseId: "msg_b",
+      model: "claude-opus-5-5",
+      read: 10_000,
+      write: 195_000,
+      input: 4,
+      hit: 4.8,
+      cause: { kind: "effort", from: "xhigh", to: "high" },
+      project: "project-x",
+      push: "off",
+    },
+  ]);
+});
+
+test("turn summary end shows only after the final response, and every also shows a running summary after tool calls", () => {
+  const paths = tempData();
+  const file = transcript([
+    userLine("p1", T0 - 30_000, "prompt"),
+    entry("msg_a", T0, { read: 0, write: 200_000 }, { content: [{ type: "tool_use", id: "toolu_a" }] }),
+    userLine("p1", T0 + 10_000),
+    entry("msg_b", T0 + MINUTE, { read: 200_000, write: 5_000 }, { content: [{ type: "tool_use", id: "toolu_b" }] }),
+  ]);
+  const toolInput = { hook_event_name: "PostToolBatch", transcript_path: file, prompt_id: "p1", tool_calls: [{ tool_use_id: "toolu_b" }], cwd: "/tmp/p" };
+  const quiet = { responseLines: "off", notifyOnToolResponses: false, notifyOnFinalResponse: false };
+  const running = "📈 2 responses ｜ 🟡 49.3% ｜ 📥 200,000 ｜ ✍️ 205,000 ｜ ⏱ 1m 30s";
+  assert.deepEqual(runHook(paths, { ...quiet, turnSummary: "every" }, toolInput).lines, [running]);
+  assert.deepEqual(runHook(paths, { ...quiet, turnSummary: "end" }, toolInput).lines, []);
+  assert.deepEqual(runHook(paths, { ...quiet, turnSummary: "off" }, toolInput).lines, []);
+  assert.deepEqual(runHook(paths, { turnSummary: "every", enabled: false }, toolInput).lines, []);
+  assert.deepEqual(runHook(paths, { turnSummary: "every" }, { ...toolInput, agent_id: "agent-1" }).lines, []);
+
+  fs.appendFileSync(file, `${userLine("p1", T0 + 70_000)}\n${entry("msg_c", T0 + 2 * MINUTE, { read: 205_000, write: 1_000 }, { content: [{ type: "text", text: "done" }] })}\n`);
+  const stopInput = { hook_event_name: "Stop", transcript_path: file, prompt_id: "p1", cwd: "/tmp/p" };
+  const final = "📊 3 responses ｜ 🟢 66.2% ｜ 📥 405,000 ｜ ✍️ 206,000 ｜ ⏱ 2m 30s";
+  assert.deepEqual(runHook(paths, { ...quiet, turnSummary: "every" }, stopInput).lines, [final]);
+  assert.deepEqual(runHook(paths, { ...quiet, turnSummary: "end" }, stopInput).lines, [final]);
+  assert.deepEqual(runHook(paths, { ...quiet, turnSummary: "off" }, stopInput).lines, []);
+});
+
+test("prompt text, response text, and tool output never reach the hook's output or any file it writes", () => {
+  const marker = "SECRET-MARKER-7f3a";
+  const paths = tempData();
+  const file = transcript([
+    userLine("p1", T0 - 30_000, `prompt with ${marker}`),
+    entry("msg_a", T0, { read: 0, write: 200_000 }, { content: [{ type: "thinking", thinking: marker }, { type: "text", text: marker }, { type: "tool_use", id: "toolu_a", input: { command: marker } }] }),
+  ]);
+  const settings = { responseLines: "all", turnSummary: "every", history: true };
+  const outputs = [runHook(paths, settings, { hook_event_name: "PostToolBatch", transcript_path: file, prompt_id: "p1", cwd: "/tmp/p", tool_calls: [{ tool_use_id: "toolu_a", tool_input: { command: marker }, tool_response: marker }] }).out];
+  fs.appendFileSync(file, `${userLine("p1", T0 + 10_000, [{ type: "tool_result", tool_use_id: "toolu_a", content: `output ${marker}` }])}\n`);
+  fs.appendFileSync(file, `${entry("msg_b", T0 + MINUTE, { read: 10_000, write: 195_000 }, { content: [{ type: "text", text: `answer ${marker}` }] })}\n`);
+  outputs.push(runHook(paths, settings, { hook_event_name: "Stop", transcript_path: file, prompt_id: "p1", cwd: "/tmp/p", last_assistant_message: `answer ${marker}` }).out);
+  assert.ok(outputs.every(Boolean), "the hook produced lines to check");
+  fs.appendFileSync(file, `{"type":"assistant","broken ${marker}\n`);
+  runHook(paths, settings, { hook_event_name: "Stop", transcript_path: file, prompt_id: "p1", cwd: "/tmp/p" });
+  assert.ok(fs.readFileSync(paths.log, "utf8").includes("not valid JSON"), "the malformed line was reported");
+  for (const out of outputs) assert.ok(!out.includes(marker), out);
+  for (const written of filesUnder(paths.data)) assert.ok(!fs.readFileSync(written, "utf8").includes(marker), written);
+});
+
+test("an internal error exits 0, prints nothing, and is logged in server.log", () => {
+  const paths = tempData();
+  fs.mkdirSync(paths.data, { recursive: true });
+  fs.writeFileSync(paths.settings, JSON.stringify({ staleKey: true }));
+  const file = transcript([userLine("p1", T0, "x"), entry("msg_a", T0 + MINUTE, { read: 0, write: 200_000 })]);
+  const { out } = runHook(paths, null, { hook_event_name: "Stop", transcript_path: file, prompt_id: "p1" });
+  assert.equal(out, "");
+  assert.match(fs.readFileSync(paths.log, "utf8"), /Stop hook: SettingsError: Unknown settings: staleKey/);
+  const garbage = spawnSync("node", [HOOK, "--data", paths.data], { input: "not json" });
+  assert.equal(garbage.status, 0);
+  assert.equal(garbage.stdout.toString(), "");
+  assert.match(fs.readFileSync(paths.log, "utf8"), /unknown hook: Error: the hook input is not valid JSON/);
+});
+
+test("every hook runs a dist entry in exec form with the data directory and a timeout", () => {
+  const { hooks } = JSON.parse(fs.readFileSync(path.join(ROOT, "hooks", "hooks.json"), "utf8"));
+  assert.deepEqual(Object.keys(hooks).sort(), ["PostToolBatch", "Stop"]);
+  for (const [event, groups] of Object.entries(hooks)) {
+    for (const hook of groups.flatMap((group) => group.hooks)) {
+      assert.equal(hook.command, "node", event);
+      assert.ok(Number.isInteger(hook.timeout) && hook.timeout > 0 && hook.timeout <= 15, event);
+      assert.deepEqual(hook.args.slice(1), ["--data", "${CLAUDE_PLUGIN_DATA}"], event);
+      assert.match(hook.args[0], /^\$\{CLAUDE_PLUGIN_ROOT\}\/dist\/[a-z-]+\.mjs$/, event);
+      assert.ok(fs.existsSync(path.join(ROOT, hook.args[0].replace("${CLAUDE_PLUGIN_ROOT}/", ""))), event);
+    }
+  }
+});

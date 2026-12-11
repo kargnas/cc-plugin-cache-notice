@@ -1,0 +1,211 @@
+{
+  "language": {
+    "name": "简体中文"
+  },
+  "line": {
+    "broke": "缓存失效：{{cause}}",
+    "low": "命中率低：{{cause}}",
+    "responses_other": "{{count}} 次响应"
+  },
+  "cause": {
+    "expired": "已过期 {{gap}} > {{lifetime}}",
+    "compaction": "对话已压缩",
+    "model": "模型 {{from}}→{{to}}",
+    "effort": "effort {{from}}→{{to}}",
+    "first": "此前没有缓存",
+    "unknown": "原因不明"
+  },
+  "status": {
+    "kept": "缓存保持",
+    "low": "命中率低",
+    "broke": "缓存失效"
+  },
+  "duration": {
+    "d": "{{value}}天",
+    "h": "{{value}}小时",
+    "m": "{{value}}分钟",
+    "s": "{{value}}秒",
+    "pair": "{{first}}{{second}}"
+  },
+  "push": {
+    "defaultTitle": "提示缓存失效 · {project}",
+    "testProject": "测试推送"
+  },
+  "error": {
+    "notObject": "设置必须是一个对象",
+    "unknownKeys": "未知设置：{{keys}}",
+    "boolean": "{{key}}：必须是 true 或 false",
+    "oneOf": "{{key}}：必须是 {{allowed}} 之一",
+    "integerRange": "{{key}}：必须是 {{min}} 到 {{max}} 之间的整数",
+    "httpUrl": "{{key}}：必须是 http(s) 服务器地址",
+    "ntfyTopic": "{{key}}：只能使用 1 到 64 个字母、数字、- 或 _",
+    "ignoreModels": "{{key}}：最多 50 项，每项不超过 200 个字符",
+    "ntfyToken": "ntfyToken：必须是不含空格、不超过 200 个字符的令牌",
+    "bodyTooLarge": "请求正文过大",
+    "bodyNotJson": "请求正文不是 JSON",
+    "pushFailed": "ntfy 推送失败：{{reason}}",
+    "text": "{{key}}：必须是文本",
+    "required": "{{key}}：不能为空",
+    "textLength": "{{key}}：最多 {{max}} 个字符",
+    "unknownPlaceholder": "{{key}}：未知占位符 {{name}}",
+    "chips": "{{key}}：从 {{allowed}} 中选择一项或多项，每项最多一次",
+    "unknownChip": "{{key}}：未知项目 {{name}}",
+    "tags": "{{key}}：最多 10 个标签，每个不超过 64 个字符，不能含空格或逗号",
+    "group": "{{key}}：必须是一个对象",
+    "ntfyTopicRequired": "开启推送通知前，请先设置 ntfy 主题"
+  },
+  "page": {
+    "title": "缓存提醒设置",
+    "heading": "缓存提醒",
+    "subtitle": "Claude Code 会在聊天中显示每次响应的提示缓存状态。修改会立即保存。",
+    "reset": "恢复默认值",
+    "notices": "提醒",
+    "enabled": {
+      "label": "显示提醒",
+      "help": "开启或关闭所有缓存提醒。"
+    },
+    "responseLines": {
+      "label": "每次响应的聊天行",
+      "help": "选择哪些响应要在聊天中显示一行。选择所有响应时，每次工具调用都会多一行，T3 会把每一行都显示为警告样式。",
+      "breaks": "仅在缓存失效时",
+      "all": "所有响应",
+      "off": "关闭"
+    },
+    "notifyOnToolResponses": {
+      "label": "调用工具的响应",
+      "help": "在工具执行完成后显示（PostToolBatch 钩子）。"
+    },
+    "notifyOnFinalResponse": {
+      "label": "本轮的最后一次响应",
+      "help": "紧跟在回答之后显示（Stop 钩子）。"
+    },
+    "turnSummary": {
+      "label": "本轮摘要",
+      "help": "汇总整轮的一行：响应次数、整轮的缓存命中率、从缓存读取和写入缓存的量、失效的响应数，以及本轮耗时。📊 是本轮结束时的摘要，📈 是每次工具调用后截至当时的摘要。此设置不受“每次响应的聊天行”和上面两个响应开关的影响。",
+      "off": "关闭",
+      "end": "本轮结束时",
+      "every": "每次工具调用后也显示"
+    },
+    "push": {
+      "label": "推送通知（ntfy）",
+      "help": "同时推送到手机。请在 ntfy 应用中订阅 {{topic}}。",
+      "off": "关闭",
+      "final": "仅最后一次响应",
+      "all": "所有响应",
+      "test": "测试",
+      "noTopic": "同时把提醒发送到手机。请先设置 ntfy 主题。"
+    },
+    "ntfyServer": {
+      "label": "ntfy 服务器",
+      "help": "如果你自己运行服务器，请填写它的地址。"
+    },
+    "ntfyTopic": {
+      "label": "ntfy 主题",
+      "help": "在公共服务器上，任何知道主题名称的人都能读取。"
+    },
+    "ntfyToken": {
+      "label": "ntfy 访问令牌",
+      "help": "服务器要求登录时填写（用 <code>ntfy token add</code> 生成的 <code>tk_…</code> 令牌）。它只保存在这台设备上权限为 0600 的文件中，之后不会再显示。",
+      "save": "保存",
+      "clear": "清除",
+      "set": "已设置",
+      "none": "未设置"
+    },
+    "format": {
+      "label": "显示格式",
+      "help": "详细会显示整行内容；简洁只显示状态、命中率、写入量和原因。",
+      "detailed": "详细",
+      "compact": "简洁"
+    },
+    "language": {
+      "label": "语言",
+      "help": "本页面、聊天行和推送通知使用的语言。"
+    },
+    "previewEmpty": "聊天中不会显示任何内容。",
+    "criteria": "判定规则",
+    "breakBelowPercent": {
+      "label": "复用率阈值（%）",
+      "help": "如果响应读取的缓存少于可复用缓存的这个比例，就视为缓存失效。未失效的响应，如果复用率和整段提示的命中率都低于这个比例，会显示为 🟡。网关默认值：{{value}}。"
+    },
+    "minReusableTokens": {
+      "label": "最小可复用 token 数",
+      "help": "较小的提示不做判定。网关默认值：{{value}}。"
+    },
+    "minRewrittenTokens": {
+      "label": "最小重写 token 数",
+      "help": "只有写入缓存的量不少于此值时才提醒。"
+    },
+    "ignoreModels": {
+      "label": "忽略的模型",
+      "help": "每行一个。模型 ID 包含这段文字时不提醒。"
+    },
+    "history": {
+      "title": "最近的缓存失效",
+      "keep": "保留记录",
+      "refresh": "刷新",
+      "loading": "加载中…",
+      "empty": "还没有记录到缓存失效。",
+      "failed": "无法加载记录：{{error}}",
+      "time": "时间",
+      "model": "模型",
+      "hit": "命中率（读取）",
+      "written": "写入",
+      "reason": "原因",
+      "project": "项目",
+      "push": "推送"
+    },
+    "status": {
+      "title": "安装状态",
+      "plugin": "插件 {{version}}",
+      "t3": "T3 “{{name}}”",
+      "t3Off": "T3 “{{name}}”（已关闭）",
+      "t3Missing": "未找到 T3 Code 设置。",
+      "failed": "无法读取安装状态：{{error}}"
+    },
+    "settingsFile": "设置文件：",
+    "toast": {
+      "saved": "已保存",
+      "saveFailed": "保存失败：{{error}}",
+      "tokenSaved": "令牌已保存",
+      "tokenCleared": "令牌已清除",
+      "tokenFailed": "令牌保存失败：{{error}}",
+      "testSent": "已向 {{url}} 发送测试推送"
+    }
+  },
+  "cli": {
+    "usage": "用法：/cache-notice:dashboard [stop | status | url]，或 /cache-notice:t3 install | uninstall | status",
+    "unsupported": "仪表板服务器只能在 macOS 和 Linux 上运行。在这个系统上，聊天提醒仍然可用。",
+    "on": "开",
+    "off": "关",
+    "dashboard": {
+      "url": "仪表板：{{url}}",
+      "notAnswering": "仪表板服务器在 {{seconds}} 秒内没有响应。请查看 {{log}}。",
+      "openFailed": "无法打开浏览器。请自行打开上面的地址。",
+      "stopped": "已停止仪表板服务器。下一个 Claude Code 会话开始时会再次启动。",
+      "stoppedManual": "已停止仪表板服务器。自动启动已关闭，所以它会保持停止。",
+      "noAddress": "仪表板还没有地址。请运行 /cache-notice:dashboard 启动它。"
+    },
+    "status": {
+      "autoStart": "自动启动：{{value}}",
+      "service": "服务：{{value}}",
+      "server": "服务器：{{value}}",
+      "address": "地址：{{url}}",
+      "registered": "已注册",
+      "notRegistered": "未注册",
+      "running": "运行中（版本 {{version}}，进程 {{pid}}）",
+      "runningOld": "正在运行较旧的插件版本（进程 {{pid}}），下一个会话开始时会重新启动",
+      "stopped": "未运行"
+    },
+    "t3": {
+      "notFound": "在 {{path}} 未找到 T3 Code 设置。",
+      "installed": "T3 Code 现在通过 {{wrapper}} 为以下实例启动 Claude：{{instances}}。",
+      "unchanged": "T3 Code 中所有可以使用包装器的 Claude 实例都已在使用 {{wrapper}}。",
+      "custom": "这些实例使用其他程序，因此未更改：{{instances}}。",
+      "uninstalled": "已恢复以下实例的 Claude 可执行文件路径：{{instances}}。",
+      "nothing": "T3 Code 中没有使用包装器的 Claude 实例。",
+      "wrapper": "包装器 {{path}}：{{state}}",
+      "present": "已安装",
+      "absent": "未安装"
+    }
+  }
+}

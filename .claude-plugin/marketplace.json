@@ -1,0 +1,17 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "cc-plugin-cache-notice",
+  "description": "Claude Code plugin that shows whether each response reused or broke the prompt cache.",
+  "owner": {
+    "name": "kargnas",
+    "url": "https://github.com/kargnas"
+  },
+  "plugins": [
+    {
+      "name": "cache-notice",
+      "description": "Shows after each Claude Code response whether the prompt cache was reused or broke, with the cause found in the transcript.",
+      "source": "./",
+      "category": "productivity"
+    }
+  ]
+}

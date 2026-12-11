@@ -1,0 +1,23 @@
+{
+  "name": "cc-plugin-cache-notice",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Claude Code plugin that shows whether each response reused or broke the prompt cache.",
+  "license": "GPL-3.0-only",
+  "repository": "https://github.com/kargnas/cc-plugin-cache-notice",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/*.test.mjs",
+    "check": "node scripts/check-dist.mjs && npm test && node scripts/hygiene.mjs"
+  },
+  "dependencies": {
+    "i18next": "27.2.11"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

@@ -1,0 +1,45 @@
+import { randomBytes, randomUUID } from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+import { readJsonFile } from "./files.mjs";
+
+export function dataPaths(data) {
+  const bin = path.join(data, "bin");
+  return Object.freeze({
+    data,
+    settings: path.join(data, "settings.json"),
+    history: path.join(data, "history.jsonl"),
+    ntfyToken: path.join(data, "ntfy.token"),
+    device: path.join(data, "device.json"),
+    currentRoot: path.join(data, "current-root"),
+    bin,
+    serverLauncher: path.join(bin, "server"),
+    t3Launcher: path.join(bin, "t3-claude"),
+    log: path.join(data, "server.log"),
+    serverState: path.join(data, "server.json"),
+    t3State: path.join(data, "t3.json"),
+  });
+}
+
+export const errorText = (error) => (error instanceof Error ? error.stack ?? error.message : String(error));
+
+export function appendLog(paths, message) {
+  fs.mkdirSync(paths.data, { recursive: true });
+  fs.appendFileSync(paths.log, `${new Date().toISOString()} ${message}\n`, { mode: 0o600 });
+}
+
+export function ensureDevice(paths) {
+  const existing = readJsonFile(paths.device);
+  if (existing) return existing;
+  fs.mkdirSync(paths.data, { recursive: true });
+  const temporary = `${paths.device}.${process.pid}.tmp`;
+  fs.writeFileSync(temporary, `${JSON.stringify({ id: randomUUID(), urlKey: randomBytes(32).toString("base64url") }, null, 2)}\n`, { mode: 0o600 });
+  try {
+    fs.linkSync(temporary, paths.device);
+  } catch (error) {
+    if (error.code !== "EEXIST") throw error;
+  } finally {
+    fs.rmSync(temporary, { force: true });
+  }
+  return readJsonFile(paths.device);
+}

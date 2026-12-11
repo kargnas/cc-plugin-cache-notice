@@ -1,0 +1,212 @@
+{
+  "language": {
+    "name": "English"
+  },
+  "line": {
+    "broke": "cache broke: {{cause}}",
+    "low": "low hit: {{cause}}",
+    "responses_one": "{{count}} response",
+    "responses_other": "{{count}} responses"
+  },
+  "cause": {
+    "expired": "expired {{gap}} > {{lifetime}}",
+    "compaction": "conversation compacted",
+    "model": "model {{from}}→{{to}}",
+    "effort": "effort {{from}}→{{to}}",
+    "first": "no earlier cache",
+    "unknown": "cause unknown"
+  },
+  "status": {
+    "kept": "cache kept",
+    "low": "low hit",
+    "broke": "cache broke"
+  },
+  "duration": {
+    "d": "{{value}}d",
+    "h": "{{value}}h",
+    "m": "{{value}}m",
+    "s": "{{value}}s",
+    "pair": "{{first}} {{second}}"
+  },
+  "push": {
+    "defaultTitle": "Prompt cache broke · {project}",
+    "testProject": "test push"
+  },
+  "error": {
+    "notObject": "Settings must be an object",
+    "unknownKeys": "Unknown settings: {{keys}}",
+    "boolean": "{{key}}: must be true or false",
+    "oneOf": "{{key}}: must be one of {{allowed}}",
+    "integerRange": "{{key}}: must be a whole number from {{min}} to {{max}}",
+    "httpUrl": "{{key}}: must be an http(s) server address",
+    "ntfyTopic": "{{key}}: use 1 to 64 letters, digits, - or _",
+    "ignoreModels": "{{key}}: up to 50 entries of at most 200 characters each",
+    "ntfyToken": "ntfyToken: must be a token of up to 200 characters without spaces",
+    "bodyTooLarge": "The request body is too large",
+    "bodyNotJson": "The request body is not JSON",
+    "pushFailed": "ntfy push failed: {{reason}}",
+    "text": "{{key}}: must be text",
+    "required": "{{key}}: must not be empty",
+    "textLength": "{{key}}: use at most {{max}} characters",
+    "unknownPlaceholder": "{{key}}: unknown placeholder {{name}}",
+    "chips": "{{key}}: choose one or more of {{allowed}}, each at most once",
+    "unknownChip": "{{key}}: unknown item {{name}}",
+    "tags": "{{key}}: up to 10 tags of at most 64 characters, without spaces or commas",
+    "group": "{{key}}: must be an object",
+    "ntfyTopicRequired": "Set an ntfy topic before you turn on push notifications"
+  },
+  "page": {
+    "title": "Cache notice settings",
+    "heading": "Cache notices",
+    "subtitle": "Claude Code shows the prompt cache state of each response in the chat. Changes are saved right away.",
+    "reset": "Reset to defaults",
+    "notices": "Notices",
+    "enabled": {
+      "label": "Show notices",
+      "help": "Turns every cache notice on or off."
+    },
+    "responseLines": {
+      "label": "Chat line per response",
+      "help": "Choose which responses get a line in the chat. With every response, each tool call adds a line, and T3 shows every line as a warning.",
+      "breaks": "Only when the cache broke",
+      "all": "Every response",
+      "off": "Off"
+    },
+    "notifyOnToolResponses": {
+      "label": "Responses that call tools",
+      "help": "The line appears after the tools finish (PostToolBatch hook)."
+    },
+    "notifyOnFinalResponse": {
+      "label": "Final response of the turn",
+      "help": "The line appears right after the answer (Stop hook)."
+    },
+    "turnSummary": {
+      "label": "Turn summary",
+      "help": "A line about the whole turn: the number of responses, the cache hit rate of the whole turn, tokens read from and written to the cache, broken responses, and how long the turn took. 📊 marks the summary at the end of the turn, and 📈 marks the summary so far after each tool call. This setting does not depend on “Chat line per response” or the two response switches above.",
+      "off": "Off",
+      "end": "At the end of the turn",
+      "every": "After every tool call too"
+    },
+    "push": {
+      "label": "Push notification (ntfy)",
+      "help": "Also sends the notice to your phone. Subscribe to {{topic}} in the ntfy app.",
+      "off": "Off",
+      "final": "Final response only",
+      "all": "Every response",
+      "test": "Test",
+      "noTopic": "Also sends the notice to your phone. Set an ntfy topic first."
+    },
+    "ntfyServer": {
+      "label": "ntfy server",
+      "help": "If you run your own server, enter its address."
+    },
+    "ntfyTopic": {
+      "label": "ntfy topic",
+      "help": "On a public server, anyone who knows the topic name can read it."
+    },
+    "ntfyToken": {
+      "label": "ntfy access token",
+      "help": "Enter it when the server requires sign-in (a <code>tk_…</code> token made with <code>ntfy token add</code>). It is stored only in a 0600 file on this device and is never shown again.",
+      "save": "Save",
+      "clear": "Clear",
+      "set": "Set",
+      "none": "None"
+    },
+    "format": {
+      "label": "Format",
+      "help": "Detailed shows every part of the line. Compact shows only the status, hit rate, tokens written, and the reason.",
+      "detailed": "Detailed",
+      "compact": "Compact"
+    },
+    "language": {
+      "label": "Language",
+      "help": "Language of this page, the chat lines, and push notifications."
+    },
+    "previewEmpty": "Nothing appears in the chat.",
+    "criteria": "Break rule",
+    "breakBelowPercent": {
+      "label": "Reuse threshold (%)",
+      "help": "A response that reads less than this share of the cache it could reuse counts as a break. A response that is not a break shows 🟡 when both its reuse and its whole-prompt hit rate stay below this share. Gateway default: {{value}}."
+    },
+    "minReusableTokens": {
+      "label": "Minimum reusable tokens",
+      "help": "Small prompts are not judged. Gateway default: {{value}}."
+    },
+    "minRewrittenTokens": {
+      "label": "Minimum rewritten tokens",
+      "help": "Notifies only when the response wrote at least this much to the cache."
+    },
+    "ignoreModels": {
+      "label": "Ignore models",
+      "help": "One per line. No notice when the model ID contains the text."
+    },
+    "history": {
+      "title": "Recent cache breaks",
+      "keep": "Keep history",
+      "refresh": "Refresh",
+      "loading": "Loading…",
+      "empty": "No cache breaks recorded yet.",
+      "failed": "Could not load the history: {{error}}",
+      "time": "Time",
+      "model": "Model",
+      "hit": "Hit (read)",
+      "written": "Written",
+      "reason": "Reason",
+      "project": "Project",
+      "push": "Push"
+    },
+    "status": {
+      "title": "Install status",
+      "plugin": "Plugin {{version}}",
+      "t3": "T3 “{{name}}”",
+      "t3Off": "T3 “{{name}}” (off)",
+      "t3Missing": "T3 Code settings were not found.",
+      "failed": "Could not read the install status: {{error}}"
+    },
+    "settingsFile": "Settings file:",
+    "toast": {
+      "saved": "Saved",
+      "saveFailed": "Could not save: {{error}}",
+      "tokenSaved": "Token saved",
+      "tokenCleared": "Token cleared",
+      "tokenFailed": "Could not save the token: {{error}}",
+      "testSent": "Sent a test push to {{url}}"
+    }
+  },
+  "cli": {
+    "usage": "Usage: /cache-notice:dashboard [stop | status | url], or /cache-notice:t3 install | uninstall | status",
+    "unsupported": "The dashboard server runs only on macOS and Linux. Chat notices still work on this system.",
+    "on": "on",
+    "off": "off",
+    "dashboard": {
+      "url": "Dashboard: {{url}}",
+      "notAnswering": "The dashboard server did not answer within {{seconds}} seconds. See {{log}}.",
+      "openFailed": "Could not open a browser. Open the address above yourself.",
+      "stopped": "Stopped the dashboard server. It starts again with the next Claude Code session.",
+      "stoppedManual": "Stopped the dashboard server. Automatic start is off, so it stays stopped.",
+      "noAddress": "The dashboard has no address yet. Run /cache-notice:dashboard to start it."
+    },
+    "status": {
+      "autoStart": "Automatic start: {{value}}",
+      "service": "Service: {{value}}",
+      "server": "Server: {{value}}",
+      "address": "Address: {{url}}",
+      "registered": "registered",
+      "notRegistered": "not registered",
+      "running": "running (version {{version}}, process {{pid}})",
+      "runningOld": "running an older plugin version (process {{pid}}); it restarts at the next session",
+      "stopped": "not running"
+    },
+    "t3": {
+      "notFound": "T3 Code settings were not found at {{path}}.",
+      "installed": "T3 Code now starts Claude through {{wrapper}} for: {{instances}}.",
+      "unchanged": "Every Claude instance in T3 Code that can use the wrapper already uses {{wrapper}}.",
+      "custom": "Left unchanged because they use another program: {{instances}}.",
+      "uninstalled": "Restored the Claude binary path for: {{instances}}.",
+      "nothing": "No Claude instance in T3 Code uses the wrapper.",
+      "wrapper": "Wrapper {{path}}: {{state}}",
+      "present": "installed",
+      "absent": "not installed"
+    }
+  }
+}
