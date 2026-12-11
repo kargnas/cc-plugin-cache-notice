@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import dgram from "node:dgram";
 import fs from "node:fs";
 import net from "node:net";
 import test from "node:test";
@@ -7,9 +8,20 @@ import { startServer } from "../src/server/run.mjs";
 import { SERVER_PORT } from "../src/service.mjs";
 import { ROOT, request, tempData, tempDir } from "./helpers.mjs";
 
+function freeUdpPort() {
+  return new Promise((resolve, reject) => {
+    const socket = dgram.createSocket("udp4");
+    socket.once("error", reject);
+    socket.bind(0, "127.0.0.1", () => {
+      const { port } = socket.address();
+      socket.close(() => resolve(port));
+    });
+  });
+}
+
 const SUFFIX = "example.ts.net";
 const tailnetHost = (label) => `${label}.${SUFFIX}`;
-const LOOPBACK_MDNS = Object.freeze({ interface: "127.0.0.1", bind: "0.0.0.0" });
+const LOOPBACK_MDNS = Object.freeze({ interface: "127.0.0.1", bind: "0.0.0.0", port: await freeUdpPort() });
 const MINUTE = 60_000;
 
 function fakeTailscale({ self, peers = [], installed = true, backend = "Running" }) {
