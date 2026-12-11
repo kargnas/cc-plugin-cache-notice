@@ -16246,13 +16246,13 @@ function useTargetName() {
 var POLL_MS = 1e3;
 var POLL_TRIES = 15;
 function useNow(active) {
-	const [now, setNow] = (0, import_react.useState)(Date.now());
+	const [, setTick] = (0, import_react.useState)(0);
 	(0, import_react.useEffect)(() => {
 		if (!active) return;
-		const timer = window.setInterval(() => setNow(Date.now()), 1e3);
+		const timer = window.setInterval(() => setTick((tick) => tick + 1), 1e3);
 		return () => window.clearInterval(timer);
 	}, [active]);
-	return now;
+	return Date.now();
 }
 function relativeTime(iso, now, language, never) {
 	if (!iso) return never;

@@ -9,13 +9,13 @@ const POLL_MS = 1_000;
 const POLL_TRIES = 15;
 
 function useNow(active: boolean) {
-  const [now, setNow] = useState(Date.now());
+  const [, setTick] = useState(0);
   useEffect(() => {
     if (!active) return;
-    const timer = window.setInterval(() => setNow(Date.now()), 1_000);
+    const timer = window.setInterval(() => setTick((tick) => tick + 1), 1_000);
     return () => window.clearInterval(timer);
   }, [active]);
-  return now;
+  return Date.now();
 }
 
 function relativeTime(iso: string | null, now: number, language: string, never: string) {
