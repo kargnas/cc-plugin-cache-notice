@@ -1,34 +1,28 @@
-import { RotateCcw } from "lucide-react";
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { Check, Layers, RotateCcw } from "lucide-react";
+import { useId, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { href, navigate, useRoute } from "../router";
-import { useApp, useSelfName } from "../state";
-import { Badge, Button, cn, Dialog, FIELD, Notice, Spinner } from "./ui";
+import { readPath, same } from "../settings-path";
+import { isReady, useApp, useSelfName, type FailedSlot, type Outcome } from "../state";
+import { Badge, Button, cn, FIELD, Notice, Spinner, useToast } from "./ui";
 
-export function DeviceSwitcher({ device }: { device: string | null }) {
+export function ScopePicker({ device }: { device: string | null }) {
   const { t } = useTranslation();
-  const { fleet, workspace } = useApp();
+  const { fleet } = useApp();
   const route = useRoute();
   const id = useId();
-  const [pending, setPending] = useState<string | null>(null);
   const selfName = useSelfName();
   const peers = fleet.fleet?.devices.filter((entry) => entry.paired) ?? [];
   const value = device ?? "self";
-  const known = value === "self" || peers.some((peer) => peer.id === value);
-
-  const go = (next: string) => {
-    workspace.discard();
-    navigate(href(route.path, { ...Object.fromEntries(route.params), device: next === "self" ? null : next }));
-  };
-  const choose = (next: string) => (workspace.dirty > 0 ? setPending(next) : go(next));
-  const pendingName = pending === "self" ? (selfName ?? t("dash.device.thisDevice")) : peers.find((peer) => peer.id === pending)?.name;
+  const known = value === "self" || value === "all" || peers.some((peer) => peer.id === value);
 
   return (
     <div className="flex min-w-0 items-center gap-2">
       <label htmlFor={id} className="text-caption text-muted-foreground">
-        {t("dash.device.label")}
+        {t("dash.scope.label")}
       </label>
-      <select id={id} value={value} onChange={(event) => choose(event.target.value)} className={cn(FIELD, "max-w-60")}>
+      <select id={id} value={value} onChange={(event) => navigate(href(route.path, { ...Object.fromEntries(route.params), device: event.target.value === "self" ? null : event.target.value }))} className={cn(FIELD, "max-w-60")}>
+        {(peers.length > 0 || value === "all") && <option value="all">{t("dash.scope.all", { count: peers.length + 1 })}</option>}
         <option value="self">{selfName ? t("dash.device.thisNamed", { name: selfName }) : t("dash.device.thisDevice")}</option>
         {peers.map((peer) => (
           <option key={peer.id} value={peer.id}>
@@ -38,44 +32,87 @@ export function DeviceSwitcher({ device }: { device: string | null }) {
         {!known && <option value={value}>{t("dash.device.unknown")}</option>}
       </select>
       {fleet.loading && <Spinner />}
-      <Dialog
-        open={pending !== null}
-        onClose={() => setPending(null)}
-        alert
-        title={t("dash.save.switchTitle")}
-        description={t("dash.save.switchBody", { count: workspace.dirty, name: pendingName ?? "" })}
-        footer={
-          <>
-            <Button variant="secondary" onClick={() => setPending(null)}>
-              {t("dash.save.keepEditing")}
-            </Button>
-            <Button
-              variant="destructive"
-              onClick={() => {
-                const next = pending as string;
-                setPending(null);
-                go(next);
-              }}
-            >
-              {t("dash.save.discardAndSwitch")}
-            </Button>
-          </>
-        }
-      />
     </div>
   );
 }
+
+export function useListText() {
+  const { i18n } = useTranslation();
+  return (items: string[]) => new Intl.ListFormat(i18n.language, { type: "conjunction" }).format(items);
+}
+
+export function useUndoToast() {
+  const { t } = useTranslation();
+  const notify = useToast();
+  return (label: string, undo: () => void) => notify(t("dash.settings.resetDone", { label }), { action: { label: t("dash.common.undo"), run: undo } });
+}
+
+export function useSetting(path: string[], label: string, format: (value: unknown) => string) {
+  const { t } = useTranslation();
+  const { meta, workspace } = useApp();
+  const listText = useListText();
+  const undoToast = useUndoToast();
+  const field = workspace.field(path);
+  const fallback = readPath(meta.defaults, path);
+  const defaultText = format(fallback);
+  return {
+    field,
+    set: (value: unknown) => {
+      if (field.mixed || !same(value, field.value)) workspace.write(path, value);
+    },
+    row: {
+      label,
+      defaultText,
+      modified: field.modified,
+      resetLabel: t("dash.settings.reset", { label, value: defaultText }),
+      onReset: () => {
+        const previous = field.values.filter((entry) => !same(entry.value, fallback));
+        workspace.write(path, fallback);
+        undoToast(label, () => workspace.restore(path, previous));
+      },
+      eachDevice: field.mixed ? t("dash.settings.eachDevice", { list: listText(field.values.map((entry) => t("dash.settings.named", { name: entry.name, text: format(entry.value) }))) }) : null,
+      warnings: field.unsupported.map((name) => t("dash.settings.unsupported", { name })),
+      outcome: workspace.outcome(path),
+      onRetry: () => workspace.retry(path),
+    },
+  };
+}
+
+function OutcomeMark({ outcome }: { outcome: Outcome | null }) {
+  const { t } = useTranslation();
+  return (
+    <span aria-live="polite" className="inline-flex items-center">
+      {outcome?.status === "saving" && (
+        <span className="inline-flex items-center gap-1.5 text-caption text-muted-foreground">
+          <Spinner />
+          {t("dash.settings.saving")}
+        </span>
+      )}
+      {outcome?.status === "saved" && (
+        <>
+          <Check aria-hidden className="size-4 text-muted-foreground" />
+          <span className="sr-only">{t("dash.settings.saved")}</span>
+        </>
+      )}
+    </span>
+  );
+}
+
+const RESULT_TONES = { rejected: "critical", unreachable: "warning" } as const;
 
 export function SettingRow({
   label,
   description,
   defaultText,
   modified = false,
-  unsaved = false,
+  disabled = false,
   resetLabel,
   onReset,
   extraBadge,
-  blocked,
+  eachDevice,
+  warnings = [],
+  outcome = null,
+  onRetry,
   control,
   stacked = false,
   inline = false,
@@ -86,11 +123,14 @@ export function SettingRow({
   description?: ReactNode;
   defaultText?: string | null;
   modified?: boolean;
-  unsaved?: boolean;
+  disabled?: boolean;
   resetLabel?: string;
   onReset?: () => void;
   extraBadge?: ReactNode;
-  blocked?: string | null;
+  eachDevice?: string | null;
+  warnings?: string[];
+  outcome?: Outcome | null;
+  onRetry?: () => void;
   control: ReactNode;
   stacked?: boolean;
   inline?: boolean;
@@ -98,7 +138,7 @@ export function SettingRow({
   rowClick?: () => void;
 }) {
   const { t } = useTranslation();
-  const reset = modified && onReset && resetLabel && (
+  const reset = modified && !disabled && onReset && resetLabel && (
     <Button
       variant="ghost"
       size="icon"
@@ -125,8 +165,14 @@ export function SettingRow({
           <span className="text-body font-medium">{label}</span>
         )}
         {extraBadge}
+        {eachDevice && (
+          <Badge tone="warning" className="gap-1">
+            <Layers aria-hidden className="size-3" />
+            {t("dash.settings.mixed")}
+          </Badge>
+        )}
         {modified && <Badge>{t("dash.settings.modified")}</Badge>}
-        {unsaved && <Badge tone="warning">{t("dash.settings.unsaved")}</Badge>}
+        <OutcomeMark outcome={outcome} />
       </div>
       {(description || defaultText) && (
         <p className="mt-0.5 text-caption text-muted-foreground">
@@ -135,7 +181,34 @@ export function SettingRow({
           {defaultText && t("dash.settings.default", { value: defaultText })}
         </p>
       )}
-      {blocked && <p className="mt-0.5 text-caption text-warning">{blocked}</p>}
+      {eachDevice && <p className="mt-0.5 text-caption text-muted-foreground">{eachDevice}</p>}
+      {warnings.map((warning) => (
+        <p key={warning} className="mt-0.5 text-caption text-warning">
+          {warning}
+        </p>
+      ))}
+      {outcome?.status === "failed" && (
+        <div role="alert" className="mt-1 flex flex-col items-start gap-1">
+          {outcome.failures.map((failure) => (
+            <p key={failure.id} className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-caption">
+              <Badge tone={RESULT_TONES[failure.result]}>{t(`dash.settings.result.${failure.result}`)}</Badge>
+              <span className="min-w-0">{t("dash.settings.named", { name: failure.name, text: failure.reason })}</span>
+            </p>
+          ))}
+          {onRetry && outcome.failures.some((failure) => failure.result === "unreachable") && (
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={(event) => {
+                event.stopPropagation();
+                onRetry();
+              }}
+            >
+              {t("dash.common.retry")}
+            </Button>
+          )}
+        </div>
+      )}
     </div>
   );
   return (
@@ -164,6 +237,13 @@ export function SettingRow({
   );
 }
 
+export function PreviewCaption() {
+  const { t } = useTranslation();
+  const { workspace } = useApp();
+  if (!workspace.primary || workspace.slots.filter(isReady).length < 2) return null;
+  return <p className="text-caption text-muted-foreground">{t("dash.scope.previewUses", { name: workspace.primary.name })}</p>;
+}
+
 export function RowGroup({ title, children, actions }: { title?: string; children: ReactNode; actions?: ReactNode }) {
   return (
     <section className="min-w-0">
@@ -180,95 +260,41 @@ export function RowGroup({ title, children, actions }: { title?: string; childre
 
 export function WorkspaceGate({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
-  const { workspace } = useApp();
-  if (workspace.state.status === "loading") {
+  const { workspace, fleet } = useApp();
+  const { gate } = workspace;
+  if (gate.status === "loading") {
     return (
       <div aria-busy className="grid min-h-48 place-items-center">
         <Spinner label={t("dash.device.loadingSettings")} />
       </div>
     );
   }
-  if (workspace.state.status === "error") {
+  if (gate.status === "error") {
     return (
-      <Notice tone="critical" action={<Button onClick={workspace.reload}>{t("dash.common.retry")}</Button>}>
-        {t("dash.device.loadFailed", { error: workspace.state.error })}
+      <Notice tone="critical" action={<Button onClick={() => fleet.reload()}>{t("dash.common.retry")}</Button>}>
+        {t("dash.devices.list.failed", { error: gate.error })}
       </Notice>
     );
   }
-  return <>{children}</>;
-}
-
-const RESULT_TONES = { ok: "neutral", rejected: "critical", unreachable: "warning" } as const;
-
-export function SaveBar() {
-  const { t } = useTranslation();
-  const { workspace, fleet } = useApp();
-  const selfName = useSelfName();
-  const [also, setAlso] = useState<string[]>([]);
-  const { target, dirty, invalid, saving, results } = workspace;
-
-  useEffect(() => setAlso([]), [target.id]);
-
-  const candidates = [
-    ...(target.self ? [] : [{ id: "self", name: selfName ? t("dash.device.thisNamed", { name: selfName }) : t("dash.device.thisDevice"), reachable: true }]),
-    ...(fleet.fleet?.devices.filter((entry) => entry.paired && entry.id !== target.id) ?? []),
-  ];
-  if (dirty === 0 && !results) return null;
-
-  const toggle = (id: string, checked: boolean) => setAlso((list) => (checked ? [...list, id] : list.filter((entry) => entry !== id)));
-  const nameOf = (id: string, name: string | null) => name ?? (id === "self" ? (selfName ?? t("dash.device.thisDevice")) : id.slice(0, 8));
-
+  const failed = workspace.slots.filter((slot): slot is FailedSlot => slot.status === "error");
+  const notices = failed.map((slot) => (
+    <Notice
+      key={slot.id}
+      tone={gate.status === "failed" ? "critical" : "warning"}
+      action={
+        <Button loading={slot.retrying} onClick={() => workspace.reload(slot.id)}>
+          {t("dash.common.retry")}
+        </Button>
+      }
+    >
+      {t(gate.status === "failed" ? "dash.device.loadFailed" : "dash.scope.loadFailed", { name: slot.name, error: slot.error })}
+    </Notice>
+  ));
+  if (gate.status === "failed") return <div className="flex flex-col gap-2">{notices}</div>;
   return (
-    <div className="sticky bottom-0 z-20 -mx-4 mt-8 border-t bg-card px-[max(1rem,env(safe-area-inset-left))] py-3 max-md:pointer-coarse:bottom-[calc(3.5rem+env(safe-area-inset-bottom))]">
-      <div className="mx-auto flex max-w-6xl flex-col gap-3">
-        {results && (
-          <div role="status" className="flex flex-col gap-1.5">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-caption font-medium text-muted-foreground">{t("dash.save.resultsTitle")}</span>
-              {dirty === 0 && (
-                <Button size="sm" variant="ghost" onClick={workspace.clearResults}>
-                  {t("dash.common.dismiss")}
-                </Button>
-              )}
-            </div>
-            <ul className="flex flex-col gap-1">
-              {results.map((result) => (
-                <li key={result.id} className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5 text-body">
-                  <span className="font-medium">{nameOf(result.id, result.name)}</span>
-                  <Badge tone={RESULT_TONES[result.result]}>{t(`dash.save.result.${result.result}`)}</Badge>
-                  {result.reason && <span className="min-w-0 text-caption text-muted-foreground">{result.reason}</span>}
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-        {dirty > 0 && candidates.length > 0 && (
-          <fieldset className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
-            <legend className="float-left mr-1 text-caption text-muted-foreground">{t("dash.save.alsoApply")}</legend>
-            {candidates.map((candidate) => (
-              <label key={candidate.id} className="relative inline-flex min-h-7 items-center gap-2 text-body any-pointer-coarse:min-h-10">
-                <input type="checkbox" checked={also.includes(candidate.id)} onChange={(event) => toggle(candidate.id, event.target.checked)} className="size-4 accent-primary" />
-                <span>{candidate.reachable ? candidate.name : t("dash.device.unreachableNamed", { name: candidate.name })}</span>
-              </label>
-            ))}
-          </fieldset>
-        )}
-        {dirty > 0 && (
-          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-            <span aria-live="polite" className={cn("text-body", invalid.length ? "text-warning" : "text-muted-foreground")}>
-              {invalid.length ? t("dash.save.invalid", { count: invalid.length }) : t("dash.save.unsaved", { count: dirty })}
-            </span>
-            <div className="flex flex-1 justify-end gap-2">
-              <Button variant="secondary" onClick={workspace.discard} disabled={saving} className="pointer-coarse:flex-3 sm:pointer-coarse:flex-none">
-                {t("dash.save.discard")}
-              </Button>
-              <Button variant="primary" loading={saving} disabled={invalid.length > 0} onClick={() => workspace.save(also)} className="pointer-coarse:flex-7 sm:pointer-coarse:flex-none">
-                {also.length ? t("dash.save.saveMany", { count: also.length + 1 }) : t("dash.save.save")}
-              </Button>
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
+    <>
+      {notices.length > 0 && <div className="mb-4 flex flex-col gap-2">{notices}</div>}
+      {children}
+    </>
   );
 }

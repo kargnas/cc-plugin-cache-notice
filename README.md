@@ -75,7 +75,7 @@ What goes over the network: nothing, unless you turn on or use one of these.
 
 ## Settings
 
-Open the dashboard with `/cache-notice:dashboard`. Saved changes apply from the next response (see "Dashboard" for when a change is saved).
+Open the dashboard with `/cache-notice:dashboard`. A change is saved as soon as you make it and applies from the next response (see "Dashboard").
 
 | Setting | Default | Meaning |
 |---|---|---|
@@ -106,7 +106,7 @@ The push title, body, ntfy tags, and priority (1 to 5) are configurable. The bod
 - **chips**: pick and order the parts of the chat line: `status`, `hit`, `read`, `write`, `since`, `model`, `cause`, `project`, `host`. The default is the detailed chat line.
 - **template**: write the body yourself with placeholders.
 
-Placeholders, in the title and in a template body: `{status}` (emoji), `{statusText}` (word in your language), `{hit}`, `{read}`, `{write}`, `{since}`, `{model}`, `{cause}`, `{project}`, `{host}`, `{line}` (the whole chat line). An unknown placeholder is rejected when you save. An empty title uses `Prompt cache broke · {project}` in your language. Pushes use ntfy's JSON publishing, so titles can use any language.
+Placeholders, in the title and in a template body: `{status}` (emoji), `{statusText}` (word in your language), `{hit}`, `{read}`, `{write}`, `{since}`, `{model}`, `{cause}`, `{project}`, `{host}`, `{line}` (the whole chat line). A title or body with an unknown placeholder is not saved, and the field says why. An empty title uses `Prompt cache broke · {project}` in your language. Pushes use ntfy's JSON publishing, so titles can use any language.
 
 ## Dashboard
 
@@ -123,16 +123,16 @@ The server listens on `127.0.0.1:47830`. Every page sits under a random key in t
 
 | Screen | Shows |
 |---|---|
-| Settings | The settings above for the device chosen at the top: this device or a paired device. Search finds a setting by name or by a word people use for it, and a preview shows the chat lines with your changes |
+| Settings | The settings above for the devices chosen at the top: this device, one paired device, or all devices. Search finds a setting by name or by a word people use for it, and a preview shows the chat lines with your changes |
 | Push notifications | When to push, the ntfy server, topic, and token, and the push format, with a notification preview and a test push. The token and the test push work on this device only |
 | Report | Breaks of the last 6 hours, 24 hours, or 7 days from this device and every reachable paired device: the break count from the history, and the response count and break rate when every device has counted responses for the whole window (otherwise the report says which device started counting later); a chart of breaks over time with one shape and color per cause (drag across it to zoom); a table of causes; and each break with what changed, such as `+SendMessage` |
 | Devices | Found and paired devices, Discover, Pair and Unpair, this device's pairing code, and the Tailnet and LAN switches |
 
-Changes on Settings and Push notifications wait for Save. Before you save, you can check other paired devices under "Also apply to" to send them the same change, and each device's answer appears below: applied, refused with the reason, or not reachable. Only the settings you changed are sent. In a group such as the push format, only the parts you changed are sent, so the other parts keep each device's own values.
+On Settings and Push notifications, a change is saved as soon as you make it, and a text field saves when you leave it or press Enter. The ntfy access token is the exception: it has its own buttons to save or clear it. The picker at the top chooses where changes go: this device, one paired device, or all devices. When the chosen devices disagree on a setting, the setting shows Mixed and lists each device's value, and a value you choose goes to every device. Only the setting you change is sent, also inside a group such as the push format, so every other setting keeps each device's own value. When a device refuses a change or cannot be reached, the setting names that device and the reason, and offers to try again when a device could not be reached. Resetting a setting to its default offers Undo for a few seconds.
 
 ## Devices
 
-One dashboard can change the settings of your other devices that run cache-notice, one device or several at once, and the break history can include every paired device.
+One dashboard can change the settings of your other devices that run cache-notice, one device or all of them at once, and the break history can include every paired device.
 
 ### Let other devices find this one
 
@@ -160,7 +160,7 @@ Discovery asks `tailscale status` for the online devices of your own tailnet (de
 - Read the history of breaks and the hourly counters, so the dashboard can show breaks from every device together. A device that cannot be reached is listed as such instead of failing the whole view.
 - Nothing else. It cannot read or set the ntfy access token, and no answer contains a pairing token. Without a token, a device answers only `hello`: app name, version, protocol, device ID, and name.
 
-When you apply a change to several devices, each device answers on its own: applied, refused with the reason, or not reachable.
+When a change goes to all devices, each device answers on its own: applied, refused with the reason, or not reachable.
 
 ## Causes from the gateway
 
@@ -169,7 +169,7 @@ Some breaks leave no trace in the transcript. The most common one: a gateway tha
 1. Open the dashboard, go to **Settings › ZGAP gateway**, and click **Connect ZGAP**.
 2. Click **Open sign-in page** and approve the sign-in there, with the account that your Claude Code requests use. The panel shows the code that the page should also show, and how long the code stays valid (5 minutes). The panel turns to Connected by itself once you approve.
 
-The panel shows one of four states: not connected, waiting for approval, connected (with **Disconnect**), or expired (with **Connect again**). When a sign-in fails, it shows the reason. Each device connects on its own dashboard, so the panel appears only for this device, not for a paired device. Save a new gateway address before you connect: changing the address disconnects ZGAP.
+The panel shows one of four states: not connected, waiting for approval, connected (with **Disconnect**), or expired (with **Connect again**). When a sign-in fails, it shows the reason. Each device connects on its own dashboard, so the panel appears only when this device is among the devices chosen at the top. Changing the gateway address disconnects ZGAP on that device.
 
 The report shows the gateway mode in one line under the totals: connected, off, unreachable, or error with the reason. When ZGAP is off or in error, the line links to the panel.
 

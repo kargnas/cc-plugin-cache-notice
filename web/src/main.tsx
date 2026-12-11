@@ -60,7 +60,7 @@ function Boot() {
     );
   }
   return (
-    <AppProvider initial={boot.meta} deviceId={device}>
+    <AppProvider initial={boot.meta} device={device}>
       <Shell screen={screen} device={device} />
     </AppProvider>
   );

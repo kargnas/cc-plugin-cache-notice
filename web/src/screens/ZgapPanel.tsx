@@ -11,11 +11,9 @@ const STATE_TONES = { off: "neutral", pending: "warning", connected: "live", exp
 
 export function ZgapPanel() {
   const { t } = useTranslation();
-  const { workspace } = useApp();
+  const { meta } = useApp();
   const notify = useToast();
-  const ready = workspace.state.status === "ready" ? workspace.state : null;
-  const savedUrl = ready?.saved.zgap.url ?? "";
-  const urlUnsaved = ready !== null && ready.draft.zgap.url !== ready.saved.zgap.url;
+  const url = meta.settings.zgap.url;
   const [status, setStatus] = useState<ZgapStatus | null>(null);
   const [readError, setReadError] = useState<string | null>(null);
   const [busy, setBusy] = useState<"connect" | "disconnect" | null>(null);
@@ -36,7 +34,7 @@ export function ZgapPanel() {
     setStatus(null);
     setActionError(null);
     void load();
-  }, [load, savedUrl]);
+  }, [load, url]);
 
   useEffect(() => {
     if (!pending) return;
@@ -79,12 +77,9 @@ export function ZgapPanel() {
   const disconnect = (toast?: string) => act("disconnect", "api/zgap/disconnect", toast);
 
   const connectButton = (label: string) => (
-    <div className="flex flex-col items-start gap-1">
-      <Button variant="primary" loading={busy === "connect"} disabled={urlUnsaved} onClick={connect}>
-        {label}
-      </Button>
-      {urlUnsaved && <p className="text-caption text-warning">{t("dash.zgap.saveUrlFirst")}</p>}
-    </div>
+    <Button variant="primary" loading={busy === "connect"} onClick={connect} className="self-start">
+      {label}
+    </Button>
   );
 
   let body;
@@ -159,7 +154,7 @@ export function ZgapPanel() {
       <div id="zgap" aria-busy={(!status && !readError) || undefined} className="flex flex-col gap-3 p-3">
         <p className="flex min-w-0 flex-wrap items-baseline gap-x-2 text-caption text-muted-foreground">
           <span>{t("dash.zgap.gateway")}</span>
-          <code className="min-w-0 font-mono text-foreground wrap-anywhere">{status?.url ?? savedUrl}</code>
+          <code className="min-w-0 font-mono text-foreground wrap-anywhere">{status?.url ?? url}</code>
         </p>
         {body}
         {status && readError && <Notice tone="warning">{t("dash.zgap.pollFailed", { error: readError })}</Notice>}

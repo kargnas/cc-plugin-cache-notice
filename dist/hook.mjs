@@ -2949,7 +2949,8 @@ var de_default = {
       off: "Aus",
       none: "Keine",
       yes: "Ja",
-      no: "Nein"
+      no: "Nein",
+      undo: "Rückgängig"
     },
     nav: {
       label: "Hauptmenü",
@@ -2966,41 +2967,23 @@ var de_default = {
       devices: "Geräte"
     },
     device: {
-      label: "Gerät",
       thisDevice: "Dieses Gerät",
       thisNamed: "Dieses Gerät ({{name}})",
       unreachableNamed: "{{name}} (nicht erreichbar)",
       unknown: "Unbekanntes Gerät",
       loadingSettings: "Einstellungen werden geladen…",
-      loadFailed: "Die Einstellungen konnten nicht geladen werden: {{error}}"
+      loadFailed: "Die Einstellungen von {{name}} konnten nicht geladen werden: {{error}}"
+    },
+    scope: {
+      label: "Einstellungen anwenden auf",
+      all: "Alle Geräte ({{count}})",
+      loadFailed: "Änderungen hier erreichen {{name}} nicht. Die Einstellungen konnten nicht geladen werden: {{error}}",
+      previewUses: "Die Vorschau verwendet die Einstellungen von {{name}}."
     },
     field: {
       integer: "Gib eine ganze Zahl von {{min}} bis {{max}} ein.",
       lines: "Verwende bis zu {{lines}} Zeilen mit je höchstens {{length}} Zeichen.",
       url: "Gib eine Webadresse ein, die mit https:// beginnt."
-    },
-    save: {
-      unsaved_one: "{{count}} ungespeicherte Änderung",
-      unsaved_other: "{{count}} ungespeicherte Änderungen",
-      invalid_one: "Korrigiere vor dem Speichern {{count}} Feld.",
-      invalid_other: "Korrigiere vor dem Speichern {{count}} Felder.",
-      unsavedMark: "Ungespeicherte Änderungen",
-      alsoApply: "Auch anwenden auf",
-      discard: "Verwerfen",
-      save: "Speichern",
-      saveMany_one: "Auf {{count}} Gerät speichern",
-      saveMany_other: "Auf {{count}} Geräten speichern",
-      resultsTitle: "Ergebnisse",
-      result: {
-        ok: "Übernommen",
-        rejected: "Abgelehnt",
-        unreachable: "Nicht erreichbar"
-      },
-      switchTitle: "Ungespeicherte Änderungen verwerfen?",
-      switchBody_one: "Es gibt {{count}} ungespeicherte Änderung. Beim Wechsel zu {{name}} geht sie verloren.",
-      switchBody_other: "Es gibt {{count}} ungespeicherte Änderungen. Beim Wechsel zu {{name}} gehen sie verloren.",
-      keepEditing: "Weiter bearbeiten",
-      discardAndSwitch: "Verwerfen und wechseln"
     },
     settings: {
       title: "Einstellungen",
@@ -3024,7 +3007,16 @@ var de_default = {
       changedTitle: "Geänderte Einstellungen",
       changedEmpty: "Alle Einstellungen haben ihren Standardwert. Geänderte Einstellungen erscheinen hier.",
       modified: "Geändert",
-      unsaved: "Nicht gespeichert",
+      mixed: "Gemischt",
+      eachDevice: "Je Gerät: {{list}}",
+      named: "{{name}}: {{text}}",
+      saving: "Wird gespeichert…",
+      saved: "Gespeichert",
+      resetDone: "{{label}} auf Standard zurückgesetzt",
+      result: {
+        rejected: "Abgelehnt",
+        unreachable: "Nicht erreichbar"
+      },
       default: "Standard: {{value}}",
       reset: "{{label}} auf Standard ({{value}}) zurücksetzen",
       thisBrowser: "Dieser Browser",
@@ -3141,7 +3133,6 @@ var de_default = {
       title: "Push-Benachrichtigungen",
       delivery: "Zustellung",
       message: "Nachricht",
-      needsTopic: "Lege ein ntfy-Thema fest oder schalte Push aus.",
       chipsHelp: "Kreuze die Teile der Chatzeile an, die gesendet werden sollen, und bring sie in die gewünschte Reihenfolge.",
       placeholders: "Platzhalter: zum Einfügen anklicken",
       moveUp: "{{name}} nach oben verschieben",
@@ -3226,7 +3217,6 @@ var de_default = {
         required: "Schreib einen Text oder wechsle zu „Teile“.",
         length: "Verwende höchstens {{max}} Zeichen.",
         placeholder: "{{name}} ist kein Platzhalter. Wähle einen aus der Liste.",
-        noChips: "Kreuze mindestens einen Teil an.",
         server: "Gib eine http://- oder https://-Adresse ein.",
         topic: "Verwende 1 bis 64 Buchstaben, Ziffern, - oder _.",
         tags: "Verwende bis zu 10 Tags mit je höchstens 64 Zeichen, ohne Leerzeichen."
@@ -3252,8 +3242,7 @@ var de_default = {
         button: "Test-Push senden",
         sent: "Test-Push an {{url}} gesendet",
         peer: "Test-Pushes gehen nur von diesem Gerät aus. Öffne das Dashboard von {{name}}, um dort zu testen.",
-        unsaved: "Speichere zuerst deine Änderungen. Der Test verwendet die gespeicherten Einstellungen.",
-        noTopic: "Speichere zuerst ein ntfy-Thema."
+        noTopic: "Lege zuerst ein ntfy-Thema fest."
       }
     },
     report: {
@@ -3473,7 +3462,6 @@ var de_default = {
       help: "Verbinde ZGAP, damit der Verlauf Ursachen zeigt, die nur das Gateway kennt, zum Beispiel einen Kontowechsel. Das Dashboard sendet Nachrichten-IDs und eine Uhrzeit, nie deine Unterhaltung.",
       connect: "ZGAP verbinden",
       connectAgain: "Erneut verbinden",
-      saveUrlFirst: "Speichere zuerst die neue Gateway-Adresse. Verbinden nutzt die gespeicherte Adresse.",
       pendingHelp: "Öffne die Anmeldeseite und bestätige mit dem Konto, das deine Claude-Code-Anfragen nutzen. Die Seite zeigt denselben Code.",
       codeLabel: "Anmeldecode {{code}}",
       expiresIn: "Läuft in {{time}} ab",
@@ -3667,7 +3655,8 @@ var en_default = {
       off: "Off",
       none: "None",
       yes: "Yes",
-      no: "No"
+      no: "No",
+      undo: "Undo"
     },
     nav: {
       label: "Main",
@@ -3684,41 +3673,23 @@ var en_default = {
       devices: "Devices"
     },
     device: {
-      label: "Device",
       thisDevice: "This device",
       thisNamed: "This device ({{name}})",
       unreachableNamed: "{{name}} (not reachable)",
       unknown: "Unknown device",
       loadingSettings: "Loading settings…",
-      loadFailed: "Couldn't load the settings: {{error}}"
+      loadFailed: "Couldn't load {{name}}'s settings: {{error}}"
+    },
+    scope: {
+      label: "Applying settings to",
+      all: "All devices ({{count}})",
+      loadFailed: "Changes here don't reach {{name}}. Couldn't load its settings: {{error}}",
+      previewUses: "Preview uses {{name}}'s settings."
     },
     field: {
       integer: "Enter a whole number from {{min}} to {{max}}.",
       lines: "Use up to {{lines}} lines of up to {{length}} characters each.",
       url: "Enter a web address that starts with https://."
-    },
-    save: {
-      unsaved_one: "{{count}} unsaved change",
-      unsaved_other: "{{count}} unsaved changes",
-      invalid_one: "Fix {{count}} field before you save.",
-      invalid_other: "Fix {{count}} fields before you save.",
-      unsavedMark: "Unsaved changes",
-      alsoApply: "Also apply to",
-      discard: "Discard",
-      save: "Save",
-      saveMany_one: "Save to {{count}} device",
-      saveMany_other: "Save to {{count}} devices",
-      resultsTitle: "Results",
-      result: {
-        ok: "Applied",
-        rejected: "Refused",
-        unreachable: "Not reachable"
-      },
-      switchTitle: "Discard unsaved changes?",
-      switchBody_one: "You have {{count}} unsaved change. Switching to {{name}} discards it.",
-      switchBody_other: "You have {{count}} unsaved changes. Switching to {{name}} discards them.",
-      keepEditing: "Keep editing",
-      discardAndSwitch: "Discard and switch"
     },
     settings: {
       title: "Settings",
@@ -3742,7 +3713,16 @@ var en_default = {
       changedTitle: "Changed settings",
       changedEmpty: "Every setting uses its default. Settings you change show up here.",
       modified: "Modified",
-      unsaved: "Unsaved",
+      mixed: "Mixed",
+      eachDevice: "Each device: {{list}}",
+      named: "{{name}}: {{text}}",
+      saving: "Saving…",
+      saved: "Saved",
+      resetDone: "{{label}} reset to default",
+      result: {
+        rejected: "Refused",
+        unreachable: "Not reachable"
+      },
       default: "Default: {{value}}",
       reset: "Reset {{label}} to default ({{value}})",
       thisBrowser: "This browser",
@@ -3859,7 +3839,6 @@ var en_default = {
       title: "Push notifications",
       delivery: "Delivery",
       message: "Message",
-      needsTopic: "Set an ntfy topic, or turn push off.",
       chipsHelp: "Check the parts of the chat line to send, and put them in order.",
       placeholders: "Placeholders: click one to insert it",
       moveUp: "Move {{name}} up",
@@ -3944,7 +3923,6 @@ var en_default = {
         required: "Write a body, or switch to Parts.",
         length: "Use at most {{max}} characters.",
         placeholder: "{{name}} is not a placeholder. Pick one from the list.",
-        noChips: "Check at least one part.",
         server: "Enter an http:// or https:// address.",
         topic: "Use 1 to 64 letters, digits, - or _.",
         tags: "Use up to 10 tags of up to 64 characters, without spaces."
@@ -3970,8 +3948,7 @@ var en_default = {
         button: "Send a test push",
         sent: "Sent a test push to {{url}}",
         peer: "Test pushes go from this device only. Open {{name}}'s dashboard to test there.",
-        unsaved: "Save your changes first. The test uses the saved settings.",
-        noTopic: "Save an ntfy topic first."
+        noTopic: "Set an ntfy topic first."
       }
     },
     report: {
@@ -4191,7 +4168,6 @@ var en_default = {
       help: "Connect ZGAP so the break history can show causes that only the gateway knows, such as an account change. The dashboard sends message IDs and a time, never your conversation.",
       connect: "Connect ZGAP",
       connectAgain: "Connect again",
-      saveUrlFirst: "Save the new gateway address first. Connect uses the saved address.",
       pendingHelp: "Open the sign-in page and approve with the account that your Claude Code requests use. The page shows the same code.",
       codeLabel: "Sign-in code {{code}}",
       expiresIn: "Expires in {{time}}",
@@ -4385,7 +4361,8 @@ var es_default = {
       off: "Desactivado",
       none: "Ninguno",
       yes: "Sí",
-      no: "No"
+      no: "No",
+      undo: "Deshacer"
     },
     nav: {
       label: "Menú principal",
@@ -4402,41 +4379,23 @@ var es_default = {
       devices: "Equipos"
     },
     device: {
-      label: "Dispositivo",
       thisDevice: "Este dispositivo",
       thisNamed: "Este dispositivo ({{name}})",
       unreachableNamed: "{{name}} (no accesible)",
       unknown: "Dispositivo desconocido",
       loadingSettings: "Cargando los ajustes…",
-      loadFailed: "No se pudieron cargar los ajustes: {{error}}"
+      loadFailed: "No se pudieron cargar los ajustes de {{name}}: {{error}}"
+    },
+    scope: {
+      label: "Aplicar ajustes a",
+      all: "Todos los dispositivos ({{count}})",
+      loadFailed: "Los cambios de aquí no llegan a {{name}}. No se pudieron cargar sus ajustes: {{error}}",
+      previewUses: "La vista previa usa los ajustes de {{name}}."
     },
     field: {
       integer: "Introduce un número entero entre {{min}} y {{max}}.",
       lines: "Usa hasta {{lines}} líneas de {{length}} caracteres como máximo.",
       url: "Introduce una dirección web que empiece por https://."
-    },
-    save: {
-      unsaved_one: "{{count}} cambio sin guardar",
-      unsaved_other: "{{count}} cambios sin guardar",
-      invalid_one: "Corrige {{count}} campo antes de guardar.",
-      invalid_other: "Corrige {{count}} campos antes de guardar.",
-      unsavedMark: "Cambios sin guardar",
-      alsoApply: "Aplicar también a",
-      discard: "Descartar",
-      save: "Guardar",
-      saveMany_one: "Guardar en {{count}} dispositivo",
-      saveMany_other: "Guardar en {{count}} dispositivos",
-      resultsTitle: "Resultados",
-      result: {
-        ok: "Aplicado",
-        rejected: "Rechazado",
-        unreachable: "No accesible"
-      },
-      switchTitle: "¿Descartar los cambios sin guardar?",
-      switchBody_one: "Tienes {{count}} cambio sin guardar. Si cambias a {{name}}, se descartará.",
-      switchBody_other: "Tienes {{count}} cambios sin guardar. Si cambias a {{name}}, se descartarán.",
-      keepEditing: "Seguir editando",
-      discardAndSwitch: "Descartar y cambiar"
     },
     settings: {
       title: "Ajustes",
@@ -4460,7 +4419,16 @@ var es_default = {
       changedTitle: "Ajustes cambiados",
       changedEmpty: "Todos los ajustes usan su valor predeterminado. Los ajustes que cambies aparecerán aquí.",
       modified: "Modificado",
-      unsaved: "Sin guardar",
+      mixed: "Mixto",
+      eachDevice: "Cada dispositivo: {{list}}",
+      named: "{{name}}: {{text}}",
+      saving: "Guardando…",
+      saved: "Guardado",
+      resetDone: "{{label}} restablecido al valor predeterminado",
+      result: {
+        rejected: "Rechazado",
+        unreachable: "No accesible"
+      },
       default: "Predeterminado: {{value}}",
       reset: "Restablecer {{label}} al valor predeterminado ({{value}})",
       thisBrowser: "Este navegador",
@@ -4577,7 +4545,6 @@ var es_default = {
       title: "Notificaciones push",
       delivery: "Envío",
       message: "Mensaje",
-      needsTopic: "Define un tema de ntfy o desactiva las notificaciones push.",
       chipsHelp: "Marca las partes de la línea del chat que quieres enviar y ordénalas.",
       placeholders: "Marcadores: haz clic en uno para insertarlo",
       moveUp: "Subir {{name}}",
@@ -4662,7 +4629,6 @@ var es_default = {
         required: "Escribe un cuerpo o cambia a Partes.",
         length: "Usa como máximo {{max}} caracteres.",
         placeholder: "{{name}} no es un marcador. Elige uno de la lista.",
-        noChips: "Marca al menos una parte.",
         server: "Introduce una dirección http:// o https://.",
         topic: "Usa de 1 a 64 letras, dígitos, - o _.",
         tags: "Usa hasta 10 etiquetas de 64 caracteres como máximo, sin espacios."
@@ -4688,8 +4654,7 @@ var es_default = {
         button: "Enviar un push de prueba",
         sent: "Se envió un push de prueba a {{url}}",
         peer: "Los push de prueba solo salen de este dispositivo. Abre el panel de {{name}} para probar allí.",
-        unsaved: "Guarda primero los cambios. La prueba usa los ajustes guardados.",
-        noTopic: "Guarda primero un tema de ntfy."
+        noTopic: "Define primero un tema de ntfy."
       }
     },
     report: {
@@ -4909,7 +4874,6 @@ var es_default = {
       help: "Conecta ZGAP para que el historial muestre causas que solo conoce la pasarela, como un cambio de cuenta. El panel envía ID de mensaje y una hora, nunca tu conversación.",
       connect: "Conectar ZGAP",
       connectAgain: "Volver a conectar",
-      saveUrlFirst: "Guarda primero la nueva dirección de la pasarela. Al conectar se usa la dirección guardada.",
       pendingHelp: "Abre la página de inicio de sesión y aprueba con la cuenta que usan tus solicitudes de Claude Code. La página muestra el mismo código.",
       codeLabel: "Código de inicio de sesión {{code}}",
       expiresIn: "Caduca en {{time}}",
@@ -5103,7 +5067,8 @@ var fr_default = {
       off: "Désactivé",
       none: "Aucun",
       yes: "Oui",
-      no: "Non"
+      no: "Non",
+      undo: "Annuler"
     },
     nav: {
       label: "Menu principal",
@@ -5120,41 +5085,23 @@ var fr_default = {
       devices: "Appareils"
     },
     device: {
-      label: "Appareil",
       thisDevice: "Cet appareil",
       thisNamed: "Cet appareil ({{name}})",
       unreachableNamed: "{{name}} (injoignable)",
       unknown: "Appareil inconnu",
       loadingSettings: "Chargement des réglages…",
-      loadFailed: "Impossible de charger les réglages : {{error}}"
+      loadFailed: "Impossible de charger les réglages de {{name}} : {{error}}"
+    },
+    scope: {
+      label: "Appliquer les réglages à",
+      all: "Tous les appareils ({{count}})",
+      loadFailed: "Les modifications faites ici n’atteignent pas {{name}}. Impossible de charger ses réglages : {{error}}",
+      previewUses: "L’aperçu utilise les réglages de {{name}}."
     },
     field: {
       integer: "Saisissez un nombre entier de {{min}} à {{max}}.",
       lines: "Utilisez jusqu’à {{lines}} lignes de {{length}} caractères au plus.",
       url: "Saisissez une adresse web qui commence par https://."
-    },
-    save: {
-      unsaved_one: "{{count}} modification non enregistrée",
-      unsaved_other: "{{count}} modifications non enregistrées",
-      invalid_one: "Corrigez {{count}} champ avant d’enregistrer.",
-      invalid_other: "Corrigez {{count}} champs avant d’enregistrer.",
-      unsavedMark: "Modifications non enregistrées",
-      alsoApply: "Appliquer aussi à",
-      discard: "Ignorer",
-      save: "Enregistrer",
-      saveMany_one: "Enregistrer sur {{count}} appareil",
-      saveMany_other: "Enregistrer sur {{count}} appareils",
-      resultsTitle: "Résultats",
-      result: {
-        ok: "Appliqué",
-        rejected: "Refusé",
-        unreachable: "Injoignable"
-      },
-      switchTitle: "Ignorer les modifications non enregistrées ?",
-      switchBody_one: "Vous avez {{count}} modification non enregistrée. Passer à {{name}} la supprime.",
-      switchBody_other: "Vous avez {{count}} modifications non enregistrées. Passer à {{name}} les supprime.",
-      keepEditing: "Continuer à modifier",
-      discardAndSwitch: "Ignorer et changer"
     },
     settings: {
       title: "Réglages",
@@ -5178,7 +5125,16 @@ var fr_default = {
       changedTitle: "Réglages modifiés",
       changedEmpty: "Tous les réglages utilisent leur valeur par défaut. Les réglages que vous modifiez apparaissent ici.",
       modified: "Modifié",
-      unsaved: "Non enregistré",
+      mixed: "Mixte",
+      eachDevice: "Par appareil : {{list}}",
+      named: "{{name}} : {{text}}",
+      saving: "Enregistrement…",
+      saved: "Enregistré",
+      resetDone: "{{label}} rétabli à la valeur par défaut",
+      result: {
+        rejected: "Refusé",
+        unreachable: "Injoignable"
+      },
       default: "Par défaut : {{value}}",
       reset: "Rétablir {{label}} à la valeur par défaut ({{value}})",
       thisBrowser: "Ce navigateur",
@@ -5295,7 +5251,6 @@ var fr_default = {
       title: "Notifications push",
       delivery: "Envoi",
       message: "Message",
-      needsTopic: "Définissez un sujet ntfy ou désactivez les notifications push.",
       chipsHelp: "Cochez les parties de la ligne de chat à envoyer, puis mettez-les dans l’ordre.",
       placeholders: "Espaces réservés : cliquez sur l’un d’eux pour l’insérer",
       moveUp: "Monter {{name}}",
@@ -5380,7 +5335,6 @@ var fr_default = {
         required: "Rédigez un corps, ou passez à Parties.",
         length: "Utilisez {{max}} caractères au plus.",
         placeholder: "{{name}} n’est pas un espace réservé. Choisissez-en un dans la liste.",
-        noChips: "Cochez au moins une partie.",
         server: "Saisissez une adresse http:// ou https://.",
         topic: "Utilisez de 1 à 64 lettres, chiffres, - ou _.",
         tags: "Utilisez jusqu’à 10 étiquettes de 64 caractères au plus, sans espace."
@@ -5406,8 +5360,7 @@ var fr_default = {
         button: "Envoyer un push de test",
         sent: "Push de test envoyé à {{url}}",
         peer: "Les push de test partent uniquement de cet appareil. Ouvrez le tableau de bord de {{name}} pour tester là-bas.",
-        unsaved: "Enregistrez d’abord vos modifications. Le test utilise les réglages enregistrés.",
-        noTopic: "Enregistrez d’abord un sujet ntfy."
+        noTopic: "Définissez d’abord un sujet ntfy."
       }
     },
     report: {
@@ -5627,7 +5580,6 @@ var fr_default = {
       help: "Connectez ZGAP pour que l’historique affiche les causes que seule la passerelle connaît, comme un changement de compte. Le tableau de bord envoie des ID de message et une heure, jamais votre conversation.",
       connect: "Connecter ZGAP",
       connectAgain: "Reconnecter",
-      saveUrlFirst: "Enregistrez d’abord la nouvelle adresse de la passerelle. La connexion utilise l’adresse enregistrée.",
       pendingHelp: "Ouvrez la page de connexion et approuvez avec le compte qu’utilisent vos requêtes Claude Code. La page affiche le même code.",
       codeLabel: "Code de connexion {{code}}",
       expiresIn: "Expire dans {{time}}",
@@ -5820,7 +5772,8 @@ var ja_default = {
       off: "オフ",
       none: "なし",
       yes: "はい",
-      no: "いいえ"
+      no: "いいえ",
+      undo: "元に戻す"
     },
     nav: {
       label: "メインメニュー",
@@ -5837,37 +5790,23 @@ var ja_default = {
       devices: "デバイス"
     },
     device: {
-      label: "デバイス",
       thisDevice: "このデバイス",
       thisNamed: "このデバイス（{{name}}）",
       unreachableNamed: "{{name}}（接続できません）",
       unknown: "不明なデバイス",
       loadingSettings: "設定を読み込んでいます…",
-      loadFailed: "設定を読み込めませんでした: {{error}}"
+      loadFailed: "{{name}} の設定を読み込めませんでした: {{error}}"
+    },
+    scope: {
+      label: "設定の適用先",
+      all: "すべてのデバイス（{{count}} 台）",
+      loadFailed: "ここでの変更は {{name}} に反映されません。設定を読み込めませんでした: {{error}}",
+      previewUses: "プレビューは {{name}} の設定を使っています。"
     },
     field: {
       integer: "{{min}}〜{{max}} の整数を入力してください。",
       lines: "1 行 {{length}} 文字以内で、{{lines}} 行まで入力できます。",
       url: "https:// で始まる Web アドレスを入力してください。"
-    },
-    save: {
-      unsaved_other: "未保存の変更 {{count}} 件",
-      invalid_other: "保存する前に {{count}} 件の項目を修正してください。",
-      unsavedMark: "未保存の変更あり",
-      alsoApply: "ほかのデバイスにも適用",
-      discard: "変更を破棄",
-      save: "保存",
-      saveMany_other: "{{count}} 台のデバイスに保存",
-      resultsTitle: "結果",
-      result: {
-        ok: "適用済み",
-        rejected: "拒否",
-        unreachable: "接続できません"
-      },
-      switchTitle: "未保存の変更を破棄しますか？",
-      switchBody_other: "未保存の変更が {{count}} 件あります。{{name}} に切り替えると、これらの変更は破棄されます。",
-      keepEditing: "編集を続ける",
-      discardAndSwitch: "破棄して切り替える"
     },
     settings: {
       title: "設定",
@@ -5889,7 +5828,16 @@ var ja_default = {
       changedTitle: "変更した設定",
       changedEmpty: "すべての設定が既定値です。変更した設定はここに表示されます。",
       modified: "変更済み",
-      unsaved: "未保存",
+      mixed: "混在",
+      eachDevice: "デバイスごとの値: {{list}}",
+      named: "{{name}}: {{text}}",
+      saving: "保存しています…",
+      saved: "保存しました",
+      resetDone: "{{label}}を既定値に戻しました",
+      result: {
+        rejected: "拒否",
+        unreachable: "接続できません"
+      },
       default: "既定値: {{value}}",
       reset: "{{label}}を既定値（{{value}}）に戻す",
       thisBrowser: "このブラウザ",
@@ -6006,7 +5954,6 @@ var ja_default = {
       title: "プッシュ通知",
       delivery: "送信",
       message: "メッセージ",
-      needsTopic: "ntfy のトピックを設定するか、プッシュをオフにしてください。",
       chipsHelp: "送信するチャット行の項目にチェックを入れ、順番を並べ替えてください。",
       placeholders: "プレースホルダー: クリックして挿入",
       moveUp: "{{name}}を上へ移動",
@@ -6091,7 +6038,6 @@ var ja_default = {
         required: "本文を書くか、「項目を選ぶ」に切り替えてください。",
         length: "{{max}} 文字以内にしてください。",
         placeholder: "{{name}} はプレースホルダーではありません。一覧から選んでください。",
-        noChips: "項目を 1 つ以上選んでください。",
         server: "http:// または https:// のアドレスを入力してください。",
         topic: "英数字・-・_ で 1〜64 文字にしてください。",
         tags: "空白を含まない 64 文字以内のタグを 10 個まで指定できます。"
@@ -6117,8 +6063,7 @@ var ja_default = {
         button: "テストプッシュを送信",
         sent: "{{url}} にテストプッシュを送りました",
         peer: "テストプッシュはこのデバイスからしか送れません。{{name}} でテストするには、そのダッシュボードを開いてください。",
-        unsaved: "先に変更を保存してください。テストには保存済みの設定を使います。",
-        noTopic: "先に ntfy のトピックを保存してください。"
+        noTopic: "先に ntfy のトピックを設定してください。"
       }
     },
     report: {
@@ -6333,7 +6278,6 @@ var ja_default = {
       help: "ZGAP を接続すると、アカウントの切り替えなど、ゲートウェイだけが知っている原因を履歴で確認できます。ダッシュボードが送るのはメッセージ ID と時刻だけで、会話の内容は送りません。",
       connect: "ZGAP を接続",
       connectAgain: "もう一度接続",
-      saveUrlFirst: "先に新しいゲートウェイのアドレスを保存してください。接続には保存済みのアドレスを使います。",
       pendingHelp: "サインインページを開き、Claude Code のリクエストに使うアカウントで承認してください。ページにも同じコードが表示されます。",
       codeLabel: "サインインコード {{code}}",
       expiresIn: "あと {{time}} で期限切れ",
@@ -6525,7 +6469,8 @@ var ko_default = {
       off: "끔",
       none: "없음",
       yes: "예",
-      no: "아니요"
+      no: "아니요",
+      undo: "실행 취소"
     },
     nav: {
       label: "주 메뉴",
@@ -6542,37 +6487,23 @@ var ko_default = {
       devices: "기기"
     },
     device: {
-      label: "기기",
       thisDevice: "이 기기",
       thisNamed: "이 기기 ({{name}})",
       unreachableNamed: "{{name}} (연결 안 됨)",
       unknown: "알 수 없는 기기",
       loadingSettings: "설정을 불러오는 중…",
-      loadFailed: "설정을 불러오지 못했어요: {{error}}"
+      loadFailed: "{{name}}의 설정을 불러오지 못했어요: {{error}}"
+    },
+    scope: {
+      label: "설정을 적용할 기기",
+      all: "모든 기기 ({{count}}대)",
+      loadFailed: "여기서 바꾼 설정은 {{name}}에 적용되지 않아요. 설정을 불러오지 못했어요: {{error}}",
+      previewUses: "미리보기는 {{name}}의 설정을 써요."
     },
     field: {
       integer: "{{min}}~{{max}} 사이의 정수를 입력하세요.",
       lines: "한 줄에 {{length}}자 이하로, {{lines}}줄까지 쓸 수 있어요.",
       url: "https://로 시작하는 웹 주소를 입력하세요."
-    },
-    save: {
-      unsaved_other: "저장하지 않은 변경 {{count}}개",
-      invalid_other: "저장하기 전에 항목 {{count}}개를 고쳐 주세요.",
-      unsavedMark: "저장하지 않은 변경 있음",
-      alsoApply: "함께 적용할 기기",
-      discard: "되돌리기",
-      save: "저장",
-      saveMany_other: "기기 {{count}}대에 저장",
-      resultsTitle: "결과",
-      result: {
-        ok: "적용됨",
-        rejected: "거부됨",
-        unreachable: "연결 안 됨"
-      },
-      switchTitle: "저장하지 않은 변경을 버릴까요?",
-      switchBody_other: "저장하지 않은 변경이 {{count}}개 있어요. {{name}}(으)로 바꾸면 이 변경은 사라져요.",
-      keepEditing: "계속 편집",
-      discardAndSwitch: "버리고 바꾸기"
     },
     settings: {
       title: "설정",
@@ -6594,7 +6525,16 @@ var ko_default = {
       changedTitle: "바꾼 설정",
       changedEmpty: "모든 설정이 기본값이에요. 설정을 바꾸면 여기에 나타나요.",
       modified: "변경됨",
-      unsaved: "저장 안 됨",
+      mixed: "기기마다 다름",
+      eachDevice: "기기별 값: {{list}}",
+      named: "{{name}}: {{text}}",
+      saving: "저장하는 중…",
+      saved: "저장됨",
+      resetDone: "{{label}}을(를) 기본값으로 되돌렸어요",
+      result: {
+        rejected: "거부됨",
+        unreachable: "연결 안 됨"
+      },
       default: "기본값: {{value}}",
       reset: "{{label}}을(를) 기본값({{value}})으로 되돌리기",
       thisBrowser: "이 브라우저",
@@ -6711,7 +6651,6 @@ var ko_default = {
       title: "푸시 알림",
       delivery: "보내기",
       message: "메시지",
-      needsTopic: "ntfy 토픽을 정하거나 푸시를 끄세요.",
       chipsHelp: "채팅 줄에서 보낼 부분을 고르고 순서를 정하세요.",
       placeholders: "자리표시자: 누르면 넣을 수 있어요",
       moveUp: "{{name}}을(를) 위로 옮기기",
@@ -6796,7 +6735,6 @@ var ko_default = {
         required: "본문을 쓰거나 부분 고르기로 바꾸세요.",
         length: "{{max}}자 이하로 쓰세요.",
         placeholder: "{{name}}은(는) 자리표시자가 아니에요. 목록에서 고르세요.",
-        noChips: "부분을 하나 이상 고르세요.",
         server: "http:// 또는 https:// 주소를 입력하세요.",
         topic: "영문, 숫자, -, _로 1~64자를 쓰세요.",
         tags: "공백 없이 64자 이하인 태그를 10개까지 쓰세요."
@@ -6822,8 +6760,7 @@ var ko_default = {
         button: "테스트 푸시 보내기",
         sent: "{{url}}(으)로 테스트 푸시를 보냈어요",
         peer: "테스트 푸시는 이 기기에서만 보낼 수 있어요. {{name}}의 대시보드에서 시험하세요.",
-        unsaved: "먼저 변경을 저장하세요. 테스트는 저장된 설정을 써요.",
-        noTopic: "먼저 ntfy 토픽을 저장하세요."
+        noTopic: "먼저 ntfy 토픽을 설정하세요."
       }
     },
     report: {
@@ -7038,7 +6975,6 @@ var ko_default = {
       help: "ZGAP을 연결하면 계정 변경처럼 게이트웨이만 아는 원인을 깨짐 기록에서 볼 수 있어요. 대시보드는 메시지 ID와 시각만 보내고, 대화 내용은 보내지 않아요.",
       connect: "ZGAP 연결",
       connectAgain: "다시 연결",
-      saveUrlFirst: "새 게이트웨이 주소를 먼저 저장하세요. 연결은 저장된 주소로 해요.",
       pendingHelp: "로그인 페이지를 열고 Claude Code 요청에 쓰는 계정으로 승인하세요. 페이지에도 같은 코드가 보여요.",
       codeLabel: "로그인 코드 {{code}}",
       expiresIn: "{{time}} 후 만료",
@@ -7230,7 +7166,8 @@ var zh_CN_default = {
       off: "关闭",
       none: "无",
       yes: "是",
-      no: "否"
+      no: "否",
+      undo: "撤销"
     },
     nav: {
       label: "主菜单",
@@ -7247,37 +7184,23 @@ var zh_CN_default = {
       devices: "设备"
     },
     device: {
-      label: "设备",
       thisDevice: "本设备",
       thisNamed: "本设备（{{name}}）",
       unreachableNamed: "{{name}}（无法连接）",
       unknown: "未知设备",
       loadingSettings: "正在加载设置…",
-      loadFailed: "无法加载设置：{{error}}"
+      loadFailed: "无法加载 {{name}} 的设置：{{error}}"
+    },
+    scope: {
+      label: "设置应用到",
+      all: "所有设备（{{count}} 台）",
+      loadFailed: "此处的更改不会应用到 {{name}}。无法加载它的设置：{{error}}",
+      previewUses: "预览使用 {{name}} 的设置。"
     },
     field: {
       integer: "请输入 {{min}} 到 {{max}} 之间的整数。",
       lines: "最多 {{lines}} 行，每行不超过 {{length}} 个字符。",
       url: "请输入以 https:// 开头的网址。"
-    },
-    save: {
-      unsaved_other: "{{count}} 项更改未保存",
-      invalid_other: "保存前请修正 {{count}} 个字段。",
-      unsavedMark: "有未保存的更改",
-      alsoApply: "同时应用到",
-      discard: "放弃更改",
-      save: "保存",
-      saveMany_other: "保存到 {{count}} 台设备",
-      resultsTitle: "结果",
-      result: {
-        ok: "已应用",
-        rejected: "被拒绝",
-        unreachable: "无法连接"
-      },
-      switchTitle: "放弃未保存的更改？",
-      switchBody_other: "你有 {{count}} 项未保存的更改。切换到 {{name}} 会丢弃这些更改。",
-      keepEditing: "继续编辑",
-      discardAndSwitch: "放弃并切换"
     },
     settings: {
       title: "设置",
@@ -7299,7 +7222,16 @@ var zh_CN_default = {
       changedTitle: "已更改的设置",
       changedEmpty: "所有设置都是默认值。你更改的设置会显示在这里。",
       modified: "已更改",
-      unsaved: "未保存",
+      mixed: "不一致",
+      eachDevice: "各设备：{{list}}",
+      named: "{{name}}：{{text}}",
+      saving: "正在保存…",
+      saved: "已保存",
+      resetDone: "已将“{{label}}”恢复为默认值",
+      result: {
+        rejected: "被拒绝",
+        unreachable: "无法连接"
+      },
       default: "默认值：{{value}}",
       reset: "将“{{label}}”恢复为默认值（{{value}}）",
       thisBrowser: "此浏览器",
@@ -7416,7 +7348,6 @@ var zh_CN_default = {
       title: "推送通知",
       delivery: "发送",
       message: "消息",
-      needsTopic: "请设置 ntfy 主题，或关闭推送。",
       chipsHelp: "勾选聊天行中要发送的部分，并调整顺序。",
       placeholders: "占位符：点击即可插入",
       moveUp: "上移“{{name}}”",
@@ -7501,7 +7432,6 @@ var zh_CN_default = {
         required: "请编写正文，或切换到“选择部分”。",
         length: "最多 {{max}} 个字符。",
         placeholder: "{{name}} 不是占位符。请从列表中选择。",
-        noChips: "请至少勾选一个部分。",
         server: "请输入 http:// 或 https:// 地址。",
         topic: "只能使用 1 到 64 个字母、数字、- 或 _。",
         tags: "最多 10 个标签，每个不超过 64 个字符，不能含空格。"
@@ -7527,8 +7457,7 @@ var zh_CN_default = {
         button: "发送测试推送",
         sent: "已向 {{url}} 发送测试推送",
         peer: "测试推送只能从本设备发送。要在 {{name}} 上测试，请打开它的仪表板。",
-        unsaved: "请先保存更改。测试使用已保存的设置。",
-        noTopic: "请先保存 ntfy 主题。"
+        noTopic: "请先设置 ntfy 主题。"
       }
     },
     report: {
@@ -7743,7 +7672,6 @@ var zh_CN_default = {
       help: "连接 ZGAP 后，失效记录可以显示只有网关知道的原因，例如账号切换。仪表板只发送消息 ID 和时间，不发送对话内容。",
       connect: "连接 ZGAP",
       connectAgain: "重新连接",
-      saveUrlFirst: "请先保存新的网关地址。连接时使用已保存的地址。",
       pendingHelp: "打开登录页面，用 Claude Code 请求所用的账号批准。页面上会显示相同的代码。",
       codeLabel: "登录代码 {{code}}",
       expiresIn: "{{time}} 后过期",

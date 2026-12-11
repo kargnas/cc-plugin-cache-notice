@@ -60,13 +60,11 @@ function SettingsTree({ device, active, onNavigate }: { device: string | null; a
 
 function NavList({ screen, device, onNavigate, rootOpensFirst }: { screen: Screen; device: string | null; onNavigate?: () => void; rootOpensFirst: boolean }) {
   const { t } = useTranslation();
-  const { workspace } = useApp();
   const route = useRoute();
   const category = screen === "settings" ? openCategory(route, rootOpensFirst) : null;
   return (
     <ul className="flex flex-col gap-0.5">
       {useLinks(device).map(({ screen: target, href: link, Icon }) => {
-        const unsaved = workspace.dirty > 0 && (target === "settings" || target === "push");
         const expanded = target === "settings" && screen === "settings";
         const current = target === screen && !(expanded && category);
         return (
@@ -80,7 +78,6 @@ function NavList({ screen, device, onNavigate, rootOpensFirst }: { screen: Scree
             >
               <Icon aria-hidden className="size-4 shrink-0" />
               <span className="min-w-0 flex-1">{t(`dash.nav.${target}`)}</span>
-              {unsaved && <span aria-label={t("dash.save.unsavedMark")} className="size-1.5 rounded-full bg-warning forced-colors:bg-[CanvasText]" />}
             </a>
             {expanded && <SettingsTree device={device} active={category} onNavigate={onNavigate} />}
           </li>

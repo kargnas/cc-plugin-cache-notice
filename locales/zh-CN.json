@@ -70,7 +70,8 @@
       "off": "关闭",
       "none": "无",
       "yes": "是",
-      "no": "否"
+      "no": "否",
+      "undo": "撤销"
     },
     "nav": {
       "label": "主菜单",
@@ -87,37 +88,23 @@
       "devices": "设备"
     },
     "device": {
-      "label": "设备",
       "thisDevice": "本设备",
       "thisNamed": "本设备（{{name}}）",
       "unreachableNamed": "{{name}}（无法连接）",
       "unknown": "未知设备",
       "loadingSettings": "正在加载设置…",
-      "loadFailed": "无法加载设置：{{error}}"
+      "loadFailed": "无法加载 {{name}} 的设置：{{error}}"
+    },
+    "scope": {
+      "label": "设置应用到",
+      "all": "所有设备（{{count}} 台）",
+      "loadFailed": "此处的更改不会应用到 {{name}}。无法加载它的设置：{{error}}",
+      "previewUses": "预览使用 {{name}} 的设置。"
     },
     "field": {
       "integer": "请输入 {{min}} 到 {{max}} 之间的整数。",
       "lines": "最多 {{lines}} 行，每行不超过 {{length}} 个字符。",
       "url": "请输入以 https:// 开头的网址。"
-    },
-    "save": {
-      "unsaved_other": "{{count}} 项更改未保存",
-      "invalid_other": "保存前请修正 {{count}} 个字段。",
-      "unsavedMark": "有未保存的更改",
-      "alsoApply": "同时应用到",
-      "discard": "放弃更改",
-      "save": "保存",
-      "saveMany_other": "保存到 {{count}} 台设备",
-      "resultsTitle": "结果",
-      "result": {
-        "ok": "已应用",
-        "rejected": "被拒绝",
-        "unreachable": "无法连接"
-      },
-      "switchTitle": "放弃未保存的更改？",
-      "switchBody_other": "你有 {{count}} 项未保存的更改。切换到 {{name}} 会丢弃这些更改。",
-      "keepEditing": "继续编辑",
-      "discardAndSwitch": "放弃并切换"
     },
     "settings": {
       "title": "设置",
@@ -139,7 +126,16 @@
       "changedTitle": "已更改的设置",
       "changedEmpty": "所有设置都是默认值。你更改的设置会显示在这里。",
       "modified": "已更改",
-      "unsaved": "未保存",
+      "mixed": "不一致",
+      "eachDevice": "各设备：{{list}}",
+      "named": "{{name}}：{{text}}",
+      "saving": "正在保存…",
+      "saved": "已保存",
+      "resetDone": "已将“{{label}}”恢复为默认值",
+      "result": {
+        "rejected": "被拒绝",
+        "unreachable": "无法连接"
+      },
       "default": "默认值：{{value}}",
       "reset": "将“{{label}}”恢复为默认值（{{value}}）",
       "thisBrowser": "此浏览器",
@@ -256,7 +252,6 @@
       "title": "推送通知",
       "delivery": "发送",
       "message": "消息",
-      "needsTopic": "请设置 ntfy 主题，或关闭推送。",
       "chipsHelp": "勾选聊天行中要发送的部分，并调整顺序。",
       "placeholders": "占位符：点击即可插入",
       "moveUp": "上移“{{name}}”",
@@ -341,7 +336,6 @@
         "required": "请编写正文，或切换到“选择部分”。",
         "length": "最多 {{max}} 个字符。",
         "placeholder": "{{name}} 不是占位符。请从列表中选择。",
-        "noChips": "请至少勾选一个部分。",
         "server": "请输入 http:// 或 https:// 地址。",
         "topic": "只能使用 1 到 64 个字母、数字、- 或 _。",
         "tags": "最多 10 个标签，每个不超过 64 个字符，不能含空格。"
@@ -367,8 +361,7 @@
         "button": "发送测试推送",
         "sent": "已向 {{url}} 发送测试推送",
         "peer": "测试推送只能从本设备发送。要在 {{name}} 上测试，请打开它的仪表板。",
-        "unsaved": "请先保存更改。测试使用已保存的设置。",
-        "noTopic": "请先保存 ntfy 主题。"
+        "noTopic": "请先设置 ntfy 主题。"
       }
     },
     "report": {
@@ -583,7 +576,6 @@
       "help": "连接 ZGAP 后，失效记录可以显示只有网关知道的原因，例如账号切换。仪表板只发送消息 ID 和时间，不发送对话内容。",
       "connect": "连接 ZGAP",
       "connectAgain": "重新连接",
-      "saveUrlFirst": "请先保存新的网关地址。连接时使用已保存的地址。",
       "pendingHelp": "打开登录页面，用 Claude Code 请求所用的账号批准。页面上会显示相同的代码。",
       "codeLabel": "登录代码 {{code}}",
       "expiresIn": "{{time}} 后过期",
