@@ -12313,10 +12313,19 @@ function lanAddress(host) {
 
 // src/server/exposure.mjs
 var OFF = Object.freeze({ enabled: false, active: false, url: null, error: null });
+var outcome = (steady, text, change = false) => ({ steady, text, change });
+var failed = (reason) => outcome(`failed, ${reason}`, `failed, ${reason}`);
 function createExposure({ paths, identity, port: port2, lanPort: lanPort2, lanHost, mdns, run, handlePeer, log }) {
   const state = { tailnet: OFF, lan: OFF };
   let lan = null;
   let queue = Promise.resolve();
+  let started = false;
+  const reported = { tailnet: null, lan: null };
+  function report(kind, result) {
+    if (!result.change && reported[kind] === result.steady) return;
+    reported[kind] = result.steady;
+    log(`cache-notice ${kind} exposure: ${result.text}`);
+  }
   async function openLan() {
     const server = http2.createServer((request, response) => {
       const url = requestUrl(request);
@@ -12337,6 +12346,7 @@ function createExposure({ paths, identity, port: port2, lanPort: lanPort2, lanHo
     lan = { server, advert };
     const address = lanAddress(lanHost);
     state.lan = { enabled: true, active: true, url: address ? `http://${address}:${bound}` : null, error: null };
+    return outcome("on", `applied, listening on ${lanHost}:${bound}`, true);
   }
   async function closeLan() {
     const current = lan;
@@ -12344,31 +12354,37 @@ function createExposure({ paths, identity, port: port2, lanPort: lanPort2, lanHo
     state.lan = OFF;
     await current.advert.stop();
     await close(current.server);
+    return outcome("off", "removed", true);
+  }
+  function applyLan(wanted) {
+    if (wanted !== (lan !== null)) return wanted ? openLan() : closeLan();
+    return wanted ? outcome("on", "already present") : outcome("off", "off");
   }
   async function applyTailnet(wanted) {
     if (!wanted) {
-      if (fs10.existsSync(paths.tailnetServe)) {
-        await removeServe(run, port2);
-        fs10.rmSync(paths.tailnetServe, { force: true });
-      }
       state.tailnet = OFF;
-      return;
+      if (!fs10.existsSync(paths.tailnetServe)) return outcome("off", "off");
+      await removeServe(run, port2);
+      fs10.rmSync(paths.tailnetServe, { force: true });
+      return outcome("off", `removed, tailscale serve for port ${port2} is off`, true);
     }
     const status = await tailnetStatus(run);
     if (!status.available) {
       state.tailnet = { ...OFF, enabled: true, error: { code: `fleet.source.${status.reason}`, params: { detail: status.detail ?? "" } } };
-      return;
+      return failed(`tailscale is ${status.reason}${status.detail ? `: ${status.detail}` : ""}`);
     }
-    if (!await serveInstalled(run, port2)) await addServe(run, port2);
+    const present = await serveInstalled(run, port2);
+    if (!present) await addServe(run, port2);
     writeFileAtomic(paths.tailnetServe, `${JSON.stringify({ port: port2 })}
 `);
     state.tailnet = { enabled: true, active: true, url: status.self ? `https://${status.self}:${port2}` : null, error: null };
+    return present ? outcome("on", `already present, tailscale serve for port ${port2}`) : outcome("on", `applied, tailscale serve for port ${port2}`, true);
   }
   async function step(kind, wanted, action, failure) {
     try {
-      await action();
+      report(kind, await action());
     } catch (error) {
-      log(`cache-notice could not apply ${kind} exposure: ${errorText(error)}`);
+      report(kind, failed(error.message));
       state[kind] = { ...state[kind], enabled: wanted, active: kind === "lan" && lan !== null, error: { code: failure, params: { reason: error.message } } };
     }
   }
@@ -12380,8 +12396,12 @@ function createExposure({ paths, identity, port: port2, lanPort: lanPort2, lanHo
       log(`cache-notice could not read the settings to apply network exposure: ${errorText(error)}`);
       return;
     }
-    await step("lan", wanted.lan, () => wanted.lan === (lan !== null) ? null : wanted.lan ? openLan() : closeLan(), "fleet.exposure.lanFailed");
+    const atStart = !started;
+    started = true;
+    if (atStart) log(`cache-notice network exposure: applying the saved settings at start (tailnet ${wanted.tailnet ? "on" : "off"}, LAN ${wanted.lan ? "on" : "off"})`);
+    await step("lan", wanted.lan, () => applyLan(wanted.lan), "fleet.exposure.lanFailed");
     await step("tailnet", wanted.tailnet, () => applyTailnet(wanted.tailnet), "fleet.exposure.tailscaleFailed");
+    if (atStart) log("cache-notice network exposure: finished applying the saved settings at start");
   }
   return {
     reconcile() {
@@ -12621,14 +12641,14 @@ function createFleet({ identity, paths, pairing, ownUrls, exposureState, save, r
     return typeof body?.error === "string" ? body.error : `HTTP ${status}`;
   }
   const unknownKeysOf = (body) => Array.isArray(body?.unknownKeys) ? { unknownKeys: body.unknownKeys.filter((key) => typeof key === "string") } : {};
-  function outcome(peer, answer, t2) {
+  function outcome2(peer, answer, t2) {
     const device = { id: peer.id, name: peer.name };
     if (answer.unreachable !== void 0) return { ...device, result: "unreachable", reason: answer.unreachable };
     if (answer.status === 200) return { ...device, result: "ok", settings: answer.body?.settings ?? null };
     return { ...device, result: "rejected", reason: remoteReason(answer, t2), ...unknownKeysOf(answer.body) };
   }
   function answerOrThrow(peer, answer, t2) {
-    const result = outcome(peer, answer, t2);
+    const result = outcome2(peer, answer, t2);
     if (result.result === "ok") return answer.body;
     if (result.result === "unreachable") throw new ApiError(502, "fleet.error.unreachable", { name: peer.name, reason: result.reason });
     const status = [400, 422].includes(answer.status) ? answer.status : answer.status < 500 ? 409 : 502;
@@ -12652,7 +12672,7 @@ function createFleet({ identity, paths, pairing, ownUrls, exposureState, save, r
     if (target === "self" || target === identity.id) return applySelf(patch, response, t2);
     const peer = isDeviceId(target) ? findPeer(paths.peers, target) : null;
     if (!peer) return { id: target, name: null, result: "rejected", reason: t2("fleet.error.notPaired") };
-    return outcome(peer, await callPeer(peer, "PATCH", "settings", { patch }, t2), t2);
+    return outcome2(peer, await callPeer(peer, "PATCH", "settings", { patch }, t2), t2);
   }
   async function fromEveryDevice(route, since, own, read, t2) {
     const query = since === null ? route : `${route}?since=${encodeURIComponent(iso2(since))}`;
@@ -12699,7 +12719,7 @@ function createFleet({ identity, paths, pairing, ownUrls, exposureState, save, r
     "POST api/fleet/pair": pair,
     "DELETE api/fleet/peers/:id": async ({ params, t: t2 }) => {
       const peer = pairedPeer(params.id);
-      const result = outcome(peer, await callPeer(peer, "DELETE", "pair", void 0, t2), t2);
+      const result = outcome2(peer, await callPeer(peer, "DELETE", "pair", void 0, t2), t2);
       forgetPeer(paths.peers, peer.id);
       return { removed: true, peer: result.result, ...result.reason === void 0 ? {} : { reason: result.reason } };
     },

@@ -308,8 +308,9 @@ test("a self-cleanup step that fails is logged and tried again on the next check
     systemd.calls.length = 0;
     fs.rmSync(paths.data, { recursive: true });
     await Promise.race([exited, sleep(2_000, null, { ref: false }).then(() => assert.fail("the server did not finish its cleanup"))]);
-    assert.equal(logged.length, 1);
-    assert.match(logged[0], /systemctl disable failed \(exit 1\): Failed to connect to bus/);
+    const cleanup = logged.filter((line) => line.includes("self-cleanup"));
+    assert.equal(cleanup.length, 1);
+    assert.match(cleanup[0], /systemctl disable failed \(exit 1\): Failed to connect to bus/);
     assert.equal(systemd.calls.filter((call) => call === "systemctl --user disable cache-notice.service").length, 2);
     assert.equal(fs.existsSync(createService({ ...sys, paths }).file), false);
     await assert.rejects(fetch(`http://127.0.0.1:${running.port}/`), /fetch failed/);

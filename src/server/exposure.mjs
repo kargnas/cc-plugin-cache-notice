@@ -10,10 +10,21 @@ import { PEER_PREFIX } from "./peer-api.mjs";
 
 const OFF = Object.freeze({ enabled: false, active: false, url: null, error: null });
 
+const outcome = (steady, text, change = false) => ({ steady, text, change });
+const failed = (reason) => outcome(`failed, ${reason}`, `failed, ${reason}`);
+
 export function createExposure({ paths, identity, port, lanPort, lanHost, mdns, run, handlePeer, log }) {
   const state = { tailnet: OFF, lan: OFF };
   let lan = null;
   let queue = Promise.resolve();
+  let started = false;
+  const reported = { tailnet: null, lan: null };
+
+  function report(kind, result) {
+    if (!result.change && reported[kind] === result.steady) return;
+    reported[kind] = result.steady;
+    log(`cache-notice ${kind} exposure: ${result.text}`);
+  }
 
   async function openLan() {
     const server = http.createServer((request, response) => {
@@ -35,6 +46,7 @@ export function createExposure({ paths, identity, port, lanPort, lanHost, mdns, 
     lan = { server, advert };
     const address = lanAddress(lanHost);
     state.lan = { enabled: true, active: true, url: address ? `http://${address}:${bound}` : null, error: null };
+    return outcome("on", `applied, listening on ${lanHost}:${bound}`, true);
   }
 
   async function closeLan() {
@@ -43,32 +55,39 @@ export function createExposure({ paths, identity, port, lanPort, lanHost, mdns, 
     state.lan = OFF;
     await current.advert.stop();
     await close(current.server);
+    return outcome("off", "removed", true);
+  }
+
+  function applyLan(wanted) {
+    if (wanted !== (lan !== null)) return wanted ? openLan() : closeLan();
+    return wanted ? outcome("on", "already present") : outcome("off", "off");
   }
 
   async function applyTailnet(wanted) {
     if (!wanted) {
-      if (fs.existsSync(paths.tailnetServe)) {
-        await removeServe(run, port);
-        fs.rmSync(paths.tailnetServe, { force: true });
-      }
       state.tailnet = OFF;
-      return;
+      if (!fs.existsSync(paths.tailnetServe)) return outcome("off", "off");
+      await removeServe(run, port);
+      fs.rmSync(paths.tailnetServe, { force: true });
+      return outcome("off", `removed, tailscale serve for port ${port} is off`, true);
     }
     const status = await tailnetStatus(run);
     if (!status.available) {
       state.tailnet = { ...OFF, enabled: true, error: { code: `fleet.source.${status.reason}`, params: { detail: status.detail ?? "" } } };
-      return;
+      return failed(`tailscale is ${status.reason}${status.detail ? `: ${status.detail}` : ""}`);
     }
-    if (!(await serveInstalled(run, port))) await addServe(run, port);
+    const present = await serveInstalled(run, port);
+    if (!present) await addServe(run, port);
     writeFileAtomic(paths.tailnetServe, `${JSON.stringify({ port })}\n`);
     state.tailnet = { enabled: true, active: true, url: status.self ? `https://${status.self}:${port}` : null, error: null };
+    return present ? outcome("on", `already present, tailscale serve for port ${port}`) : outcome("on", `applied, tailscale serve for port ${port}`, true);
   }
 
   async function step(kind, wanted, action, failure) {
     try {
-      await action();
+      report(kind, await action());
     } catch (error) {
-      log(`cache-notice could not apply ${kind} exposure: ${errorText(error)}`);
+      report(kind, failed(error.message));
       state[kind] = { ...state[kind], enabled: wanted, active: kind === "lan" && lan !== null, error: { code: failure, params: { reason: error.message } } };
     }
   }
@@ -81,8 +100,12 @@ export function createExposure({ paths, identity, port, lanPort, lanHost, mdns, 
       log(`cache-notice could not read the settings to apply network exposure: ${errorText(error)}`);
       return;
     }
-    await step("lan", wanted.lan, () => (wanted.lan === (lan !== null) ? null : wanted.lan ? openLan() : closeLan()), "fleet.exposure.lanFailed");
+    const atStart = !started;
+    started = true;
+    if (atStart) log(`cache-notice network exposure: applying the saved settings at start (tailnet ${wanted.tailnet ? "on" : "off"}, LAN ${wanted.lan ? "on" : "off"})`);
+    await step("lan", wanted.lan, () => applyLan(wanted.lan), "fleet.exposure.lanFailed");
     await step("tailnet", wanted.tailnet, () => applyTailnet(wanted.tailnet), "fleet.exposure.tailscaleFailed");
+    if (atStart) log("cache-notice network exposure: finished applying the saved settings at start");
   }
 
   return {
