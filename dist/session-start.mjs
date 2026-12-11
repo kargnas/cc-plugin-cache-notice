@@ -13,12 +13,21 @@ import { randomBytes } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 var ensureParent = (file) => fs.mkdirSync(path.dirname(file), { recursive: true });
+function stageFile(file, content, mode) {
+  const temporary = `${file}.${process.pid}.${randomBytes(4).toString("hex")}.tmp`;
+  const fd = fs.openSync(temporary, "w", mode);
+  try {
+    fs.writeFileSync(fd, content);
+    fs.fsyncSync(fd);
+  } finally {
+    fs.closeSync(fd);
+  }
+  fs.chmodSync(temporary, mode);
+  return temporary;
+}
 function writeFileAtomic(file, content, mode = 384) {
   ensureParent(file);
-  const temporary = `${file}.${process.pid}.${randomBytes(4).toString("hex")}.tmp`;
-  fs.writeFileSync(temporary, content, { mode });
-  fs.chmodSync(temporary, mode);
-  fs.renameSync(temporary, file);
+  fs.renameSync(stageFile(file, content, mode), file);
 }
 function writeFileIfChanged(file, content, mode) {
   const current = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : null;

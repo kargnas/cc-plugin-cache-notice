@@ -110,6 +110,22 @@ test("an internal error exits 0, prints nothing, and is logged in server.log", (
   assert.match(fs.readFileSync(paths.log, "utf8"), /unknown hook: Error: the hook input is not valid JSON/);
 });
 
+test("a device.json that a power loss left empty or zeroed is logged and replaced, and the line and the history still work", () => {
+  for (const leftover of ["", "\0\0\0\0"]) {
+    const paths = tempData();
+    fs.mkdirSync(paths.data, { recursive: true });
+    fs.writeFileSync(paths.device, leftover);
+    const file = transcript([userLine("p1", T0, "x"), entry("msg_a", T0, { read: 0, write: 200_000 }), entry("msg_b", T0 + MINUTE, { read: 10_000, write: 195_000 })]);
+    const { lines } = runHook(paths, {}, { hook_event_name: "Stop", transcript_path: file, prompt_id: "p1", session_id: "s", cwd: "/tmp/project-x" });
+    assert.equal(lines.length, 1, JSON.stringify(leftover));
+    const device = JSON.parse(fs.readFileSync(paths.device, "utf8"));
+    assert.equal(typeof device.urlKey, "string");
+    assert.equal(fs.statSync(paths.device).mode & 0o777, 0o600);
+    assert.equal(readHistory(paths.history, 1, device.id).length, 1);
+    assert.match(fs.readFileSync(paths.log, "utf8"), /device\.json could not be read, so this device gets a new identity/);
+  }
+});
+
 test("every hook runs a dist entry in exec form with the data directory and a timeout", () => {
   const { hooks } = JSON.parse(fs.readFileSync(path.join(ROOT, "hooks", "hooks.json"), "utf8"));
   assert.deepEqual(Object.keys(hooks).sort(), ["PostToolBatch", "SessionStart", "Stop"]);

@@ -1,5 +1,4 @@
-import { ensureDevice } from "./data.mjs";
-import { readJsonFile } from "./files.mjs";
+import { ensureDevice, readDevice } from "./data.mjs";
 import { translator } from "./i18n.mjs";
 import { readCurrentRoot } from "./launchers.mjs";
 import { createService, runCommand, SERVER_PORT, SERVICE_PLATFORMS } from "./service.mjs";
@@ -12,7 +11,7 @@ const SERVER_POLL_MS = 200;
 const OPENERS = Object.freeze({ darwin: "open", linux: "xdg-open" });
 
 const dashboardUrl = (paths, port) => {
-  const device = readJsonFile(paths.device);
+  const device = readDevice(paths);
   return device ? `http://127.0.0.1:${port}/${device.urlKey}/` : null;
 };
 

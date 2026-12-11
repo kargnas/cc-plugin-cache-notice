@@ -72,6 +72,10 @@ test("dashboard reports a server that does not answer, other platforms, and wron
   const silent = await cli(["dashboard"], { paths, system, port, waitMs: 300, open: () => assert.fail("nothing to open") });
   assert.deepEqual(silent, { code: 1, lines: [`The dashboard server did not answer within 0.3 seconds. See ${paths.log}.`] });
   assert.deepEqual(await cli(["dashboard", "url"], { paths: tempData(), system, port }), { code: 1, lines: ["The dashboard has no address yet. Run /cache-notice:dashboard to start it."] });
+  const emptied = tempData();
+  fs.mkdirSync(emptied.data, { recursive: true });
+  fs.writeFileSync(emptied.device, "");
+  assert.deepEqual(await cli(["dashboard", "url"], { paths: emptied, system, port }), { code: 1, lines: ["The dashboard has no address yet. Run /cache-notice:dashboard to start it."] }, "an unreadable device.json is replaced when the server starts");
   const windows = await cli(["dashboard"], { paths, system: { ...system, platform: "win32" }, port });
   assert.deepEqual(windows, { code: 1, lines: ["The dashboard server runs only on macOS and Linux. Chat notices still work on this system."] });
   for (const args of [[], ["dashboard", "start"], ["t3"], ["pair"], ["t3", "status", "extra"]]) assert.equal((await cli(args, { paths, system, port })).code, 2, args.join(" "));

@@ -4,12 +4,22 @@ import path from "node:path";
 
 export const ensureParent = (file) => fs.mkdirSync(path.dirname(file), { recursive: true });
 
+export function stageFile(file, content, mode) {
+  const temporary = `${file}.${process.pid}.${randomBytes(4).toString("hex")}.tmp`;
+  const fd = fs.openSync(temporary, "w", mode);
+  try {
+    fs.writeFileSync(fd, content);
+    fs.fsyncSync(fd);
+  } finally {
+    fs.closeSync(fd);
+  }
+  fs.chmodSync(temporary, mode);
+  return temporary;
+}
+
 export function writeFileAtomic(file, content, mode = 0o600) {
   ensureParent(file);
-  const temporary = `${file}.${process.pid}.${randomBytes(4).toString("hex")}.tmp`;
-  fs.writeFileSync(temporary, content, { mode });
-  fs.chmodSync(temporary, mode);
-  fs.renameSync(temporary, file);
+  fs.renameSync(stageFile(file, content, mode), file);
 }
 
 export function writeFileIfChanged(file, content, mode) {
