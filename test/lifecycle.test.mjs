@@ -12,10 +12,10 @@ import { startServer } from "../src/server/run.mjs";
 import { sessionStart } from "../src/session.mjs";
 import { ROOT, fakeRunner, tempData, tempDir } from "./helpers.mjs";
 
-function fakeLaunchd({ loaded = false } = {}) {
-  const state = { loaded };
+function fakeLaunchd({ loaded = false, printed = "" } = {}) {
+  const state = { loaded, printed };
   const runner = fakeRunner((command, args) => {
-    if (args[0] === "print") return { status: state.loaded ? 0 : 113 };
+    if (args[0] === "print") return state.loaded ? { status: 0, stdout: state.printed } : { status: 113, stdout: "" };
     if (args[0] === "bootstrap") state.loaded = true;
     if (args[0] === "bootout") state.loaded = false;
     return { status: 0 };
@@ -23,11 +23,12 @@ function fakeLaunchd({ loaded = false } = {}) {
   return { ...runner, state };
 }
 
-function fakeSystemd({ enabled = false, active = false, failing = {} } = {}) {
-  const state = { enabled, active };
+function fakeSystemd({ enabled = false, active = false, failing = {}, printed = "" } = {}) {
+  const state = { enabled, active, printed };
   const failures = { ...failing };
   const runner = fakeRunner((command, args) => {
     const [, verb, flag] = args;
+    if (verb === "cat") return state.printed ? { status: 0, stdout: state.printed } : { status: 1, stdout: "" };
     if (verb === "is-enabled") return { status: state.enabled ? 0 : 1 };
     if (verb === "is-active") return { status: state.active ? 0 : 3 };
     if (failures[verb] > 0) {
@@ -218,7 +219,7 @@ test("on Linux the systemd user unit converges the same way", () => {
   assert.equal(fs.readFileSync(service.file, "utf8"), systemdUnit({ paths, file: service.file }));
   fs.writeFileSync(paths.settings, JSON.stringify({ server: { autoStart: false } }));
   assert.equal(sessionStart({ paths, root: ROOT, system: sys }), "unregistered");
-  assert.deepEqual(systemd.state, { enabled: false, active: false });
+  assert.deepEqual({ enabled: systemd.state.enabled, active: systemd.state.active }, { enabled: false, active: false });
   assert.equal(fs.existsSync(service.file), false);
   assert.equal(sessionStart({ paths, root: ROOT, system: sys }), "unregistered");
 });
@@ -291,6 +292,54 @@ test("the server removes its tailscale serve entry and its own launchd job, then
   ]);
   assert.equal(serve.port, null);
   await assert.rejects(fetch(`http://127.0.0.1:${running.port}/`), /fetch failed/);
+});
+
+test("a server whose data directory loses current-root leaves alone a service that another data directory registered", async () => {
+  const owner = tempData();
+  const launchd = fakeLaunchd();
+  const run = (command, args, options) => (command === "tailscale" ? (launchd.calls.push(`tailscale ${args.join(" ")}`), { status: 0, stdout: "{}" }) : launchd.run(command, args, options));
+  const sys = { ...system("darwin", launchd), run };
+  sessionStart({ paths: owner, root: ROOT, system: sys });
+  const service = createService({ ...sys, paths: owner });
+  const registered = fs.readFileSync(service.file, "utf8");
+
+  const scratch = tempData();
+  writeCurrentRoot(scratch, ROOT);
+  const logged = [];
+  let gone;
+  const exited = new Promise((resolve) => {
+    gone = resolve;
+  });
+  const running = await startServer({ paths: scratch, root: ROOT, port: 0, system: sys, pollMs: 30, onGone: gone, log: (line) => logged.push(line) });
+  launchd.calls.length = 0;
+  fs.rmSync(scratch.currentRoot);
+  await exited;
+  assert.equal(fs.readFileSync(service.file, "utf8"), registered);
+  assert.equal(launchd.state.loaded, true);
+  assert.deepEqual(launchd.calls, []);
+  assert.ok(logged.some((line) => line.includes("left alone")), logged.join("\n"));
+  await assert.rejects(fetch(`http://127.0.0.1:${running.port}/`), /fetch failed/);
+});
+
+test("the service belongs to a data directory only when its registration runs that data directory's launcher, also after the file is gone", () => {
+  for (const [platform, runner, register] of [
+    ["darwin", fakeLaunchd({ loaded: true }), (paths, file) => launchAgentPlist({ paths, file, uid: 501 })],
+    ["linux", fakeSystemd({ enabled: true, active: true }), (paths, file) => systemdUnit({ paths, file })],
+  ]) {
+    const mine = tempData();
+    const other = tempData();
+    const sys = system(platform, runner);
+    const service = createService({ ...sys, paths: mine });
+    fs.mkdirSync(path.dirname(service.file), { recursive: true });
+    fs.writeFileSync(service.file, register(other, service.file));
+    assert.equal(service.owned(), false, `${platform}: registered by another data directory`);
+    assert.equal(createService({ ...sys, paths: other }).owned(), true, platform);
+    fs.rmSync(service.file);
+    runner.state.printed = register(mine, service.file);
+    assert.equal(service.owned(), true, `${platform}: file removed, job still loaded`);
+    runner.state.printed = "";
+    assert.equal(service.owned(), false, `${platform}: nothing registered`);
+  }
 });
 
 test("a self-cleanup step that fails is logged and tried again on the next check", async () => {
