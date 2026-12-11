@@ -252,5 +252,21 @@
       "locked": "Too many wrong codes, so that code no longer works. Show a new one on that device.",
       "unauthorized": "That device does not know this pairing. Pair the two devices again."
     }
+  },
+  "zgap": {
+    "error": {
+      "url": "{{key}}: must be an https address (http only for 127.0.0.1 or localhost), without a user name, query, or fragment",
+      "connect": "Could not start the ZGAP sign-in at {{url}}: {{reason}}"
+    },
+    "reason": {
+      "timeout": "the gateway did not answer within {{seconds}} s",
+      "network": "the gateway could not be reached ({{detail}})",
+      "gateway": "the gateway answered HTTP {{status}} ({{error}})",
+      "migrating": "the gateway is moving its request history. Try again later.",
+      "expired": "the ZGAP sign-in has expired. Connect again.",
+      "codeExpired": "the sign-in code expired before it was approved. Connect again.",
+      "badAnswer": "the gateway sent an answer this version does not understand",
+      "internal": "the ZGAP connection could not be read. Disconnect and connect again."
+    }
   }
 }

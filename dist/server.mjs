@@ -2559,9 +2559,9 @@ var require_thunky = __commonJS({
       }
       function run(callback) {
         var stack = [callback];
-        state = wait;
+        state = wait2;
         fn(done);
-        function wait(callback2) {
+        function wait2(callback2) {
           stack.push(callback2);
         }
         function done(err) {
@@ -2600,7 +2600,7 @@ var require_multicast_dns = __commonJS({
     var dgram = __require("dgram");
     var thunky = require_thunky();
     var events = __require("events");
-    var os5 = __require("os");
+    var os6 = __require("os");
     var noop2 = function() {
     };
     module.exports = function(opts) {
@@ -2730,14 +2730,14 @@ var require_multicast_dns = __commonJS({
       return that;
     };
     function defaultInterface() {
-      var networks = os5.networkInterfaces();
+      var networks = os6.networkInterfaces();
       var names = Object.keys(networks);
       for (var i = 0; i < names.length; i++) {
         var net2 = networks[names[i]];
         for (var j = 0; j < net2.length; j++) {
           var iface = net2[j];
           if (isIPv4(iface.family) && !iface.internal) {
-            if (os5.platform() === "darwin" && names[i] === "en0") return iface.address;
+            if (os6.platform() === "darwin" && names[i] === "en0") return iface.address;
             return "0.0.0.0";
           }
         }
@@ -2745,7 +2745,7 @@ var require_multicast_dns = __commonJS({
       return "127.0.0.1";
     }
     function allInterfaces() {
-      var networks = os5.networkInterfaces();
+      var networks = os6.networkInterfaces();
       var names = Object.keys(networks);
       var res = [];
       for (var i = 0; i < names.length; i++) {
@@ -3345,8 +3345,71 @@ function writeFileAtomic(file, content, mode = 384) {
   fs.renameSync(stageFile(file, content, mode), file);
 }
 var readJsonFile = (file) => fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : null;
+var LOCK_STALE_MS = 5e3;
+var LOCK_WAIT_MS = 2e3;
+var LOCK_POLL_MS = 10;
+function takeLock(lock) {
+  try {
+    const fd = fs.openSync(lock, "wx", 384);
+    const { ino } = fs.fstatSync(fd);
+    fs.closeSync(fd);
+    return ino;
+  } catch (error) {
+    if (error.code === "EEXIST") return null;
+    throw error;
+  }
+}
+var statOrNull = (file) => {
+  try {
+    return fs.statSync(file);
+  } catch (error) {
+    if (error.code === "ENOENT") return null;
+    throw error;
+  }
+};
+function breakStaleLock(lock, staleMs) {
+  const stale = statOrNull(lock);
+  if (!stale || Date.now() - stale.mtimeMs < staleMs) return;
+  const moved = `${lock}.${process.pid}.${randomBytes(4).toString("hex")}.stale`;
+  try {
+    fs.renameSync(lock, moved);
+  } catch (error) {
+    if (error.code === "ENOENT") return;
+    throw error;
+  }
+  try {
+    if (fs.statSync(moved).ino !== stale.ino) fs.linkSync(moved, lock);
+  } catch (error) {
+    if (error.code !== "EEXIST") throw error;
+  } finally {
+    fs.rmSync(moved, { force: true });
+  }
+}
+function releaseLock(lock, ino) {
+  if (statOrNull(lock)?.ino === ino) fs.rmSync(lock, { force: true });
+}
+async function withFileLock(lock, task, { waitMs = LOCK_WAIT_MS, staleMs = LOCK_STALE_MS } = {}) {
+  ensureParent(lock);
+  const deadline = Date.now() + waitMs;
+  let ino = takeLock(lock);
+  while (ino === null) {
+    if (Date.now() >= deadline) throw new Error(`${path.basename(lock)} stayed locked for ${waitMs} ms`);
+    breakStaleLock(lock, staleMs);
+    await new Promise((resolve) => setTimeout(resolve, LOCK_POLL_MS));
+    ino = takeLock(lock);
+  }
+  try {
+    return await task();
+  } finally {
+    releaseLock(lock, ino);
+  }
+}
 
 // src/data.mjs
+var ZGAP_DEVICE_ID = /^[A-Za-z0-9_-]{43}$/;
+var newZgapDeviceId = () => randomBytes2(32).toString("base64url");
+var deviceJson = (device) => `${JSON.stringify(device, null, 2)}
+`;
 function dataPaths(data2) {
   const bin = path2.join(data2, "bin");
   return Object.freeze({
@@ -3357,6 +3420,8 @@ function dataPaths(data2) {
     ntfyToken: path2.join(data2, "ntfy.token"),
     device: path2.join(data2, "device.json"),
     peers: path2.join(data2, "peers.json"),
+    zgap: path2.join(data2, "zgap.json"),
+    zgapLock: path2.join(data2, "zgap.lock"),
     tailnetServe: path2.join(data2, "tailnet-serve.json"),
     currentRoot: path2.join(data2, "current-root"),
     bin,
@@ -3384,10 +3449,14 @@ function readDevice(paths) {
 }
 function ensureDevice(paths) {
   const existing = readDevice(paths);
-  if (existing) return existing;
+  if (existing && ZGAP_DEVICE_ID.test(existing.zgapDeviceId ?? "")) return existing;
+  if (existing) {
+    const migrated = { ...existing, zgapDeviceId: newZgapDeviceId() };
+    writeFileAtomic(paths.device, deviceJson(migrated));
+    return migrated;
+  }
   fs2.mkdirSync(paths.data, { recursive: true });
-  const temporary = stageFile(paths.device, `${JSON.stringify({ id: randomUUID(), urlKey: randomBytes2(32).toString("base64url") }, null, 2)}
-`, 384);
+  const temporary = stageFile(paths.device, deviceJson({ id: randomUUID(), urlKey: randomBytes2(32).toString("base64url"), zgapDeviceId: newZgapDeviceId() }), 384);
   try {
     fs2.linkSync(temporary, paths.device);
   } catch (error) {
@@ -3553,7 +3622,7 @@ RestartSec=10
 WantedBy=default.target
 `;
 }
-function launchdService({ home, uid, paths, run, wait }) {
+function launchdService({ home, uid, paths, run, wait: wait2 }) {
   const file = path4.join(home, "Library", "LaunchAgents", `${SERVICE_LABEL}.plist`);
   const domain = `gui/${uid}`;
   const target = launchdTarget(uid);
@@ -3569,7 +3638,7 @@ function launchdService({ home, uid, paths, run, wait }) {
       if (!same) writeFileAtomic(file, want, 420);
       if (wasLoaded) {
         must2(run("launchctl", ["bootout", target]), "launchctl bootout");
-        for (let waited = 0; loaded() && waited < 5e3; waited += 100) wait(100);
+        for (let waited = 0; loaded() && waited < 5e3; waited += 100) wait2(100);
       }
       must2(run("launchctl", ["bootstrap", domain, file]), "launchctl bootstrap");
       return wasLoaded ? "reloaded" : "registered";
@@ -3623,15 +3692,15 @@ function systemdService({ home, env, paths, run }) {
     }
   };
 }
-function createService({ platform, home, env, uid, paths, run = runCommand, wait = sleepSync }) {
-  if (platform === "darwin") return launchdService({ home, uid, paths, run, wait });
+function createService({ platform, home, env, uid, paths, run = runCommand, wait: wait2 = sleepSync }) {
+  if (platform === "darwin") return launchdService({ home, uid, paths, run, wait: wait2 });
   if (platform === "linux") return systemdService({ home, env, paths, run });
   return null;
 }
 
 // src/server/run.mjs
-import fs10 from "node:fs";
-import os4 from "node:os";
+import fs11 from "node:fs";
+import os5 from "node:os";
 import path9 from "node:path";
 
 // src/pairing.mjs
@@ -5433,7 +5502,7 @@ var Connector = class extends EventEmitter {
     this.emit("loaded", loaded);
     if (thrown.length) throw thrown[0];
   }
-  read(lng, ns, fcName, tried = 0, wait = this.retryTimeout, callback) {
+  read(lng, ns, fcName, tried = 0, wait2 = this.retryTimeout, callback) {
     if (!lng.length) return callback(null, {});
     if (this.readingCalls >= this.maxParallelReads) {
       this.waitingReads.push({
@@ -5441,7 +5510,7 @@ var Connector = class extends EventEmitter {
         ns,
         fcName,
         tried,
-        wait,
+        wait: wait2,
         callback
       });
       return;
@@ -5455,8 +5524,8 @@ var Connector = class extends EventEmitter {
       }
       if (err && data2 && tried < this.maxRetries) {
         setTimeout(() => {
-          this.read(lng, ns, fcName, tried + 1, wait * 2, callback);
-        }, wait);
+          this.read(lng, ns, fcName, tried + 1, wait2 * 2, callback);
+        }, wait2);
         return;
       }
       callback(err, data2);
@@ -6494,6 +6563,22 @@ var de_default = {
       locked: "Zu viele falsche Codes, deshalb gilt dieser Code nicht mehr. Zeige auf dem Gerät einen neuen an.",
       unauthorized: "Dieses Gerät kennt diese Kopplung nicht. Kopple die beiden Geräte erneut."
     }
+  },
+  zgap: {
+    error: {
+      url: "{{key}}: muss eine https-Adresse sein (http nur für 127.0.0.1 oder localhost), ohne Benutzernamen, Query oder Fragment",
+      connect: "Die ZGAP-Anmeldung bei {{url}} konnte nicht gestartet werden: {{reason}}"
+    },
+    reason: {
+      timeout: "das Gateway hat nicht innerhalb von {{seconds}} s geantwortet",
+      network: "das Gateway ist nicht erreichbar ({{detail}})",
+      gateway: "das Gateway hat mit HTTP {{status}} ({{error}}) geantwortet",
+      migrating: "das Gateway verschiebt gerade seinen Anfrageverlauf. Versuche es später noch einmal.",
+      expired: "die ZGAP-Anmeldung ist abgelaufen. Verbinde dich erneut.",
+      codeExpired: "der Anmeldecode ist abgelaufen, bevor er bestätigt wurde. Verbinde dich erneut.",
+      badAnswer: "das Gateway hat eine Antwort gesendet, die diese Version nicht versteht",
+      internal: "die ZGAP-Verbindung konnte nicht gelesen werden. Trenne sie und verbinde dich erneut."
+    }
   }
 };
 
@@ -6751,6 +6836,22 @@ var en_default = {
       wrongCode: "Wrong pairing code. Attempts left: {{left}}.",
       locked: "Too many wrong codes, so that code no longer works. Show a new one on that device.",
       unauthorized: "That device does not know this pairing. Pair the two devices again."
+    }
+  },
+  zgap: {
+    error: {
+      url: "{{key}}: must be an https address (http only for 127.0.0.1 or localhost), without a user name, query, or fragment",
+      connect: "Could not start the ZGAP sign-in at {{url}}: {{reason}}"
+    },
+    reason: {
+      timeout: "the gateway did not answer within {{seconds}} s",
+      network: "the gateway could not be reached ({{detail}})",
+      gateway: "the gateway answered HTTP {{status}} ({{error}})",
+      migrating: "the gateway is moving its request history. Try again later.",
+      expired: "the ZGAP sign-in has expired. Connect again.",
+      codeExpired: "the sign-in code expired before it was approved. Connect again.",
+      badAnswer: "the gateway sent an answer this version does not understand",
+      internal: "the ZGAP connection could not be read. Disconnect and connect again."
     }
   }
 };
@@ -7010,6 +7111,22 @@ var es_default = {
       locked: "Demasiados códigos incorrectos, así que ese código ya no sirve. Muestra uno nuevo en ese dispositivo.",
       unauthorized: "Ese dispositivo no reconoce este emparejamiento. Empareja los dos dispositivos de nuevo."
     }
+  },
+  zgap: {
+    error: {
+      url: "{{key}}: debe ser una dirección https (http solo para 127.0.0.1 o localhost), sin nombre de usuario, consulta ni fragmento",
+      connect: "No se pudo iniciar el inicio de sesión de ZGAP en {{url}}: {{reason}}"
+    },
+    reason: {
+      timeout: "la pasarela no respondió en {{seconds}} s",
+      network: "no se pudo llegar a la pasarela ({{detail}})",
+      gateway: "la pasarela respondió HTTP {{status}} ({{error}})",
+      migrating: "la pasarela está trasladando su historial de solicitudes. Inténtalo más tarde.",
+      expired: "el inicio de sesión de ZGAP caducó. Vuelve a conectar.",
+      codeExpired: "el código de inicio de sesión caducó antes de ser aprobado. Vuelve a conectar.",
+      badAnswer: "la pasarela envió una respuesta que esta versión no entiende",
+      internal: "no se pudo leer la conexión de ZGAP. Desconecta y vuelve a conectar."
+    }
   }
 };
 
@@ -7268,6 +7385,22 @@ var fr_default = {
       locked: "Trop de codes incorrects : ce code ne fonctionne plus. Affichez-en un nouveau sur cet appareil.",
       unauthorized: "Cet appareil ne reconnaît pas cet appairage. Appairez à nouveau les deux appareils."
     }
+  },
+  zgap: {
+    error: {
+      url: "{{key}} : doit être une adresse https (http seulement pour 127.0.0.1 ou localhost), sans nom d’utilisateur, requête ni fragment",
+      connect: "Impossible de lancer la connexion ZGAP sur {{url}} : {{reason}}"
+    },
+    reason: {
+      timeout: "la passerelle n’a pas répondu en {{seconds}} s",
+      network: "impossible de joindre la passerelle ({{detail}})",
+      gateway: "la passerelle a répondu HTTP {{status}} ({{error}})",
+      migrating: "la passerelle déplace son historique de requêtes. Réessayez plus tard.",
+      expired: "la connexion ZGAP a expiré. Reconnectez-vous.",
+      codeExpired: "le code de connexion a expiré avant d’être approuvé. Reconnectez-vous.",
+      badAnswer: "la passerelle a envoyé une réponse que cette version ne comprend pas",
+      internal: "impossible de lire la connexion ZGAP. Déconnectez-vous puis reconnectez-vous."
+    }
   }
 };
 
@@ -7523,6 +7656,22 @@ var ja_default = {
       wrongCode: "ペアリングコードが違います。残りの試行回数: {{left}}。",
       locked: "間違いが多すぎたため、そのコードは使えなくなりました。そのデバイスで新しいコードを表示してください。",
       unauthorized: "そのデバイスはこのペアリングを認識していません。2 台をもう一度ペアリングしてください。"
+    }
+  },
+  zgap: {
+    error: {
+      url: "{{key}}: https のアドレスを指定してください（http は 127.0.0.1 と localhost のみ）。ユーザー名、クエリ、フラグメントは使えません",
+      connect: "{{url}} で ZGAP のサインインを開始できません: {{reason}}"
+    },
+    reason: {
+      timeout: "ゲートウェイが {{seconds}} 秒以内に応答しませんでした",
+      network: "ゲートウェイに接続できません（{{detail}}）",
+      gateway: "ゲートウェイが HTTP {{status}}（{{error}}）を返しました",
+      migrating: "ゲートウェイがリクエスト履歴を移行中です。しばらくしてからもう一度お試しください。",
+      expired: "ZGAP のサインインが期限切れです。もう一度接続してください。",
+      codeExpired: "サインインコードが承認される前に期限切れになりました。もう一度接続してください。",
+      badAnswer: "ゲートウェイがこのバージョンでは解釈できない応答を返しました",
+      internal: "ZGAP の接続情報を読み取れません。切断してからもう一度接続してください。"
     }
   }
 };
@@ -7780,6 +7929,22 @@ var ko_default = {
       locked: "틀린 코드가 너무 많아 그 코드는 더 이상 쓸 수 없습니다. 그 기기에서 새 코드를 띄우세요.",
       unauthorized: "그 기기가 이 페어링을 모릅니다. 두 기기를 다시 페어링하세요."
     }
+  },
+  zgap: {
+    error: {
+      url: "{{key}}: https 주소여야 합니다(http는 127.0.0.1과 localhost만). 사용자 이름, 쿼리, 프래그먼트는 넣을 수 없습니다",
+      connect: "{{url}}에서 ZGAP 로그인을 시작할 수 없습니다: {{reason}}"
+    },
+    reason: {
+      timeout: "게이트웨이가 {{seconds}}초 안에 응답하지 않았습니다",
+      network: "게이트웨이에 접속할 수 없습니다({{detail}})",
+      gateway: "게이트웨이가 HTTP {{status}}({{error}})로 응답했습니다",
+      migrating: "게이트웨이가 요청 기록을 옮기는 중입니다. 나중에 다시 시도하세요.",
+      expired: "ZGAP 로그인이 만료됐습니다. 다시 연결하세요.",
+      codeExpired: "로그인 코드가 승인되기 전에 만료됐습니다. 다시 연결하세요.",
+      badAnswer: "게이트웨이가 이 버전이 이해하지 못하는 응답을 보냈습니다",
+      internal: "ZGAP 연결 정보를 읽을 수 없습니다. 연결을 끊고 다시 연결하세요."
+    }
   }
 };
 
@@ -8036,6 +8201,22 @@ var zh_CN_default = {
       locked: "错误次数过多，该配对码已失效。请在该设备上显示新的配对码。",
       unauthorized: "该设备不认识此配对。请重新配对两台设备。"
     }
+  },
+  zgap: {
+    error: {
+      url: "{{key}}：必须是 https 地址（只有 127.0.0.1 和 localhost 可以用 http），且不能包含用户名、查询参数或片段",
+      connect: "无法在 {{url}} 开始 ZGAP 登录：{{reason}}"
+    },
+    reason: {
+      timeout: "网关在 {{seconds}} 秒内没有应答",
+      network: "无法连接网关（{{detail}}）",
+      gateway: "网关返回 HTTP {{status}}（{{error}}）",
+      migrating: "网关正在迁移请求记录。请稍后再试。",
+      expired: "ZGAP 登录已过期。请重新连接。",
+      codeExpired: "登录码在批准前已过期。请重新连接。",
+      badAnswer: "网关返回了此版本无法识别的应答",
+      internal: "无法读取 ZGAP 连接信息。请断开后重新连接。"
+    }
   }
 };
 
@@ -8233,7 +8414,8 @@ var DEFAULT_SETTINGS = deepFreeze({
   ntfyTopic: "",
   history: true,
   pushFormat: { mode: "chips", chips: [...CHAT_CHIPS.detailed], title: "", body: "{line}", tags: ["warning"], priority: 3 },
-  server: { autoStart: true, tailnet: false, lan: false }
+  server: { autoStart: true, tailnet: false, lan: false },
+  zgap: { url: "https://ai-proxy.zz.gg" }
 });
 var SettingsError = class extends Error {
   constructor(code, params = {}, { unknownKeys = null } = {}) {
@@ -8277,6 +8459,18 @@ function tags(value, key) {
     throw new SettingsError("error.tags", { key });
   }
   return [...value];
+}
+var LOOPBACK_HOSTS = /* @__PURE__ */ new Set(["127.0.0.1", "localhost", "[::1]"]);
+function gatewayUrl(value, key) {
+  let url = null;
+  try {
+    url = typeof value === "string" ? new URL(value.trim()) : null;
+  } catch {
+    url = null;
+  }
+  const secure = url?.protocol === "https:" || url?.protocol === "http:" && LOOPBACK_HOSTS.has(url.hostname);
+  if (!url || !secure || url.username || url.password || url.search || url.hash) throw new SettingsError("zgap.error.url", { key });
+  return url.href.replace(/\/+$/, "");
 }
 var group = (validators) => (value, key) => {
   if (!isPlainObject(value)) throw new SettingsError("error.group", { key });
@@ -8326,7 +8520,8 @@ var VALIDATORS = {
     tags,
     priority: integerIn(1, 5)
   }),
-  server: group({ autoStart: boolean, tailnet: boolean, lan: boolean })
+  server: group({ autoStart: boolean, tailnet: boolean, lan: boolean }),
+  zgap: group({ url: gatewayUrl })
 };
 function normalizeSettings(input) {
   if (!isPlainObject(input)) throw new SettingsError("error.notObject");
@@ -8369,8 +8564,8 @@ function writeNtfyToken(token, file) {
 
 // src/session.mjs
 var readServerState = (paths) => readJsonFile(paths.serverState);
-function systemContext({ platform = process.platform, home = os.homedir(), env = process.env, uid = process.getuid?.(), run, wait, node } = {}) {
-  return { platform, home, env, uid, run, wait, node };
+function systemContext({ platform = process.platform, home = os.homedir(), env = process.env, uid = process.getuid?.(), run, wait: wait2, node } = {}) {
+  return { platform, home, env, uid, run, wait: wait2, node };
 }
 
 // src/t3.mjs
@@ -8399,13 +8594,276 @@ function t3Status({ home }) {
   };
 }
 
+// src/zgap.mjs
+import { createHash as createHash2, randomBytes as randomBytes4 } from "node:crypto";
+import fs7 from "node:fs";
+import os2 from "node:os";
+var ZGAP_CLIENT = "cache-notice";
+var LOOKUP_PATH = "/v1/dashboard/cache-events/lookup";
+var LOOKUP_BATCH = 200;
+var CALL_TIMEOUT_MS = 5e3;
+var CACHE_MS = 10 * 6e4;
+var DEVICE_GRANT = "urn:ietf:params:oauth:grant-type:device_code";
+var DEFAULT_INTERVAL_MS = 5e3;
+var SLOW_DOWN_MS = 5e3;
+var REFRESH_AHEAD_MS = 6e4;
+var LOCK_STALE_MS2 = 3e4;
+var LOCK_WAIT_MS2 = 2 * CALL_TIMEOUT_MS;
+var ERROR_CODE = /^[a-z_]{1,64}$/;
+var SYSTEM_INFO_LIMITS = Object.freeze({ hostname: 255, os_name: 32, os_version: 128, os_arch: 32 });
+var GatewayFailure = class extends Error {
+  constructor(mode, code, params = {}) {
+    super(code);
+    this.name = "GatewayFailure";
+    this.mode = mode;
+    this.reason = { code, params };
+  }
+};
+var EXPIRED = () => new GatewayFailure("error", "zgap.reason.expired");
+var NOT_CONNECTED = () => new GatewayFailure("off", "");
+var bounded = (value, limit) => String(value).replace(/[\u0000-\u001f\u007f-\u009f]/gu, "").trim().slice(0, limit) || "unknown";
+var systemInfo = () => Object.fromEntries(Object.entries({ hostname: os2.hostname(), os_name: os2.type(), os_version: os2.release(), os_arch: os2.arch() }).map(([key, value]) => [key, bounded(value, SYSTEM_INFO_LIMITS[key])]));
+var iso = (ms) => new Date(ms).toISOString();
+var parseJson = (text) => {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+};
+function tokensFrom(body, now) {
+  const { access_token: access, refresh_token: refresh, expires_in: accessSeconds, refresh_expires_in: refreshSeconds } = body ?? {};
+  if (typeof access !== "string" || !access || typeof refresh !== "string" || !refresh || !(accessSeconds > 0)) return null;
+  return {
+    accessToken: access,
+    refreshToken: refresh,
+    accessExpiresAt: iso(now + accessSeconds * 1e3),
+    refreshExpiresAt: refreshSeconds > 0 ? iso(now + refreshSeconds * 1e3) : null
+  };
+}
+function answerFailure({ status, body }) {
+  const code = typeof body?.error === "string" && ERROR_CODE.test(body.error) ? body.error : "—";
+  if (status === 503 && code === "source_migration_pending") return new GatewayFailure("error", "zgap.reason.migrating");
+  return new GatewayFailure("error", "zgap.reason.gateway", { status: String(status), error: code });
+}
+var withReasonText = ({ reason, ...rest }, t2) => ({ ...rest, ...reason ? { reason: t2(reason.code, reason.params) } : {} });
+var wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms).unref());
+function createZgap({ paths, fetch: fetch2 = globalThis.fetch, now = Date.now, log = () => {
+}, timeoutMs = CALL_TIMEOUT_MS, sleep = wait }) {
+  const cache = /* @__PURE__ */ new Map();
+  let pending = null;
+  let lastFailure = null;
+  function readRecord() {
+    try {
+      return readJsonFile(paths.zgap);
+    } catch (error) {
+      if (error instanceof SyntaxError) throw new Error(`${paths.zgap} is not valid JSON`);
+      throw error;
+    }
+  }
+  const writeRecord = (record) => writeFileAtomic(paths.zgap, `${JSON.stringify(record, null, 2)}
+`);
+  const locked = (task) => withFileLock(paths.zgapLock, task, { waitMs: LOCK_WAIT_MS2, staleMs: LOCK_STALE_MS2 });
+  async function post(base, route, body, token) {
+    try {
+      const response = await fetch2(`${base}${route}`, {
+        method: "POST",
+        headers: { "content-type": "application/json", accept: "application/json", ...token ? { authorization: `Bearer ${token}` } : {} },
+        body: JSON.stringify(body),
+        redirect: "error",
+        signal: AbortSignal.timeout(timeoutMs)
+      });
+      return { status: response.status, body: parseJson(await response.text()) };
+    } catch (error) {
+      if (error.name === "TimeoutError") throw new GatewayFailure("unreachable", "zgap.reason.timeout", { seconds: String(timeoutMs / 1e3) });
+      throw new GatewayFailure("unreachable", "zgap.reason.network", { detail: String(error.cause?.code ?? error.cause?.message ?? error.message) });
+    }
+  }
+  function forget() {
+    pending = null;
+    cache.clear();
+    fs7.rmSync(paths.zgap, { force: true });
+  }
+  async function reconcile(url) {
+    if (pending && pending.url !== url) pending = null;
+    const record = readRecord();
+    if (!record || record.url === url) return;
+    await locked(() => {
+      if (readRecord()?.url !== url) forget();
+    });
+  }
+  async function status(url) {
+    await reconcile(url);
+    if (pending && now() >= pending.expiresAt) finish(pending, { code: "zgap.reason.codeExpired", params: {} });
+    if (pending) return { state: "pending", url, verificationUri: pending.verificationUri, userCode: pending.userCode, pendingExpiresAt: iso(pending.expiresAt) };
+    const record = readRecord();
+    if (record) return { state: record.accessToken ? "connected" : "expired", url };
+    return { state: "off", url, ...lastFailure ? { reason: lastFailure } : {} };
+  }
+  function finish(flow, failure) {
+    if (pending !== flow) return;
+    pending = null;
+    lastFailure = failure;
+  }
+  async function poll(flow) {
+    while (pending === flow) {
+      await sleep(flow.intervalMs);
+      if (pending !== flow) return;
+      if (now() >= flow.expiresAt) return finish(flow, { code: "zgap.reason.codeExpired", params: {} });
+      let answer;
+      try {
+        answer = await post(flow.url, "/cli/oauth/token", { grant_type: DEVICE_GRANT, client_id: ZGAP_CLIENT, device_code: flow.deviceCode, code_verifier: flow.verifier });
+      } catch (failure) {
+        if (!(failure instanceof GatewayFailure)) throw failure;
+        log(`ZGAP sign-in check failed, trying again: ${failure.reason.params.detail ?? failure.reason.code}`);
+        continue;
+      }
+      if (pending !== flow) return;
+      const error = answer.body?.error;
+      if (answer.status === 200) {
+        const tokens = tokensFrom(answer.body, now());
+        if (!tokens) return finish(flow, { code: "zgap.reason.badAnswer", params: {} });
+        await locked(() => {
+          if (pending === flow) writeRecord({ url: flow.url, ...tokens, connectedAt: iso(now()) });
+        });
+        cache.clear();
+        return finish(flow, null);
+      }
+      if (error === "authorization_pending") continue;
+      if (error === "slow_down") {
+        flow.intervalMs += SLOW_DOWN_MS;
+        continue;
+      }
+      if (error === "expired_token") return finish(flow, { code: "zgap.reason.codeExpired", params: {} });
+      return finish(flow, answerFailure(answer).reason);
+    }
+  }
+  async function connect(url) {
+    await reconcile(url);
+    if (pending && now() < pending.expiresAt) return status(url);
+    const verifier = randomBytes4(32).toString("base64url");
+    const answer = await post(url, "/cli/oauth/device_authorization", {
+      client_id: ZGAP_CLIENT,
+      code_challenge: createHash2("sha256").update(verifier).digest("base64url"),
+      code_challenge_method: "S256",
+      device_id: ensureDevice(paths).zgapDeviceId,
+      system_info: systemInfo()
+    });
+    if (answer.status !== 200) throw answerFailure(answer);
+    const { device_code: deviceCode, user_code: userCode, verification_uri: uri, verification_uri_complete: complete, expires_in: expiresIn, interval } = answer.body ?? {};
+    const verificationUri = typeof complete === "string" ? complete : uri;
+    if (typeof deviceCode !== "string" || typeof userCode !== "string" || !/^https?:\/\//.test(verificationUri ?? "") || !(expiresIn > 0)) {
+      throw new GatewayFailure("error", "zgap.reason.badAnswer");
+    }
+    const flow = { url, deviceCode, verifier, userCode, verificationUri, expiresAt: now() + expiresIn * 1e3, intervalMs: interval > 0 ? interval * 1e3 : DEFAULT_INTERVAL_MS };
+    pending = flow;
+    lastFailure = null;
+    poll(flow).catch((error) => {
+      log(`ZGAP sign-in stopped: ${error.message}`);
+      finish(flow, { code: "zgap.reason.internal", params: {} });
+    });
+    return status(url);
+  }
+  async function disconnect() {
+    pending = null;
+    lastFailure = null;
+    await locked(forget);
+  }
+  async function refreshed(staleToken) {
+    return locked(async () => {
+      const record = readRecord();
+      if (!record) throw NOT_CONNECTED();
+      if (!record.accessToken) throw EXPIRED();
+      if (record.accessToken !== staleToken) return record.accessToken;
+      const answer = await post(record.url, "/cli/oauth/token", { grant_type: "refresh_token", client_id: ZGAP_CLIENT, refresh_token: record.refreshToken });
+      if (answer.status === 200) {
+        const tokens = tokensFrom(answer.body, now());
+        if (!tokens) throw new GatewayFailure("error", "zgap.reason.badAnswer");
+        writeRecord({ ...record, ...tokens });
+        return tokens.accessToken;
+      }
+      if (answer.body?.error === "invalid_grant") {
+        writeRecord({ url: record.url, expiredAt: iso(now()) });
+        cache.clear();
+        throw EXPIRED();
+      }
+      throw answerFailure(answer);
+    });
+  }
+  async function accessToken() {
+    const record = readRecord();
+    if (!record) throw NOT_CONNECTED();
+    if (!record.accessToken) throw EXPIRED();
+    return Date.parse(record.accessExpiresAt) - now() > REFRESH_AHEAD_MS ? record.accessToken : refreshed(record.accessToken);
+  }
+  async function lookupBatch(url, batch, since) {
+    let token = await accessToken();
+    let answer = await post(url, LOOKUP_PATH, { responseIds: batch, since }, token);
+    if (answer.status === 401) {
+      token = await refreshed(token);
+      answer = await post(url, LOOKUP_PATH, { responseIds: batch, since }, token);
+    }
+    if (answer.status !== 200 || !Array.isArray(answer.body?.events)) throw answerFailure(answer);
+    return answer.body.events.filter((event) => typeof event?.responseId === "string");
+  }
+  function failureView(error) {
+    if (error instanceof GatewayFailure) return { mode: error.mode, ...error.mode === "off" ? {} : { reason: error.reason } };
+    log(`ZGAP lookup failed: ${error.message}`);
+    return { mode: "error", reason: { code: "zgap.reason.internal", params: {} } };
+  }
+  async function lookup(url, responseIds, since) {
+    try {
+      await reconcile(url);
+      const record = readRecord();
+      if (!record) return { mode: "off", events: /* @__PURE__ */ new Map() };
+      if (!record.accessToken) throw EXPIRED();
+    } catch (error) {
+      return { ...failureView(error), events: /* @__PURE__ */ new Map() };
+    }
+    const at = now();
+    for (const [id, hit] of cache) if (at - hit.at >= CACHE_MS) cache.delete(id);
+    const events = /* @__PURE__ */ new Map();
+    const missing = [];
+    for (const id of new Set(responseIds)) {
+      const hit = cache.get(id);
+      if (!hit) missing.push(id);
+      else if (hit.event) events.set(id, hit.event);
+    }
+    const batches = Array.from({ length: Math.ceil(missing.length / LOOKUP_BATCH) }, (_, index) => missing.slice(index * LOOKUP_BATCH, (index + 1) * LOOKUP_BATCH));
+    const results = await Promise.allSettled(batches.map((batch) => lookupBatch(url, batch, since)));
+    let failure = null;
+    results.forEach((result, index) => {
+      if (result.status === "rejected") {
+        failure ??= failureView(result.reason);
+        return;
+      }
+      const found = new Map(result.value.map((event) => [event.responseId, event]));
+      for (const id of batches[index]) {
+        const event = found.get(id) ?? null;
+        cache.set(id, { at: now(), event });
+        if (event) events.set(id, event);
+      }
+    });
+    return { ...failure ?? { mode: "connected" }, events };
+  }
+  return {
+    status,
+    connect,
+    disconnect,
+    lookup,
+    stop: () => {
+      pending = null;
+    }
+  };
+}
+
 // src/server/app.mjs
-import fs8 from "node:fs";
+import fs9 from "node:fs";
 import http from "node:http";
 import path8 from "node:path";
 
 // src/history.mjs
-import fs7 from "node:fs";
+import fs8 from "node:fs";
 import path6 from "node:path";
 var HISTORY_VERSION = 1;
 var SEED_CAUSES = {
@@ -8435,8 +8893,8 @@ function migrateSeedEntry(entry, device) {
 var serialize = (entries) => entries.length ? `${entries.map((entry) => JSON.stringify(entry)).join("\n")}
 ` : "";
 function loadEntries(file, device) {
-  if (!fs7.existsSync(file)) return [];
-  const entries = fs7.readFileSync(file, "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line));
+  if (!fs8.existsSync(file)) return [];
+  const entries = fs8.readFileSync(file, "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line));
   if (entries.every((entry) => entry.v === HISTORY_VERSION)) return entries;
   const migrated = entries.map((entry) => entry.v === HISTORY_VERSION ? entry : migrateSeedEntry(entry, device));
   writeFileAtomic(file, serialize(migrated));
@@ -8446,11 +8904,11 @@ var readHistory = (file, limit, device) => loadEntries(file, device).slice(-limi
 var historySince = (file, since, device) => loadEntries(file, device).filter((entry) => since === null || Date.parse(entry.at) >= since).reverse();
 
 // src/push.mjs
-import os2 from "node:os";
+import os3 from "node:os";
 import path7 from "node:path";
 var PUSH_TIMEOUT_MS = 3e3;
 var MISSING = "—";
-var pushContext = (cwd, hostname = os2.hostname()) => ({ project: cwd ? path7.basename(cwd) : null, host: hostname.split(".")[0] || null });
+var pushContext = (cwd, hostname = os3.hostname()) => ({ project: cwd ? path7.basename(cwd) : null, host: hostname.split(".")[0] || null });
 function placeholderValues(stats, context, settings) {
   const { t: t2, tokens } = lineFormat(settings);
   return {
@@ -8688,9 +9146,9 @@ function staticFile(webRoot, route) {
   const segments = (route === "" ? "index.html" : route).split("/").map(decodeSegment);
   if (segments.some((segment) => !segment || segment === "." || segment === ".." || /[\\/]/.test(segment))) return null;
   const file = path8.join(webRoot, ...segments);
-  return fs8.existsSync(file) && fs8.statSync(file).isFile() ? file : null;
+  return fs9.existsSync(file) && fs9.statSync(file).isFile() ? file : null;
 }
-function createLocalServer({ device, paths, webRoot, status, push = sendPush, hostname, handlePeer, fleet = {}, save = (patch) => saveSettings(paths.settings, patch) }) {
+function createLocalServer({ device, paths, webRoot, status, push = sendPush, hostname, handlePeer, fleet = {}, zgap, save = (patch) => saveSettings(paths.settings, patch) }) {
   const tokenState = () => ({ ntfyTokenSet: readNtfyToken(paths.ntfyToken) !== null });
   const api = router({
     "GET api/settings": ({ settings, t: t2 }) => ({
@@ -8728,6 +9186,19 @@ function createLocalServer({ device, paths, webRoot, status, push = sendPush, ho
       }
       return { sent: true, url: `${settings.ntfyServer}/${settings.ntfyTopic}` };
     },
+    "GET api/zgap": async ({ settings, t: t2 }) => withReasonText(await zgap.status(settings.zgap.url), t2),
+    "POST api/zgap/connect": async ({ settings, t: t2 }) => {
+      try {
+        return withReasonText(await zgap.connect(settings.zgap.url), t2);
+      } catch (error) {
+        if (error instanceof GatewayFailure) throw new ApiError(502, "zgap.error.connect", { url: settings.zgap.url, reason: t2(error.reason.code, error.reason.params) });
+        throw error;
+      }
+    },
+    "POST api/zgap/disconnect": async ({ settings, t: t2 }) => {
+      await zgap.disconnect();
+      return withReasonText(await zgap.status(settings.zgap.url), t2);
+    },
     ...fleet
   });
   return http.createServer(async (request, response) => {
@@ -8753,7 +9224,7 @@ function createLocalServer({ device, paths, webRoot, status, push = sendPush, ho
         if (locale !== void 0) return LANGUAGES.includes(locale) ? send(response, 200, LOCALES[locale]) : send(response, 404, { error: "not found" });
         const file = staticFile(webRoot, route);
         if (!file) return send(response, 404, { error: "not found" });
-        return send(response, 200, fs8.readFileSync(file), CONTENT_TYPES[path8.extname(file)] ?? "application/octet-stream");
+        return send(response, 200, fs9.readFileSync(file), CONTENT_TYPES[path8.extname(file)] ?? "application/octet-stream");
       }
       const found = api(request.method, route);
       if (!found) return send(response, 404, { error: "not found" });
@@ -8768,13 +9239,13 @@ function createLocalServer({ device, paths, webRoot, status, push = sendPush, ho
 }
 
 // src/server/exposure.mjs
-import fs9 from "node:fs";
+import fs10 from "node:fs";
 import http2 from "node:http";
 
 // src/mdns.mjs
 var import_bonjour_service = __toESM(require_dist(), 1);
 import net from "node:net";
-import os3 from "node:os";
+import os4 from "node:os";
 var BROWSE_MS = 2e3;
 var instanceName = (id) => `${APP}-${id}`;
 function closeQuietly(bonjour) {
@@ -8820,7 +9291,7 @@ function browse({ options = {}, durationMs = BROWSE_MS } = {}) {
 }
 function lanAddress(host) {
   if (host !== "0.0.0.0") return host;
-  for (const addresses of Object.values(os3.networkInterfaces())) {
+  for (const addresses of Object.values(os4.networkInterfaces())) {
     const found = addresses?.find((address) => address.family === "IPv4" && !address.internal && address.mac !== "00:00:00:00:00:00");
     if (found) return found.address;
   }
@@ -8863,9 +9334,9 @@ function createExposure({ paths, identity, port: port2, lanPort: lanPort2, lanHo
   }
   async function applyTailnet(wanted) {
     if (!wanted) {
-      if (fs9.existsSync(paths.tailnetServe)) {
+      if (fs10.existsSync(paths.tailnetServe)) {
         await removeServe(run, port2);
-        fs9.rmSync(paths.tailnetServe, { force: true });
+        fs10.rmSync(paths.tailnetServe, { force: true });
       }
       state.tailnet = OFF;
       return;
@@ -8921,6 +9392,57 @@ function createExposure({ paths, identity, port: port2, lanPort: lanPort2, lanHo
   };
 }
 
+// src/gateway-causes.mjs
+var EXPLAINED_BY_GATEWAY = /* @__PURE__ */ new Set(["unknown", "first"]);
+var REQUEST_LEAD_MS = 60 * 6e4;
+var prefixFields = ({ prefixChanges }) => typeof prefixChanges === "string" ? prefixChanges.split(",").filter(Boolean) : [];
+var systemPromptField = (field) => field === "system" || Number(/^system\.(\d+)$/.exec(field)?.[1] ?? 0) >= 1;
+var named = (key, value) => typeof value === "string" && value !== "" ? { [key]: value } : {};
+var GATEWAY_CAUSES = Object.freeze([
+  {
+    kind: "tools",
+    fact: (event) => prefixFields(event).includes("tools") ? {} : null
+  },
+  {
+    kind: "system",
+    fact: (event) => prefixFields(event).some(systemPromptField) ? {} : null
+  },
+  {
+    kind: "edited",
+    fact: ({ sharedMessageCount: shared, prevMessageCount: previous }) => Number.isInteger(shared) && Number.isInteger(previous) && shared < previous - 1 ? {} : null
+  },
+  {
+    kind: "effort",
+    fact: ({ prevTopEffort: from, topEffort: to }) => typeof from === "string" && typeof to === "string" && from !== to ? { ...named("from", from), ...named("to", to) } : null
+  }
+]);
+function gatewayCauses(event) {
+  if (event.accountChanged === true) return [{ kind: "account", ...named("from", event.prevAccount), ...named("to", event.account) }];
+  return GATEWAY_CAUSES.flatMap(({ kind, fact }) => {
+    const found = fact(event);
+    return found ? [{ kind, ...found }] : [];
+  });
+}
+function gatewayDetail(event, localCause) {
+  return {
+    accountChanged: typeof event.accountChanged === "boolean" ? event.accountChanged : null,
+    ..."account" in event ? { account: event.account ?? null } : {},
+    ..."prevAccount" in event ? { prevAccount: event.prevAccount ?? null } : {},
+    causes: EXPLAINED_BY_GATEWAY.has(localCause?.kind) ? gatewayCauses(event) : [],
+    responseModel: event.responseModel ?? null,
+    cacheTtl: event.cacheTtl ?? null
+  };
+}
+async function enrichHistory(entries, since, lookup) {
+  const ids = entries.map((entry) => entry.responseId).filter((id) => typeof id === "string" && id !== "");
+  const start = since ?? Math.min(...entries.map((entry) => Date.parse(entry.at)));
+  const { events, ...gateway } = await lookup(ids, ids.length ? new Date(start - REQUEST_LEAD_MS).toISOString() : null);
+  return {
+    entries: entries.map((entry) => events.has(entry.responseId) ? { ...entry, gateway: gatewayDetail(events.get(entry.responseId), entry.cause) } : entry),
+    gateway
+  };
+}
+
 // src/server/fleet.mjs
 var DISCOVERY_TTL_MS = 3e4;
 var PROBE_TIMEOUT_MS = 1500;
@@ -8961,7 +9483,7 @@ async function readLimited(response) {
     return null;
   }
 }
-var iso = (ms) => new Date(ms).toISOString();
+var iso2 = (ms) => new Date(ms).toISOString();
 var plainParams = (params) => Object.fromEntries(Object.entries(params ?? {}).filter(([, value]) => ["string", "number"].includes(typeof value)));
 var knownCause = (cause) => typeof cause?.kind === "string" && (cause.kind === "unknown" || CAUSES.some(({ kind }) => kind === cause.kind));
 function causeTextOrUnknown(cause, language) {
@@ -8977,7 +9499,7 @@ function causeTextOrUnknown(cause, language) {
 var validEntry = (entry) => typeof entry === "object" && entry !== null && typeof entry.at === "string" && !Number.isNaN(Date.parse(entry.at));
 var validBucket = (bucket) => Number.isInteger(bucket?.responses) && Number.isInteger(bucket?.breaks) && bucket.responses >= 0 && bucket.breaks >= 0;
 var validCounts = (counts) => Object.fromEntries(Object.entries(typeof counts === "object" && counts !== null ? counts : {}).filter(([hour, bucket]) => HOUR_KEY.test(hour) && validBucket(bucket)));
-function createFleet({ identity, paths, pairing, ownUrls, exposureState, save, run, fetch: fetch2, mdns, browseMs, now = Date.now }) {
+function createFleet({ identity, paths, pairing, ownUrls, exposureState, save, run, fetch: fetch2, mdns, browseMs, zgap, now = Date.now }) {
   const lastSeen = /* @__PURE__ */ new Map();
   let cache = null;
   let discovering = null;
@@ -9054,7 +9576,7 @@ function createFleet({ identity, paths, pairing, ownUrls, exposureState, save, r
       paired: Boolean(peer),
       pairedAt: peer?.pairedAt ?? null,
       reachable: Boolean(seen),
-      lastSeen: lastSeen.has(id) ? iso(lastSeen.get(id)) : null
+      lastSeen: lastSeen.has(id) ? iso2(lastSeen.get(id)) : null
     };
   }
   function sourceView(source, t2) {
@@ -9067,9 +9589,9 @@ function createFleet({ identity, paths, pairing, ownUrls, exposureState, save, r
     const others = ids.map((id) => deviceRow(id, found.devices.get(id), peers.find((peer) => peer.id === id)));
     others.sort((a, b) => Number(b.paired) - Number(a.paired) || a.name.localeCompare(b.name));
     const routes = ownUrls();
-    const self = { id: identity.id, name: identity.name, self: true, routes, route: selectRoute(routes)?.kind ?? null, version: identity.version, protocol: PROTOCOL, paired: false, pairedAt: null, reachable: true, lastSeen: iso(now()) };
+    const self = { id: identity.id, name: identity.name, self: true, routes, route: selectRoute(routes)?.kind ?? null, version: identity.version, protocol: PROTOCOL, paired: false, pairedAt: null, reachable: true, lastSeen: iso2(now()) };
     const exposure = Object.fromEntries(Object.entries(exposureState()).map(([kind, state]) => [kind, { ...state, error: state.error && t2(state.error.code, state.error.params) }]));
-    return { devices: [self, ...others], sources: { tailnet: sourceView(found.sources.tailnet, t2), lan: sourceView(found.sources.lan, t2) }, exposure, discoveredAt: iso(found.at) };
+    return { devices: [self, ...others], sources: { tailnet: sourceView(found.sources.tailnet, t2), lan: sourceView(found.sources.lan, t2) }, exposure, discoveredAt: iso2(found.at) };
   }
   async function callPeer(peer, method, route, body, t2) {
     const target = selectRoute(await routesFor(peer));
@@ -9120,7 +9642,7 @@ function createFleet({ identity, paths, pairing, ownUrls, exposureState, save, r
     return outcome(peer, await callPeer(peer, "PATCH", "settings", { patch }, t2), t2);
   }
   async function fromEveryDevice(route, since, own, read, t2) {
-    const query = since === null ? route : `${route}?since=${encodeURIComponent(iso(since))}`;
+    const query = since === null ? route : `${route}?since=${encodeURIComponent(iso2(since))}`;
     const peers = readPeers(paths.peers);
     const answers = await Promise.all(peers.map((peer) => callPeer(peer, "GET", query, void 0, t2)));
     const devices = [{ id: identity.id, name: identity.name, self: true, data: own }];
@@ -9154,7 +9676,7 @@ function createFleet({ identity, paths, pairing, ownUrls, exposureState, save, r
       name: deviceName(answer.body.name) ?? seen.name,
       urls: { ...routesFrom(answer.body.urls), ...seen.routes },
       token: answer.body.token,
-      pairedAt: iso(now())
+      pairedAt: iso2(now())
     });
     return { device: deviceRow(peer.id, seen, peer) };
   }
@@ -9188,8 +9710,9 @@ function createFleet({ identity, paths, pairing, ownUrls, exposureState, save, r
       const since = sinceParam(url);
       const read = (body) => Array.isArray(body?.entries) ? body.entries.filter(validEntry) : null;
       const { devices, unreachable } = await fromEveryDevice("history", since, historySince(paths.history, since, identity.id), read, t2);
-      const entries = devices.flatMap(({ id, name, data: data2 }) => data2.map((entry) => ({ ...entry, device: id, deviceName: name, causeText: causeTextOrUnknown(entry.cause, settings.language) }))).sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
-      return { entries, devices: devices.map(({ id, name, self, data: data2 }) => ({ id, name, self, entries: data2.length })), unreachable };
+      const merged = devices.flatMap(({ id, name, data: data2 }) => data2.map((entry) => ({ ...entry, device: id, deviceName: name, causeText: causeTextOrUnknown(entry.cause, settings.language) }))).sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+      const { entries, gateway } = await enrichHistory(merged, since, (ids, from) => zgap.lookup(settings.zgap.url, ids, from));
+      return { entries, devices: devices.map(({ id, name, self, data: data2 }) => ({ id, name, self, entries: data2.length })), unreachable, gateway: withReasonText(gateway, t2) };
     },
     "GET api/fleet/counts": async ({ url, t: t2 }) => {
       const since = sinceParam(url);
@@ -9211,7 +9734,7 @@ function createFleet({ identity, paths, pairing, ownUrls, exposureState, save, r
 // src/server/run.mjs
 var DATA_POLL_MS = 6e4;
 var logLine = (message) => console.error(`${(/* @__PURE__ */ new Date()).toISOString()} ${message}`);
-var hostDeviceName = (hostname = os4.hostname()) => deviceName(hostname.replace(/\.local$/i, "")) ?? "cache-notice";
+var hostDeviceName = (hostname = os5.hostname()) => deviceName(hostname.replace(/\.local$/i, "")) ?? "cache-notice";
 async function startServer({
   paths,
   root: root2,
@@ -9242,7 +9765,8 @@ async function startServer({
   };
   const ownUrls = () => exposure.ownUrls();
   const handlePeer = createPeerApi({ identity, paths, pairing, ownUrls, save, now });
-  const fleet = createFleet({ identity, paths, pairing, ownUrls, exposureState: () => exposure.state(), save, run, fetch: fetch2, mdns, browseMs, now });
+  const zgap = createZgap({ paths, fetch: fetch2, now, log });
+  const fleet = createFleet({ identity, paths, pairing, ownUrls, exposureState: () => exposure.state(), save, run, fetch: fetch2, mdns, browseMs, zgap, now });
   const server = createLocalServer({
     device,
     paths,
@@ -9250,6 +9774,7 @@ async function startServer({
     status: () => ({ version, root: root2, data: paths.data, t3: t3Status({ home: system.home }) }),
     handlePeer,
     fleet,
+    zgap,
     save
   });
   const bound = await listen(server, port2, "127.0.0.1");
@@ -9261,12 +9786,13 @@ async function startServer({
   let cleaning = false;
   const stop = async () => {
     clearInterval(watcher);
+    zgap.stop();
     await exposure.stop();
-    if (readServerState(paths)?.pid === process.pid) fs10.rmSync(paths.serverState, { force: true });
+    if (readServerState(paths)?.pid === process.pid) fs11.rmSync(paths.serverState, { force: true });
     await close(server, { force: true });
   };
   watcher = setInterval(async () => {
-    if (cleaning || fs10.existsSync(paths.currentRoot)) return;
+    if (cleaning || fs11.existsSync(paths.currentRoot)) return;
     cleaning = true;
     try {
       await exposure.removeTailnetForUninstall();

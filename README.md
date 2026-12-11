@@ -52,18 +52,26 @@ A 🟡 or 🔴 line names a cause only when the transcript shows it. The first m
 6. **no earlier cache**: there is no previous main response, or it cached nothing.
 7. **cause unknown**: none of the above.
 
+When you route Claude Code through a ZGAP gateway and connect it, the dashboard's break history can explain some 🔴 breaks that the transcript cannot. See "Causes from the gateway".
+
 ## Privacy
 
 What the hook reads from the local transcript: token usage, model, effort level, timestamps, prompt IDs, message IDs, tool call IDs, the types of content blocks (text, thinking, tool call), stop reasons, compaction markers, and the names of tools that Claude Code loaded or removed. It never reads or stores prompt text, response text, thinking, or tool input and output.
 
-What it stores, all in the plugin's data directory (`~/.claude/plugins/data/cache-notice-cc-plugin-cache-notice/`): your settings, the ntfy access token if you set one, the device ID and dashboard URL key, a history of breaks, hourly counters, and the paired devices (`peers.json`: ID, name, addresses, and the token shared with each). A history entry holds the time, device ID, session ID, message ID, model, token counts, hit rate, cause (with tool names for a tools cause), the project folder name, and the push result. The counters (`counts.json`) hold, per UTC hour, how many main responses were judged and how many of them broke, so a break rate can be shown for any time window. They count every judged response whether or not history is kept, and drop hours older than 90 days.
+What it stores, all in the plugin's data directory (`~/.claude/plugins/data/cache-notice-cc-plugin-cache-notice/`): your settings, the ntfy access token if you set one, the device ID and dashboard URL key, a history of breaks, hourly counters, and the paired devices (`peers.json`: ID, name, addresses, and the token shared with each). A history entry holds the time, device ID, session ID, message ID, model, token counts, hit rate, cause (with tool names for a tools cause), the project folder name, and the push result. The counters (`counts.json`) hold, per UTC hour, how many main responses were judged and how many of them broke, so a break rate can be shown for any time window. They count every judged response whether or not history is kept, and drop hours older than 90 days. After a ZGAP connection, `zgap.json` holds the gateway address and the sign-in tokens, and `device.json` also holds the random device ID that the gateway knows this device by. Both files are readable only by you (mode 0600).
 
 What goes over the network: nothing, unless you turn on or use one of these.
 
 - **Push**: one HTTPS request per break to the ntfy server you configure, with the title and message from your push format. A topic on the public `ntfy.sh` can be read by anyone who knows its name.
 - **Dashboard**: the server listens on `127.0.0.1` only, unless you turn on Tailnet or LAN (see "Devices").
 - **Device discovery**, when the dashboard's Devices screen looks for devices: one `hello` request to port 47830 of each online device in your tailnet, and one mDNS query on the local network. These requests carry nothing about you.
-- **Paired devices**: a device you paired can read this device's settings, history entries, and hourly counters, and change its settings. The ntfy access token and the pairing tokens are never sent to it.
+- **Paired devices**: a device you paired can read this device's settings, history entries, and hourly counters, and change its settings. The ntfy access token, the pairing tokens, and the ZGAP tokens are never sent to it.
+- **ZGAP gateway**, only after you click Connect ZGAP on the dashboard and approve the sign-in in your browser. Only the dashboard server calls the gateway, never the hook inside your conversation:
+  - To sign in: this device's host name, OS name, OS version, and CPU architecture, the random device ID, and a one-time PKCE challenge. The gateway shows them on its connected-devices page.
+  - While the break history is open: the message IDs of the breaks in the shown time window, and one time: the start of that window minus one hour, because the gateway records when a request started and the transcript records when its response arrived. Never prompt text, response text, or anything else from the transcript. One request covers at most 200 IDs, and answers are kept in memory for 10 minutes, so reopening the history does not ask again.
+  - To stay signed in: the refresh token, when the access token is about to expire or is refused.
+
+  Disconnect ZGAP on the dashboard to stop all of it. Disconnecting deletes the tokens on this device. The gateway has no sign-out call for this client, so the device session stays on the gateway's connected-devices page until it expires or you remove it there.
 
 ## Settings
 
@@ -88,6 +96,7 @@ Open the dashboard with `/cache-notice:dashboard`. Changes are saved immediately
 | Keep history | on | Record breaks for the dashboard (latest 200) |
 | Start the dashboard automatically | on | Register the dashboard server at each session start. When off, the next session removes it |
 | Let other devices find this one: Tailnet / LAN | off / off | See "Devices" |
+| ZGAP gateway | `https://ai-proxy.zz.gg` | Gateway that "Causes from the gateway" asks. Must be https (http only on this machine). Changing it disconnects ZGAP |
 
 ### Push format
 
@@ -142,6 +151,27 @@ Discovery asks `tailscale status` for the online devices of your own tailnet (de
 - Nothing else. It cannot read or set the ntfy access token, and no answer contains a pairing token. Without a token, a device answers only `hello`: app name, version, protocol, device ID, and name.
 
 When you apply a change to several devices, each device answers on its own: applied, refused with the reason, or not reachable.
+
+## Causes from the gateway
+
+Some breaks leave no trace in the transcript. The most common one: a gateway that spreads requests over several upstream accounts moved your session to another account, which has none of your cache. If your Claude Code requests go through a ZGAP gateway, the gateway knows such facts, and the break history can show them.
+
+1. Open the dashboard and click **Connect ZGAP**.
+2. Approve the sign-in in the browser page that opens, with the account that your Claude Code requests use. The dashboard shows the code that the page should also show. The code expires after 5 minutes.
+
+The connection is read-only: it can read your own request records on the gateway and cannot send model requests. It stays signed in until about 30 days after you last opened the break history. After that, the dashboard asks you to connect again.
+
+The gateway can add these causes, and only to breaks whose cause in the transcript is "no earlier cache" or "cause unknown". A cause that the transcript shows always wins. Each one is marked as coming from the gateway.
+
+| Cause | Gateway fact |
+|---|---|
+| account changed | The gateway sent this request to another upstream account than the previous one. Gateway admins also see the two account labels |
+| tools changed | The tool list differs from the previous request |
+| system prompt changed | A system prompt block differs. The first block is skipped, because Claude Code changes it on every request |
+| conversation edited | An earlier part of the conversation differs from the previous request, for example after a rewind |
+| effort changed | The request's effort level differs from the previous request's |
+
+The history covers paired devices too, so the dashboard asks about their breaks with this device's connection. When ZGAP is not connected, has expired, or cannot be reached, the history shows the causes from the transcript only and says why.
 
 ## T3 Code
 

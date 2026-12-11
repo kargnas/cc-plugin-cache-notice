@@ -252,5 +252,21 @@
       "locked": "Trop de codes incorrects : ce code ne fonctionne plus. Affichez-en un nouveau sur cet appareil.",
       "unauthorized": "Cet appareil ne reconnaît pas cet appairage. Appairez à nouveau les deux appareils."
     }
+  },
+  "zgap": {
+    "error": {
+      "url": "{{key}} : doit être une adresse https (http seulement pour 127.0.0.1 ou localhost), sans nom d’utilisateur, requête ni fragment",
+      "connect": "Impossible de lancer la connexion ZGAP sur {{url}} : {{reason}}"
+    },
+    "reason": {
+      "timeout": "la passerelle n’a pas répondu en {{seconds}} s",
+      "network": "impossible de joindre la passerelle ({{detail}})",
+      "gateway": "la passerelle a répondu HTTP {{status}} ({{error}})",
+      "migrating": "la passerelle déplace son historique de requêtes. Réessayez plus tard.",
+      "expired": "la connexion ZGAP a expiré. Reconnectez-vous.",
+      "codeExpired": "le code de connexion a expiré avant d’être approuvé. Reconnectez-vous.",
+      "badAnswer": "la passerelle a envoyé une réponse que cette version ne comprend pas",
+      "internal": "impossible de lire la connexion ZGAP. Déconnectez-vous puis reconnectez-vous."
+    }
   }
 }

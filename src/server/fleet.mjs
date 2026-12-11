@@ -1,5 +1,6 @@
 import { CAUSES } from "../causes.mjs";
 import { readCounts } from "../counts.mjs";
+import { enrichHistory } from "../gateway-causes.mjs";
 import { historySince } from "../history.mjs";
 import { hasMessage } from "../i18n.mjs";
 import { causeText } from "../lines.mjs";
@@ -9,6 +10,7 @@ import { APP, deviceName, findPeer, forgetPeer, isDeviceId, isToken, PROTOCOL, r
 import { SettingsError } from "../settings.mjs";
 import { SERVER_PORT } from "../service.mjs";
 import { tailnetStatus } from "../tailscale.mjs";
+import { withReasonText } from "../zgap.mjs";
 import { ApiError, readJson, sinceParam } from "./http.mjs";
 
 const DISCOVERY_TTL_MS = 30_000;
@@ -80,7 +82,7 @@ const validBucket = (bucket) => Number.isInteger(bucket?.responses) && Number.is
 const validCounts = (counts) =>
   Object.fromEntries(Object.entries(typeof counts === "object" && counts !== null ? counts : {}).filter(([hour, bucket]) => HOUR_KEY.test(hour) && validBucket(bucket)));
 
-export function createFleet({ identity, paths, pairing, ownUrls, exposureState, save, run, fetch, mdns, browseMs, now = Date.now }) {
+export function createFleet({ identity, paths, pairing, ownUrls, exposureState, save, run, fetch, mdns, browseMs, zgap, now = Date.now }) {
   const lastSeen = new Map();
   let cache = null;
   let discovering = null;
@@ -312,10 +314,11 @@ export function createFleet({ identity, paths, pairing, ownUrls, exposureState, 
       const since = sinceParam(url);
       const read = (body) => (Array.isArray(body?.entries) ? body.entries.filter(validEntry) : null);
       const { devices, unreachable } = await fromEveryDevice("history", since, historySince(paths.history, since, identity.id), read, t);
-      const entries = devices
+      const merged = devices
         .flatMap(({ id, name, data }) => data.map((entry) => ({ ...entry, device: id, deviceName: name, causeText: causeTextOrUnknown(entry.cause, settings.language) })))
         .sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
-      return { entries, devices: devices.map(({ id, name, self, data }) => ({ id, name, self, entries: data.length })), unreachable };
+      const { entries, gateway } = await enrichHistory(merged, since, (ids, from) => zgap.lookup(settings.zgap.url, ids, from));
+      return { entries, devices: devices.map(({ id, name, self, data }) => ({ id, name, self, entries: data.length })), unreachable, gateway: withReasonText(gateway, t) };
     },
     "GET api/fleet/counts": async ({ url, t }) => {
       const since = sinceParam(url);

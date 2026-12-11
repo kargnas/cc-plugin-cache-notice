@@ -250,5 +250,21 @@
       "locked": "错误次数过多，该配对码已失效。请在该设备上显示新的配对码。",
       "unauthorized": "该设备不认识此配对。请重新配对两台设备。"
     }
+  },
+  "zgap": {
+    "error": {
+      "url": "{{key}}：必须是 https 地址（只有 127.0.0.1 和 localhost 可以用 http），且不能包含用户名、查询参数或片段",
+      "connect": "无法在 {{url}} 开始 ZGAP 登录：{{reason}}"
+    },
+    "reason": {
+      "timeout": "网关在 {{seconds}} 秒内没有应答",
+      "network": "无法连接网关（{{detail}}）",
+      "gateway": "网关返回 HTTP {{status}}（{{error}}）",
+      "migrating": "网关正在迁移请求记录。请稍后再试。",
+      "expired": "ZGAP 登录已过期。请重新连接。",
+      "codeExpired": "登录码在批准前已过期。请重新连接。",
+      "badAnswer": "网关返回了此版本无法识别的应答",
+      "internal": "无法读取 ZGAP 连接信息。请断开后重新连接。"
+    }
   }
 }

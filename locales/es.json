@@ -252,5 +252,21 @@
       "locked": "Demasiados códigos incorrectos, así que ese código ya no sirve. Muestra uno nuevo en ese dispositivo.",
       "unauthorized": "Ese dispositivo no reconoce este emparejamiento. Empareja los dos dispositivos de nuevo."
     }
+  },
+  "zgap": {
+    "error": {
+      "url": "{{key}}: debe ser una dirección https (http solo para 127.0.0.1 o localhost), sin nombre de usuario, consulta ni fragmento",
+      "connect": "No se pudo iniciar el inicio de sesión de ZGAP en {{url}}: {{reason}}"
+    },
+    "reason": {
+      "timeout": "la pasarela no respondió en {{seconds}} s",
+      "network": "no se pudo llegar a la pasarela ({{detail}})",
+      "gateway": "la pasarela respondió HTTP {{status}} ({{error}})",
+      "migrating": "la pasarela está trasladando su historial de solicitudes. Inténtalo más tarde.",
+      "expired": "el inicio de sesión de ZGAP caducó. Vuelve a conectar.",
+      "codeExpired": "el código de inicio de sesión caducó antes de ser aprobado. Vuelve a conectar.",
+      "badAnswer": "la pasarela envió una respuesta que esta versión no entiende",
+      "internal": "no se pudo leer la conexión de ZGAP. Desconecta y vuelve a conectar."
+    }
   }
 }
