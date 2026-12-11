@@ -636,6 +636,10 @@
     height: calc(var(--spacing) * 14);
   }
 
+  .h-60 {
+    height: calc(var(--spacing) * 60);
+  }
+
   .h-auto {
     height: auto;
   }
@@ -1259,6 +1263,10 @@
     padding-left: calc(var(--spacing) * 8);
   }
 
+  .text-center {
+    text-align: center;
+  }
+
   .text-left {
     text-align: left;
   }
@@ -1410,6 +1418,10 @@
   .tabular-nums {
     --tw-numeric-spacing: tabular-nums;
     font-variant-numeric: var(--tw-ordinal, ) var(--tw-slashed-zero, ) var(--tw-numeric-figure, ) var(--tw-numeric-spacing, ) var(--tw-numeric-fraction, );
+  }
+
+  .line-through {
+    text-decoration-line: line-through;
   }
 
   .underline-offset-2 {
@@ -1860,6 +1872,10 @@
 
     .any-pointer-coarse\:min-h-11 {
       min-height: calc(var(--spacing) * 11);
+    }
+
+    .any-pointer-coarse\:gap-y-2 {
+      row-gap: calc(var(--spacing) * 2);
     }
 
     .any-pointer-coarse\:px-2 {

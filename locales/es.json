@@ -411,8 +411,10 @@
         "reset": "Mostrar todo",
         "label_one": "Gráfico de dispersión de {{count}} pérdida entre {{from}} y {{to}}, según los tokens escritos",
         "label_other": "Gráfico de dispersión de {{count}} pérdidas entre {{from}} y {{to}}, según los tokens escritos",
-        "helpMouse": "Arrastra sobre el gráfico para ampliar. Haz clic en un espacio vacío para acercar. Haz clic en una causa para ver solo esa causa.",
-        "helpTouch": "Arrastra hacia los lados para ampliar. Toca un espacio vacío para acercar. Toca una causa para ver solo esa causa."
+        "helpMouse": "Arrastra sobre el gráfico para ampliar. Haz clic en un espacio vacío para acercar. Haz clic en una causa para ocultarla o mostrarla en el gráfico, o en una fila de «Causas» para ver solo esa causa.",
+        "helpTouch": "Arrastra hacia los lados para ampliar. Toca un espacio vacío para acercar. Toca una causa para ocultarla o mostrarla en el gráfico, o una fila de «Causas» para ver solo esa causa.",
+        "legend": "Causas mostradas en el gráfico",
+        "allHidden": "Todas las causas están ocultas. Elige una causa abajo para volver a mostrarla."
       },
       "causes": {
         "title": "Causas",
