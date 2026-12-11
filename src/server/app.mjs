@@ -8,7 +8,8 @@ import { pushContext, sendPush } from "../push.mjs";
 import { pushContent } from "../push-content.mjs";
 import { DEFAULT_SETTINGS, readNtfyToken, readSettings, saveSettings, SettingsError, writeNtfyToken } from "../settings.mjs";
 import { PLACEHOLDERS } from "../template.mjs";
-import { decodeSegment, errorReply, HEADERS, readJson, requestUrl, router, send } from "./http.mjs";
+import { GatewayFailure, withReasonText } from "../zgap.mjs";
+import { ApiError, decodeSegment, errorReply, HEADERS, readJson, requestUrl, router, send } from "./http.mjs";
 import { PEER_PREFIX } from "./peer-api.mjs";
 import { SAMPLE_BROKE } from "./samples.mjs";
 
@@ -39,7 +40,7 @@ function staticFile(webRoot, route) {
   return fs.existsSync(file) && fs.statSync(file).isFile() ? file : null;
 }
 
-export function createLocalServer({ device, paths, webRoot, status, push = sendPush, hostname, handlePeer, fleet = {}, save = (patch) => saveSettings(paths.settings, patch) }) {
+export function createLocalServer({ device, paths, webRoot, status, push = sendPush, hostname, handlePeer, fleet = {}, zgap, save = (patch) => saveSettings(paths.settings, patch) }) {
   const tokenState = () => ({ ntfyTokenSet: readNtfyToken(paths.ntfyToken) !== null });
   const api = router({
     "GET api/settings": ({ settings, t }) => ({
@@ -67,6 +68,19 @@ export function createLocalServer({ device, paths, webRoot, status, push = sendP
         return [502, { error: t("error.pushFailed", { reason: error.message }) }];
       }
       return { sent: true, url: `${settings.ntfyServer}/${settings.ntfyTopic}` };
+    },
+    "GET api/zgap": async ({ settings, t }) => withReasonText(await zgap.status(settings.zgap.url), t),
+    "POST api/zgap/connect": async ({ settings, t }) => {
+      try {
+        return withReasonText(await zgap.connect(settings.zgap.url), t);
+      } catch (error) {
+        if (error instanceof GatewayFailure) throw new ApiError(502, "zgap.error.connect", { url: settings.zgap.url, reason: t(error.reason.code, error.reason.params) });
+        throw error;
+      }
+    },
+    "POST api/zgap/disconnect": async ({ settings, t }) => {
+      await zgap.disconnect();
+      return withReasonText(await zgap.status(settings.zgap.url), t);
     },
     ...fleet,
   });

@@ -39,6 +39,7 @@ export const DEFAULT_SETTINGS = deepFreeze({
   history: true,
   pushFormat: { mode: "chips", chips: [...CHAT_CHIPS.detailed], title: "", body: "{line}", tags: ["warning"], priority: 3 },
   server: { autoStart: true, tailnet: false, lan: false },
+  zgap: { url: "https://ai-proxy.zz.gg" },
 });
 
 export class SettingsError extends Error {
@@ -92,6 +93,20 @@ function tags(value, key) {
   return [...value];
 }
 
+const LOOPBACK_HOSTS = new Set(["127.0.0.1", "localhost", "[::1]"]);
+
+function gatewayUrl(value, key) {
+  let url = null;
+  try {
+    url = typeof value === "string" ? new URL(value.trim()) : null;
+  } catch {
+    url = null;
+  }
+  const secure = url?.protocol === "https:" || (url?.protocol === "http:" && LOOPBACK_HOSTS.has(url.hostname));
+  if (!url || !secure || url.username || url.password || url.search || url.hash) throw new SettingsError("zgap.error.url", { key });
+  return url.href.replace(/\/+$/, "");
+}
+
 const group = (validators) => (value, key) => {
   if (!isPlainObject(value)) throw new SettingsError("error.group", { key });
   const unknown = Object.keys(value).filter((name) => !(name in validators)).map((name) => `${key}.${name}`);
@@ -142,6 +157,7 @@ const VALIDATORS = {
     priority: integerIn(1, 5),
   }),
   server: group({ autoStart: boolean, tailnet: boolean, lan: boolean }),
+  zgap: group({ url: gatewayUrl }),
 };
 
 export function normalizeSettings(input) {

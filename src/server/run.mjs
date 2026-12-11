@@ -10,6 +10,7 @@ import { createService, LAN_PORT, runCommandAsync } from "../service.mjs";
 import { readServerState, systemContext } from "../session.mjs";
 import { saveSettings } from "../settings.mjs";
 import { t3Status } from "../t3.mjs";
+import { createZgap } from "../zgap.mjs";
 import { createLocalServer } from "./app.mjs";
 import { createExposure } from "./exposure.mjs";
 import { createFleet } from "./fleet.mjs";
@@ -51,7 +52,8 @@ export async function startServer({
   };
   const ownUrls = () => exposure.ownUrls();
   const handlePeer = createPeerApi({ identity, paths, pairing, ownUrls, save, now });
-  const fleet = createFleet({ identity, paths, pairing, ownUrls, exposureState: () => exposure.state(), save, run, fetch, mdns, browseMs, now });
+  const zgap = createZgap({ paths, fetch, now, log });
+  const fleet = createFleet({ identity, paths, pairing, ownUrls, exposureState: () => exposure.state(), save, run, fetch, mdns, browseMs, zgap, now });
   const server = createLocalServer({
     device,
     paths,
@@ -59,6 +61,7 @@ export async function startServer({
     status: () => ({ version, root, data: paths.data, t3: t3Status({ home: system.home }) }),
     handlePeer,
     fleet,
+    zgap,
     save,
   });
   const bound = await listen(server, port, "127.0.0.1");
@@ -70,6 +73,7 @@ export async function startServer({
   let cleaning = false;
   const stop = async () => {
     clearInterval(watcher);
+    zgap.stop();
     await exposure.stop();
     if (readServerState(paths)?.pid === process.pid) fs.rmSync(paths.serverState, { force: true });
     await close(server, { force: true });

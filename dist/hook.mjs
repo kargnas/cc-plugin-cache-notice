@@ -68,9 +68,9 @@ var statOrNull = (file) => {
     throw error;
   }
 };
-function breakStaleLock(lock) {
+function breakStaleLock(lock, staleMs) {
   const stale = statOrNull(lock);
-  if (!stale || Date.now() - stale.mtimeMs < LOCK_STALE_MS) return;
+  if (!stale || Date.now() - stale.mtimeMs < staleMs) return;
   const moved = `${lock}.${process.pid}.${randomBytes(4).toString("hex")}.stale`;
   try {
     fs.renameSync(lock, moved);
@@ -89,13 +89,13 @@ function breakStaleLock(lock) {
 function releaseLock(lock, ino) {
   if (statOrNull(lock)?.ino === ino) fs.rmSync(lock, { force: true });
 }
-async function withFileLock(lock, task, { waitMs = LOCK_WAIT_MS } = {}) {
+async function withFileLock(lock, task, { waitMs = LOCK_WAIT_MS, staleMs = LOCK_STALE_MS } = {}) {
   ensureParent(lock);
   const deadline = Date.now() + waitMs;
   let ino = takeLock(lock);
   while (ino === null) {
     if (Date.now() >= deadline) throw new Error(`${path.basename(lock)} stayed locked for ${waitMs} ms`);
-    breakStaleLock(lock);
+    breakStaleLock(lock, staleMs);
     await new Promise((resolve) => setTimeout(resolve, LOCK_POLL_MS));
     ino = takeLock(lock);
   }
@@ -107,6 +107,10 @@ async function withFileLock(lock, task, { waitMs = LOCK_WAIT_MS } = {}) {
 }
 
 // src/data.mjs
+var ZGAP_DEVICE_ID = /^[A-Za-z0-9_-]{43}$/;
+var newZgapDeviceId = () => randomBytes2(32).toString("base64url");
+var deviceJson = (device) => `${JSON.stringify(device, null, 2)}
+`;
 function dataPaths(data2) {
   const bin = path2.join(data2, "bin");
   return Object.freeze({
@@ -117,6 +121,8 @@ function dataPaths(data2) {
     ntfyToken: path2.join(data2, "ntfy.token"),
     device: path2.join(data2, "device.json"),
     peers: path2.join(data2, "peers.json"),
+    zgap: path2.join(data2, "zgap.json"),
+    zgapLock: path2.join(data2, "zgap.lock"),
     tailnetServe: path2.join(data2, "tailnet-serve.json"),
     currentRoot: path2.join(data2, "current-root"),
     bin,
@@ -144,10 +150,14 @@ function readDevice(paths) {
 }
 function ensureDevice(paths) {
   const existing = readDevice(paths);
-  if (existing) return existing;
+  if (existing && ZGAP_DEVICE_ID.test(existing.zgapDeviceId ?? "")) return existing;
+  if (existing) {
+    const migrated = { ...existing, zgapDeviceId: newZgapDeviceId() };
+    writeFileAtomic(paths.device, deviceJson(migrated));
+    return migrated;
+  }
   fs2.mkdirSync(paths.data, { recursive: true });
-  const temporary = stageFile(paths.device, `${JSON.stringify({ id: randomUUID(), urlKey: randomBytes2(32).toString("base64url") }, null, 2)}
-`, 384);
+  const temporary = stageFile(paths.device, deviceJson({ id: randomUUID(), urlKey: randomBytes2(32).toString("base64url"), zgapDeviceId: newZgapDeviceId() }), 384);
   try {
     fs2.linkSync(temporary, paths.device);
   } catch (error) {
@@ -3120,6 +3130,22 @@ var de_default = {
       locked: "Zu viele falsche Codes, deshalb gilt dieser Code nicht mehr. Zeige auf dem Gerät einen neuen an.",
       unauthorized: "Dieses Gerät kennt diese Kopplung nicht. Kopple die beiden Geräte erneut."
     }
+  },
+  zgap: {
+    error: {
+      url: "{{key}}: muss eine https-Adresse sein (http nur für 127.0.0.1 oder localhost), ohne Benutzernamen, Query oder Fragment",
+      connect: "Die ZGAP-Anmeldung bei {{url}} konnte nicht gestartet werden: {{reason}}"
+    },
+    reason: {
+      timeout: "das Gateway hat nicht innerhalb von {{seconds}} s geantwortet",
+      network: "das Gateway ist nicht erreichbar ({{detail}})",
+      gateway: "das Gateway hat mit HTTP {{status}} ({{error}}) geantwortet",
+      migrating: "das Gateway verschiebt gerade seinen Anfrageverlauf. Versuche es später noch einmal.",
+      expired: "die ZGAP-Anmeldung ist abgelaufen. Verbinde dich erneut.",
+      codeExpired: "der Anmeldecode ist abgelaufen, bevor er bestätigt wurde. Verbinde dich erneut.",
+      badAnswer: "das Gateway hat eine Antwort gesendet, die diese Version nicht versteht",
+      internal: "die ZGAP-Verbindung konnte nicht gelesen werden. Trenne sie und verbinde dich erneut."
+    }
   }
 };
 
@@ -3377,6 +3403,22 @@ var en_default = {
       wrongCode: "Wrong pairing code. Attempts left: {{left}}.",
       locked: "Too many wrong codes, so that code no longer works. Show a new one on that device.",
       unauthorized: "That device does not know this pairing. Pair the two devices again."
+    }
+  },
+  zgap: {
+    error: {
+      url: "{{key}}: must be an https address (http only for 127.0.0.1 or localhost), without a user name, query, or fragment",
+      connect: "Could not start the ZGAP sign-in at {{url}}: {{reason}}"
+    },
+    reason: {
+      timeout: "the gateway did not answer within {{seconds}} s",
+      network: "the gateway could not be reached ({{detail}})",
+      gateway: "the gateway answered HTTP {{status}} ({{error}})",
+      migrating: "the gateway is moving its request history. Try again later.",
+      expired: "the ZGAP sign-in has expired. Connect again.",
+      codeExpired: "the sign-in code expired before it was approved. Connect again.",
+      badAnswer: "the gateway sent an answer this version does not understand",
+      internal: "the ZGAP connection could not be read. Disconnect and connect again."
     }
   }
 };
@@ -3636,6 +3678,22 @@ var es_default = {
       locked: "Demasiados códigos incorrectos, así que ese código ya no sirve. Muestra uno nuevo en ese dispositivo.",
       unauthorized: "Ese dispositivo no reconoce este emparejamiento. Empareja los dos dispositivos de nuevo."
     }
+  },
+  zgap: {
+    error: {
+      url: "{{key}}: debe ser una dirección https (http solo para 127.0.0.1 o localhost), sin nombre de usuario, consulta ni fragmento",
+      connect: "No se pudo iniciar el inicio de sesión de ZGAP en {{url}}: {{reason}}"
+    },
+    reason: {
+      timeout: "la pasarela no respondió en {{seconds}} s",
+      network: "no se pudo llegar a la pasarela ({{detail}})",
+      gateway: "la pasarela respondió HTTP {{status}} ({{error}})",
+      migrating: "la pasarela está trasladando su historial de solicitudes. Inténtalo más tarde.",
+      expired: "el inicio de sesión de ZGAP caducó. Vuelve a conectar.",
+      codeExpired: "el código de inicio de sesión caducó antes de ser aprobado. Vuelve a conectar.",
+      badAnswer: "la pasarela envió una respuesta que esta versión no entiende",
+      internal: "no se pudo leer la conexión de ZGAP. Desconecta y vuelve a conectar."
+    }
   }
 };
 
@@ -3894,6 +3952,22 @@ var fr_default = {
       locked: "Trop de codes incorrects : ce code ne fonctionne plus. Affichez-en un nouveau sur cet appareil.",
       unauthorized: "Cet appareil ne reconnaît pas cet appairage. Appairez à nouveau les deux appareils."
     }
+  },
+  zgap: {
+    error: {
+      url: "{{key}} : doit être une adresse https (http seulement pour 127.0.0.1 ou localhost), sans nom d’utilisateur, requête ni fragment",
+      connect: "Impossible de lancer la connexion ZGAP sur {{url}} : {{reason}}"
+    },
+    reason: {
+      timeout: "la passerelle n’a pas répondu en {{seconds}} s",
+      network: "impossible de joindre la passerelle ({{detail}})",
+      gateway: "la passerelle a répondu HTTP {{status}} ({{error}})",
+      migrating: "la passerelle déplace son historique de requêtes. Réessayez plus tard.",
+      expired: "la connexion ZGAP a expiré. Reconnectez-vous.",
+      codeExpired: "le code de connexion a expiré avant d’être approuvé. Reconnectez-vous.",
+      badAnswer: "la passerelle a envoyé une réponse que cette version ne comprend pas",
+      internal: "impossible de lire la connexion ZGAP. Déconnectez-vous puis reconnectez-vous."
+    }
   }
 };
 
@@ -4149,6 +4223,22 @@ var ja_default = {
       wrongCode: "ペアリングコードが違います。残りの試行回数: {{left}}。",
       locked: "間違いが多すぎたため、そのコードは使えなくなりました。そのデバイスで新しいコードを表示してください。",
       unauthorized: "そのデバイスはこのペアリングを認識していません。2 台をもう一度ペアリングしてください。"
+    }
+  },
+  zgap: {
+    error: {
+      url: "{{key}}: https のアドレスを指定してください（http は 127.0.0.1 と localhost のみ）。ユーザー名、クエリ、フラグメントは使えません",
+      connect: "{{url}} で ZGAP のサインインを開始できません: {{reason}}"
+    },
+    reason: {
+      timeout: "ゲートウェイが {{seconds}} 秒以内に応答しませんでした",
+      network: "ゲートウェイに接続できません（{{detail}}）",
+      gateway: "ゲートウェイが HTTP {{status}}（{{error}}）を返しました",
+      migrating: "ゲートウェイがリクエスト履歴を移行中です。しばらくしてからもう一度お試しください。",
+      expired: "ZGAP のサインインが期限切れです。もう一度接続してください。",
+      codeExpired: "サインインコードが承認される前に期限切れになりました。もう一度接続してください。",
+      badAnswer: "ゲートウェイがこのバージョンでは解釈できない応答を返しました",
+      internal: "ZGAP の接続情報を読み取れません。切断してからもう一度接続してください。"
     }
   }
 };
@@ -4406,6 +4496,22 @@ var ko_default = {
       locked: "틀린 코드가 너무 많아 그 코드는 더 이상 쓸 수 없습니다. 그 기기에서 새 코드를 띄우세요.",
       unauthorized: "그 기기가 이 페어링을 모릅니다. 두 기기를 다시 페어링하세요."
     }
+  },
+  zgap: {
+    error: {
+      url: "{{key}}: https 주소여야 합니다(http는 127.0.0.1과 localhost만). 사용자 이름, 쿼리, 프래그먼트는 넣을 수 없습니다",
+      connect: "{{url}}에서 ZGAP 로그인을 시작할 수 없습니다: {{reason}}"
+    },
+    reason: {
+      timeout: "게이트웨이가 {{seconds}}초 안에 응답하지 않았습니다",
+      network: "게이트웨이에 접속할 수 없습니다({{detail}})",
+      gateway: "게이트웨이가 HTTP {{status}}({{error}})로 응답했습니다",
+      migrating: "게이트웨이가 요청 기록을 옮기는 중입니다. 나중에 다시 시도하세요.",
+      expired: "ZGAP 로그인이 만료됐습니다. 다시 연결하세요.",
+      codeExpired: "로그인 코드가 승인되기 전에 만료됐습니다. 다시 연결하세요.",
+      badAnswer: "게이트웨이가 이 버전이 이해하지 못하는 응답을 보냈습니다",
+      internal: "ZGAP 연결 정보를 읽을 수 없습니다. 연결을 끊고 다시 연결하세요."
+    }
   }
 };
 
@@ -4662,6 +4768,22 @@ var zh_CN_default = {
       locked: "错误次数过多，该配对码已失效。请在该设备上显示新的配对码。",
       unauthorized: "该设备不认识此配对。请重新配对两台设备。"
     }
+  },
+  zgap: {
+    error: {
+      url: "{{key}}：必须是 https 地址（只有 127.0.0.1 和 localhost 可以用 http），且不能包含用户名、查询参数或片段",
+      connect: "无法在 {{url}} 开始 ZGAP 登录：{{reason}}"
+    },
+    reason: {
+      timeout: "网关在 {{seconds}} 秒内没有应答",
+      network: "无法连接网关（{{detail}}）",
+      gateway: "网关返回 HTTP {{status}}（{{error}}）",
+      migrating: "网关正在迁移请求记录。请稍后再试。",
+      expired: "ZGAP 登录已过期。请重新连接。",
+      codeExpired: "登录码在批准前已过期。请重新连接。",
+      badAnswer: "网关返回了此版本无法识别的应答",
+      internal: "无法读取 ZGAP 连接信息。请断开后重新连接。"
+    }
   }
 };
 
@@ -4834,7 +4956,8 @@ var DEFAULT_SETTINGS = deepFreeze({
   ntfyTopic: "",
   history: true,
   pushFormat: { mode: "chips", chips: [...CHAT_CHIPS.detailed], title: "", body: "{line}", tags: ["warning"], priority: 3 },
-  server: { autoStart: true, tailnet: false, lan: false }
+  server: { autoStart: true, tailnet: false, lan: false },
+  zgap: { url: "https://ai-proxy.zz.gg" }
 });
 var SettingsError = class extends Error {
   constructor(code, params = {}, { unknownKeys = null } = {}) {
@@ -4878,6 +5001,18 @@ function tags(value, key) {
     throw new SettingsError("error.tags", { key });
   }
   return [...value];
+}
+var LOOPBACK_HOSTS = /* @__PURE__ */ new Set(["127.0.0.1", "localhost", "[::1]"]);
+function gatewayUrl(value, key) {
+  let url = null;
+  try {
+    url = typeof value === "string" ? new URL(value.trim()) : null;
+  } catch {
+    url = null;
+  }
+  const secure = url?.protocol === "https:" || url?.protocol === "http:" && LOOPBACK_HOSTS.has(url.hostname);
+  if (!url || !secure || url.username || url.password || url.search || url.hash) throw new SettingsError("zgap.error.url", { key });
+  return url.href.replace(/\/+$/, "");
 }
 var group = (validators) => (value, key) => {
   if (!isPlainObject(value)) throw new SettingsError("error.group", { key });
@@ -4927,7 +5062,8 @@ var VALIDATORS = {
     tags,
     priority: integerIn(1, 5)
   }),
-  server: group({ autoStart: boolean, tailnet: boolean, lan: boolean })
+  server: group({ autoStart: boolean, tailnet: boolean, lan: boolean }),
+  zgap: group({ url: gatewayUrl })
 };
 function normalizeSettings(input) {
   if (!isPlainObject(input)) throw new SettingsError("error.notObject");

@@ -1,7 +1,13 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { readJsonFile, stageFile } from "./files.mjs";
+import { readJsonFile, stageFile, writeFileAtomic } from "./files.mjs";
+
+export const ZGAP_DEVICE_ID = /^[A-Za-z0-9_-]{43}$/;
+
+const newZgapDeviceId = () => randomBytes(32).toString("base64url");
+
+const deviceJson = (device) => `${JSON.stringify(device, null, 2)}\n`;
 
 export function dataPaths(data) {
   const bin = path.join(data, "bin");
@@ -13,6 +19,8 @@ export function dataPaths(data) {
     ntfyToken: path.join(data, "ntfy.token"),
     device: path.join(data, "device.json"),
     peers: path.join(data, "peers.json"),
+    zgap: path.join(data, "zgap.json"),
+    zgapLock: path.join(data, "zgap.lock"),
     tailnetServe: path.join(data, "tailnet-serve.json"),
     currentRoot: path.join(data, "current-root"),
     bin,
@@ -43,9 +51,14 @@ export function readDevice(paths) {
 
 export function ensureDevice(paths) {
   const existing = readDevice(paths);
-  if (existing) return existing;
+  if (existing && ZGAP_DEVICE_ID.test(existing.zgapDeviceId ?? "")) return existing;
+  if (existing) {
+    const migrated = { ...existing, zgapDeviceId: newZgapDeviceId() };
+    writeFileAtomic(paths.device, deviceJson(migrated));
+    return migrated;
+  }
   fs.mkdirSync(paths.data, { recursive: true });
-  const temporary = stageFile(paths.device, `${JSON.stringify({ id: randomUUID(), urlKey: randomBytes(32).toString("base64url") }, null, 2)}\n`, 0o600);
+  const temporary = stageFile(paths.device, deviceJson({ id: randomUUID(), urlKey: randomBytes(32).toString("base64url"), zgapDeviceId: newZgapDeviceId() }), 0o600);
   try {
     fs.linkSync(temporary, paths.device);
   } catch (error) {

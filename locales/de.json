@@ -252,5 +252,21 @@
       "locked": "Zu viele falsche Codes, deshalb gilt dieser Code nicht mehr. Zeige auf dem Gerät einen neuen an.",
       "unauthorized": "Dieses Gerät kennt diese Kopplung nicht. Kopple die beiden Geräte erneut."
     }
+  },
+  "zgap": {
+    "error": {
+      "url": "{{key}}: muss eine https-Adresse sein (http nur für 127.0.0.1 oder localhost), ohne Benutzernamen, Query oder Fragment",
+      "connect": "Die ZGAP-Anmeldung bei {{url}} konnte nicht gestartet werden: {{reason}}"
+    },
+    "reason": {
+      "timeout": "das Gateway hat nicht innerhalb von {{seconds}} s geantwortet",
+      "network": "das Gateway ist nicht erreichbar ({{detail}})",
+      "gateway": "das Gateway hat mit HTTP {{status}} ({{error}}) geantwortet",
+      "migrating": "das Gateway verschiebt gerade seinen Anfrageverlauf. Versuche es später noch einmal.",
+      "expired": "die ZGAP-Anmeldung ist abgelaufen. Verbinde dich erneut.",
+      "codeExpired": "der Anmeldecode ist abgelaufen, bevor er bestätigt wurde. Verbinde dich erneut.",
+      "badAnswer": "das Gateway hat eine Antwort gesendet, die diese Version nicht versteht",
+      "internal": "die ZGAP-Verbindung konnte nicht gelesen werden. Trenne sie und verbinde dich erneut."
+    }
   }
 }

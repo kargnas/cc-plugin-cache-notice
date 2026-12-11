@@ -57,9 +57,9 @@ const statOrNull = (file) => {
   }
 };
 
-function breakStaleLock(lock) {
+function breakStaleLock(lock, staleMs) {
   const stale = statOrNull(lock);
-  if (!stale || Date.now() - stale.mtimeMs < LOCK_STALE_MS) return;
+  if (!stale || Date.now() - stale.mtimeMs < staleMs) return;
   const moved = `${lock}.${process.pid}.${randomBytes(4).toString("hex")}.stale`;
   try {
     fs.renameSync(lock, moved);
@@ -80,13 +80,13 @@ function releaseLock(lock, ino) {
   if (statOrNull(lock)?.ino === ino) fs.rmSync(lock, { force: true });
 }
 
-export async function withFileLock(lock, task, { waitMs = LOCK_WAIT_MS } = {}) {
+export async function withFileLock(lock, task, { waitMs = LOCK_WAIT_MS, staleMs = LOCK_STALE_MS } = {}) {
   ensureParent(lock);
   const deadline = Date.now() + waitMs;
   let ino = takeLock(lock);
   while (ino === null) {
     if (Date.now() >= deadline) throw new Error(`${path.basename(lock)} stayed locked for ${waitMs} ms`);
-    breakStaleLock(lock);
+    breakStaleLock(lock, staleMs);
     await new Promise((resolve) => setTimeout(resolve, LOCK_POLL_MS));
     ino = takeLock(lock);
   }
