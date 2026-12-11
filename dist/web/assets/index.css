@@ -1188,6 +1188,10 @@
     padding-bottom: max(1rem, env(safe-area-inset-bottom));
   }
 
+  .pl-6 {
+    padding-left: calc(var(--spacing) * 6);
+  }
+
   .pl-8 {
     padding-left: calc(var(--spacing) * 8);
   }
@@ -1531,6 +1535,12 @@
     }
   }
 
+  @media not all and (min-width: 48rem) {
+    .max-md\:hidden {
+      display: none;
+    }
+  }
+
   @media (min-width: 48rem) {
     .md\:flex {
       display: flex;
@@ -1546,43 +1556,6 @@
 
     .md\:grid-cols-\[14rem_minmax\(0\,1fr\)\] {
       grid-template-columns: 14rem minmax(0, 1fr);
-    }
-  }
-
-  @container (min-width: 600px) {
-    .\@min-\[600px\]\:block {
-      display: block;
-    }
-
-    .\@min-\[600px\]\:flex {
-      display: flex;
-    }
-
-    .\@min-\[600px\]\:hidden {
-      display: none;
-    }
-
-    .\@min-\[600px\]\:grid-cols-\[14rem_minmax\(0\,1fr\)\] {
-      grid-template-columns: 14rem minmax(0, 1fr);
-    }
-
-    .\@min-\[600px\]\:items-start {
-      align-items: flex-start;
-    }
-
-    .\@min-\[600px\]\:bg-primary\/10 {
-      background-color: var(--primary);
-    }
-
-    @supports (color: color-mix(in lab, red, red)) {
-      .\@min-\[600px\]\:bg-primary\/10 {
-        background-color: color-mix(in oklab, var(--primary) 10%, transparent);
-      }
-    }
-
-    .\@min-\[600px\]\:font-medium {
-      --tw-font-weight: var(--font-weight-medium);
-      font-weight: var(--font-weight-medium);
     }
   }
 
@@ -1679,18 +1652,6 @@
   .dark\:shadow-none:is(.dark *) {
     --tw-shadow: 0 0 #0000;
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
-  }
-
-  @container (min-width: 600px) {
-    .\@min-\[600px\]\:dark\:bg-primary\/14:is(.dark *) {
-      background-color: var(--primary);
-    }
-
-    @supports (color: color-mix(in lab, red, red)) {
-      .\@min-\[600px\]\:dark\:bg-primary\/14:is(.dark *) {
-        background-color: color-mix(in oklab, var(--primary) 14%, transparent);
-      }
-    }
   }
 
   @media (forced-colors: active) {

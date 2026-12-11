@@ -1,11 +1,12 @@
 import { BellRing, ChartScatter, Menu, MonitorSmartphone, Settings2, X, type LucideIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { href, useRoute } from "../router";
+import { href, useRoute, type Route } from "../router";
 import { Devices } from "../screens/Devices";
 import { PushFormat } from "../screens/PushFormat";
 import { Report } from "../screens/Report";
-import { SettingsScreen } from "../screens/Settings";
+import { SettingsScreen, useChangedCount } from "../screens/Settings";
+import { CATEGORIES, type Category } from "../screens/settings-defs";
 import { useApp } from "../state";
 import { cn } from "./ui";
 
@@ -18,28 +19,70 @@ function useLinks(device: string | null) {
   return SCREENS.map((screen) => ({ screen, href: href([screen], screen === "settings" || screen === "push" ? { device } : {}), Icon: ICONS[screen] }));
 }
 
-function NavList({ screen, device, onNavigate }: { screen: Screen; device: string | null; onNavigate?: () => void }) {
+const NAV_ITEM = "flex items-center gap-2 rounded-md px-2 text-body outline-hidden transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 any-pointer-coarse:h-11";
+const NAV_CURRENT = "bg-primary/10 font-medium text-foreground dark:bg-primary/14";
+const NAV_OTHER = "text-muted-foreground hover:bg-sidebar-accent hover:text-foreground";
+
+function openCategory(route: Route, rootOpensFirst: boolean): Category | null {
+  const segment = route.path[1];
+  if (CATEGORIES.includes(segment as Category)) return segment as Category;
+  return segment === undefined && !route.params.get("q") && rootOpensFirst ? CATEGORIES[0] : null;
+}
+
+function SettingsTree({ device, active, onNavigate }: { device: string | null; active: Category | null; onNavigate?: () => void }) {
+  const { t } = useTranslation();
+  const changedIn = useChangedCount();
+  return (
+    <ul className="mt-0.5 flex flex-col gap-0.5 pl-6">
+      {CATEGORIES.map((category) => {
+        const count = changedIn?.(category) ?? 0;
+        return (
+          <li key={category}>
+            <a
+              href={href(["settings", category], { device })}
+              onClick={onNavigate}
+              aria-current={category === active ? "page" : undefined}
+              className={cn(NAV_ITEM, "h-7", category === active ? NAV_CURRENT : NAV_OTHER)}
+            >
+              <span className="min-w-0 flex-1 truncate">{t(`dash.settings.category.${category}`)}</span>
+              {count > 0 && (
+                <span aria-label={t("dash.settings.changedCount", { count })} className="font-mono text-micro text-muted-foreground">
+                  {count}
+                </span>
+              )}
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function NavList({ screen, device, onNavigate, rootOpensFirst }: { screen: Screen; device: string | null; onNavigate?: () => void; rootOpensFirst: boolean }) {
   const { t } = useTranslation();
   const { workspace } = useApp();
+  const route = useRoute();
+  const category = screen === "settings" ? openCategory(route, rootOpensFirst) : null;
   return (
     <ul className="flex flex-col gap-0.5">
       {useLinks(device).map(({ screen: target, href: link, Icon }) => {
         const unsaved = workspace.dirty > 0 && (target === "settings" || target === "push");
+        const expanded = target === "settings" && screen === "settings";
+        const current = target === screen && !(expanded && category);
         return (
           <li key={target}>
             <a
               href={link}
               onClick={onNavigate}
-              aria-current={target === screen ? "page" : undefined}
-              className={cn(
-                "flex h-8 items-center gap-2 rounded-md px-2 text-body outline-hidden transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 any-pointer-coarse:h-11",
-                target === screen ? "bg-primary/10 font-medium text-foreground dark:bg-primary/14" : "text-muted-foreground hover:bg-sidebar-accent hover:text-foreground",
-              )}
+              aria-current={current ? "page" : undefined}
+              aria-expanded={target === "settings" ? expanded : undefined}
+              className={cn(NAV_ITEM, "h-8", current ? NAV_CURRENT : expanded ? "font-medium text-foreground hover:bg-sidebar-accent" : NAV_OTHER)}
             >
               <Icon aria-hidden className="size-4 shrink-0" />
               <span className="min-w-0 flex-1">{t(`dash.nav.${target}`)}</span>
               {unsaved && <span aria-label={t("dash.save.unsavedMark")} className="size-1.5 rounded-full bg-warning forced-colors:bg-[CanvasText]" />}
             </a>
+            {expanded && <SettingsTree device={device} active={category} onNavigate={onNavigate} />}
           </li>
         );
       })}
@@ -83,7 +126,7 @@ function NavSheet({ open, onClose, screen, device, version }: { open: boolean; o
         </button>
       </div>
       <nav className="px-2">
-        <NavList screen={screen} device={device} onNavigate={onClose} />
+        <NavList screen={screen} device={device} onNavigate={onClose} rootOpensFirst={false} />
       </nav>
     </dialog>
   );
@@ -106,7 +149,7 @@ export function Shell({ screen, device }: { screen: Screen; device: string | nul
       <aside className="sticky top-0 hidden h-dvh flex-col border-r bg-sidebar text-sidebar-foreground md:flex">
         <Brand version={version} />
         <nav aria-label={t("dash.nav.label")} className="px-2">
-          <NavList screen={screen} device={device} />
+          <NavList screen={screen} device={device} rootOpensFirst />
         </nav>
       </aside>
       <div className="flex min-w-0 flex-col">

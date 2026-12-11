@@ -39,6 +39,12 @@ function useDefState() {
   };
 }
 
+export function useChangedCount() {
+  const state = useDefState();
+  if (!state) return null;
+  return (category: Category) => DEFS.filter((def) => def.category === category && state.modified(def)).length;
+}
+
 function useLabels() {
   const { t } = useTranslation();
   const { meta } = useApp();
@@ -270,7 +276,7 @@ function SearchField({ query, device }: { query: string; device: string | null }
   );
 }
 
-function CategoryList({ active, atRoot, device, changedIn }: { active: Category | "changed" | null; atRoot: boolean; device: string | null; changedIn: (category: Category) => number }) {
+function CategoryList({ device, changedIn }: { device: string | null; changedIn: (category: Category) => number }) {
   const { t } = useTranslation();
   return (
     <nav aria-label={t("dash.settings.categories")}>
@@ -281,15 +287,11 @@ function CategoryList({ active, atRoot, device, changedIn }: { active: Category 
             <li key={category}>
               <a
                 href={href(["settings", category], { device })}
-                aria-current={active === category && !atRoot ? "page" : undefined}
-                className={cn(
-                  "flex min-h-8 items-center gap-2 rounded-md px-2.5 py-1 text-body outline-hidden transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 any-pointer-coarse:min-h-11",
-                  active !== category ? "hover:bg-accent" : atRoot ? "hover:bg-accent @min-[600px]:bg-primary/10 @min-[600px]:font-medium @min-[600px]:dark:bg-primary/14" : "bg-primary/10 font-medium dark:bg-primary/14",
-                )}
+                className="flex min-h-8 items-center gap-2 rounded-md px-2.5 py-1 text-body outline-hidden transition-colors hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 any-pointer-coarse:min-h-11"
               >
                 <span className="min-w-0 flex-1">{t(`dash.settings.category.${category}`)}</span>
                 {count > 0 && <span className="text-caption text-muted-foreground">{t("dash.settings.changedCount", { count })}</span>}
-                <ChevronRight aria-hidden className="size-4 text-muted-foreground @min-[600px]:hidden" />
+                <ChevronRight aria-hidden className="size-4 text-muted-foreground" />
               </a>
             </li>
           );
@@ -302,7 +304,7 @@ function CategoryList({ active, atRoot, device, changedIn }: { active: Category 
 function BackLink({ device }: { device: string | null }) {
   const { t } = useTranslation();
   return (
-    <a href={href(["settings"], { device })} className="relative touch-hit -ml-1 inline-flex h-7 items-center gap-1 rounded-md px-1 text-body text-muted-foreground outline-hidden hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 @min-[600px]:hidden">
+    <a href={href(["settings"], { device })} className="relative touch-hit -ml-1 inline-flex h-7 items-center gap-1 rounded-md px-1 text-body text-muted-foreground outline-hidden hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 md:hidden">
       <ChevronLeft aria-hidden className="size-4" />
       {t("dash.settings.allCategories")}
     </a>
@@ -372,17 +374,17 @@ function SettingsBody({ route, device }: { route: Route; device: string | null }
   }
 
   return (
-    <div className="@container">
-      <div className="grid gap-4 @min-[600px]:grid-cols-[14rem_minmax(0,1fr)] @min-[600px]:items-start">
-        <div className={cn(!atRoot && "hidden @min-[600px]:block")}>
-          <CategoryList active={query ? null : view} atRoot={atRoot} device={device} changedIn={changedIn} />
+    <>
+      {atRoot && (
+        <div className="md:hidden">
+          <CategoryList device={device} changedIn={changedIn} />
         </div>
-        <div className={cn("flex min-w-0 flex-col gap-3", atRoot && "hidden @min-[600px]:flex")}>
-          {!atRoot && <BackLink device={device} />}
-          {column}
-        </div>
+      )}
+      <div className={cn("@container flex min-w-0 flex-col gap-3", atRoot && "max-md:hidden")}>
+        {!atRoot && <BackLink device={device} />}
+        {column}
       </div>
-    </div>
+    </>
   );
 }
 

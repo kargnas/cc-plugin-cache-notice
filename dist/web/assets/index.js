@@ -19534,6 +19534,11 @@ function useDefState() {
 		supported: (def) => def.control.kind === "theme" || keys === null || keys.includes(def.path[0])
 	};
 }
+function useChangedCount() {
+	const state = useDefState();
+	if (!state) return null;
+	return (category) => DEFS.filter((def) => def.category === category && state.modified(def)).length;
+}
 function useLabels() {
 	const { t } = useTranslation();
 	const { meta } = useApp();
@@ -19860,7 +19865,7 @@ function SearchField({ query, device }) {
 		]
 	});
 }
-function CategoryList({ active, atRoot, device, changedIn }) {
+function CategoryList({ device, changedIn }) {
 	const { t } = useTranslation();
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("nav", {
 		"aria-label": t("dash.settings.categories"),
@@ -19870,8 +19875,7 @@ function CategoryList({ active, atRoot, device, changedIn }) {
 				const count = changedIn(category);
 				return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
 					href: href(["settings", category], { device }),
-					"aria-current": active === category && !atRoot ? "page" : void 0,
-					className: cn("flex min-h-8 items-center gap-2 rounded-md px-2.5 py-1 text-body outline-hidden transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 any-pointer-coarse:min-h-11", active !== category ? "hover:bg-accent" : atRoot ? "hover:bg-accent @min-[600px]:bg-primary/10 @min-[600px]:font-medium @min-[600px]:dark:bg-primary/14" : "bg-primary/10 font-medium dark:bg-primary/14"),
+					className: "flex min-h-8 items-center gap-2 rounded-md px-2.5 py-1 text-body outline-hidden transition-colors hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 any-pointer-coarse:min-h-11",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 							className: "min-w-0 flex-1",
@@ -19883,7 +19887,7 @@ function CategoryList({ active, atRoot, device, changedIn }) {
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronRight, {
 							"aria-hidden": true,
-							className: "size-4 text-muted-foreground @min-[600px]:hidden"
+							className: "size-4 text-muted-foreground"
 						})
 					]
 				}) }, category);
@@ -19895,7 +19899,7 @@ function BackLink({ device }) {
 	const { t } = useTranslation();
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
 		href: href(["settings"], { device }),
-		className: "relative touch-hit -ml-1 inline-flex h-7 items-center gap-1 rounded-md px-1 text-body text-muted-foreground outline-hidden hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 @min-[600px]:hidden",
+		className: "relative touch-hit -ml-1 inline-flex h-7 items-center gap-1 rounded-md px-1 text-body text-muted-foreground outline-hidden hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 md:hidden",
 		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronLeft, {
 			"aria-hidden": true,
 			className: "size-4"
@@ -19967,24 +19971,16 @@ function SettingsBody({ route, device }) {
 			})
 		]
 	});
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		className: "@container",
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "grid gap-4 @min-[600px]:grid-cols-[14rem_minmax(0,1fr)] @min-[600px]:items-start",
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: cn(!atRoot && "hidden @min-[600px]:block"),
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CategoryList, {
-					active: query ? null : view,
-					atRoot,
-					device,
-					changedIn
-				})
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: cn("flex min-w-0 flex-col gap-3", atRoot && "hidden @min-[600px]:flex"),
-				children: [!atRoot && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BackLink, { device }), column]
-			})]
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [atRoot && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		className: "md:hidden",
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CategoryList, {
+			device,
+			changedIn
 		})
-	});
+	}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: cn("@container flex min-w-0 flex-col gap-3", atRoot && "max-md:hidden"),
+		children: [!atRoot && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BackLink, { device }), column]
+	})] });
 }
 function SettingsScreen({ route, device }) {
 	const { t } = useTranslation();
@@ -20036,18 +20032,55 @@ function useLinks(device) {
 		Icon: ICONS[screen]
 	}));
 }
-function NavList({ screen, device, onNavigate }) {
+var NAV_ITEM = "flex items-center gap-2 rounded-md px-2 text-body outline-hidden transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 any-pointer-coarse:h-11";
+var NAV_CURRENT = "bg-primary/10 font-medium text-foreground dark:bg-primary/14";
+var NAV_OTHER = "text-muted-foreground hover:bg-sidebar-accent hover:text-foreground";
+function openCategory(route, rootOpensFirst) {
+	const segment = route.path[1];
+	if (CATEGORIES.includes(segment)) return segment;
+	return segment === void 0 && !route.params.get("q") && rootOpensFirst ? CATEGORIES[0] : null;
+}
+function SettingsTree({ device, active, onNavigate }) {
+	const { t } = useTranslation();
+	const changedIn = useChangedCount();
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
+		className: "mt-0.5 flex flex-col gap-0.5 pl-6",
+		children: CATEGORIES.map((category) => {
+			const count = changedIn?.(category) ?? 0;
+			return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+				href: href(["settings", category], { device }),
+				onClick: onNavigate,
+				"aria-current": category === active ? "page" : void 0,
+				className: cn(NAV_ITEM, "h-7", category === active ? NAV_CURRENT : NAV_OTHER),
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "min-w-0 flex-1 truncate",
+					children: t(`dash.settings.category.${category}`)
+				}), count > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					"aria-label": t("dash.settings.changedCount", { count }),
+					className: "font-mono text-micro text-muted-foreground",
+					children: count
+				})]
+			}) }, category);
+		})
+	});
+}
+function NavList({ screen, device, onNavigate, rootOpensFirst }) {
 	const { t } = useTranslation();
 	const { workspace } = useApp();
+	const route = useRoute();
+	const category = screen === "settings" ? openCategory(route, rootOpensFirst) : null;
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
 		className: "flex flex-col gap-0.5",
 		children: useLinks(device).map(({ screen: target, href: link, Icon }) => {
 			const unsaved = workspace.dirty > 0 && (target === "settings" || target === "push");
-			return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+			const expanded = target === "settings" && screen === "settings";
+			const current = target === screen && !(expanded && category);
+			return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
 				href: link,
 				onClick: onNavigate,
-				"aria-current": target === screen ? "page" : void 0,
-				className: cn("flex h-8 items-center gap-2 rounded-md px-2 text-body outline-hidden transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 any-pointer-coarse:h-11", target === screen ? "bg-primary/10 font-medium text-foreground dark:bg-primary/14" : "text-muted-foreground hover:bg-sidebar-accent hover:text-foreground"),
+				"aria-current": current ? "page" : void 0,
+				"aria-expanded": target === "settings" ? expanded : void 0,
+				className: cn(NAV_ITEM, "h-8", current ? NAV_CURRENT : expanded ? "font-medium text-foreground hover:bg-sidebar-accent" : NAV_OTHER),
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, {
 						"aria-hidden": true,
@@ -20062,7 +20095,11 @@ function NavList({ screen, device, onNavigate }) {
 						className: "size-1.5 rounded-full bg-warning forced-colors:bg-[CanvasText]"
 					})
 				]
-			}) }, target);
+			}), expanded && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SettingsTree, {
+				device,
+				active: category,
+				onNavigate
+			})] }, target);
 		})
 	});
 }
@@ -20113,7 +20150,8 @@ function NavSheet({ open, onClose, screen, device, version }) {
 			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(NavList, {
 				screen,
 				device,
-				onNavigate: onClose
+				onNavigate: onClose,
+				rootOpensFirst: false
 			})
 		})]
 	});
@@ -20138,7 +20176,8 @@ function Shell({ screen, device }) {
 					className: "px-2",
 					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(NavList, {
 						screen,
-						device
+						device,
+						rootOpensFirst: true
 					})
 				})]
 			}),
