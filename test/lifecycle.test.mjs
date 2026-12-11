@@ -216,6 +216,19 @@ test("on Linux the systemd user unit converges the same way", () => {
   assert.equal(sessionStart({ paths, root: ROOT, system: sys }), "unregistered");
 });
 
+test("SessionStart enables a systemd unit that runs but is disabled, and restarts its server when it runs an older root", () => {
+  const paths = tempData();
+  const systemd = fakeSystemd();
+  const sys = system("linux", systemd);
+  sessionStart({ paths, root: ROOT, system: sys });
+  systemd.state.enabled = false;
+  fs.writeFileSync(paths.serverState, JSON.stringify({ pid: process.pid, root: "/an/older/root" }));
+  systemd.calls.length = 0;
+  assert.equal(sessionStart({ paths, root: ROOT, system: sys }), "restarted");
+  assert.equal(systemd.state.enabled, true);
+  assert.ok(systemd.calls.includes("systemctl --user restart cache-notice.service"), systemd.calls.join(", "));
+});
+
 test("SessionStart with a broken settings file logs the reason to server.log and exits 0 without output", () => {
   for (const broken of ["{", JSON.stringify({ staleKey: true })]) {
     const paths = tempData();
