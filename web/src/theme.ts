@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { createContext, createElement, useContext, useEffect, useState, type ReactNode } from "react";
 
 export const THEMES = ["system", "light", "dark"] as const;
 export type Theme = (typeof THEMES)[number];
@@ -19,7 +19,7 @@ function applyTheme(theme: Theme) {
   document.documentElement.classList.toggle("dark", theme === "dark" || (theme === "system" && darkQuery().matches));
 }
 
-export function useTheme() {
+function useThemeState() {
   const [theme, setTheme] = useState<Theme>(storedTheme);
   useEffect(() => {
     applyTheme(theme);
@@ -40,3 +40,11 @@ export function useTheme() {
   };
   return [theme, choose] as const;
 }
+
+const ThemeContext = createContext<readonly [Theme, (theme: Theme) => void]>(["system", () => {}]);
+
+export function ThemeProvider({ children }: { children: ReactNode }) {
+  return createElement(ThemeContext.Provider, { value: useThemeState() }, children);
+}
+
+export const useTheme = () => useContext(ThemeContext);

@@ -55,8 +55,10 @@ test("the bundled server serves the built page under its key and exits 0 on SIGT
   const { urlKey } = JSON.parse(fs.readFileSync(paths.device, "utf8"));
   const base = `http://127.0.0.1:${port}/${urlKey}/`;
   try {
-    assert.match(await (await fetch(base)).text(), /<script src="vendor\/i18next\.js"><\/script>/);
-    assert.match(await (await fetch(`${base}vendor/i18next.js`)).text(), /changeLanguage/);
+    const page = await (await fetch(base)).text();
+    const assets = [...page.matchAll(/(?:src|href)="\.\/(assets\/[^"]+)"/g)].map((match) => match[1]);
+    assert.ok(assets.some((asset) => asset.endsWith(".js")) && assets.some((asset) => asset.endsWith(".css")), page);
+    for (const asset of assets) assert.equal((await fetch(`${base}${asset}`)).status, 200, asset);
     assert.equal((await (await fetch(`${base}api/status`)).json()).version, pluginVersion(ROOT));
     assert.equal((await (await fetch(`http://127.0.0.1:${port}/peer/v1/hello`)).json()).app, "cache-notice");
     assert.equal(JSON.parse(fs.readFileSync(paths.serverState, "utf8")).port, port);

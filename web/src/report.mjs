@@ -1,0 +1,99 @@
+import { durationText, shortModel } from "../../src/lines.mjs";
+
+const HOUR_MS = 3_600_000;
+
+export const CAUSE_KINDS = Object.freeze(["expired", "compaction", "tools", "model", "effort", "account", "system", "edited", "first", "unknown"]);
+export const WINDOWS = Object.freeze({ "6h": 6 * HOUR_MS, "24h": 24 * HOUR_MS, "7d": 7 * 24 * HOUR_MS });
+export const DEFAULT_WINDOW = "24h";
+
+const GATEWAY_EXPLAINS = new Set(["unknown", "first"]);
+
+const knownKind = (cause) => typeof cause?.kind === "string" && CAUSE_KINDS.includes(cause.kind);
+
+export function entryCauses(entry) {
+  const local = knownKind(entry.cause) ? entry.cause : { kind: "unknown" };
+  const fromGateway = Array.isArray(entry.gateway?.causes) ? entry.gateway.causes.filter(knownKind) : [];
+  if (GATEWAY_EXPLAINS.has(local.kind) && fromGateway.length) return fromGateway.map((cause) => ({ ...cause, source: "gateway" }));
+  return [{ ...local, source: "local" }];
+}
+
+const arrow = (from, to) => (from || to ? `${from ?? "?"} → ${to ?? "?"}` : "");
+
+const names = (list, sign) => (Array.isArray(list) ? list.map((name) => `${sign}${name}`) : []);
+
+function changeText(cause, t) {
+  switch (cause.kind) {
+    case "expired":
+      return Number.isFinite(cause.gapMs) && Number.isFinite(cause.lifetimeMs) ? `${durationText(cause.gapMs, t)} > ${durationText(cause.lifetimeMs, t)}` : "";
+    case "tools":
+      return [...names(cause.added, "+"), ...names(cause.removed, "−")].join(" ");
+    case "model":
+      return arrow(cause.from && shortModel(cause.from), cause.to && shortModel(cause.to));
+    case "effort":
+    case "account":
+      return arrow(cause.from, cause.to);
+    default:
+      return "";
+  }
+}
+
+export function describeBreak(entry, t) {
+  const causes = entryCauses(entry);
+  return {
+    kind: causes[0].kind,
+    source: causes[0].source,
+    label: causes.map((cause) => t(`dash.report.cause.${cause.kind}.label`)).join(", "),
+    change: causes
+      .map((cause) => changeText(cause, t))
+      .filter(Boolean)
+      .join(" · "),
+    causes,
+  };
+}
+
+export function gatewayFacts(gateway, t) {
+  if (!gateway) return [];
+  const facts = [];
+  if (gateway.responseModel) facts.push({ label: t("dash.report.detail.responseModel"), value: shortModel(gateway.responseModel) });
+  if (gateway.cacheTtl) facts.push({ label: t("dash.report.detail.cacheTtl"), value: String(gateway.cacheTtl) });
+  if (gateway.accountChanged !== null && gateway.accountChanged !== undefined) {
+    const value = gateway.accountChanged ? arrow(gateway.prevAccount, gateway.account) || t("dash.common.yes") : t("dash.common.no");
+    facts.push({ label: t("dash.report.detail.accountChanged"), value });
+  }
+  return facts;
+}
+
+export function gatewayNotice(gateway, t) {
+  switch (gateway?.mode) {
+    case "off":
+      return { tone: "info", text: t("dash.report.gateway.off") };
+    case "unreachable":
+      return { tone: "warning", text: t("dash.report.gateway.unreachable", { reason: gateway.reason ?? "" }) };
+    case "error":
+      return { tone: "warning", text: t("dash.report.gateway.error", { reason: gateway.reason ?? "" }) };
+    default:
+      return null;
+  }
+}
+
+export function countTotals(total) {
+  let responses = 0;
+  let breaks = 0;
+  for (const bucket of Object.values(total ?? {})) {
+    responses += bucket.responses;
+    breaks += bucket.breaks;
+  }
+  return { responses, breaks, rate: responses ? breaks / responses : null };
+}
+
+export function causeTable(rows) {
+  const groups = new Map();
+  for (const row of rows) {
+    const group = groups.get(row.kind) ?? { kind: row.kind, count: 0, written: 0, fromGateway: 0 };
+    group.count += 1;
+    group.written += Number.isFinite(row.entry.write) ? row.entry.write : 0;
+    if (row.source === "gateway") group.fromGateway += 1;
+    groups.set(row.kind, group);
+  }
+  return CAUSE_KINDS.filter((kind) => groups.has(kind)).map((kind) => groups.get(kind));
+}

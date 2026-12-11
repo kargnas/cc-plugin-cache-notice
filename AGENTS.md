@@ -21,7 +21,7 @@ Rules for coding agents working in this repository. `README.md` owns the user co
 
 - `npm test` runs the test suites.
 - `npm run build` regenerates `dist/`.
-- `npm run check` is the gate. Run it before every commit. It runs the tests, rebuilds, fails when `dist/` differs from the fresh build, and fails on the public-repository scan below.
+- `npm run check` is the gate. Run it before every commit. It rebuilds and fails when `dist/` differs from the fresh build, type-checks `web/`, runs the tests, and fails on the public-repository scan below.
 - `claude plugin validate .` checks the manifests. Run it after you change `.claude-plugin/`, `hooks/`, or `commands/`.
 
 ## Rules
@@ -78,6 +78,10 @@ The local dashboard, the peer `PATCH`, and the settings file all go through the 
 
 - Every user-facing string is a key in `locales/*.json`. English is the source. A test fails when a key is missing from any language.
 - Every chat line starts with an emoji from the prefix list that the T3 wrapper uses to find cache lines. A test renders every line kind and checks the first character against that list.
+
+### The dashboard previews with the hook's own code
+
+The chat-line preview, the push preview, and the report import `src/lines.mjs`, `src/push-content.mjs`, `src/template.mjs`, `src/i18n.mjs`, and `src/server/samples.mjs` into the browser bundle, so a preview shows exactly what the hook sends. Keep those modules and their imports free of Node built-ins: network and `os` code for pushes lives in `src/push.mjs`. Failure this prevents: Vite only warns about a Node import, the build passes, and the dashboard fails in the browser.
 
 ### Dependencies are bundled
 

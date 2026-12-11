@@ -55,122 +55,510 @@
     "group": "{{key}}: 객체여야 합니다",
     "ntfyTopicRequired": "푸시 알림을 켜기 전에 ntfy 토픽을 정하세요"
   },
-  "page": {
-    "title": "캐시 알림 설정",
-    "heading": "캐시 알림",
-    "subtitle": "Claude Code가 응답마다 프롬프트 캐시 상태를 채팅에 보여 줍니다. 바꾼 값은 바로 저장됩니다.",
-    "reset": "기본값으로 되돌리기",
-    "notices": "알림",
-    "enabled": {
-      "label": "알림 켜기",
-      "help": "모든 캐시 알림을 켜고 끕니다."
+  "dash": {
+    "title": "cache-notice 대시보드",
+    "boot": {
+      "loading": "대시보드를 불러오는 중…",
+      "failed": "대시보드를 불러오지 못했어요: {{error}}"
     },
-    "responseLines": {
-      "label": "응답마다 채팅 줄",
-      "help": "어떤 응답에 채팅 줄을 낼지 고릅니다. 모든 응답을 고르면 도구 호출마다 한 줄씩 생기고, T3에서는 모든 줄이 경고 모양으로 보입니다.",
-      "breaks": "캐시가 깨졌을 때만",
-      "all": "모든 응답",
-      "off": "끄기"
+    "common": {
+      "retry": "다시 시도",
+      "cancel": "취소",
+      "close": "닫기",
+      "dismiss": "닫기",
+      "on": "켬",
+      "off": "끔",
+      "none": "없음",
+      "yes": "예",
+      "no": "아니요"
     },
-    "notifyOnToolResponses": {
-      "label": "도구를 부른 응답",
-      "help": "도구 실행이 끝난 뒤에 줄이 뜹니다(PostToolBatch 훅)."
+    "nav": {
+      "label": "주 메뉴",
+      "open": "메뉴 열기",
+      "settings": "설정",
+      "push": "푸시 알림",
+      "report": "리포트",
+      "devices": "기기"
     },
-    "notifyOnFinalResponse": {
-      "label": "턴의 마지막 응답",
-      "help": "답변 바로 뒤에 줄이 뜹니다(Stop 훅)."
+    "tab": {
+      "settings": "설정",
+      "push": "푸시",
+      "report": "리포트",
+      "devices": "기기"
     },
-    "turnSummary": {
-      "label": "턴 요약",
-      "help": "턴 전체를 요약하는 줄입니다. 응답 수, 턴 전체의 캐시 적중률, 캐시에서 읽은 양과 캐시에 쓴 양, 깨진 응답 수, 턴에 걸린 시간입니다. 📊는 턴이 끝날 때의 요약이고, 📈는 도구 호출마다 그때까지의 요약입니다. 이 설정은 ‘응답마다 채팅 줄’과 위의 두 응답 스위치와 상관없이 동작합니다.",
-      "off": "끄기",
-      "end": "턴이 끝날 때",
-      "every": "도구 호출마다도"
+    "device": {
+      "label": "기기",
+      "thisDevice": "이 기기",
+      "thisNamed": "이 기기 ({{name}})",
+      "unreachableNamed": "{{name}} (연결 안 됨)",
+      "unknown": "알 수 없는 기기",
+      "loadingSettings": "설정을 불러오는 중…",
+      "loadFailed": "설정을 불러오지 못했어요: {{error}}"
+    },
+    "field": {
+      "integer": "{{min}}~{{max}} 사이의 정수를 입력하세요.",
+      "lines": "한 줄에 {{length}}자 이하로, {{lines}}줄까지 쓸 수 있어요."
+    },
+    "save": {
+      "unsaved_other": "저장하지 않은 변경 {{count}}개",
+      "invalid_other": "저장하기 전에 항목 {{count}}개를 고쳐 주세요.",
+      "unsavedMark": "저장하지 않은 변경 있음",
+      "alsoApply": "함께 적용할 기기",
+      "discard": "되돌리기",
+      "save": "저장",
+      "saveMany_other": "기기 {{count}}대에 저장",
+      "resultsTitle": "결과",
+      "result": {
+        "ok": "적용됨",
+        "rejected": "거부됨",
+        "unreachable": "연결 안 됨"
+      },
+      "switchTitle": "저장하지 않은 변경을 버릴까요?",
+      "switchBody_other": "저장하지 않은 변경이 {{count}}개 있어요. {{name}}(으)로 바꾸면 이 변경은 사라져요.",
+      "keepEditing": "계속 편집",
+      "discardAndSwitch": "버리고 바꾸기"
+    },
+    "settings": {
+      "title": "설정",
+      "search": "설정 검색",
+      "searchPlaceholder": "설정 검색",
+      "categories": "설정 분류",
+      "allCategories": "전체 설정",
+      "results_other": "설정 {{count}}개를 찾았어요",
+      "noResults": "“{{query}}”에 맞는 설정이 없어요.",
+      "category": {
+        "notices": "채팅 알림",
+        "appearance": "화면",
+        "rule": "깨짐 판정 기준",
+        "dashboard": "대시보드와 기록"
+      },
+      "changedCount_other": "{{count}}개 변경됨",
+      "showChanged": "바꾼 설정 보기",
+      "changedTitle": "바꾼 설정",
+      "changedEmpty": "모든 설정이 기본값이에요. 설정을 바꾸면 여기에 나타나요.",
+      "modified": "변경됨",
+      "unsaved": "저장 안 됨",
+      "default": "기본값: {{value}}",
+      "reset": "{{label}}을(를) 기본값({{value}})으로 되돌리기",
+      "thisBrowser": "이 브라우저",
+      "unsupported": "{{name}}에는 아직 이 설정이 없어요. 바꾸려면 그 기기의 cache-notice를 업데이트하세요.",
+      "blocked": {
+        "enabled": "알림 표시를 켜야 바꿀 수 있어요.",
+        "responseLines": "응답마다 채팅 줄을 끔이 아닌 값으로 정해야 바꿀 수 있어요."
+      },
+      "file": "설정 파일: {{path}}",
+      "preview": {
+        "title": "채팅 미리보기",
+        "note": "이 설정으로 보이는 예시 응답",
+        "empty": "채팅에 아무것도 나타나지 않아요."
+      },
+      "field": {
+        "enabled": {
+          "label": "알림 표시",
+          "help": "채팅의 모든 캐시 알림을 켜거나 꺼요.",
+          "keywords": "켜기 끄기 사용 알림 채팅 enable"
+        },
+        "responseLines": {
+          "label": "응답마다 채팅 줄",
+          "help": "어떤 응답에 채팅 줄을 붙일지 정해요.",
+          "keywords": "줄 모든 응답 깨짐 line",
+          "option": {
+            "breaks": "캐시가 깨졌을 때만",
+            "all": "모든 응답",
+            "off": "끔"
+          }
+        },
+        "notifyOnToolResponses": {
+          "label": "도구를 호출한 응답",
+          "help": "도구 실행이 끝난 뒤 줄을 보여 줘요.",
+          "keywords": "도구 훅 tool"
+        },
+        "notifyOnFinalResponse": {
+          "label": "턴의 마지막 응답",
+          "help": "답변 직후 줄을 보여 줘요.",
+          "keywords": "마지막 답변 훅 stop"
+        },
+        "turnSummary": {
+          "label": "턴 요약",
+          "help": "턴 전체를 요약한 📊 줄과, 도구 호출 뒤의 📈 줄이에요.",
+          "keywords": "요약 턴 합계 summary",
+          "option": {
+            "off": "끔",
+            "end": "턴이 끝날 때",
+            "every": "도구 호출 때마다도"
+          }
+        },
+        "theme": {
+          "label": "테마",
+          "help": "이 대시보드의 색이에요.",
+          "keywords": "다크 라이트 어두운 밝은 야간 모드 색 theme dark",
+          "option": {
+            "system": "시스템",
+            "light": "라이트",
+            "dark": "다크"
+          }
+        },
+        "language": {
+          "label": "언어",
+          "help": "대시보드, 채팅 줄, 푸시 알림의 언어예요.",
+          "keywords": "언어 번역 language"
+        },
+        "format": {
+          "label": "줄 형식",
+          "help": "간단히는 상태, 적중률, 쓴 토큰, 원인만 보여 줘요.",
+          "keywords": "형식 간단 자세히 format",
+          "option": {
+            "detailed": "자세히",
+            "compact": "간단히"
+          }
+        },
+        "breakBelowPercent": {
+          "label": "재사용 기준",
+          "help": "재사용할 수 있던 캐시에서 이 비율보다 적게 다시 읽으면 깨짐으로 봐요.",
+          "keywords": "기준 비율 재사용 퍼센트 threshold"
+        },
+        "minReusableTokens": {
+          "label": "최소 재사용 토큰",
+          "help": "재사용할 수 있는 캐시가 이보다 작으면 판정하지 않아요.",
+          "keywords": "최소 토큰 작은 프롬프트"
+        },
+        "minRewrittenTokens": {
+          "label": "최소 다시 쓴 토큰",
+          "help": "응답이 캐시에 이보다 적게 쓰면 알리지 않아요.",
+          "keywords": "최소 쓴 토큰"
+        },
+        "ignoreModels": {
+          "label": "무시할 모델",
+          "help": "한 줄에 하나씩 적어요. 모델 ID에 이 글자가 들어 있으면 알리지 않아요.",
+          "keywords": "무시 모델 제외 ignore",
+          "placeholder": "haiku"
+        },
+        "history": {
+          "label": "기록 남기기",
+          "help": "리포트에 쓸 깨짐을 기록해요. 이 기기는 최근 200개를 보관해요.",
+          "keywords": "기록 리포트 로그 history"
+        },
+        "autoStart": {
+          "label": "대시보드 자동 시작",
+          "help": "Claude Code 세션을 시작할 때마다 대시보드 서버를 등록해요.",
+          "keywords": "서버 시작 실행 서비스 백그라운드"
+        }
+      }
     },
     "push": {
-      "label": "푸시 알림 (ntfy)",
-      "help": "휴대폰으로도 보냅니다. ntfy 앱에서 {{topic}}을 구독하세요.",
-      "off": "끄기",
-      "final": "마지막 응답만",
-      "all": "모든 응답",
-      "test": "테스트",
-      "noTopic": "알림을 휴대폰으로도 보냅니다. 먼저 ntfy 토픽을 정하세요."
+      "title": "푸시 알림",
+      "delivery": "보내기",
+      "message": "메시지",
+      "needsTopic": "ntfy 토픽을 정하거나 푸시를 끄세요.",
+      "chipsHelp": "채팅 줄에서 보낼 부분을 고르고 순서를 정하세요.",
+      "placeholders": "자리표시자: 누르면 넣을 수 있어요",
+      "moveUp": "{{name}}을(를) 위로 옮기기",
+      "moveDown": "{{name}}을(를) 아래로 옮기기",
+      "field": {
+        "pushNotification": {
+          "label": "푸시 보내기",
+          "help": "ntfy 앱에서 {{url}}을(를) 구독하세요.",
+          "helpNoTopic": "🔴 깨짐을 ntfy로 휴대폰에 보내요. 먼저 토픽을 정하세요.",
+          "option": {
+            "off": "끔",
+            "final": "마지막 응답만",
+            "all": "모든 응답"
+          }
+        },
+        "ntfyServer": {
+          "label": "ntfy 서버",
+          "help": "직접 운영하는 서버가 있으면 주소를 입력하세요."
+        },
+        "ntfyTopic": {
+          "label": "ntfy 토픽",
+          "help": "공개 서버에서는 토픽 이름을 아는 누구나 읽을 수 있어요.",
+          "placeholder": "my-cache-alerts"
+        },
+        "mode": {
+          "label": "본문",
+          "help": "채팅 줄의 부분을 고르거나 본문을 직접 써요.",
+          "option": {
+            "chips": "부분 고르기",
+            "template": "템플릿"
+          }
+        },
+        "body": {
+          "label": "본문 템플릿",
+          "help": "자리표시자로 메시지를 써요."
+        },
+        "title": {
+          "label": "제목",
+          "help": "비워 두면 그 기기의 언어로 된 기본 제목을 써요."
+        },
+        "tags": {
+          "label": "태그",
+          "help": "쉼표로 구분한 ntfy 태그예요. ntfy는 아는 태그를 이모지로 보여 줘요."
+        },
+        "priority": {
+          "label": "우선순위",
+          "help": "휴대폰이 얼마나 강하게 알릴지 정해요."
+        }
+      },
+      "priority": {
+        "1": "최저",
+        "2": "낮음",
+        "3": "보통",
+        "4": "높음",
+        "5": "긴급"
+      },
+      "chip": {
+        "status": "상태",
+        "hit": "적중률",
+        "read": "읽은 토큰",
+        "write": "쓴 토큰",
+        "since": "이전 응답 후 시간",
+        "model": "모델",
+        "cause": "원인",
+        "project": "프로젝트",
+        "host": "기기"
+      },
+      "placeholder": {
+        "status": "상태 이모지",
+        "statusText": "상태 글자",
+        "hit": "적중률",
+        "read": "캐시에서 읽은 토큰",
+        "write": "캐시에 쓴 토큰",
+        "since": "이전 응답 후 시간",
+        "model": "모델",
+        "cause": "원인",
+        "project": "프로젝트 폴더 이름",
+        "host": "기기 이름",
+        "line": "채팅 줄 전체"
+      },
+      "error": {
+        "required": "본문을 쓰거나 부분 고르기로 바꾸세요.",
+        "length": "{{max}}자 이하로 쓰세요.",
+        "placeholder": "{{name}}은(는) 자리표시자가 아니에요. 목록에서 고르세요.",
+        "noChips": "부분을 하나 이상 고르세요.",
+        "server": "http:// 또는 https:// 주소를 입력하세요.",
+        "topic": "영문, 숫자, -, _로 1~64자를 쓰세요.",
+        "tags": "공백 없이 64자 이하인 태그를 10개까지 쓰세요."
+      },
+      "token": {
+        "label": "ntfy 액세스 토큰",
+        "help": "로그인이 필요한 서버에 써요. 이 기기에만 저장되고 다시 보여 주지 않아요.",
+        "peer": "{{name}}의 대시보드에서 직접 정하세요. 토큰은 기기 사이를 오가지 않아요.",
+        "set": "설정됨",
+        "notSet": "설정 안 됨",
+        "save": "토큰 저장",
+        "clear": "지우기",
+        "saved": "토큰을 저장했어요",
+        "cleared": "토큰을 지웠어요"
+      },
+      "preview": {
+        "title": "알림 미리보기",
+        "note": "{{language}}로 본 예시 깨짐",
+        "now": "지금",
+        "priority": "우선순위 {{level}} · {{name}}"
+      },
+      "test": {
+        "button": "테스트 푸시 보내기",
+        "sent": "{{url}}(으)로 테스트 푸시를 보냈어요",
+        "peer": "테스트 푸시는 이 기기에서만 보낼 수 있어요. {{name}}의 대시보드에서 시험하세요.",
+        "unsaved": "먼저 변경을 저장하세요. 테스트는 저장된 설정을 써요.",
+        "noTopic": "먼저 ntfy 토픽을 저장하세요."
+      }
     },
-    "ntfyServer": {
-      "label": "ntfy 서버",
-      "help": "직접 운영하는 서버가 있으면 그 주소를 넣습니다."
-    },
-    "ntfyTopic": {
-      "label": "ntfy 토픽",
-      "help": "공개 서버에서는 토픽 이름을 아는 누구나 읽을 수 있습니다."
-    },
-    "ntfyToken": {
-      "label": "ntfy 액세스 토큰",
-      "help": "서버가 인증을 요구할 때 넣습니다(<code>ntfy token add</code>로 만든 <code>tk_…</code>). 이 기기의 0600 파일에만 저장하고 다시 보여 주지 않습니다.",
-      "save": "저장",
-      "clear": "지우기",
-      "set": "설정됨",
-      "none": "없음"
-    },
-    "format": {
-      "label": "표시 형식",
-      "help": "알림 줄의 모양입니다. 자세히는 모든 칸을, 간단히는 상태·적중률·캐시에 쓴 양·원인만 보입니다.",
-      "detailed": "자세히",
-      "compact": "간단히"
-    },
-    "language": {
-      "label": "언어",
-      "help": "이 페이지와 채팅 줄, 푸시 알림의 언어입니다."
-    },
-    "previewEmpty": "채팅에 아무것도 보이지 않습니다.",
-    "criteria": "판정 기준",
-    "breakBelowPercent": {
-      "label": "재사용률 기준 (%)",
-      "help": "다시 읽을 수 있던 캐시 중 이 비율보다 적게 읽으면 깨짐으로 봅니다. 깨짐이 아니어도 재사용률과 전체 프롬프트 적중률이 모두 이 비율보다 낮으면 🟡로 보입니다. 게이트웨이 기본값: {{value}}."
-    },
-    "minReusableTokens": {
-      "label": "최소 재사용 가능 토큰",
-      "help": "작은 프롬프트는 판정하지 않습니다. 게이트웨이 기본값: {{value}}."
-    },
-    "minRewrittenTokens": {
-      "label": "최소 재기록 토큰",
-      "help": "캐시에 다시 쓴 양이 이 값 이상일 때만 알립니다."
-    },
-    "ignoreModels": {
-      "label": "제외할 모델",
-      "help": "한 줄에 하나씩 적습니다. 모델 ID에 이 글이 들어 있으면 알리지 않습니다."
-    },
-    "history": {
-      "title": "최근 캐시 깨짐",
-      "keep": "기록 보관",
+    "report": {
+      "title": "리포트",
+      "window": "기간",
+      "windowOption": {
+        "6h": "6시간",
+        "24h": "24시간",
+        "7d": "7일"
+      },
+      "windowLong": {
+        "6h": "최근 6시간",
+        "24h": "최근 24시간",
+        "7d": "최근 7일"
+      },
       "refresh": "새로고침",
-      "loading": "불러오는 중…",
-      "empty": "아직 기록된 캐시 깨짐이 없습니다.",
-      "failed": "기록을 불러오지 못했습니다: {{error}}",
-      "time": "시각",
-      "model": "모델",
-      "hit": "적중 (읽음)",
-      "written": "씀",
-      "reason": "원인",
-      "project": "프로젝트",
-      "push": "푸시"
+      "loading": "리포트를 불러오는 중…",
+      "failed": "리포트를 불러오지 못했어요: {{error}}",
+      "responses_other": "응답",
+      "breaks_other": "깨짐",
+      "breakRate": "깨짐 비율",
+      "unreachable": "{{name}}에 연결하지 못했어요: {{reason}}. 이 기기의 깨짐은 빠져 있어요.",
+      "partial": "깨짐 {{total}}개 중 {{shown}}개를 보여 줘요. 기기마다 최근 200개만 보관하고, 기록을 끈 기기는 보관하지 않아요.",
+      "empty": "{{window}} 동안 캐시가 깨지지 않았어요.",
+      "emptyRange": "이 범위에는 깨짐이 없어요.",
+      "tokensWritten": "{{value}} 토큰 씀",
+      "fromGateway": "게이트웨이",
+      "gateway": {
+        "off": "원인은 대화 기록만으로 판단해요. 대화 기록으로 설명할 수 없는 깨짐은 “원인 불명”으로 남아요.",
+        "unreachable": "게이트웨이에 연결하지 못했어요({{reason}}). 원인은 대화 기록만으로 판단해요.",
+        "error": "게이트웨이가 답하지 못했어요({{reason}}). 원인은 대화 기록만으로 판단해요."
+      },
+      "chart": {
+        "title": "시간별 깨짐",
+        "reset": "확대 초기화",
+        "label_other": "{{from}}부터 {{to}}까지 깨짐 {{count}}개를 쓴 토큰으로 나타낸 산점도",
+        "helpMouse": "차트를 가로로 끌어 확대하세요. 빈 곳을 누르면 확대돼요.",
+        "helpTouch": "옆으로 끌어 확대하세요. 빈 곳을 탭하면 확대돼요."
+      },
+      "causes": {
+        "title": "원인",
+        "cause": "원인",
+        "count": "깨짐",
+        "written": "쓴 토큰",
+        "fromGateway_other": "게이트웨이가 설명한 깨짐 {{count}}개"
+      },
+      "list": {
+        "title_other": "깨짐 {{count}}개",
+        "details": "자세히",
+        "toggle": "{{time}} 깨짐 자세히 보기",
+        "time": "시각",
+        "cause": "원인",
+        "written": "쓴 토큰",
+        "device": "기기",
+        "change": "바뀐 것"
+      },
+      "detail": {
+        "device": "기기",
+        "model": "모델",
+        "tokens": "토큰",
+        "tokensValue": "{{read}} 읽음 · {{write}} 씀",
+        "hit": "적중률",
+        "project": "프로젝트",
+        "cause": "원인",
+        "sourceLocal": "대화 기록 기준",
+        "sourceGateway": "게이트웨이 기준",
+        "localCause": "대화 기록의 원인",
+        "push": "푸시",
+        "responseId": "응답 ID",
+        "responseModel": "게이트웨이 모델",
+        "cacheTtl": "캐시 수명",
+        "accountChanged": "계정 바뀜"
+      },
+      "cause": {
+        "expired": {
+          "label": "만료",
+          "description": "캐시 수명보다 오래 지났어요."
+        },
+        "compaction": {
+          "label": "압축",
+          "description": "대화가 압축됐어요."
+        },
+        "tools": {
+          "label": "도구 바뀜",
+          "description": "Claude Code가 도구를 불러오거나 빼서 프롬프트가 다시 쓰였어요."
+        },
+        "model": {
+          "label": "모델 바뀜",
+          "description": "이전 응답이 다른 모델을 썼어요."
+        },
+        "effort": {
+          "label": "effort 바뀜",
+          "description": "두 응답의 effort 수준이 달랐어요."
+        },
+        "account": {
+          "label": "계정 바뀜",
+          "description": "게이트웨이가 요청을 다른 upstream 계정으로 보냈어요."
+        },
+        "system": {
+          "label": "시스템 프롬프트 바뀜",
+          "description": "시스템 프롬프트가 이전 요청과 달랐어요."
+        },
+        "edited": {
+          "label": "대화 편집됨",
+          "description": "앞선 메시지가 이전 요청과 달랐어요."
+        },
+        "first": {
+          "label": "이전 캐시 없음",
+          "description": "프롬프트를 캐시한 이전 응답이 없었어요."
+        },
+        "unknown": {
+          "label": "원인 불명",
+          "description": "대화 기록에서 깨진 이유를 찾지 못했어요."
+        }
+      }
+    },
+    "devices": {
+      "title": "기기",
+      "pairing": {
+        "title": "이 기기와 페어링",
+        "help": "다른 기기에서 이 기기를 관리하려면, 여기서 코드를 띄우고 다른 기기의 기기 화면에 입력하세요.",
+        "hidden": "다른 기기가 아직 이 기기에 연결할 수 없어요. Tailnet이나 LAN을 켜세요.",
+        "show": "페어링 코드 보기",
+        "showNew": "새 코드 보기",
+        "codeLabel": "페어링 코드 {{code}}",
+        "expiresIn": "{{time}} 후 만료",
+        "expired": "코드가 만료됐어요."
+      },
+      "exposure": {
+        "title": "다른 기기가 이 기기를 찾게 하기",
+        "on": "켜짐",
+        "applying": "적용하는 중…",
+        "active": "다른 기기가 이 기기에 연결할 수 있어요.",
+        "activeAt": "연결 주소: {{url}}",
+        "tailnet": {
+          "label": "Tailnet",
+          "help": "tailnet 안의 기기가 tailscale serve를 거쳐 HTTPS로 이 기기에 연결해요."
+        },
+        "lan": {
+          "label": "LAN",
+          "help": "로컬 네트워크에 47831 포트를 열고 mDNS로 이 기기를 알려요.",
+          "warning": "LAN 통신은 암호화되지 않아요. 같은 네트워크의 누구나 기기끼리 주고받는 내용을 볼 수 있어요. Tailnet을 권장해요."
+        }
+      },
+      "sources": {
+        "tailnet": "Tailnet",
+        "lan": "로컬 네트워크",
+        "available": "사용 가능",
+        "discoveredAt": "마지막 검색: {{time}}"
+      },
+      "route": {
+        "tailnet": "Tailnet",
+        "lan": "LAN",
+        "none": "주소 없음"
+      },
+      "list": {
+        "title": "기기 목록",
+        "discover": "검색",
+        "discovering": "기기를 찾는 중…",
+        "failed": "기기 목록을 불러오지 못했어요: {{error}}",
+        "empty": "다른 기기를 찾지 못했어요. 다른 기기에서 Tailnet이나 LAN을 켠 뒤 다시 검색하세요.",
+        "name": "기기",
+        "route": "주소",
+        "version": "버전",
+        "status": "상태",
+        "lastSeen": "마지막 확인",
+        "actions": "작업",
+        "thisDevice": "이 기기",
+        "paired": "페어링됨",
+        "running": "실행 중",
+        "reachable": "연결됨",
+        "unreachable": "연결 안 됨",
+        "never": "없음",
+        "pair": "페어링",
+        "unpair": "페어링 해제"
+      },
+      "pair": {
+        "title": "{{name}}와(과) 페어링",
+        "help": "{{name}}에 보이는 6자리 코드를 입력하세요. 그 기기의 기기 화면에서 코드를 띄우거나, 그 기기에서 /cache-notice:pair를 실행하세요.",
+        "codeLabel": "페어링 코드",
+        "codeFormat": "코드 6자리를 입력하세요.",
+        "submit": "페어링",
+        "done": "{{name}}와(과) 페어링했어요"
+      },
+      "unpair": {
+        "title": "{{name}}의 페어링을 해제할까요?",
+        "body": "두 기기 모두 페어링을 잊어요. {{name}}을(를) 다시 관리하려면 새 코드가 필요해요.",
+        "confirm": "네, 해제할게요",
+        "done": "{{name}}의 페어링을 해제했어요",
+        "doneLocal": "이 기기에서 {{name}}의 페어링을 해제했어요. 그 기기에 연결하지 못해서({{reason}}) 그쪽에는 아직 이 기기가 남아 있어요."
+      }
     },
     "status": {
       "title": "설치 상태",
       "plugin": "플러그인 {{version}}",
-      "t3": "T3 “{{name}}”",
-      "t3Off": "T3 “{{name}}” (꺼짐)",
-      "t3Missing": "T3 Code 설정을 찾지 못했습니다.",
-      "failed": "설치 상태를 읽지 못했습니다: {{error}}"
-    },
-    "settingsFile": "설정 파일:",
-    "toast": {
-      "saved": "저장했습니다",
-      "saveFailed": "저장하지 못했습니다: {{error}}",
-      "tokenSaved": "토큰을 저장했습니다",
-      "tokenCleared": "토큰을 지웠습니다",
-      "tokenFailed": "토큰을 저장하지 못했습니다: {{error}}",
-      "testSent": "{{url}}로 테스트 푸시를 보냈습니다"
+      "t3Missing": "T3 Code 설정을 찾지 못했어요.",
+      "failed": "설치 상태를 읽지 못했어요: {{error}}"
     }
   },
   "cli": {
@@ -206,7 +594,9 @@
       "nothing": "wrapper를 쓰는 T3 Code의 Claude 인스턴스가 없습니다.",
       "wrapper": "wrapper {{path}}: {{state}}",
       "present": "설치됨",
-      "absent": "설치되지 않음"
+      "absent": "설치되지 않음",
+      "instance": "T3 “{{name}}”",
+      "instanceOff": "T3 “{{name}}” (꺼짐)"
     },
     "pair": {
       "code": "{{name}}의 페어링 코드: {{code}}",

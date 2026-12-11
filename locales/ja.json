@@ -55,122 +55,510 @@
     "group": "{{key}}: オブジェクトである必要があります",
     "ntfyTopicRequired": "プッシュ通知をオンにする前に ntfy のトピックを設定してください"
   },
-  "page": {
-    "title": "キャッシュ通知の設定",
-    "heading": "キャッシュ通知",
-    "subtitle": "Claude Code が応答ごとのプロンプトキャッシュの状態をチャットに表示します。変更はすぐに保存されます。",
-    "reset": "初期設定に戻す",
-    "notices": "通知",
-    "enabled": {
-      "label": "通知を表示",
-      "help": "すべてのキャッシュ通知をオン・オフします。"
+  "dash": {
+    "title": "cache-notice ダッシュボード",
+    "boot": {
+      "loading": "ダッシュボードを読み込んでいます…",
+      "failed": "ダッシュボードを読み込めませんでした: {{error}}"
     },
-    "responseLines": {
-      "label": "応答ごとのチャット行",
-      "help": "どの応答でチャットに行を出すかを選びます。すべての応答を選ぶとツール呼び出しのたびに 1 行増え、T3 ではすべての行が警告として表示されます。",
-      "breaks": "キャッシュが切れたときだけ",
-      "all": "すべての応答",
-      "off": "オフ"
-    },
-    "notifyOnToolResponses": {
-      "label": "ツールを呼んだ応答",
-      "help": "ツールの実行が終わった後に表示します（PostToolBatch フック）。"
-    },
-    "notifyOnFinalResponse": {
-      "label": "ターン最後の応答",
-      "help": "回答の直後に表示します（Stop フック）。"
-    },
-    "turnSummary": {
-      "label": "ターンのまとめ",
-      "help": "ターン全体をまとめる 1 行です。応答数、ターン全体のキャッシュヒット率、キャッシュから読んだ量と書き込んだ量、切れた応答の数、ターンにかかった時間です。📊 はターン終了時のまとめ、📈 はツール呼び出しごとのその時点までのまとめです。この設定は「応答ごとのチャット行」と上の 2 つの応答スイッチに関係なく動きます。",
+    "common": {
+      "retry": "再試行",
+      "cancel": "キャンセル",
+      "close": "閉じる",
+      "dismiss": "閉じる",
+      "on": "オン",
       "off": "オフ",
-      "end": "ターンの終わりに",
-      "every": "ツール呼び出しごとにも"
+      "none": "なし",
+      "yes": "はい",
+      "no": "いいえ"
+    },
+    "nav": {
+      "label": "メインメニュー",
+      "open": "メニューを開く",
+      "settings": "設定",
+      "push": "プッシュ通知",
+      "report": "レポート",
+      "devices": "デバイス"
+    },
+    "tab": {
+      "settings": "設定",
+      "push": "プッシュ",
+      "report": "レポート",
+      "devices": "デバイス"
+    },
+    "device": {
+      "label": "デバイス",
+      "thisDevice": "このデバイス",
+      "thisNamed": "このデバイス（{{name}}）",
+      "unreachableNamed": "{{name}}（接続できません）",
+      "unknown": "不明なデバイス",
+      "loadingSettings": "設定を読み込んでいます…",
+      "loadFailed": "設定を読み込めませんでした: {{error}}"
+    },
+    "field": {
+      "integer": "{{min}}〜{{max}} の整数を入力してください。",
+      "lines": "1 行 {{length}} 文字以内で、{{lines}} 行まで入力できます。"
+    },
+    "save": {
+      "unsaved_other": "未保存の変更 {{count}} 件",
+      "invalid_other": "保存する前に {{count}} 件の項目を修正してください。",
+      "unsavedMark": "未保存の変更あり",
+      "alsoApply": "ほかのデバイスにも適用",
+      "discard": "変更を破棄",
+      "save": "保存",
+      "saveMany_other": "{{count}} 台のデバイスに保存",
+      "resultsTitle": "結果",
+      "result": {
+        "ok": "適用済み",
+        "rejected": "拒否",
+        "unreachable": "接続できません"
+      },
+      "switchTitle": "未保存の変更を破棄しますか？",
+      "switchBody_other": "未保存の変更が {{count}} 件あります。{{name}} に切り替えると、これらの変更は破棄されます。",
+      "keepEditing": "編集を続ける",
+      "discardAndSwitch": "破棄して切り替える"
+    },
+    "settings": {
+      "title": "設定",
+      "search": "設定を検索",
+      "searchPlaceholder": "設定を検索",
+      "categories": "設定のカテゴリ",
+      "allCategories": "すべての設定",
+      "results_other": "{{count}} 件の設定が見つかりました",
+      "noResults": "「{{query}}」に一致する設定はありません。",
+      "category": {
+        "notices": "チャットの通知",
+        "appearance": "外観",
+        "rule": "キャッシュ切れの判定基準",
+        "dashboard": "ダッシュボードと履歴"
+      },
+      "changedCount_other": "{{count}} 件変更",
+      "showChanged": "変更した設定を表示",
+      "changedTitle": "変更した設定",
+      "changedEmpty": "すべての設定が既定値です。変更した設定はここに表示されます。",
+      "modified": "変更済み",
+      "unsaved": "未保存",
+      "default": "既定値: {{value}}",
+      "reset": "{{label}}を既定値（{{value}}）に戻す",
+      "thisBrowser": "このブラウザ",
+      "unsupported": "{{name}} にはまだこの設定がありません。変更するには、そのデバイスの cache-notice を更新してください。",
+      "blocked": {
+        "enabled": "「通知を表示」をオンにすると変更できます。",
+        "responseLines": "「応答ごとのチャット行」をオフ以外にすると変更できます。"
+      },
+      "file": "設定ファイル: {{path}}",
+      "preview": {
+        "title": "チャットのプレビュー",
+        "note": "この設定での応答の例",
+        "empty": "チャットには何も表示されません。"
+      },
+      "field": {
+        "enabled": {
+          "label": "通知を表示",
+          "help": "チャットのすべてのキャッシュ通知をオン・オフします。",
+          "keywords": "オン オフ 有効 無効 通知 チャット enable disable on off chat"
+        },
+        "responseLines": {
+          "label": "応答ごとのチャット行",
+          "help": "どの応答でチャットに行を出すかを選びます。",
+          "keywords": "行 すべて キャッシュ切れ line every break all",
+          "option": {
+            "breaks": "キャッシュが切れたときだけ",
+            "all": "すべての応答",
+            "off": "オフ"
+          }
+        },
+        "notifyOnToolResponses": {
+          "label": "ツールを呼んだ応答",
+          "help": "ツールの実行が終わった後に行を表示します。",
+          "keywords": "ツール フック tool posttoolbatch hook"
+        },
+        "notifyOnFinalResponse": {
+          "label": "ターン最後の応答",
+          "help": "回答の直後に行を表示します。",
+          "keywords": "最後 回答 フック final stop hook answer"
+        },
+        "turnSummary": {
+          "label": "ターンのまとめ",
+          "help": "ターン全体をまとめる 📊 行と、ツール呼び出し後の 📈 行です。",
+          "keywords": "まとめ ターン 合計 summary turn total",
+          "option": {
+            "off": "オフ",
+            "end": "ターンの終わりに",
+            "every": "ツール呼び出しごとにも"
+          }
+        },
+        "theme": {
+          "label": "テーマ",
+          "help": "このダッシュボードの配色です。",
+          "keywords": "ダーク ライト 夜間 モード 色 dark light night mode color",
+          "option": {
+            "system": "システム",
+            "light": "ライト",
+            "dark": "ダーク"
+          }
+        },
+        "language": {
+          "label": "言語",
+          "help": "ダッシュボード、チャット行、プッシュ通知の言語です。",
+          "keywords": "言語 翻訳 language locale translation"
+        },
+        "format": {
+          "label": "行の形式",
+          "help": "簡潔は状態・ヒット率・書き込んだトークン・原因だけを表示します。",
+          "keywords": "形式 簡潔 詳細 format compact detailed short",
+          "option": {
+            "detailed": "詳細",
+            "compact": "簡潔"
+          }
+        },
+        "breakBelowPercent": {
+          "label": "再利用率のしきい値",
+          "help": "再利用できるキャッシュのうち、この割合より少なくしか読み直さなかった応答をキャッシュ切れとみなします。",
+          "keywords": "しきい値 割合 再利用 判定 threshold percent reuse rule"
+        },
+        "minReusableTokens": {
+          "label": "最小の再利用可能トークン数",
+          "help": "再利用できるキャッシュがこれより小さいときは判定しません。",
+          "keywords": "最小 トークン 小さい プロンプト minimum tokens small prompt"
+        },
+        "minRewrittenTokens": {
+          "label": "最小の再書き込みトークン数",
+          "help": "応答がキャッシュに書き込んだ量がこれより少ないときは通知しません。",
+          "keywords": "最小 書き込み トークン minimum written tokens"
+        },
+        "ignoreModels": {
+          "label": "除外するモデル",
+          "help": "1 行に 1 つずつ書きます。モデル ID にこの文字列が含まれると通知しません。",
+          "keywords": "除外 無視 モデル スキップ ignore model skip exclude",
+          "placeholder": "haiku"
+        },
+        "history": {
+          "label": "履歴を保存",
+          "help": "レポート用にキャッシュ切れを記録します。このデバイスは最新の 200 件を保存します。",
+          "keywords": "履歴 記録 レポート ログ history record report log"
+        },
+        "autoStart": {
+          "label": "ダッシュボードを自動で起動",
+          "help": "Claude Code のセッションを開始するたびに、ダッシュボードサーバーを登録します。",
+          "keywords": "サーバー 起動 サービス バックグラウンド server start launch service background"
+        }
+      }
     },
     "push": {
-      "label": "プッシュ通知（ntfy）",
-      "help": "スマートフォンにも送ります。ntfy アプリで {{topic}} を購読してください。",
-      "off": "オフ",
-      "final": "最後の応答のみ",
-      "all": "すべての応答",
-      "test": "テスト",
-      "noTopic": "通知をスマートフォンにも送ります。先に ntfy のトピックを設定してください。"
+      "title": "プッシュ通知",
+      "delivery": "送信",
+      "message": "メッセージ",
+      "needsTopic": "ntfy のトピックを設定するか、プッシュをオフにしてください。",
+      "chipsHelp": "送信するチャット行の項目にチェックを入れ、順番を並べ替えてください。",
+      "placeholders": "プレースホルダー: クリックして挿入",
+      "moveUp": "{{name}}を上へ移動",
+      "moveDown": "{{name}}を下へ移動",
+      "field": {
+        "pushNotification": {
+          "label": "プッシュを送信",
+          "help": "ntfy アプリで {{url}} を購読してください。",
+          "helpNoTopic": "🔴 キャッシュ切れを ntfy でスマートフォンに送ります。先にトピックを設定してください。",
+          "option": {
+            "off": "オフ",
+            "final": "最後の応答のみ",
+            "all": "すべての応答"
+          }
+        },
+        "ntfyServer": {
+          "label": "ntfy サーバー",
+          "help": "自分で運用しているサーバーがあれば、そのアドレスを入力してください。"
+        },
+        "ntfyTopic": {
+          "label": "ntfy トピック",
+          "help": "公開サーバーでは、トピック名を知っている人なら誰でも読めます。",
+          "placeholder": "my-cache-alerts"
+        },
+        "mode": {
+          "label": "本文",
+          "help": "チャット行の項目を選ぶか、本文を自分で書きます。",
+          "option": {
+            "chips": "項目を選ぶ",
+            "template": "テンプレート"
+          }
+        },
+        "body": {
+          "label": "本文テンプレート",
+          "help": "プレースホルダーを使ってメッセージを書きます。"
+        },
+        "title": {
+          "label": "タイトル",
+          "help": "空のままにすると、そのデバイスの言語の既定のタイトルを使います。"
+        },
+        "tags": {
+          "label": "タグ",
+          "help": "カンマで区切った ntfy のタグです。ntfy は既知のタグを絵文字で表示します。"
+        },
+        "priority": {
+          "label": "優先度",
+          "help": "スマートフォンでの通知の強さです。"
+        }
+      },
+      "priority": {
+        "1": "最低",
+        "2": "低",
+        "3": "既定",
+        "4": "高",
+        "5": "緊急"
+      },
+      "chip": {
+        "status": "状態",
+        "hit": "ヒット率",
+        "read": "読み込んだトークン",
+        "write": "書き込んだトークン",
+        "since": "前回からの時間",
+        "model": "モデル",
+        "cause": "原因",
+        "project": "プロジェクト",
+        "host": "デバイス"
+      },
+      "placeholder": {
+        "status": "状態の絵文字",
+        "statusText": "状態の文字",
+        "hit": "ヒット率",
+        "read": "キャッシュから読み込んだトークン",
+        "write": "キャッシュに書き込んだトークン",
+        "since": "前の応答からの時間",
+        "model": "モデル",
+        "cause": "原因",
+        "project": "プロジェクトのフォルダ名",
+        "host": "デバイス名",
+        "line": "チャット行全体"
+      },
+      "error": {
+        "required": "本文を書くか、「項目を選ぶ」に切り替えてください。",
+        "length": "{{max}} 文字以内にしてください。",
+        "placeholder": "{{name}} はプレースホルダーではありません。一覧から選んでください。",
+        "noChips": "項目を 1 つ以上選んでください。",
+        "server": "http:// または https:// のアドレスを入力してください。",
+        "topic": "英数字・-・_ で 1〜64 文字にしてください。",
+        "tags": "空白を含まない 64 文字以内のタグを 10 個まで指定できます。"
+      },
+      "token": {
+        "label": "ntfy アクセストークン",
+        "help": "サインインが必要なサーバー用です。このデバイスにだけ保存し、再表示はしません。",
+        "peer": "{{name}} のダッシュボードでトークンを設定してください。トークンがデバイス間で送られることはありません。",
+        "set": "設定済み",
+        "notSet": "未設定",
+        "save": "トークンを保存",
+        "clear": "削除",
+        "saved": "トークンを保存しました",
+        "cleared": "トークンを削除しました"
+      },
+      "preview": {
+        "title": "通知のプレビュー",
+        "note": "{{language}}でのキャッシュ切れの例",
+        "now": "今",
+        "priority": "優先度 {{level}} · {{name}}"
+      },
+      "test": {
+        "button": "テストプッシュを送信",
+        "sent": "{{url}} にテストプッシュを送りました",
+        "peer": "テストプッシュはこのデバイスからしか送れません。{{name}} でテストするには、そのダッシュボードを開いてください。",
+        "unsaved": "先に変更を保存してください。テストには保存済みの設定を使います。",
+        "noTopic": "先に ntfy のトピックを保存してください。"
+      }
     },
-    "ntfyServer": {
-      "label": "ntfy サーバー",
-      "help": "自分で運用しているサーバーがあれば、そのアドレスを入力します。"
-    },
-    "ntfyTopic": {
-      "label": "ntfy トピック",
-      "help": "公開サーバーでは、トピック名を知っている人なら誰でも読めます。"
-    },
-    "ntfyToken": {
-      "label": "ntfy アクセストークン",
-      "help": "サーバーが認証を求めるときに入力します（<code>ntfy token add</code> で作った <code>tk_…</code>）。このデバイスの 0600 ファイルにだけ保存し、再表示はしません。",
-      "save": "保存",
-      "clear": "削除",
-      "set": "設定済み",
-      "none": "未設定"
-    },
-    "format": {
-      "label": "表示形式",
-      "help": "詳細は行のすべての項目を、簡潔は状態・ヒット率・書き込み量・原因だけを表示します。",
-      "detailed": "詳細",
-      "compact": "簡潔"
-    },
-    "language": {
-      "label": "言語",
-      "help": "このページ、チャット行、プッシュ通知の言語です。"
-    },
-    "previewEmpty": "チャットには何も表示されません。",
-    "criteria": "判定基準",
-    "breakBelowPercent": {
-      "label": "再利用率のしきい値（%）",
-      "help": "再利用できたキャッシュのうち、この割合より少なくしか読まなかった応答をキャッシュ切れとみなします。キャッシュ切れでなくても、再利用率とプロンプト全体のヒット率がどちらもこの割合を下回ると 🟡 で表示します。ゲートウェイの既定値: {{value}}。"
-    },
-    "minReusableTokens": {
-      "label": "最小の再利用可能トークン数",
-      "help": "小さなプロンプトは判定しません。ゲートウェイの既定値: {{value}}。"
-    },
-    "minRewrittenTokens": {
-      "label": "最小の再書き込みトークン数",
-      "help": "キャッシュに書き直した量がこの値以上のときだけ通知します。"
-    },
-    "ignoreModels": {
-      "label": "除外するモデル",
-      "help": "1 行に 1 つずつ書きます。モデル ID にこの文字列が含まれると通知しません。"
-    },
-    "history": {
-      "title": "最近のキャッシュ切れ",
-      "keep": "履歴を保存",
+    "report": {
+      "title": "レポート",
+      "window": "期間",
+      "windowOption": {
+        "6h": "6 時間",
+        "24h": "24 時間",
+        "7d": "7 日"
+      },
+      "windowLong": {
+        "6h": "過去 6 時間",
+        "24h": "過去 24 時間",
+        "7d": "過去 7 日間"
+      },
       "refresh": "再読み込み",
-      "loading": "読み込み中…",
-      "empty": "記録されたキャッシュ切れはまだありません。",
-      "failed": "履歴を読み込めませんでした: {{error}}",
-      "time": "日時",
-      "model": "モデル",
-      "hit": "ヒット率（読み込み）",
-      "written": "書き込み",
-      "reason": "原因",
-      "project": "プロジェクト",
-      "push": "プッシュ"
+      "loading": "レポートを読み込んでいます…",
+      "failed": "レポートを読み込めませんでした: {{error}}",
+      "responses_other": "件の応答",
+      "breaks_other": "件のキャッシュ切れ",
+      "breakRate": "キャッシュ切れ率",
+      "unreachable": "{{name}} に接続できませんでした: {{reason}}。このデバイスのキャッシュ切れは含まれていません。",
+      "partial": "キャッシュ切れ {{total}} 件のうち {{shown}} 件を表示しています。各デバイスは最新の 200 件だけを保存し、履歴をオフにしたデバイスは保存しません。",
+      "empty": "{{window}}にキャッシュ切れはありません。",
+      "emptyRange": "この範囲にキャッシュ切れはありません。",
+      "tokensWritten": "{{value}} トークン書き込み",
+      "fromGateway": "ゲートウェイ",
+      "gateway": {
+        "off": "原因は会話記録だけで判断します。会話記録で説明できないキャッシュ切れは「原因不明」のままになります。",
+        "unreachable": "ゲートウェイに接続できませんでした（{{reason}}）。原因は会話記録だけで判断します。",
+        "error": "ゲートウェイが応答できませんでした（{{reason}}）。原因は会話記録だけで判断します。"
+      },
+      "chart": {
+        "title": "キャッシュ切れの推移",
+        "reset": "ズームをリセット",
+        "label_other": "{{from}}〜{{to}} のキャッシュ切れ {{count}} 件を書き込みトークン数で示した散布図",
+        "helpMouse": "チャート上を横にドラッグすると拡大します。空いている所をクリックしても拡大します。",
+        "helpTouch": "横にドラッグすると拡大します。空いている所をタップしても拡大します。"
+      },
+      "causes": {
+        "title": "原因",
+        "cause": "原因",
+        "count": "件数",
+        "written": "書き込んだトークン",
+        "fromGateway_other": "ゲートウェイが説明したもの {{count}} 件"
+      },
+      "list": {
+        "title_other": "キャッシュ切れ {{count}} 件",
+        "details": "詳細",
+        "toggle": "{{time}} のキャッシュ切れの詳細を表示",
+        "time": "日時",
+        "cause": "原因",
+        "written": "書き込み",
+        "device": "デバイス",
+        "change": "変わったもの"
+      },
+      "detail": {
+        "device": "デバイス",
+        "model": "モデル",
+        "tokens": "トークン",
+        "tokensValue": "読み込み {{read}} · 書き込み {{write}}",
+        "hit": "ヒット率",
+        "project": "プロジェクト",
+        "cause": "原因",
+        "sourceLocal": "会話記録から",
+        "sourceGateway": "ゲートウェイから",
+        "localCause": "会話記録での原因",
+        "push": "プッシュ",
+        "responseId": "応答 ID",
+        "responseModel": "ゲートウェイのモデル",
+        "cacheTtl": "キャッシュの有効期間",
+        "accountChanged": "アカウント変更"
+      },
+      "cause": {
+        "expired": {
+          "label": "期限切れ",
+          "description": "キャッシュの有効期間より長い時間が経ちました。"
+        },
+        "compaction": {
+          "label": "圧縮",
+          "description": "会話が圧縮されました。"
+        },
+        "tools": {
+          "label": "ツール変更",
+          "description": "Claude Code がツールを読み込んだり外したりしたため、プロンプトが書き直されました。"
+        },
+        "model": {
+          "label": "モデル変更",
+          "description": "前の応答は別のモデルを使っていました。"
+        },
+        "effort": {
+          "label": "effort 変更",
+          "description": "2 つの応答で effort のレベルが違いました。"
+        },
+        "account": {
+          "label": "アカウント変更",
+          "description": "ゲートウェイがリクエストを上流の別アカウントに送りました。"
+        },
+        "system": {
+          "label": "システムプロンプト変更",
+          "description": "システムプロンプトが前のリクエストと違いました。"
+        },
+        "edited": {
+          "label": "会話の編集",
+          "description": "以前のメッセージが前のリクエストと違いました。"
+        },
+        "first": {
+          "label": "以前のキャッシュなし",
+          "description": "このプロンプトをキャッシュした以前の応答がありませんでした。"
+        },
+        "unknown": {
+          "label": "原因不明",
+          "description": "会話記録にはキャッシュ切れの理由が見つかりませんでした。"
+        }
+      }
+    },
+    "devices": {
+      "title": "デバイス",
+      "pairing": {
+        "title": "このデバイスとペアリング",
+        "help": "ほかのデバイスからこのデバイスを管理するには、ここでコードを表示し、そのデバイスの「デバイス」画面で入力してください。",
+        "hidden": "ほかのデバイスはまだこのデバイスに接続できません。Tailnet か LAN をオンにしてください。",
+        "show": "ペアリングコードを表示",
+        "showNew": "新しいコードを表示",
+        "codeLabel": "ペアリングコード {{code}}",
+        "expiresIn": "あと {{time}} で期限切れ",
+        "expired": "このコードは期限切れです。"
+      },
+      "exposure": {
+        "title": "ほかのデバイスからこのデバイスを見つけられるようにする",
+        "on": "オン",
+        "applying": "適用しています…",
+        "active": "ほかのデバイスがこのデバイスに接続できます。",
+        "activeAt": "接続先: {{url}}",
+        "tailnet": {
+          "label": "Tailnet",
+          "help": "tailnet 内のデバイスが tailscale serve を通じて HTTPS でこのデバイスに接続します。"
+        },
+        "lan": {
+          "label": "LAN",
+          "help": "ローカルネットワークでポート 47831 を開き、mDNS でこのデバイスを通知します。",
+          "warning": "LAN の通信は暗号化されません。同じネットワークにいる人なら誰でも、デバイス間でやり取りする内容を読めます。Tailnet をおすすめします。"
+        }
+      },
+      "sources": {
+        "tailnet": "Tailnet",
+        "lan": "ローカルネットワーク",
+        "available": "利用可能",
+        "discoveredAt": "最終検索: {{time}}"
+      },
+      "route": {
+        "tailnet": "Tailnet",
+        "lan": "LAN",
+        "none": "アドレスなし"
+      },
+      "list": {
+        "title": "デバイス",
+        "discover": "検索",
+        "discovering": "デバイスを探しています…",
+        "failed": "デバイスを読み込めませんでした: {{error}}",
+        "empty": "ほかのデバイスが見つかりません。もう一方のデバイスで Tailnet か LAN をオンにしてから、もう一度検索してください。",
+        "name": "デバイス",
+        "route": "アドレス",
+        "version": "バージョン",
+        "status": "状態",
+        "lastSeen": "最終確認",
+        "actions": "操作",
+        "thisDevice": "このデバイス",
+        "paired": "ペアリング済み",
+        "running": "実行中",
+        "reachable": "接続可能",
+        "unreachable": "接続できません",
+        "never": "なし",
+        "pair": "ペアリング",
+        "unpair": "ペアリング解除"
+      },
+      "pair": {
+        "title": "{{name}} とペアリング",
+        "help": "{{name}} に表示されている 6 桁のコードを入力してください。コードはそのデバイスの「デバイス」画面で表示するか、そのデバイスで /cache-notice:pair を実行して表示します。",
+        "codeLabel": "ペアリングコード",
+        "codeFormat": "6 桁のコードを入力してください。",
+        "submit": "ペアリング",
+        "done": "{{name}} とペアリングしました"
+      },
+      "unpair": {
+        "title": "{{name}} とのペアリングを解除しますか？",
+        "body": "両方のデバイスがペアリングを忘れます。{{name}} をもう一度管理するには、新しいコードが必要です。",
+        "confirm": "はい、解除します",
+        "done": "{{name}} とのペアリングを解除しました",
+        "doneLocal": "このデバイスで {{name}} とのペアリングを解除しました。そのデバイスに接続できなかったため（{{reason}}）、そちらにはまだこのデバイスが残っています。"
+      }
     },
     "status": {
       "title": "インストール状態",
       "plugin": "プラグイン {{version}}",
-      "t3": "T3 “{{name}}”",
-      "t3Off": "T3 “{{name}}”（オフ）",
       "t3Missing": "T3 Code の設定が見つかりませんでした。",
       "failed": "インストール状態を読み取れませんでした: {{error}}"
-    },
-    "settingsFile": "設定ファイル:",
-    "toast": {
-      "saved": "保存しました",
-      "saveFailed": "保存できませんでした: {{error}}",
-      "tokenSaved": "トークンを保存しました",
-      "tokenCleared": "トークンを削除しました",
-      "tokenFailed": "トークンを保存できませんでした: {{error}}",
-      "testSent": "{{url}} にテストプッシュを送りました"
     }
   },
   "cli": {
@@ -206,7 +594,9 @@
       "nothing": "ラッパーを使っている T3 Code の Claude インスタンスはありません。",
       "wrapper": "ラッパー {{path}}: {{state}}",
       "present": "インストール済み",
-      "absent": "未インストール"
+      "absent": "未インストール",
+      "instance": "T3 “{{name}}”",
+      "instanceOff": "T3 “{{name}}”（オフ）"
     },
     "pair": {
       "code": "{{name}} のペアリングコード: {{code}}",

@@ -12,13 +12,13 @@ export type Patch = Partial<Record<keyof Settings, Value | Group>>;
 export function changedPatch(saved: Settings, draft: Settings): Patch {
   const patch: Patch = {};
   for (const key of Object.keys(draft) as (keyof Settings)[]) {
-    const before = saved[key];
-    const after = draft[key];
+    const before: unknown = saved[key];
+    const after: unknown = draft[key];
     if (isGroup(after) && isGroup(before)) {
       const changed = Object.fromEntries(Object.entries(after).filter(([name, value]) => !same(before[name], value)));
       if (Object.keys(changed).length) patch[key] = changed;
     } else if (!same(before, after)) {
-      patch[key] = after;
+      patch[key] = draft[key];
     }
   }
   return patch;

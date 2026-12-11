@@ -56,122 +56,521 @@
     "group": "{{key}} : doit être un objet",
     "ntfyTopicRequired": "Définissez un sujet ntfy avant d’activer les notifications push"
   },
-  "page": {
-    "title": "Réglages des alertes de cache",
-    "heading": "Alertes de cache",
-    "subtitle": "Claude Code affiche dans le chat l’état du cache de prompt de chaque réponse. Les modifications sont enregistrées aussitôt.",
-    "reset": "Rétablir les valeurs par défaut",
-    "notices": "Alertes",
-    "enabled": {
-      "label": "Afficher les alertes",
-      "help": "Active ou désactive toutes les alertes de cache."
+  "dash": {
+    "title": "Tableau de bord cache-notice",
+    "boot": {
+      "loading": "Chargement du tableau de bord…",
+      "failed": "Impossible de charger le tableau de bord : {{error}}"
     },
-    "responseLines": {
-      "label": "Ligne de chat par réponse",
-      "help": "Choisissez les réponses qui affichent une ligne dans le chat. Avec toutes les réponses, chaque appel d’outil ajoute une ligne, et T3 affiche chaque ligne comme un avertissement.",
-      "breaks": "Seulement quand le cache est perdu",
-      "all": "Toutes les réponses",
-      "off": "Désactivé"
-    },
-    "notifyOnToolResponses": {
-      "label": "Réponses qui appellent des outils",
-      "help": "La ligne apparaît une fois les outils terminés (hook PostToolBatch)."
-    },
-    "notifyOnFinalResponse": {
-      "label": "Dernière réponse du tour",
-      "help": "La ligne apparaît juste après la réponse (hook Stop)."
-    },
-    "turnSummary": {
-      "label": "Résumé du tour",
-      "help": "Une ligne sur tout le tour : nombre de réponses, taux de succès du cache sur tout le tour, tokens lus dans le cache et écrits dans le cache, réponses avec cache perdu et durée du tour. 📊 marque le résumé de fin de tour, et 📈 le résumé jusqu’ici après chaque appel d’outil. Ce réglage ne dépend pas de « Ligne de chat par réponse » ni des deux interrupteurs de réponse ci-dessus.",
+    "common": {
+      "retry": "Réessayer",
+      "cancel": "Annuler",
+      "close": "Fermer",
+      "dismiss": "Masquer",
+      "on": "Activé",
       "off": "Désactivé",
-      "end": "À la fin du tour",
-      "every": "Aussi après chaque appel d’outil"
+      "none": "Aucun",
+      "yes": "Oui",
+      "no": "Non"
+    },
+    "nav": {
+      "label": "Menu principal",
+      "open": "Ouvrir le menu",
+      "settings": "Réglages",
+      "push": "Notifications push",
+      "report": "Rapport",
+      "devices": "Appareils"
+    },
+    "tab": {
+      "settings": "Réglages",
+      "push": "Push",
+      "report": "Rapport",
+      "devices": "Appareils"
+    },
+    "device": {
+      "label": "Appareil",
+      "thisDevice": "Cet appareil",
+      "thisNamed": "Cet appareil ({{name}})",
+      "unreachableNamed": "{{name}} (injoignable)",
+      "unknown": "Appareil inconnu",
+      "loadingSettings": "Chargement des réglages…",
+      "loadFailed": "Impossible de charger les réglages : {{error}}"
+    },
+    "field": {
+      "integer": "Saisissez un nombre entier de {{min}} à {{max}}.",
+      "lines": "Utilisez jusqu’à {{lines}} lignes de {{length}} caractères au plus."
+    },
+    "save": {
+      "unsaved_one": "{{count}} modification non enregistrée",
+      "unsaved_other": "{{count}} modifications non enregistrées",
+      "invalid_one": "Corrigez {{count}} champ avant d’enregistrer.",
+      "invalid_other": "Corrigez {{count}} champs avant d’enregistrer.",
+      "unsavedMark": "Modifications non enregistrées",
+      "alsoApply": "Appliquer aussi à",
+      "discard": "Ignorer",
+      "save": "Enregistrer",
+      "saveMany_one": "Enregistrer sur {{count}} appareil",
+      "saveMany_other": "Enregistrer sur {{count}} appareils",
+      "resultsTitle": "Résultats",
+      "result": {
+        "ok": "Appliqué",
+        "rejected": "Refusé",
+        "unreachable": "Injoignable"
+      },
+      "switchTitle": "Ignorer les modifications non enregistrées ?",
+      "switchBody_one": "Vous avez {{count}} modification non enregistrée. Passer à {{name}} la supprime.",
+      "switchBody_other": "Vous avez {{count}} modifications non enregistrées. Passer à {{name}} les supprime.",
+      "keepEditing": "Continuer à modifier",
+      "discardAndSwitch": "Ignorer et changer"
+    },
+    "settings": {
+      "title": "Réglages",
+      "search": "Rechercher dans les réglages",
+      "searchPlaceholder": "Rechercher dans les réglages",
+      "categories": "Catégories de réglages",
+      "allCategories": "Tous les réglages",
+      "results_one": "{{count}} réglage trouvé",
+      "results_other": "{{count}} réglages trouvés",
+      "noResults": "Aucun réglage ne correspond à « {{query}} ».",
+      "category": {
+        "notices": "Alertes dans le chat",
+        "appearance": "Apparence",
+        "rule": "Règle de perte",
+        "dashboard": "Tableau de bord et historique"
+      },
+      "changedCount_one": "{{count}} modifié",
+      "changedCount_other": "{{count}} modifiés",
+      "showChanged": "Afficher les réglages modifiés",
+      "changedTitle": "Réglages modifiés",
+      "changedEmpty": "Tous les réglages utilisent leur valeur par défaut. Les réglages que vous modifiez apparaissent ici.",
+      "modified": "Modifié",
+      "unsaved": "Non enregistré",
+      "default": "Par défaut : {{value}}",
+      "reset": "Rétablir {{label}} à la valeur par défaut ({{value}})",
+      "thisBrowser": "Ce navigateur",
+      "unsupported": "{{name}} n’a pas encore ce réglage. Mettez à jour cache-notice sur cet appareil pour le modifier.",
+      "blocked": {
+        "enabled": "Activez Afficher les alertes pour modifier ce réglage.",
+        "responseLines": "Pour modifier ce réglage, choisissez pour Ligne de chat par réponse une autre option que Désactivé."
+      },
+      "file": "Fichier de réglages : {{path}}",
+      "preview": {
+        "title": "Aperçu du chat",
+        "note": "Exemples de réponses avec ces réglages",
+        "empty": "Rien n’apparaît dans le chat."
+      },
+      "field": {
+        "enabled": {
+          "label": "Afficher les alertes",
+          "help": "Active ou désactive toutes les alertes de cache dans le chat.",
+          "keywords": "activer désactiver alertes chat enable disable on off"
+        },
+        "responseLines": {
+          "label": "Ligne de chat par réponse",
+          "help": "Les réponses qui reçoivent une ligne dans le chat.",
+          "keywords": "ligne toutes perte line every break all",
+          "option": {
+            "breaks": "Seulement quand le cache est perdu",
+            "all": "Toutes les réponses",
+            "off": "Désactivé"
+          }
+        },
+        "notifyOnToolResponses": {
+          "label": "Réponses qui appellent des outils",
+          "help": "Affiche la ligne une fois les outils terminés.",
+          "keywords": "outil tool posttoolbatch hook"
+        },
+        "notifyOnFinalResponse": {
+          "label": "Dernière réponse du tour",
+          "help": "Affiche la ligne juste après la réponse.",
+          "keywords": "dernière réponse final stop hook answer"
+        },
+        "turnSummary": {
+          "label": "Résumé du tour",
+          "help": "Une ligne 📊 sur tout le tour, et des lignes 📈 après les appels d’outils.",
+          "keywords": "résumé tour total summary turn",
+          "option": {
+            "off": "Désactivé",
+            "end": "À la fin du tour",
+            "every": "Aussi après chaque appel d’outil"
+          }
+        },
+        "theme": {
+          "label": "Thème",
+          "help": "Couleurs de ce tableau de bord.",
+          "keywords": "sombre clair nuit mode couleur dark light night color theme",
+          "option": {
+            "system": "Système",
+            "light": "Clair",
+            "dark": "Sombre"
+          }
+        },
+        "language": {
+          "label": "Langue",
+          "help": "Langue du tableau de bord, des lignes du chat et des notifications push.",
+          "keywords": "langue traduction language locale translation"
+        },
+        "format": {
+          "label": "Format de ligne",
+          "help": "Compact n’affiche que l’état, le taux de succès, les tokens écrits et la cause.",
+          "keywords": "format compact détaillé court detailed short",
+          "option": {
+            "detailed": "Détaillé",
+            "compact": "Compact"
+          }
+        },
+        "breakBelowPercent": {
+          "label": "Seuil de réutilisation",
+          "help": "Une réponse qui relit moins que cette part du cache réutilisable compte comme un cache perdu.",
+          "keywords": "seuil pourcentage réutilisation règle threshold percent reuse rule"
+        },
+        "minReusableTokens": {
+          "label": "Tokens réutilisables minimum",
+          "help": "Un cache réutilisable plus petit n’est pas évalué.",
+          "keywords": "minimum tokens petit prompt small"
+        },
+        "minRewrittenTokens": {
+          "label": "Tokens réécrits minimum",
+          "help": "Pas d’alerte si la réponse a écrit moins que cette quantité dans le cache.",
+          "keywords": "minimum tokens écrits written"
+        },
+        "ignoreModels": {
+          "label": "Modèles ignorés",
+          "help": "Un par ligne. Pas d’alerte quand l’ID du modèle contient ce texte.",
+          "keywords": "ignorer modèle exclure passer ignore model skip exclude",
+          "placeholder": "haiku"
+        },
+        "history": {
+          "label": "Garder l’historique",
+          "help": "Enregistre les caches perdus pour le rapport. Cet appareil garde les 200 plus récents.",
+          "keywords": "historique enregistrement rapport journal history record report log"
+        },
+        "autoStart": {
+          "label": "Démarrer le tableau de bord automatiquement",
+          "help": "Enregistre le serveur du tableau de bord au début de chaque session Claude Code.",
+          "keywords": "serveur démarrer service arrière-plan server start launch background"
+        }
+      }
     },
     "push": {
-      "label": "Notification push (ntfy)",
-      "help": "Envoie aussi l’alerte sur votre téléphone. Abonnez-vous à {{topic}} dans l’app ntfy.",
-      "off": "Désactivé",
-      "final": "Dernière réponse seulement",
-      "all": "Toutes les réponses",
-      "test": "Tester",
-      "noTopic": "Envoie aussi l’alerte sur votre téléphone. Définissez d’abord un sujet ntfy."
+      "title": "Notifications push",
+      "delivery": "Envoi",
+      "message": "Message",
+      "needsTopic": "Définissez un sujet ntfy ou désactivez les notifications push.",
+      "chipsHelp": "Cochez les parties de la ligne de chat à envoyer, puis mettez-les dans l’ordre.",
+      "placeholders": "Espaces réservés : cliquez sur l’un d’eux pour l’insérer",
+      "moveUp": "Monter {{name}}",
+      "moveDown": "Descendre {{name}}",
+      "field": {
+        "pushNotification": {
+          "label": "Envoyer des push",
+          "help": "Abonnez-vous à {{url}} dans l’app ntfy.",
+          "helpNoTopic": "Envoie les caches perdus 🔴 sur votre téléphone via ntfy. Définissez d’abord un sujet.",
+          "option": {
+            "off": "Désactivé",
+            "final": "Dernière réponse seulement",
+            "all": "Toutes les réponses"
+          }
+        },
+        "ntfyServer": {
+          "label": "Serveur ntfy",
+          "help": "Si vous gérez votre propre serveur, saisissez son adresse."
+        },
+        "ntfyTopic": {
+          "label": "Sujet ntfy",
+          "help": "Sur un serveur public, toute personne qui connaît le nom du sujet peut le lire.",
+          "placeholder": "my-cache-alerts"
+        },
+        "mode": {
+          "label": "Corps",
+          "help": "Choisissez des parties de la ligne de chat, ou rédigez le corps vous-même.",
+          "option": {
+            "chips": "Parties",
+            "template": "Modèle"
+          }
+        },
+        "body": {
+          "label": "Modèle du corps",
+          "help": "Rédigez le message avec des espaces réservés."
+        },
+        "title": {
+          "label": "Titre",
+          "help": "Laissez vide pour utiliser le titre par défaut dans la langue de l’appareil."
+        },
+        "tags": {
+          "label": "Étiquettes",
+          "help": "Étiquettes ntfy, séparées par des virgules. ntfy affiche les étiquettes connues sous forme d’emoji."
+        },
+        "priority": {
+          "label": "Priorité",
+          "help": "L’intensité avec laquelle le téléphone vous alerte."
+        }
+      },
+      "priority": {
+        "1": "Minimale",
+        "2": "Basse",
+        "3": "Par défaut",
+        "4": "Haute",
+        "5": "Urgente"
+      },
+      "chip": {
+        "status": "État",
+        "hit": "Taux de succès",
+        "read": "Tokens lus",
+        "write": "Tokens écrits",
+        "since": "Temps depuis la précédente",
+        "model": "Modèle",
+        "cause": "Cause",
+        "project": "Projet",
+        "host": "Appareil"
+      },
+      "placeholder": {
+        "status": "Emoji d’état",
+        "statusText": "État en toutes lettres",
+        "hit": "Taux de succès",
+        "read": "Tokens lus dans le cache",
+        "write": "Tokens écrits dans le cache",
+        "since": "Temps depuis la réponse précédente",
+        "model": "Modèle",
+        "cause": "Cause",
+        "project": "Nom du dossier du projet",
+        "host": "Nom de l’appareil",
+        "line": "La ligne de chat entière"
+      },
+      "error": {
+        "required": "Rédigez un corps, ou passez à Parties.",
+        "length": "Utilisez {{max}} caractères au plus.",
+        "placeholder": "{{name}} n’est pas un espace réservé. Choisissez-en un dans la liste.",
+        "noChips": "Cochez au moins une partie.",
+        "server": "Saisissez une adresse http:// ou https://.",
+        "topic": "Utilisez de 1 à 64 lettres, chiffres, - ou _.",
+        "tags": "Utilisez jusqu’à 10 étiquettes de 64 caractères au plus, sans espace."
+      },
+      "token": {
+        "label": "Jeton d’accès ntfy",
+        "help": "Pour les serveurs qui exigent une connexion. Il n’est enregistré que sur cet appareil et n’est plus jamais affiché.",
+        "peer": "Définissez le jeton dans le tableau de bord de {{name}}. Les jetons ne circulent jamais entre appareils.",
+        "set": "Défini",
+        "notSet": "Non défini",
+        "save": "Enregistrer le jeton",
+        "clear": "Effacer",
+        "saved": "Jeton enregistré",
+        "cleared": "Jeton effacé"
+      },
+      "preview": {
+        "title": "Aperçu de la notification",
+        "note": "Exemple de cache perdu ({{language}})",
+        "now": "maintenant",
+        "priority": "Priorité {{level}} · {{name}}"
+      },
+      "test": {
+        "button": "Envoyer un push de test",
+        "sent": "Push de test envoyé à {{url}}",
+        "peer": "Les push de test partent uniquement de cet appareil. Ouvrez le tableau de bord de {{name}} pour tester là-bas.",
+        "unsaved": "Enregistrez d’abord vos modifications. Le test utilise les réglages enregistrés.",
+        "noTopic": "Enregistrez d’abord un sujet ntfy."
+      }
     },
-    "ntfyServer": {
-      "label": "Serveur ntfy",
-      "help": "Si vous gérez votre propre serveur, saisissez son adresse."
-    },
-    "ntfyTopic": {
-      "label": "Sujet ntfy",
-      "help": "Sur un serveur public, toute personne qui connaît le nom du sujet peut le lire."
-    },
-    "ntfyToken": {
-      "label": "Jeton d’accès ntfy",
-      "help": "À saisir quand le serveur demande une connexion (un jeton <code>tk_…</code> créé avec <code>ntfy token add</code>). Il n’est enregistré que dans un fichier 0600 sur cet appareil et n’est plus jamais affiché.",
-      "save": "Enregistrer",
-      "clear": "Effacer",
-      "set": "Défini",
-      "none": "Aucun"
-    },
-    "format": {
-      "label": "Format",
-      "help": "Détaillé affiche toute la ligne. Compact n’affiche que l’état, le taux de succès, les tokens écrits et la cause.",
-      "detailed": "Détaillé",
-      "compact": "Compact"
-    },
-    "language": {
-      "label": "Langue",
-      "help": "Langue de cette page, des lignes du chat et des notifications push."
-    },
-    "previewEmpty": "Rien n’apparaît dans le chat.",
-    "criteria": "Règle de perte",
-    "breakBelowPercent": {
-      "label": "Seuil de réutilisation (%)",
-      "help": "Une réponse qui lit moins que cette part du cache réutilisable compte comme un cache perdu. Si le cache n’est pas perdu mais que la réutilisation et le taux de succès sur tout le prompt restent tous deux sous cette part, la réponse s’affiche en 🟡. Valeur par défaut de la passerelle : {{value}}."
-    },
-    "minReusableTokens": {
-      "label": "Tokens réutilisables minimum",
-      "help": "Les petits prompts ne sont pas évalués. Valeur par défaut de la passerelle : {{value}}."
-    },
-    "minRewrittenTokens": {
-      "label": "Tokens réécrits minimum",
-      "help": "N’alerte que si la réponse a écrit au moins cette quantité dans le cache."
-    },
-    "ignoreModels": {
-      "label": "Modèles ignorés",
-      "help": "Un par ligne. Pas d’alerte quand l’ID du modèle contient ce texte."
-    },
-    "history": {
-      "title": "Caches perdus récemment",
-      "keep": "Garder l’historique",
+    "report": {
+      "title": "Rapport",
+      "window": "Période",
+      "windowOption": {
+        "6h": "6 h",
+        "24h": "24 h",
+        "7d": "7 j"
+      },
+      "windowLong": {
+        "6h": "6 dernières heures",
+        "24h": "24 dernières heures",
+        "7d": "7 derniers jours"
+      },
       "refresh": "Actualiser",
-      "loading": "Chargement…",
-      "empty": "Aucun cache perdu enregistré pour l’instant.",
-      "failed": "Impossible de charger l’historique : {{error}}",
-      "time": "Heure",
-      "model": "Modèle",
-      "hit": "Succès (lus)",
-      "written": "Écrits",
-      "reason": "Cause",
-      "project": "Projet",
-      "push": "Push"
+      "loading": "Chargement du rapport…",
+      "failed": "Impossible de charger le rapport : {{error}}",
+      "responses_one": "réponse",
+      "responses_other": "réponses",
+      "breaks_one": "cache perdu",
+      "breaks_other": "caches perdus",
+      "breakRate": "taux de perte",
+      "unreachable": "Impossible de joindre {{name}} : {{reason}}. Ses caches perdus manquent.",
+      "partial": "La liste affiche {{shown}} caches perdus sur {{total}}. Un appareil garde ses 200 derniers caches perdus, et un appareil dont l’historique est désactivé n’en garde aucun.",
+      "empty": "Aucun cache perdu au cours des {{window}}.",
+      "emptyRange": "Aucun cache perdu dans cette plage.",
+      "tokensWritten": "{{value}} tokens écrits",
+      "fromGateway": "Passerelle",
+      "gateway": {
+        "off": "Les causes viennent uniquement des transcriptions. Les pertes que la transcription n’explique pas restent « cause inconnue ».",
+        "unreachable": "Impossible de joindre la passerelle ({{reason}}). Les causes viennent uniquement des transcriptions.",
+        "error": "La passerelle n’a pas pu répondre ({{reason}}). Les causes viennent uniquement des transcriptions."
+      },
+      "chart": {
+        "title": "Caches perdus au fil du temps",
+        "reset": "Réinitialiser le zoom",
+        "label_one": "Nuage de points de {{count}} cache perdu entre {{from}} et {{to}}, selon les tokens écrits",
+        "label_other": "Nuage de points de {{count}} caches perdus entre {{from}} et {{to}}, selon les tokens écrits",
+        "helpMouse": "Faites glisser sur le graphique pour zoomer. Cliquez sur un espace vide pour agrandir.",
+        "helpTouch": "Faites glisser latéralement pour zoomer. Touchez un espace vide pour agrandir."
+      },
+      "causes": {
+        "title": "Causes",
+        "cause": "Cause",
+        "count": "Pertes",
+        "written": "Tokens écrits",
+        "fromGateway_one": "{{count}} expliqué par la passerelle",
+        "fromGateway_other": "{{count}} expliqués par la passerelle"
+      },
+      "list": {
+        "title_one": "{{count}} cache perdu",
+        "title_other": "{{count}} caches perdus",
+        "details": "Détails",
+        "toggle": "Afficher les détails du cache perdu ({{time}})",
+        "time": "Heure",
+        "cause": "Cause",
+        "written": "Écrits",
+        "device": "Appareil",
+        "change": "Ce qui a changé"
+      },
+      "detail": {
+        "device": "Appareil",
+        "model": "Modèle",
+        "tokens": "Tokens",
+        "tokensValue": "{{read}} lus · {{write}} écrits",
+        "hit": "Taux de succès",
+        "project": "Projet",
+        "cause": "Cause",
+        "sourceLocal": "d’après la transcription",
+        "sourceGateway": "d’après la passerelle",
+        "localCause": "Cause selon la transcription",
+        "push": "Push",
+        "responseId": "ID de réponse",
+        "responseModel": "Modèle de la passerelle",
+        "cacheTtl": "Durée de vie du cache",
+        "accountChanged": "Compte changé"
+      },
+      "cause": {
+        "expired": {
+          "label": "Expiré",
+          "description": "Le délai a dépassé la durée de vie du cache."
+        },
+        "compaction": {
+          "label": "Compacté",
+          "description": "La conversation a été compactée."
+        },
+        "tools": {
+          "label": "Outils modifiés",
+          "description": "Claude Code a chargé ou retiré des outils, ce qui réécrit le prompt."
+        },
+        "model": {
+          "label": "Modèle changé",
+          "description": "La réponse précédente utilisait un autre modèle."
+        },
+        "effort": {
+          "label": "Effort changé",
+          "description": "Les deux réponses utilisaient des niveaux d’effort différents."
+        },
+        "account": {
+          "label": "Compte changé",
+          "description": "La passerelle a envoyé la requête à un autre compte en amont."
+        },
+        "system": {
+          "label": "Prompt système modifié",
+          "description": "Le prompt système différait de celui de la requête précédente."
+        },
+        "edited": {
+          "label": "Conversation modifiée",
+          "description": "Les messages antérieurs différaient de ceux de la requête précédente."
+        },
+        "first": {
+          "label": "Aucun cache antérieur",
+          "description": "Aucune réponse précédente n’avait mis le prompt en cache."
+        },
+        "unknown": {
+          "label": "Cause inconnue",
+          "description": "Rien dans la transcription n’explique la perte."
+        }
+      }
+    },
+    "devices": {
+      "title": "Appareils",
+      "pairing": {
+        "title": "Appairer avec cet appareil",
+        "help": "Pour gérer cet appareil depuis un autre, affichez un code ici et saisissez-le dans l’écran Appareils de l’autre appareil.",
+        "hidden": "Les autres appareils ne peuvent pas encore joindre celui-ci. Activez Tailnet ou LAN.",
+        "show": "Afficher le code d’appairage",
+        "showNew": "Afficher un nouveau code",
+        "codeLabel": "Code d’appairage {{code}}",
+        "expiresIn": "Expire dans {{time}}",
+        "expired": "Ce code a expiré."
+      },
+      "exposure": {
+        "title": "Permettre aux autres appareils de trouver celui-ci",
+        "on": "Activé",
+        "applying": "Application…",
+        "active": "Les autres appareils peuvent joindre celui-ci.",
+        "activeAt": "Joignable à {{url}}",
+        "tailnet": {
+          "label": "Tailnet",
+          "help": "Les appareils de votre tailnet joignent celui-ci en HTTPS via tailscale serve."
+        },
+        "lan": {
+          "label": "LAN",
+          "help": "Ouvre le port 47831 sur le réseau local et annonce cet appareil avec mDNS.",
+          "warning": "Le trafic LAN n’est pas chiffré. Toute personne sur le réseau peut lire ce que les appareils échangent. Préférez Tailnet."
+        }
+      },
+      "sources": {
+        "tailnet": "Tailnet",
+        "lan": "Réseau local",
+        "available": "Disponible",
+        "discoveredAt": "Dernière recherche : {{time}}"
+      },
+      "route": {
+        "tailnet": "Tailnet",
+        "lan": "LAN",
+        "none": "Aucune adresse"
+      },
+      "list": {
+        "title": "Appareils",
+        "discover": "Rechercher",
+        "discovering": "Recherche d’appareils…",
+        "failed": "Impossible de charger les appareils : {{error}}",
+        "empty": "Aucun autre appareil trouvé. Activez Tailnet ou LAN sur l’autre appareil, puis relancez la recherche.",
+        "name": "Appareil",
+        "route": "Adresse",
+        "version": "Version",
+        "status": "État",
+        "lastSeen": "Vu pour la dernière fois",
+        "actions": "Actions",
+        "thisDevice": "Cet appareil",
+        "paired": "Appairé",
+        "running": "En marche",
+        "reachable": "Joignable",
+        "unreachable": "Injoignable",
+        "never": "Jamais",
+        "pair": "Appairer",
+        "unpair": "Dissocier"
+      },
+      "pair": {
+        "title": "Appairer avec {{name}}",
+        "help": "Saisissez le code à 6 chiffres affiché sur {{name}}. Affichez-le dans l’écran Appareils de cet appareil, ou lancez-y /cache-notice:pair.",
+        "codeLabel": "Code d’appairage",
+        "codeFormat": "Saisissez les 6 chiffres du code.",
+        "submit": "Appairer",
+        "done": "Appairé avec {{name}}"
+      },
+      "unpair": {
+        "title": "Dissocier {{name}} ?",
+        "body": "Les deux appareils oublient l’appairage. Pour gérer à nouveau {{name}}, il vous faudra un nouveau code.",
+        "confirm": "Oui, dissocier",
+        "done": "{{name}} dissocié",
+        "doneLocal": "{{name}} a été dissocié ici. Il était injoignable ({{reason}}), il affiche donc toujours cet appareil."
+      }
     },
     "status": {
       "title": "État de l’installation",
       "plugin": "Plugin {{version}}",
-      "t3": "T3 « {{name}} »",
-      "t3Off": "T3 « {{name}} » (désactivé)",
       "t3Missing": "Les réglages de T3 Code sont introuvables.",
       "failed": "Impossible de lire l’état de l’installation : {{error}}"
-    },
-    "settingsFile": "Fichier de réglages :",
-    "toast": {
-      "saved": "Enregistré",
-      "saveFailed": "Échec de l’enregistrement : {{error}}",
-      "tokenSaved": "Jeton enregistré",
-      "tokenCleared": "Jeton effacé",
-      "tokenFailed": "Impossible d’enregistrer le jeton : {{error}}",
-      "testSent": "Push de test envoyé à {{url}}"
     }
   },
   "cli": {
@@ -207,7 +606,9 @@
       "nothing": "Aucune instance Claude de T3 Code n’utilise le wrapper.",
       "wrapper": "Wrapper {{path}} : {{state}}",
       "present": "installé",
-      "absent": "non installé"
+      "absent": "non installé",
+      "instance": "T3 « {{name}} »",
+      "instanceOff": "T3 « {{name}} » (désactivé)"
     },
     "pair": {
       "code": "Code d'appairage de {{name}} : {{code}}",

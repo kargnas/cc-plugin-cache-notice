@@ -162,7 +162,7 @@ export function Segmented<T extends string>({ value, options, onChange, label, d
   );
 }
 
-export function Dialog({ open, onClose, title, description, children, footer }: { open: boolean; onClose: () => void; title: string; description?: ReactNode; children?: ReactNode; footer: ReactNode }) {
+export function Dialog({ open, onClose, title, description, children, footer, alert = false }: { open: boolean; onClose: () => void; title: string; description?: ReactNode; children?: ReactNode; footer: ReactNode; alert?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const dialog = ref.current;
@@ -173,13 +173,14 @@ export function Dialog({ open, onClose, title, description, children, footer }: 
   return (
     <dialog
       ref={ref}
+      role={alert ? "alertdialog" : undefined}
       aria-label={title}
       onCancel={(event) => {
         event.preventDefault();
         onClose();
       }}
       onClick={(event) => {
-        if (event.target === ref.current) onClose();
+        if (!alert && event.target === ref.current) onClose();
       }}
       className="m-auto max-h-[80dvh] w-[min(28rem,calc(100%-2rem))] overflow-hidden rounded-xl border bg-popover p-0 text-popover-foreground shadow-card backdrop:bg-black/40 dark:shadow-none pointer-coarse:mb-0 pointer-coarse:w-full pointer-coarse:max-w-[480px] pointer-coarse:rounded-b-none"
     >

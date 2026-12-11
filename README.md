@@ -75,7 +75,7 @@ What goes over the network: nothing, unless you turn on or use one of these.
 
 ## Settings
 
-Open the dashboard with `/cache-notice:dashboard`. Changes are saved immediately and apply from the next response.
+Open the dashboard with `/cache-notice:dashboard`. Saved changes apply from the next response (see "Dashboard" for when a change is saved).
 
 | Setting | Default | Meaning |
 |---|---|---|
@@ -96,6 +96,7 @@ Open the dashboard with `/cache-notice:dashboard`. Changes are saved immediately
 | Keep history | on | Record breaks for the dashboard (latest 200) |
 | Start the dashboard automatically | on | Register the dashboard server at each session start. When off, the next session removes it |
 | Let other devices find this one: Tailnet / LAN | off / off | See "Devices" |
+| Theme | System | System, Light, or Dark. Kept in the browser, not in the settings file |
 | ZGAP gateway | `https://ai-proxy.zz.gg` | Gateway that "Causes from the gateway" asks. Must be https (http only on this machine). Changing it disconnects ZGAP |
 
 ### Push format
@@ -119,6 +120,15 @@ Each Claude Code session start makes sure the dashboard server is registered wit
 | `/cache-notice:dashboard url` | Prints the address |
 
 The server listens on `127.0.0.1:47830`. Every page sits under a random key in the address (`http://127.0.0.1:47830/<key>/`), requests with another `Host` are refused, and changes must come from the dashboard's own page. If another program uses port 47830, the server logs the reason and the service manager retries. The log is `server.log` in the plugin's data directory.
+
+| Screen | Shows |
+|---|---|
+| Settings | The settings above for the device chosen at the top: this device or a paired device. Search finds a setting by name or by a word people use for it, and a preview shows the chat lines with your changes |
+| Push notifications | When to push, the ntfy server, topic, and token, and the push format, with a notification preview and a test push. The token and the test push work on this device only |
+| Report | Breaks of the last 6 hours, 24 hours, or 7 days from this device and every reachable paired device: the response count, break count, and break rate; a chart of breaks over time with one shape and color per cause (drag across it to zoom); a table of causes; and each break with what changed, such as `+SendMessage` |
+| Devices | Found and paired devices, Discover, Pair and Unpair, this device's pairing code, and the Tailnet and LAN switches |
+
+Changes on Settings and Push notifications wait for Save. Before you save, you can check other paired devices under "Also apply to" to send them the same change, and each device's answer appears below: applied, refused with the reason, or not reachable. Only the settings you changed are sent. In a group such as the push format, only the parts you changed are sent, so the other parts keep each device's own values.
 
 ## Devices
 
@@ -196,7 +206,7 @@ Claude Code deletes the plugin's data directory. Within a minute, the dashboard 
 
 ```bash
 npm ci
-npm run check   # tests, dist/ freshness, public-repository scan
+npm run check   # tests, type check of web/, dist/ freshness, public-repository scan
 npm run build   # rebuild dist/ after changing src/, web/, or locales/
 claude plugin validate .
 ```

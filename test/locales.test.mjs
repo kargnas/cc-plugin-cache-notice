@@ -39,11 +39,12 @@ test("each language's default push title uses only whitelisted placeholders", ()
   }
 });
 
-test("every translation key the page uses exists in the language files", () => {
-  const page = fs.readFileSync(path.join(ROOT, "web", "index.html"), "utf8");
-  const english = new Set(flatKeys(LOCALES.en).map(([key]) => key));
-  const used = new Set([...page.matchAll(/data-i18n(?:-html|-label)?="([^"]+)"/g), ...page.matchAll(/"(page\.[A-Za-z.]+)"/g)].map((match) => match[1]));
-  assert.ok(used.size > 50);
+test("every translation key the dashboard names literally exists in English", () => {
+  const source = path.join(ROOT, "web", "src");
+  const files = fs.readdirSync(source, { recursive: true }).filter((file) => /\.(tsx?|mjs)$/.test(file));
+  const english = new Set(flatKeys(LOCALES.en).map(([key]) => key.replace(PLURAL_SUFFIX, "")));
+  const used = new Set(files.flatMap((file) => [...fs.readFileSync(path.join(source, file), "utf8").matchAll(/\bt\(\s*"([A-Za-z0-9_.]+)"/g)].map((match) => match[1])));
+  assert.ok(used.size > 150, `found only ${used.size} keys`);
   for (const key of used) assert.ok(english.has(key), key);
 });
 

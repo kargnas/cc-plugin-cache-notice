@@ -55,6 +55,7 @@ export type Settings = {
   history: boolean;
   pushFormat: { mode: "chips" | "template"; chips: string[]; title: string; body: string; tags: string[]; priority: number };
   server: { autoStart: boolean; tailnet: boolean; lan: boolean };
+  zgap: { url: string };
 };
 
 export type SettingsMeta = {

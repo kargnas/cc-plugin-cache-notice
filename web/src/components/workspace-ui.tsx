@@ -41,6 +41,7 @@ export function DeviceSwitcher({ device }: { device: string | null }) {
       <Dialog
         open={pending !== null}
         onClose={() => setPending(null)}
+        alert
         title={t("dash.save.switchTitle")}
         description={t("dash.save.switchBody", { count: workspace.dirty, name: pendingName ?? "" })}
         footer={
@@ -77,6 +78,7 @@ export function SettingRow({
   blocked,
   control,
   stacked = false,
+  inline = false,
   controlId,
   rowClick,
 }: {
@@ -91,6 +93,7 @@ export function SettingRow({
   blocked?: string | null;
   control: ReactNode;
   stacked?: boolean;
+  inline?: boolean;
   controlId?: string;
   rowClick?: () => void;
 }) {
@@ -138,7 +141,7 @@ export function SettingRow({
   return (
     <div
       onClick={rowClick}
-      className={cn("@container flex min-w-0 gap-x-3 gap-y-2 p-3", stacked ? "flex-col" : "flex-col @md:flex-row @md:items-center", rowClick && "cursor-pointer")}
+      className={cn("@container flex min-w-0 gap-x-3 gap-y-2 p-3", stacked ? "flex-col" : inline ? "flex-row items-center" : "flex-col @md:flex-row @md:items-center", rowClick && "cursor-pointer")}
     >
       {stacked ? (
         <>
@@ -207,7 +210,7 @@ export function SaveBar() {
   useEffect(() => setAlso([]), [target.id]);
 
   const candidates = [
-    ...(target.self ? [] : [{ id: "self", name: selfName ?? t("dash.device.thisDevice"), reachable: true }]),
+    ...(target.self ? [] : [{ id: "self", name: selfName ? t("dash.device.thisNamed", { name: selfName }) : t("dash.device.thisDevice"), reachable: true }]),
     ...(fleet.fleet?.devices.filter((entry) => entry.paired && entry.id !== target.id) ?? []),
   ];
   if (dirty === 0 && !results) return null;

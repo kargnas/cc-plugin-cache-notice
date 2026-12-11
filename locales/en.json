@@ -56,122 +56,521 @@
     "group": "{{key}}: must be an object",
     "ntfyTopicRequired": "Set an ntfy topic before you turn on push notifications"
   },
-  "page": {
-    "title": "Cache notice settings",
-    "heading": "Cache notices",
-    "subtitle": "Claude Code shows the prompt cache state of each response in the chat. Changes are saved right away.",
-    "reset": "Reset to defaults",
-    "notices": "Notices",
-    "enabled": {
-      "label": "Show notices",
-      "help": "Turns every cache notice on or off."
+  "dash": {
+    "title": "cache-notice dashboard",
+    "boot": {
+      "loading": "Loading the dashboard…",
+      "failed": "Couldn't load the dashboard: {{error}}"
     },
-    "responseLines": {
-      "label": "Chat line per response",
-      "help": "Choose which responses get a line in the chat. With every response, each tool call adds a line, and T3 shows every line as a warning.",
-      "breaks": "Only when the cache broke",
-      "all": "Every response",
-      "off": "Off"
-    },
-    "notifyOnToolResponses": {
-      "label": "Responses that call tools",
-      "help": "The line appears after the tools finish (PostToolBatch hook)."
-    },
-    "notifyOnFinalResponse": {
-      "label": "Final response of the turn",
-      "help": "The line appears right after the answer (Stop hook)."
-    },
-    "turnSummary": {
-      "label": "Turn summary",
-      "help": "A line about the whole turn: the number of responses, the cache hit rate of the whole turn, tokens read from and written to the cache, broken responses, and how long the turn took. 📊 marks the summary at the end of the turn, and 📈 marks the summary so far after each tool call. This setting does not depend on “Chat line per response” or the two response switches above.",
+    "common": {
+      "retry": "Try again",
+      "cancel": "Cancel",
+      "close": "Close",
+      "dismiss": "Dismiss",
+      "on": "On",
       "off": "Off",
-      "end": "At the end of the turn",
-      "every": "After every tool call too"
+      "none": "None",
+      "yes": "Yes",
+      "no": "No"
+    },
+    "nav": {
+      "label": "Main",
+      "open": "Open menu",
+      "settings": "Settings",
+      "push": "Push notifications",
+      "report": "Report",
+      "devices": "Devices"
+    },
+    "tab": {
+      "settings": "Settings",
+      "push": "Push",
+      "report": "Report",
+      "devices": "Devices"
+    },
+    "device": {
+      "label": "Device",
+      "thisDevice": "This device",
+      "thisNamed": "This device ({{name}})",
+      "unreachableNamed": "{{name}} (not reachable)",
+      "unknown": "Unknown device",
+      "loadingSettings": "Loading settings…",
+      "loadFailed": "Couldn't load the settings: {{error}}"
+    },
+    "field": {
+      "integer": "Enter a whole number from {{min}} to {{max}}.",
+      "lines": "Use up to {{lines}} lines of up to {{length}} characters each."
+    },
+    "save": {
+      "unsaved_one": "{{count}} unsaved change",
+      "unsaved_other": "{{count}} unsaved changes",
+      "invalid_one": "Fix {{count}} field before you save.",
+      "invalid_other": "Fix {{count}} fields before you save.",
+      "unsavedMark": "Unsaved changes",
+      "alsoApply": "Also apply to",
+      "discard": "Discard",
+      "save": "Save",
+      "saveMany_one": "Save to {{count}} device",
+      "saveMany_other": "Save to {{count}} devices",
+      "resultsTitle": "Results",
+      "result": {
+        "ok": "Applied",
+        "rejected": "Refused",
+        "unreachable": "Not reachable"
+      },
+      "switchTitle": "Discard unsaved changes?",
+      "switchBody_one": "You have {{count}} unsaved change. Switching to {{name}} discards it.",
+      "switchBody_other": "You have {{count}} unsaved changes. Switching to {{name}} discards them.",
+      "keepEditing": "Keep editing",
+      "discardAndSwitch": "Discard and switch"
+    },
+    "settings": {
+      "title": "Settings",
+      "search": "Search settings",
+      "searchPlaceholder": "Search settings",
+      "categories": "Setting categories",
+      "allCategories": "All settings",
+      "results_one": "{{count}} setting found",
+      "results_other": "{{count}} settings found",
+      "noResults": "No setting matches “{{query}}”.",
+      "category": {
+        "notices": "Chat notices",
+        "appearance": "Appearance",
+        "rule": "Break rule",
+        "dashboard": "Dashboard and history"
+      },
+      "changedCount_one": "{{count}} changed",
+      "changedCount_other": "{{count}} changed",
+      "showChanged": "Show changed settings",
+      "changedTitle": "Changed settings",
+      "changedEmpty": "Every setting uses its default. Settings you change show up here.",
+      "modified": "Modified",
+      "unsaved": "Unsaved",
+      "default": "Default: {{value}}",
+      "reset": "Reset {{label}} to default ({{value}})",
+      "thisBrowser": "This browser",
+      "unsupported": "{{name}} doesn't have this setting yet. Update cache-notice there to change it.",
+      "blocked": {
+        "enabled": "Turn on Show notices to change this.",
+        "responseLines": "Choose a chat line per response other than Off to change this."
+      },
+      "file": "Settings file: {{path}}",
+      "preview": {
+        "title": "Chat preview",
+        "note": "Sample responses with these settings",
+        "empty": "Nothing appears in the chat."
+      },
+      "field": {
+        "enabled": {
+          "label": "Show notices",
+          "help": "Turns every cache notice in the chat on or off.",
+          "keywords": "enable disable on off chat"
+        },
+        "responseLines": {
+          "label": "Chat line per response",
+          "help": "Which responses get a line in the chat.",
+          "keywords": "line every break all",
+          "option": {
+            "breaks": "Only when the cache broke",
+            "all": "Every response",
+            "off": "Off"
+          }
+        },
+        "notifyOnToolResponses": {
+          "label": "Responses that call tools",
+          "help": "Show the line after the tools finish.",
+          "keywords": "tool posttoolbatch hook"
+        },
+        "notifyOnFinalResponse": {
+          "label": "Final response of a turn",
+          "help": "Show the line right after the answer.",
+          "keywords": "final stop hook answer"
+        },
+        "turnSummary": {
+          "label": "Turn summary",
+          "help": "A 📊 line about the whole turn, and 📈 lines after tool calls.",
+          "keywords": "summary turn total",
+          "option": {
+            "off": "Off",
+            "end": "At the end of the turn",
+            "every": "After every tool call too"
+          }
+        },
+        "theme": {
+          "label": "Theme",
+          "help": "Colors of this dashboard.",
+          "keywords": "dark light night mode color",
+          "option": {
+            "system": "System",
+            "light": "Light",
+            "dark": "Dark"
+          }
+        },
+        "language": {
+          "label": "Language",
+          "help": "Language of the dashboard, chat lines, and push notifications.",
+          "keywords": "language locale translation"
+        },
+        "format": {
+          "label": "Line format",
+          "help": "Compact shows only status, hit rate, tokens written, and cause.",
+          "keywords": "format compact detailed short",
+          "option": {
+            "detailed": "Detailed",
+            "compact": "Compact"
+          }
+        },
+        "breakBelowPercent": {
+          "label": "Reuse threshold",
+          "help": "A response that rereads less than this share of the reusable cache is a break.",
+          "keywords": "threshold percent reuse rule"
+        },
+        "minReusableTokens": {
+          "label": "Minimum reusable tokens",
+          "help": "A smaller reusable cache is not judged.",
+          "keywords": "minimum tokens small prompt"
+        },
+        "minRewrittenTokens": {
+          "label": "Minimum rewritten tokens",
+          "help": "No notice when the response wrote less than this to the cache.",
+          "keywords": "minimum written tokens"
+        },
+        "ignoreModels": {
+          "label": "Ignore models",
+          "help": "One per line. No notice when the model ID contains the text.",
+          "keywords": "ignore model skip exclude",
+          "placeholder": "haiku"
+        },
+        "history": {
+          "label": "Keep history",
+          "help": "Record breaks for the report. This device keeps the latest 200.",
+          "keywords": "history record report log"
+        },
+        "autoStart": {
+          "label": "Start the dashboard automatically",
+          "help": "Register the dashboard server at each Claude Code session start.",
+          "keywords": "server start launch service background"
+        }
+      }
     },
     "push": {
-      "label": "Push notification (ntfy)",
-      "help": "Also sends the notice to your phone. Subscribe to {{topic}} in the ntfy app.",
-      "off": "Off",
-      "final": "Final response only",
-      "all": "Every response",
-      "test": "Test",
-      "noTopic": "Also sends the notice to your phone. Set an ntfy topic first."
+      "title": "Push notifications",
+      "delivery": "Delivery",
+      "message": "Message",
+      "needsTopic": "Set an ntfy topic, or turn push off.",
+      "chipsHelp": "Check the parts of the chat line to send, and put them in order.",
+      "placeholders": "Placeholders: click one to insert it",
+      "moveUp": "Move {{name}} up",
+      "moveDown": "Move {{name}} down",
+      "field": {
+        "pushNotification": {
+          "label": "Send pushes",
+          "help": "Subscribe to {{url}} in the ntfy app.",
+          "helpNoTopic": "Sends 🔴 breaks to your phone through ntfy. Set a topic first.",
+          "option": {
+            "off": "Off",
+            "final": "Final response only",
+            "all": "Every response"
+          }
+        },
+        "ntfyServer": {
+          "label": "ntfy server",
+          "help": "If you run your own server, enter its address."
+        },
+        "ntfyTopic": {
+          "label": "ntfy topic",
+          "help": "On a public server, anyone who knows the topic name can read it.",
+          "placeholder": "my-cache-alerts"
+        },
+        "mode": {
+          "label": "Body",
+          "help": "Pick parts of the chat line, or write the body yourself.",
+          "option": {
+            "chips": "Parts",
+            "template": "Template"
+          }
+        },
+        "body": {
+          "label": "Body template",
+          "help": "Write the message with placeholders."
+        },
+        "title": {
+          "label": "Title",
+          "help": "Leave it empty to use the default title in the device's language."
+        },
+        "tags": {
+          "label": "Tags",
+          "help": "ntfy tags, separated by commas. ntfy shows known tags as emoji."
+        },
+        "priority": {
+          "label": "Priority",
+          "help": "How strongly the phone alerts you."
+        }
+      },
+      "priority": {
+        "1": "Min",
+        "2": "Low",
+        "3": "Default",
+        "4": "High",
+        "5": "Urgent"
+      },
+      "chip": {
+        "status": "Status",
+        "hit": "Hit rate",
+        "read": "Tokens read",
+        "write": "Tokens written",
+        "since": "Time since last",
+        "model": "Model",
+        "cause": "Cause",
+        "project": "Project",
+        "host": "Device"
+      },
+      "placeholder": {
+        "status": "Status emoji",
+        "statusText": "Status in words",
+        "hit": "Hit rate",
+        "read": "Tokens read from the cache",
+        "write": "Tokens written to the cache",
+        "since": "Time since the previous response",
+        "model": "Model",
+        "cause": "Cause",
+        "project": "Project folder name",
+        "host": "Device name",
+        "line": "The whole chat line"
+      },
+      "error": {
+        "required": "Write a body, or switch to Parts.",
+        "length": "Use at most {{max}} characters.",
+        "placeholder": "{{name}} is not a placeholder. Pick one from the list.",
+        "noChips": "Check at least one part.",
+        "server": "Enter an http:// or https:// address.",
+        "topic": "Use 1 to 64 letters, digits, - or _.",
+        "tags": "Use up to 10 tags of up to 64 characters, without spaces."
+      },
+      "token": {
+        "label": "ntfy access token",
+        "help": "For servers that require sign-in. It is stored only on this device and never shown again.",
+        "peer": "Set the token on {{name}}'s own dashboard. Tokens never travel between devices.",
+        "set": "Set",
+        "notSet": "Not set",
+        "save": "Save token",
+        "clear": "Clear",
+        "saved": "Token saved",
+        "cleared": "Token cleared"
+      },
+      "preview": {
+        "title": "Notification preview",
+        "note": "Sample break in {{language}}",
+        "now": "now",
+        "priority": "Priority {{level}} · {{name}}"
+      },
+      "test": {
+        "button": "Send a test push",
+        "sent": "Sent a test push to {{url}}",
+        "peer": "Test pushes go from this device only. Open {{name}}'s dashboard to test there.",
+        "unsaved": "Save your changes first. The test uses the saved settings.",
+        "noTopic": "Save an ntfy topic first."
+      }
     },
-    "ntfyServer": {
-      "label": "ntfy server",
-      "help": "If you run your own server, enter its address."
-    },
-    "ntfyTopic": {
-      "label": "ntfy topic",
-      "help": "On a public server, anyone who knows the topic name can read it."
-    },
-    "ntfyToken": {
-      "label": "ntfy access token",
-      "help": "Enter it when the server requires sign-in (a <code>tk_…</code> token made with <code>ntfy token add</code>). It is stored only in a 0600 file on this device and is never shown again.",
-      "save": "Save",
-      "clear": "Clear",
-      "set": "Set",
-      "none": "None"
-    },
-    "format": {
-      "label": "Format",
-      "help": "Detailed shows every part of the line. Compact shows only the status, hit rate, tokens written, and the reason.",
-      "detailed": "Detailed",
-      "compact": "Compact"
-    },
-    "language": {
-      "label": "Language",
-      "help": "Language of this page, the chat lines, and push notifications."
-    },
-    "previewEmpty": "Nothing appears in the chat.",
-    "criteria": "Break rule",
-    "breakBelowPercent": {
-      "label": "Reuse threshold (%)",
-      "help": "A response that reads less than this share of the cache it could reuse counts as a break. A response that is not a break shows 🟡 when both its reuse and its whole-prompt hit rate stay below this share. Gateway default: {{value}}."
-    },
-    "minReusableTokens": {
-      "label": "Minimum reusable tokens",
-      "help": "Small prompts are not judged. Gateway default: {{value}}."
-    },
-    "minRewrittenTokens": {
-      "label": "Minimum rewritten tokens",
-      "help": "Notifies only when the response wrote at least this much to the cache."
-    },
-    "ignoreModels": {
-      "label": "Ignore models",
-      "help": "One per line. No notice when the model ID contains the text."
-    },
-    "history": {
-      "title": "Recent cache breaks",
-      "keep": "Keep history",
+    "report": {
+      "title": "Report",
+      "window": "Time window",
+      "windowOption": {
+        "6h": "6 h",
+        "24h": "24 h",
+        "7d": "7 d"
+      },
+      "windowLong": {
+        "6h": "last 6 hours",
+        "24h": "last 24 hours",
+        "7d": "last 7 days"
+      },
       "refresh": "Refresh",
-      "loading": "Loading…",
-      "empty": "No cache breaks recorded yet.",
-      "failed": "Could not load the history: {{error}}",
-      "time": "Time",
-      "model": "Model",
-      "hit": "Hit (read)",
-      "written": "Written",
-      "reason": "Reason",
-      "project": "Project",
-      "push": "Push"
+      "loading": "Loading the report…",
+      "failed": "Couldn't load the report: {{error}}",
+      "responses_one": "response",
+      "responses_other": "responses",
+      "breaks_one": "break",
+      "breaks_other": "breaks",
+      "breakRate": "break rate",
+      "unreachable": "Couldn't reach {{name}}: {{reason}}. Its breaks are missing.",
+      "partial": "The list shows {{shown}} of {{total}} breaks. A device keeps its latest 200 breaks, and a device with history off keeps none.",
+      "empty": "No cache breaks in the {{window}}.",
+      "emptyRange": "No breaks in this range.",
+      "tokensWritten": "{{value}} tokens written",
+      "fromGateway": "Gateway",
+      "gateway": {
+        "off": "Causes come from the transcripts only. Breaks the transcript can't explain stay “cause unknown”.",
+        "unreachable": "Couldn't reach the gateway ({{reason}}). Causes come from the transcripts only.",
+        "error": "The gateway couldn't answer ({{reason}}). Causes come from the transcripts only."
+      },
+      "chart": {
+        "title": "Breaks over time",
+        "reset": "Reset zoom",
+        "label_one": "Scatter chart of {{count}} break from {{from}} to {{to}}, by tokens written",
+        "label_other": "Scatter chart of {{count}} breaks from {{from}} to {{to}}, by tokens written",
+        "helpMouse": "Drag across the chart to zoom. Click empty space to zoom in.",
+        "helpTouch": "Drag sideways to zoom. Tap empty space to zoom in."
+      },
+      "causes": {
+        "title": "Causes",
+        "cause": "Cause",
+        "count": "Breaks",
+        "written": "Tokens written",
+        "fromGateway_one": "{{count}} explained by the gateway",
+        "fromGateway_other": "{{count}} explained by the gateway"
+      },
+      "list": {
+        "title_one": "{{count}} break",
+        "title_other": "{{count}} breaks",
+        "details": "Details",
+        "toggle": "Show details of the break at {{time}}",
+        "time": "Time",
+        "cause": "Cause",
+        "written": "Written",
+        "device": "Device",
+        "change": "What changed"
+      },
+      "detail": {
+        "device": "Device",
+        "model": "Model",
+        "tokens": "Tokens",
+        "tokensValue": "{{read}} read · {{write}} written",
+        "hit": "Hit rate",
+        "project": "Project",
+        "cause": "Cause",
+        "sourceLocal": "from the transcript",
+        "sourceGateway": "from the gateway",
+        "localCause": "Transcript cause",
+        "push": "Push",
+        "responseId": "Response ID",
+        "responseModel": "Gateway model",
+        "cacheTtl": "Cache lifetime",
+        "accountChanged": "Account changed"
+      },
+      "cause": {
+        "expired": {
+          "label": "Expired",
+          "description": "More time passed than the cache lifetime."
+        },
+        "compaction": {
+          "label": "Compacted",
+          "description": "The conversation was compacted."
+        },
+        "tools": {
+          "label": "Tools changed",
+          "description": "Claude Code loaded or removed tools, which rewrites the prompt."
+        },
+        "model": {
+          "label": "Model changed",
+          "description": "The previous response used another model."
+        },
+        "effort": {
+          "label": "Effort changed",
+          "description": "The two responses used different effort levels."
+        },
+        "account": {
+          "label": "Account changed",
+          "description": "The gateway sent the request to another upstream account."
+        },
+        "system": {
+          "label": "System prompt changed",
+          "description": "The system prompt differed from the previous request."
+        },
+        "edited": {
+          "label": "Conversation edited",
+          "description": "Earlier messages differed from the previous request."
+        },
+        "first": {
+          "label": "No earlier cache",
+          "description": "No previous response had cached the prompt."
+        },
+        "unknown": {
+          "label": "Cause unknown",
+          "description": "Nothing in the transcript explains the break."
+        }
+      }
+    },
+    "devices": {
+      "title": "Devices",
+      "pairing": {
+        "title": "Pair with this device",
+        "help": "To manage this device from another one, show a code here and type it on the other device's Devices screen.",
+        "hidden": "Other devices can't reach this one yet. Turn on Tailnet or LAN.",
+        "show": "Show pairing code",
+        "showNew": "Show a new code",
+        "codeLabel": "Pairing code {{code}}",
+        "expiresIn": "Expires in {{time}}",
+        "expired": "This code expired."
+      },
+      "exposure": {
+        "title": "Let other devices find this one",
+        "on": "On",
+        "applying": "Applying…",
+        "active": "Other devices can reach this one.",
+        "activeAt": "Reachable at {{url}}",
+        "tailnet": {
+          "label": "Tailnet",
+          "help": "Devices in your tailnet reach this one over HTTPS through tailscale serve."
+        },
+        "lan": {
+          "label": "LAN",
+          "help": "Opens port 47831 on the local network and announces this device with mDNS.",
+          "warning": "LAN traffic is not encrypted. Anyone on the network can read what devices exchange. Prefer Tailnet."
+        }
+      },
+      "sources": {
+        "tailnet": "Tailnet",
+        "lan": "Local network",
+        "available": "Available",
+        "discoveredAt": "Last searched {{time}}"
+      },
+      "route": {
+        "tailnet": "Tailnet",
+        "lan": "LAN",
+        "none": "No address"
+      },
+      "list": {
+        "title": "Devices",
+        "discover": "Discover",
+        "discovering": "Looking for devices…",
+        "failed": "Couldn't load the devices: {{error}}",
+        "empty": "No other devices found. Turn on Tailnet or LAN on the other device, then discover again.",
+        "name": "Device",
+        "route": "Address",
+        "version": "Version",
+        "status": "Status",
+        "lastSeen": "Last seen",
+        "actions": "Actions",
+        "thisDevice": "This device",
+        "paired": "Paired",
+        "running": "Running",
+        "reachable": "Reachable",
+        "unreachable": "Not reachable",
+        "never": "Never",
+        "pair": "Pair",
+        "unpair": "Unpair"
+      },
+      "pair": {
+        "title": "Pair with {{name}}",
+        "help": "Type the 6-digit code shown on {{name}}. Show it on that device's Devices screen, or run /cache-notice:pair there.",
+        "codeLabel": "Pairing code",
+        "codeFormat": "Enter the 6 digits of the code.",
+        "submit": "Pair",
+        "done": "Paired with {{name}}"
+      },
+      "unpair": {
+        "title": "Unpair {{name}}?",
+        "body": "Both devices forget the pairing. To manage {{name}} again, you need a new code.",
+        "confirm": "Yes, unpair",
+        "done": "Unpaired {{name}}",
+        "doneLocal": "Unpaired {{name}} here. It couldn't be reached ({{reason}}), so it still lists this device."
+      }
     },
     "status": {
       "title": "Install status",
       "plugin": "Plugin {{version}}",
-      "t3": "T3 “{{name}}”",
-      "t3Off": "T3 “{{name}}” (off)",
       "t3Missing": "T3 Code settings were not found.",
       "failed": "Could not read the install status: {{error}}"
-    },
-    "settingsFile": "Settings file:",
-    "toast": {
-      "saved": "Saved",
-      "saveFailed": "Could not save: {{error}}",
-      "tokenSaved": "Token saved",
-      "tokenCleared": "Token cleared",
-      "tokenFailed": "Could not save the token: {{error}}",
-      "testSent": "Sent a test push to {{url}}"
     }
   },
   "cli": {
@@ -207,7 +606,9 @@
       "nothing": "No Claude instance in T3 Code uses the wrapper.",
       "wrapper": "Wrapper {{path}}: {{state}}",
       "present": "installed",
-      "absent": "not installed"
+      "absent": "not installed",
+      "instance": "T3 “{{name}}”",
+      "instanceOff": "T3 “{{name}}” (off)"
     },
     "pair": {
       "code": "Pairing code for {{name}}: {{code}}",

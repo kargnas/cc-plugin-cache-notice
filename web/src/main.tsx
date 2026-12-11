@@ -7,6 +7,7 @@ import { Shell, SCREENS, type Screen } from "./components/Shell";
 import { Button, Notice, Spinner, ToastProvider } from "./components/ui";
 import { applyLanguage, ui } from "./i18n";
 import { useRoute } from "./router";
+import { ThemeProvider } from "./theme";
 import { AppProvider } from "./state";
 
 const DEVICE_SCREENS: Screen[] = ["settings", "push"];
@@ -67,8 +68,10 @@ function Boot() {
 
 createRoot(document.getElementById("root") as HTMLElement).render(
   <I18nextProvider i18n={ui}>
-    <ToastProvider>
-      <Boot />
-    </ToastProvider>
+    <ThemeProvider>
+      <ToastProvider>
+        <Boot />
+      </ToastProvider>
+    </ThemeProvider>
   </I18nextProvider>,
 );

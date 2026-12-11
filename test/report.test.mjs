@@ -1,0 +1,57 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { translator } from "../src/i18n.mjs";
+import { causeTable, countTotals, describeBreak, gatewayFacts, gatewayNotice } from "../web/src/report.mjs";
+
+const t = translator("en");
+const entry = (cause, gateway) => ({ at: "2026-12-11T04:27:26.000Z", device: "d", responseId: "msg_1", write: 192_635, cause, ...(gateway ? { gateway } : {}) });
+const gateway = (causes, extra = {}) => ({ accountChanged: false, causes, responseModel: "claude-opus-5-5", cacheTtl: "5m", ...extra });
+
+test("a local cause wins over the gateway, and names what changed", () => {
+  const row = describeBreak(entry({ kind: "tools", added: ["SendMessage"], removed: ["Old"] }, gateway([{ kind: "account", from: "#20f3", to: "#9640" }])), t);
+  assert.deepEqual({ kind: row.kind, source: row.source, label: row.label, change: row.change }, { kind: "tools", source: "local", label: "Tools changed", change: "+SendMessage −Old" });
+  assert.equal(describeBreak(entry({ kind: "model", from: "claude-haiku-5-5", to: "claude-opus-5-5" }), t).change, "haiku-5-5 → opus-5-5");
+  assert.equal(describeBreak(entry({ kind: "expired", gapMs: 750_000, lifetimeMs: 300_000 }), t).change, "12m 30s > 5m");
+});
+
+test("gateway causes explain only unknown and first breaks, and are marked as coming from the gateway", () => {
+  const account = describeBreak(entry({ kind: "unknown" }, gateway([{ kind: "account", from: "#20f3", to: "#9640" }], { accountChanged: true, prevAccount: "#20f3", account: "#9640" })), t);
+  assert.deepEqual({ kind: account.kind, source: account.source, label: account.label, change: account.change }, { kind: "account", source: "gateway", label: "Account changed", change: "#20f3 → #9640" });
+  const several = describeBreak(entry({ kind: "first" }, gateway([{ kind: "system" }, { kind: "effort", from: "xhigh", to: "high" }])), t);
+  assert.deepEqual({ kind: several.kind, label: several.label, change: several.change }, { kind: "system", label: "System prompt changed, Effort changed", change: "xhigh → high" });
+  const nothing = describeBreak(entry({ kind: "unknown" }, gateway([])), t);
+  assert.deepEqual({ kind: nothing.kind, source: nothing.source, label: nothing.label }, { kind: "unknown", source: "local", label: "Cause unknown" });
+});
+
+test("a cause kind this version does not know reads as unknown", () => {
+  assert.equal(describeBreak(entry({ kind: "from-a-newer-peer" }), t).kind, "unknown");
+  assert.equal(describeBreak(entry({ kind: "unknown" }, gateway([{ kind: "from-a-newer-gateway" }])), t).kind, "unknown");
+});
+
+test("the gateway mode becomes a notice, and connected or absent shows none", () => {
+  assert.equal(gatewayNotice(undefined, t), null);
+  assert.equal(gatewayNotice({ mode: "connected" }, t), null);
+  assert.equal(gatewayNotice({ mode: "off" }, t).tone, "info");
+  assert.deepEqual(gatewayNotice({ mode: "unreachable", reason: "no answer in 5 s" }, t), { tone: "warning", text: "Couldn't reach the gateway (no answer in 5 s). Causes come from the transcripts only." });
+  assert.match(gatewayNotice({ mode: "error", reason: "source_migration_pending" }, t).text, /source_migration_pending/);
+});
+
+test("gateway facts list the model, the cache lifetime, and the account change", () => {
+  assert.deepEqual(gatewayFacts(gateway([], { accountChanged: true, prevAccount: "#20f3", account: "#9640" }), t), [
+    { label: "Gateway model", value: "opus-5-5" },
+    { label: "Cache lifetime", value: "5m" },
+    { label: "Account changed", value: "#20f3 → #9640" },
+  ]);
+  assert.deepEqual(gatewayFacts(gateway([], { accountChanged: null }), t).map(({ label }) => label), ["Gateway model", "Cache lifetime"]);
+  assert.deepEqual(gatewayFacts(undefined, t), []);
+});
+
+test("counts sum to a break rate, and the cause table groups by the shown cause", () => {
+  assert.deepEqual(countTotals({ "2026-12-11T03": { responses: 30, breaks: 1 }, "2026-12-11T04": { responses: 10, breaks: 3 } }), { responses: 40, breaks: 4, rate: 0.1 });
+  assert.deepEqual(countTotals({}), { responses: 0, breaks: 0, rate: null });
+  const rows = [entry({ kind: "unknown" }, gateway([{ kind: "account" }])), entry({ kind: "expired", gapMs: 1, lifetimeMs: 1 }), entry({ kind: "unknown" }, gateway([{ kind: "account" }]))].map((item) => ({ entry: item, ...describeBreak(item, t) }));
+  assert.deepEqual(causeTable(rows), [
+    { kind: "expired", count: 1, written: 192_635, fromGateway: 0 },
+    { kind: "account", count: 2, written: 385_270, fromGateway: 2 },
+  ]);
+});

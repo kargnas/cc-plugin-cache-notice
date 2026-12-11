@@ -1,0 +1,215 @@
+import { useLayoutEffect, useRef, useState, type PointerEvent } from "react";
+
+export type Point = { id: string; x: number; y: number; kind: string; title: string };
+
+const HEIGHT = 240;
+const MARGIN = { top: 12, right: 12, bottom: 28, left: 52 };
+const MIN_SPAN_MS = 5 * 60_000;
+const DRAG_PX = 6;
+const HIT_PX = 10;
+const RADIUS = 5;
+const MINUTE = 60_000;
+const DAY = 86_400_000;
+const TIME_STEPS = [MINUTE, 5 * MINUTE, 10 * MINUTE, 15 * MINUTE, 30 * MINUTE, 60 * MINUTE, 2 * 60 * MINUTE, 3 * 60 * MINUTE, 6 * 60 * MINUTE, 12 * 60 * MINUTE, DAY];
+
+const SHAPES: Record<string, { path: (r: number) => string; hollow: boolean }> = {
+  expired: { path: (r) => `M${-r},0a${r},${r} 0 1,0 ${2 * r},0a${r},${r} 0 1,0 ${-2 * r},0`, hollow: false },
+  compaction: { path: (r) => `M${-r * 0.85},${-r * 0.85}h${r * 1.7}v${r * 1.7}h${-r * 1.7}z`, hollow: false },
+  tools: { path: (r) => `M0,${-r * 1.1}L${r},${r * 0.75}H${-r}z`, hollow: false },
+  model: { path: (r) => `M0,${-r * 1.15}L${r * 1.15},0L0,${r * 1.15}L${-r * 1.15},0z`, hollow: false },
+  effort: { path: (r) => `M0,${r * 1.1}L${r},${-r * 0.75}H${-r}z`, hollow: false },
+  account: { path: (r) => `M${-r * 0.35},${-r}h${r * 0.7}v${r * 0.65}h${r * 0.65}v${r * 0.7}h${-r * 0.65}v${r * 0.65}h${-r * 0.7}v${-r * 0.65}h${-r * 0.65}v${-r * 0.7}h${r * 0.65}z`, hollow: false },
+  system: { path: (r) => `M${-r},${-r * 0.6}L${-r * 0.6},${-r}L0,${-r * 0.4}L${r * 0.6},${-r}L${r},${-r * 0.6}L${r * 0.4},0L${r},${r * 0.6}L${r * 0.6},${r}L0,${r * 0.4}L${-r * 0.6},${r}L${-r},${r * 0.6}L${-r * 0.4},0z`, hollow: false },
+  edited: { path: (r) => `M0,${-r * 1.1}L${r * 1.1},0L0,${r * 1.1}L${-r * 1.1},0z`, hollow: true },
+  first: { path: (r) => `M${-r * 0.9},0a${r * 0.9},${r * 0.9} 0 1,0 ${1.8 * r},0a${r * 0.9},${r * 0.9} 0 1,0 ${-1.8 * r},0`, hollow: true },
+  unknown: { path: (r) => `M${-r * 0.8},${-r * 0.8}h${r * 1.6}v${r * 1.6}h${-r * 1.6}z`, hollow: true },
+};
+
+export function CauseMark({ kind, size = 12 }: { kind: string; size?: number }) {
+  const shape = SHAPES[kind] ?? SHAPES.unknown;
+  return (
+    <svg aria-hidden width={size} height={size} viewBox="-7 -7 14 14" className="shrink-0 overflow-visible">
+      <path d={shape.path(5)} fill={shape.hollow ? "none" : `var(--cause-${kind})`} stroke={`var(--cause-${kind})`} strokeWidth={shape.hollow ? 1.75 : 0.5} />
+    </svg>
+  );
+}
+
+function niceStep(max: number, count: number) {
+  const raw = max / count;
+  const magnitude = 10 ** Math.floor(Math.log10(raw));
+  return [1, 2, 2.5, 5, 10].map((factor) => factor * magnitude).find((step) => step >= raw) ?? 10 * magnitude;
+}
+
+function timeTicks(from: number, to: number, width: number) {
+  const step = TIME_STEPS.find((candidate) => (to - from) / candidate <= Math.max(2, width / 90)) ?? DAY;
+  const ticks: number[] = [];
+  const start = new Date(from);
+  if (step >= DAY) {
+    for (let day = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 1); day.getTime() <= to; day = new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1)) ticks.push(day.getTime());
+    return { step, ticks };
+  }
+  const midnight = new Date(start.getFullYear(), start.getMonth(), start.getDate()).getTime();
+  for (let tick = midnight + Math.ceil((from - midnight) / step) * step; tick <= to; tick += step) ticks.push(tick);
+  return { step, ticks };
+}
+
+export function Scatter({
+  points,
+  domain,
+  language,
+  selected,
+  label,
+  onZoom,
+  onSelect,
+}: {
+  points: Point[];
+  domain: [number, number];
+  language: string;
+  selected: string | null;
+  label: string;
+  onZoom: (range: [number, number]) => void;
+  onSelect: (id: string) => void;
+}) {
+  const wrapper = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(0);
+  const [drag, setDrag] = useState<{ start: number; current: number } | null>(null);
+  const [hover, setHover] = useState<Point | null>(null);
+
+  useLayoutEffect(() => {
+    const element = wrapper.current;
+    if (!element) return;
+    setWidth(Math.max(240, element.clientWidth));
+    const observer = new ResizeObserver(([entry]) => setWidth(Math.max(240, Math.floor(entry.contentRect.width))));
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  const [from, to] = domain;
+  const plotWidth = width - MARGIN.left - MARGIN.right;
+  const plotHeight = HEIGHT - MARGIN.top - MARGIN.bottom;
+  const visible = points.filter((point) => point.x >= from && point.x <= to);
+  const maxY = Math.max(1, ...visible.map((point) => point.y));
+  const yStep = niceStep(maxY, 4);
+  const yMax = Math.ceil(maxY / yStep) * yStep;
+  const yTicks = Array.from({ length: Math.round(yMax / yStep) + 1 }, (_, index) => index * yStep);
+  const xOf = (time: number) => MARGIN.left + ((time - from) / (to - from)) * plotWidth;
+  const yOf = (value: number) => MARGIN.top + plotHeight - (value / yMax) * plotHeight;
+  const timeAt = (px: number) => from + ((Math.min(Math.max(px, MARGIN.left), MARGIN.left + plotWidth) - MARGIN.left) / plotWidth) * (to - from);
+  const { step, ticks } = timeTicks(from, to, plotWidth);
+  const compact = new Intl.NumberFormat(language, { notation: "compact", maximumFractionDigits: 1 });
+  const span = to - from;
+  const timeLabel = (tick: number) => {
+    const date = new Date(tick);
+    const atMidnight = date.getHours() === 0 && date.getMinutes() === 0;
+    if (step >= DAY || (atMidnight && span <= 2 * DAY)) return new Intl.DateTimeFormat(language, { month: "short", day: "numeric" }).format(date);
+    if (span > 2 * DAY) return new Intl.DateTimeFormat(language, { weekday: "short", hour: "numeric" }).format(date);
+    return new Intl.DateTimeFormat(language, { hour: "2-digit", minute: "2-digit" }).format(date);
+  };
+
+  const localX = (event: PointerEvent) => event.clientX - (event.currentTarget as SVGElement).getBoundingClientRect().left;
+  const localY = (event: PointerEvent) => event.clientY - (event.currentTarget as SVGElement).getBoundingClientRect().top;
+  const nearest = (x: number, y: number) => {
+    let best: Point | null = null;
+    let distance = HIT_PX;
+    for (const point of visible) {
+      const d = Math.hypot(xOf(point.x) - x, yOf(point.y) - y);
+      if (d <= distance) {
+        best = point;
+        distance = d;
+      }
+    }
+    return best;
+  };
+
+  const down = (event: PointerEvent<SVGRectElement>) => {
+    event.currentTarget.setPointerCapture(event.pointerId);
+    setDrag({ start: localX(event), current: localX(event) });
+  };
+  const moveTo = (event: PointerEvent<SVGRectElement>) => {
+    if (drag) setDrag({ ...drag, current: localX(event) });
+    else if (event.pointerType === "mouse") setHover(nearest(localX(event), localY(event)));
+  };
+  const up = (event: PointerEvent<SVGRectElement>) => {
+    if (!drag) return;
+    const end = localX(event);
+    setDrag(null);
+    if (Math.abs(end - drag.start) >= DRAG_PX) {
+      const a = timeAt(Math.min(drag.start, end));
+      const b = timeAt(Math.max(drag.start, end));
+      const middle = (a + b) / 2;
+      onZoom(b - a >= MIN_SPAN_MS ? [a, b] : [middle - MIN_SPAN_MS / 2, middle + MIN_SPAN_MS / 2]);
+      return;
+    }
+    const hit = nearest(end, localY(event));
+    if (hit) {
+      onSelect(hit.id);
+      return;
+    }
+    if (span / 2 < MIN_SPAN_MS) return;
+    const center = timeAt(end);
+    const half = span / 4;
+    const start = Math.min(Math.max(center - half, from), to - 2 * half);
+    onZoom([start, start + 2 * half]);
+  };
+
+  const tooltipLeft = hover ? Math.min(Math.max(xOf(hover.x) - 90, 0), width - 180) : 0;
+
+  return (
+    <div ref={wrapper} className="relative w-full select-none" style={{ height: HEIGHT }}>
+      {width > 0 && <svg role="img" aria-label={label} width={width} height={HEIGHT} className="block overflow-visible">
+        {yTicks.map((tick) => (
+          <g key={tick}>
+            <line x1={MARGIN.left} x2={MARGIN.left + plotWidth} y1={yOf(tick)} y2={yOf(tick)} stroke="var(--border)" />
+            <text x={MARGIN.left - 8} y={yOf(tick)} dy="0.32em" textAnchor="end" className="fill-muted-foreground font-mono text-micro tabular-nums">
+              {compact.format(tick)}
+            </text>
+          </g>
+        ))}
+        {ticks.map((tick) => (
+          <g key={tick}>
+            <line x1={xOf(tick)} x2={xOf(tick)} y1={MARGIN.top + plotHeight} y2={MARGIN.top + plotHeight + 4} stroke="var(--border)" />
+            <text x={xOf(tick)} y={MARGIN.top + plotHeight + 18} textAnchor="middle" className="fill-muted-foreground font-mono text-micro tabular-nums">
+              {timeLabel(tick)}
+            </text>
+          </g>
+        ))}
+        <line x1={MARGIN.left} x2={MARGIN.left + plotWidth} y1={MARGIN.top + plotHeight} y2={MARGIN.top + plotHeight} stroke="var(--input)" />
+        {visible.map((point) => {
+          const shape = SHAPES[point.kind] ?? SHAPES.unknown;
+          const isSelected = point.id === selected;
+          return (
+            <g key={point.id} transform={`translate(${xOf(point.x)},${yOf(point.y)})`}>
+              {isSelected && <circle r={RADIUS + 5} fill="none" stroke="var(--foreground)" strokeWidth={1.5} />}
+              <path d={shape.path(RADIUS)} fill={shape.hollow ? "var(--card)" : `var(--cause-${point.kind})`} stroke={`var(--cause-${point.kind})`} strokeWidth={shape.hollow ? 1.75 : 0.75} />
+            </g>
+          );
+        })}
+        {drag && Math.abs(drag.current - drag.start) >= DRAG_PX && (
+          <rect x={Math.max(MARGIN.left, Math.min(drag.start, drag.current))} y={MARGIN.top} width={Math.min(Math.abs(drag.current - drag.start), plotWidth)} height={plotHeight} fill="var(--primary)" fillOpacity={0.12} stroke="var(--primary)" strokeOpacity={0.5} />
+        )}
+        <rect
+          x={MARGIN.left}
+          y={MARGIN.top}
+          width={plotWidth}
+          height={plotHeight}
+          fill="transparent"
+          className="cursor-crosshair touch-pan-y"
+          onPointerDown={down}
+          onPointerMove={moveTo}
+          onPointerUp={up}
+          onPointerCancel={() => setDrag(null)}
+          onPointerLeave={() => setHover(null)}
+        />
+      </svg>}
+      {hover && (
+        <div aria-hidden className="pointer-events-none absolute z-10 w-45 rounded-md border bg-popover p-2 text-caption text-popover-foreground shadow-card dark:shadow-none" style={{ left: tooltipLeft, top: Math.max(0, yOf(hover.y) - 72) }}>
+          {hover.title.split("\n").map((line, index) => (
+            <div key={index} className={index === 0 ? "font-medium" : "font-mono text-muted-foreground"}>
+              {line}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

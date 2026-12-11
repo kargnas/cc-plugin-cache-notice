@@ -109,7 +109,7 @@ function t3(sub, { paths, system, t, out }) {
     return 0;
   }
   for (const instance of status.instances) {
-    const name = t(instance.enabled ? "page.status.t3" : "page.status.t3Off", { name: instance.name });
+    const name = t(instance.enabled ? "cli.t3.instance" : "cli.t3.instanceOff", { name: instance.name });
     out(`${instance.wrapped ? "✓" : "✗"} ${name}: ${instance.binaryPath}`);
   }
   return 0;
