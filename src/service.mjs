@@ -23,9 +23,9 @@ export function runCommand(command, args, { detached = false } = {}) {
   return { status: result.status, stdout: result.stdout, stderr: result.stderr };
 }
 
-export function runCommandAsync(command, args, { timeoutMs } = {}) {
+export function runCommandAsync(command, args, { timeoutMs, env } = {}) {
   return new Promise((resolve) => {
-    execFile(command, args, { encoding: "utf8", timeout: timeoutMs, maxBuffer: 16 * 1024 * 1024 }, (error, stdout, stderr) => {
+    execFile(command, args, { encoding: "utf8", timeout: timeoutMs, maxBuffer: 16 * 1024 * 1024, env: { ...process.env, ...env } }, (error, stdout, stderr) => {
       if (error?.code === "ENOENT") resolve({ status: null, stdout: "", stderr: error.message, missing: true });
       else if (error && typeof error.code !== "number") resolve({ status: null, stdout, stderr: stderr || error.message });
       else resolve({ status: error ? error.code : 0, stdout, stderr });

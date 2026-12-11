@@ -7669,10 +7669,12 @@ import path4 from "node:path";
 
 // src/tailscale.mjs
 var TAILSCALE_COMMANDS = Object.freeze(["tailscale", "/Applications/Tailscale.app/Contents/MacOS/Tailscale", "/opt/homebrew/bin/tailscale", "/usr/local/bin/tailscale"]);
+var CLI_ENV = Object.freeze({ TAILSCALE_BE_CLI: "1" });
 var proxyTarget = (port) => `http://127.0.0.1:${port}`;
 function serveCleanupScript(port) {
   const pattern = shQuote(`"Proxy": *"${proxyTarget(port).replaceAll(".", "\\.")}"`);
-  const serveOff = `"$t" serve status --json 2>/dev/null | grep -q ${pattern} && "$t" serve --https=${port} off >/dev/null 2>&1`;
+  const cli = `TAILSCALE_BE_CLI=${CLI_ENV.TAILSCALE_BE_CLI} "$t"`;
+  const serveOff = `${cli} serve status --json 2>/dev/null | grep -q ${pattern} && ${cli} serve --https=${port} off >/dev/null 2>&1`;
   return `for t in ${TAILSCALE_COMMANDS.map(shQuote).join(" ")}; do if command -v "$t" >/dev/null 2>&1; then ${serveOff}; break; fi; done`;
 }
 

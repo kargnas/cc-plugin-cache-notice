@@ -3495,9 +3495,10 @@ var shQuote = (value) => `'${String(value).replaceAll("'", `'\\''`)}'`;
 // src/tailscale.mjs
 var TAILSCALE_COMMANDS = Object.freeze(["tailscale", "/Applications/Tailscale.app/Contents/MacOS/Tailscale", "/opt/homebrew/bin/tailscale", "/usr/local/bin/tailscale"]);
 var TAILSCALE_TIMEOUT_MS = 15e3;
+var CLI_ENV = Object.freeze({ TAILSCALE_BE_CLI: "1" });
 async function tailscale(run, args) {
   for (const command of TAILSCALE_COMMANDS) {
-    const result = await run(command, args, { timeoutMs: TAILSCALE_TIMEOUT_MS });
+    const result = await run(command, args, { timeoutMs: TAILSCALE_TIMEOUT_MS, env: CLI_ENV });
     if (!result.missing) return result;
   }
   return null;
@@ -3549,7 +3550,8 @@ async function removeServe(run, port2) {
 }
 function serveCleanupScript(port2) {
   const pattern = shQuote(`"Proxy": *"${proxyTarget(port2).replaceAll(".", "\\.")}"`);
-  const serveOff = `"$t" serve status --json 2>/dev/null | grep -q ${pattern} && "$t" serve --https=${port2} off >/dev/null 2>&1`;
+  const cli = `TAILSCALE_BE_CLI=${CLI_ENV.TAILSCALE_BE_CLI} "$t"`;
+  const serveOff = `${cli} serve status --json 2>/dev/null | grep -q ${pattern} && ${cli} serve --https=${port2} off >/dev/null 2>&1`;
   return `for t in ${TAILSCALE_COMMANDS.map(shQuote).join(" ")}; do if command -v "$t" >/dev/null 2>&1; then ${serveOff}; break; fi; done`;
 }
 
@@ -3571,9 +3573,9 @@ function runCommand(command, args, { detached = false } = {}) {
   if (result.error) return { status: null, stdout: "", stderr: result.error.message };
   return { status: result.status, stdout: result.stdout, stderr: result.stderr };
 }
-function runCommandAsync(command, args, { timeoutMs } = {}) {
+function runCommandAsync(command, args, { timeoutMs, env } = {}) {
   return new Promise((resolve) => {
-    execFile(command, args, { encoding: "utf8", timeout: timeoutMs, maxBuffer: 16 * 1024 * 1024 }, (error, stdout, stderr) => {
+    execFile(command, args, { encoding: "utf8", timeout: timeoutMs, maxBuffer: 16 * 1024 * 1024, env: { ...process.env, ...env } }, (error, stdout, stderr) => {
       if (error?.code === "ENOENT") resolve({ status: null, stdout: "", stderr: error.message, missing: true });
       else if (error && typeof error.code !== "number") resolve({ status: null, stdout, stderr: stderr || error.message });
       else resolve({ status: error ? error.code : 0, stdout, stderr });
