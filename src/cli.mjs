@@ -6,7 +6,7 @@ import { systemContext } from "./session.mjs";
 
 const data = optionValue(process.argv, "--data");
 if (data === null) {
-  console.error("usage: cli.mjs --data <dir> dashboard [stop | status | url] | t3 [install | uninstall | status]");
+  console.error("usage: cli.mjs --data <dir> dashboard [stop | status | url] | pair | t3 [install | uninstall | status]");
   process.exitCode = 2;
 } else {
   try {

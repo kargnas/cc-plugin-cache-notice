@@ -56,12 +56,14 @@ A 🟡 or 🔴 line names a cause only when the transcript shows it. The first m
 
 What the hook reads from the local transcript: token usage, model, effort level, timestamps, prompt IDs, message IDs, tool call IDs, the types of content blocks (text, thinking, tool call), stop reasons, compaction markers, and the names of tools that Claude Code loaded or removed. It never reads or stores prompt text, response text, thinking, or tool input and output.
 
-What it stores, all in the plugin's data directory (`~/.claude/plugins/data/cache-notice-cc-plugin-cache-notice/`): your settings, the ntfy access token if you set one, the device ID and dashboard URL key, a history of breaks, and hourly counters. A history entry holds the time, device ID, session ID, message ID, model, token counts, hit rate, cause (with tool names for a tools cause), the project folder name, and the push result. The counters (`counts.json`) hold, per UTC hour, how many main responses were judged and how many of them broke, so a break rate can be shown for any time window. They count every judged response whether or not history is kept, and drop hours older than 90 days.
+What it stores, all in the plugin's data directory (`~/.claude/plugins/data/cache-notice-cc-plugin-cache-notice/`): your settings, the ntfy access token if you set one, the device ID and dashboard URL key, a history of breaks, hourly counters, and the paired devices (`peers.json`: ID, name, addresses, and the token shared with each). A history entry holds the time, device ID, session ID, message ID, model, token counts, hit rate, cause (with tool names for a tools cause), the project folder name, and the push result. The counters (`counts.json`) hold, per UTC hour, how many main responses were judged and how many of them broke, so a break rate can be shown for any time window. They count every judged response whether or not history is kept, and drop hours older than 90 days.
 
-What goes over the network: nothing, unless you turn on one of these.
+What goes over the network: nothing, unless you turn on or use one of these.
 
 - **Push**: one HTTPS request per break to the ntfy server you configure, with the title and message from your push format. A topic on the public `ntfy.sh` can be read by anyone who knows its name.
-- **Dashboard**: the server listens on `127.0.0.1` only.
+- **Dashboard**: the server listens on `127.0.0.1` only, unless you turn on Tailnet or LAN (see "Devices").
+- **Device discovery**, when the dashboard's Devices screen looks for devices: one `hello` request to port 47830 of each online device in your tailnet, and one mDNS query on the local network. These requests carry nothing about you.
+- **Paired devices**: a device you paired can read this device's settings, history entries, and hourly counters, and change its settings. The ntfy access token and the pairing tokens are never sent to it.
 
 ## Settings
 
@@ -85,7 +87,7 @@ Open the dashboard with `/cache-notice:dashboard`. Changes are saved immediately
 | Ignore models | none | No notice when the model ID contains one of these texts (case-insensitive) |
 | Keep history | on | Record breaks for the dashboard (latest 200) |
 | Start the dashboard automatically | on | Register the dashboard server at each session start. When off, the next session removes it |
-| Tailnet / LAN exposure | off | Reserved for device discovery. No effect in this version |
+| Let other devices find this one: Tailnet / LAN | off / off | See "Devices" |
 
 ### Push format
 
@@ -109,6 +111,38 @@ Each Claude Code session start makes sure the dashboard server is registered wit
 
 The server listens on `127.0.0.1:47830`. Every page sits under a random key in the address (`http://127.0.0.1:47830/<key>/`), requests with another `Host` are refused, and changes must come from the dashboard's own page. If another program uses port 47830, the server logs the reason and the service manager retries. The log is `server.log` in the plugin's data directory.
 
+## Devices
+
+One dashboard can change the settings of your other devices that run cache-notice, one device or several at once, and the break history can include every paired device.
+
+### Let other devices find this one
+
+Both switches are off after install, and other devices can connect to this one only after you turn one on. They are on the dashboard's Devices screen, and the server applies them at once and again at every start.
+
+| Switch | What it does |
+|---|---|
+| Tailnet | Runs `tailscale serve --bg --https=47830 http://127.0.0.1:47830`, so devices in your tailnet reach this one at `https://<device>.example.ts.net:47830` over HTTPS. Tailnet only, never Funnel. Turning it off removes that entry |
+| LAN | Opens a second port, `47831` on every network interface, that serves only the device API (no dashboard), and announces the device with mDNS as `_cache-notice._tcp` with its ID and name |
+
+> **LAN traffic is plain HTTP.** Anyone who can watch your local network can read the pairing token and the settings that devices exchange, and a machine on the network can announce itself as one of your devices. Prefer Tailnet, and turn on LAN only on a network you trust.
+
+### Pair
+
+1. On the device you want to manage, show its pairing code: run `/cache-notice:pair` there, or open its Devices screen.
+2. On the device you are using, open the Devices screen, find the other device, and type the code.
+
+The code has 6 digits, works once, expires after 5 minutes, and stops working after 5 wrong tries. It never travels over the network except when you type it. Pairing gives both devices the same random token, so either one can then manage the other. Unpair from either device: the other device forgets the pairing too when it can be reached, and this device forgets it in any case.
+
+Discovery asks `tailscale status` for the online devices of your own tailnet (devices shared in from other tailnets are skipped) and calls `https://<device>.example.ts.net:47830/peer/v1/hello` on each, at most 8 at a time and 1.5 seconds each. At the same time it listens for `_cache-notice._tcp` on the local network for 2 seconds. Results are kept for 30 seconds. When Tailscale is not installed or not running, the Devices screen says so, and LAN discovery still works. A device found both ways is reached over the tailnet.
+
+### What a paired device can do
+
+- Read this device's settings and change them. Changes go through the same checks as the dashboard, and an unknown setting is refused by name, which is how an older device tells you that it does not have that setting yet.
+- Read the history of breaks and the hourly counters, so the dashboard can show breaks from every device together. A device that cannot be reached is listed as such instead of failing the whole view.
+- Nothing else. It cannot read or set the ntfy access token, and no answer contains a pairing token. Without a token, a device answers only `hello`: app name, version, protocol, device ID, and name.
+
+When you apply a change to several devices, each device answers on its own: applied, refused with the reason, or not reachable.
+
 ## T3 Code
 
 T3 Code hides the notices of the `Stop` hook and shows a multi-line notice as one row. A small wrapper fixes both.
@@ -126,7 +160,7 @@ The wrapper keeps working when the plugin is gone: it then runs `claude` unchang
 1. If you installed the T3 Code wrapper, run `/cache-notice:t3 uninstall` first.
 2. Run `/plugin uninstall cache-notice@cc-plugin-cache-notice`.
 
-Claude Code deletes the plugin's data directory. Within a minute, the dashboard server notices, removes its launchd job or systemd unit, and exits. If the server was not running at that moment, the job removes itself the next time launchd or systemd starts it, at the latest when you next log in.
+Claude Code deletes the plugin's data directory. Within a minute, the dashboard server notices, removes its `tailscale serve` entry and its launchd job or systemd unit, and exits. If the server was not running at that moment, the job removes both the next time launchd or systemd starts it, at the latest when you next log in.
 
 ## Development
 

@@ -58,6 +58,7 @@ test("the bundled server serves the built page under its key and exits 0 on SIGT
     assert.match(await (await fetch(base)).text(), /<script src="vendor\/i18next\.js"><\/script>/);
     assert.match(await (await fetch(`${base}vendor/i18next.js`)).text(), /changeLanguage/);
     assert.equal((await (await fetch(`${base}api/status`)).json()).version, pluginVersion(ROOT));
+    assert.equal((await (await fetch(`http://127.0.0.1:${port}/peer/v1/hello`)).json()).app, "cache-notice");
     assert.equal(JSON.parse(fs.readFileSync(paths.serverState, "utf8")).port, port);
   } finally {
     const exited = new Promise((resolve) => server.on("exit", resolve));

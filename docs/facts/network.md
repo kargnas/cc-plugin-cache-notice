@@ -1,0 +1,17 @@
+# Network facts
+
+How Tailscale and mDNS behave where device discovery, pairing, and network exposure depend on them. Each fact names the version and how it was confirmed.
+
+## Tailscale CLI
+
+- **`tailscale status --json` lists devices shared in from other tailnets, and their `DNSName` does not end with this tailnet's `MagicDNSSuffix`.** On one macOS device, 520 of 529 peers were online and 510 of those were shared in: tagged, `OS` empty, `DNSName` under another suffix. Probing each of them at 1.5 s and 8 at a time would make one discovery take about 96 s and send requests to machines that belong to someone else, so discovery probes only online peers whose `DNSName` ends with `.<MagicDNSSuffix>.` (`src/tailscale.mjs`). Tailscale 1.94.1 CLI with a 1.98.8 daemon, measured on 2026-12-11 by counting fields of the real output (no names were kept).
+- **`tailscale serve status --json` describes an HTTPS proxy as `TCP["<port>"].HTTPS = true` plus `Web["<host>:<port>"].Handlers["/"].Proxy = "http://127.0.0.1:<port>"`, and prints `{}` with no entries.** The proxy line is pretty-printed as `"Proxy": "http://127.0.0.1:<port>"`, which the uninstall script matches with `grep`. Same versions, measured on 2026-12-11.
+- **launchd starts a LaunchAgent with `PATH=/usr/bin:/bin:/usr/sbin:/sbin`**, so neither Homebrew's `tailscale` (`/opt/homebrew/bin`, `/usr/local/bin`) nor the macOS app's CLI is on `PATH` for the server. The code tries `tailscale` on `PATH` first, then `/Applications/Tailscale.app/Contents/MacOS/Tailscale`, then the Homebrew paths. Measured on macOS 26.6.2 on 2026-12-11 with `ps eww` on a running LaunchAgent whose plist sets no `EnvironmentVariables`. The app's binary answered `version` and `serve status --json` as a CLI with Tailscale 1.98.8, measured the same day.
+
+## mDNS (bonjour-service 1.4.4, multicast-dns 7.2.5)
+
+- **A socket bound to the interface address receives no multicast on macOS.** With `{ interface: "127.0.0.1" }` the library binds `127.0.0.1:5353` and a browse found nothing. With `{ interface: "127.0.0.1", bind: "0.0.0.0" }` the same publish and browse found each other over loopback. The tests use the second form so that no test traffic leaves the machine. macOS 26.6.2, Node 26.13.1, measured on 2026-12-11.
+- **A published service answers queries only after probing, about 1 s after `publish()`.** A browse of 400 ms that started right after another instance published found nothing. The instance name holds the device ID, so a name conflict cannot happen between two devices, and the advertisement is published with `probe: false` (`src/mdns.mjs`). Same setup, measured on 2026-12-11.
+- **A record's addresses come from `os.networkInterfaces()` whatever the `interface` option is,** and skip internal addresses and interfaces without a MAC address (such as the Tailscale `utun`). A browse therefore tries the address the answer came from first, then the advertised addresses. Read in `dist/lib/service.js`, 2026-12-11.
+- **The library's server throws on a socket error unless it gets an error callback, and `multicast-dns` emits `error` without a listener.** Both get a handler, or a busy port would end the server process. Read in `dist/lib/mdns-server.js` and `multicast-dns/index.js`, 2026-12-11.
+- **esbuild's ES module output has no `require`, and the bundled CommonJS code calls `require("os")`.** The bundled server failed at start with `Dynamic require of "os" is not supported` until the build added a `createRequire` banner (`scripts/build.mjs`). esbuild 0.28.2, measured on 2026-12-11.

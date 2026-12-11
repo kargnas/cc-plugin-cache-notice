@@ -25,6 +25,8 @@ export async function build(outDir) {
     platform: "node",
     format: "esm",
     target: "node20",
+    // Bundled CommonJS dependencies call require() for Node built-ins, which an ES module does not define.
+    banner: { js: 'import { createRequire as __createRequire } from "node:module";\nconst require = __createRequire(import.meta.url);' },
   });
   await esbuild.build({
     ...shared,

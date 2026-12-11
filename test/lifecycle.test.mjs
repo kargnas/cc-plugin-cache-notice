@@ -7,7 +7,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { dataPaths } from "../src/data.mjs";
 import { readCurrentRoot, shQuote, writeCurrentRoot, writeLaunchers } from "../src/launchers.mjs";
 import { compareVersions } from "../src/plugin.mjs";
-import { createService, launchAgentPlist, systemdUnit } from "../src/service.mjs";
+import { createService, launchAgentPlist, SERVER_PORT, systemdUnit } from "../src/service.mjs";
 import { startServer } from "../src/server/run.mjs";
 import { sessionStart } from "../src/session.mjs";
 import { ROOT, fakeRunner, tempData, tempDir } from "./helpers.mjs";
@@ -116,17 +116,22 @@ function definedProgram(platform, file) {
   return [...array.matchAll(/<string>([\s\S]*?)<\/string>/g)].map(([, value]) => value.replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&amp;", "&"));
 }
 
+const serveStatus = (port) => ({ TCP: { [port]: { HTTPS: true } }, Web: { [`example.ts.net:${port}`]: { Handlers: { "/": { Proxy: `http://127.0.0.1:${port}` } } } } });
+
 function fakeServiceCommands() {
   const bin = tempDir("cache-notice-bin-");
   const calls = path.join(bin, "calls");
   for (const name of ["launchctl", "systemctl"]) fs.writeFileSync(path.join(bin, name), `#!/bin/sh\nprintf '%s\\n' "${name} $*" >> ${shQuote(calls)}\n`, { mode: 0o755 });
+  const status = JSON.stringify(serveStatus(SERVER_PORT), null, 2);
+  fs.writeFileSync(path.join(bin, "tailscale"), `#!/bin/sh\nprintf '%s\\n' "tailscale $*" >> ${shQuote(calls)}\nif [ "$*" = "serve status --json" ]; then printf '%s\\n' ${shQuote(status)}; fi\n`, { mode: 0o755 });
   return { env: { ...process.env, PATH: `${bin}:${process.env.PATH}` }, calls: () => (fs.existsSync(calls) ? fs.readFileSync(calls, "utf8").trim().split("\n") : []) };
 }
 
-test("the service runs the stable launcher into server.log, restarts it only after a failure, and removes itself once the data directory is gone", () => {
+test("the service runs the stable launcher into server.log, restarts it only after a failure, and removes itself and its tailscale serve entry once the data directory is gone", () => {
+  const serveOff = ["tailscale serve status --json", `tailscale serve --https=${SERVER_PORT} off`];
   for (const [platform, runner, removal] of [
-    ["darwin", fakeLaunchd(), ["launchctl bootout gui/501/as.kargn.cache-notice"]],
-    ["linux", fakeSystemd(), ["systemctl --user disable cache-notice.service", "systemctl --user daemon-reload"]],
+    ["darwin", fakeLaunchd(), [...serveOff, "launchctl bootout gui/501/as.kargn.cache-notice"]],
+    ["linux", fakeSystemd(), [...serveOff, "systemctl --user disable cache-notice.service", "systemctl --user daemon-reload"]],
   ]) {
     const paths = dataPaths(path.join(tempDir(), `data \${HOME} 100% it's "a&b"`));
     const sys = system(platform, runner);
@@ -253,10 +258,17 @@ test("on other platforms SessionStart records the root and runs no command", () 
   assert.deepEqual(runner.calls, []);
 });
 
-test("the server removes its own launchd job and exits when the data directory is deleted", async () => {
+test("the server removes its tailscale serve entry and its own launchd job, then exits, when the data directory is deleted", async () => {
   const paths = tempData();
+  const serve = { port: null };
   const launchd = fakeLaunchd({ loaded: true });
-  const sys = system("darwin", launchd);
+  const tailscale = (command, args) => {
+    if (args.join(" ") === "serve status --json") return { status: 0, stdout: JSON.stringify(serve.port ? serveStatus(serve.port) : {}) };
+    if (args[0] === "serve") serve.port = null;
+    return { status: 0, stdout: "" };
+  };
+  const run = (command, args, options) => (command === "tailscale" ? (launchd.calls.push(`tailscale ${args.join(" ")}`), tailscale(command, args)) : launchd.run(command, args, options));
+  const sys = { ...system("darwin", launchd), run };
   sessionStart({ paths, root: ROOT, system: sys });
   let gone;
   const exited = new Promise((resolve) => {
@@ -264,11 +276,18 @@ test("the server removes its own launchd job and exits when the data directory i
   });
   const running = await startServer({ paths, root: ROOT, port: 0, system: sys, pollMs: 30, onGone: gone });
   assert.equal(JSON.parse(fs.readFileSync(paths.serverState, "utf8")).pid, process.pid);
+  serve.port = running.port;
   launchd.calls.length = 0;
   fs.rmSync(paths.data, { recursive: true });
   await exited;
   assert.equal(fs.existsSync(createService({ ...sys, paths }).file), false);
-  assert.deepEqual(launchd.calls, ["launchctl print gui/501/as.kargn.cache-notice", "launchctl bootout gui/501/as.kargn.cache-notice (detached)"]);
+  assert.deepEqual(launchd.calls, [
+    "tailscale serve status --json",
+    `tailscale serve --https=${running.port} off`,
+    "launchctl print gui/501/as.kargn.cache-notice",
+    "launchctl bootout gui/501/as.kargn.cache-notice (detached)",
+  ]);
+  assert.equal(serve.port, null);
   await assert.rejects(fetch(`http://127.0.0.1:${running.port}/`), /fetch failed/);
 });
 

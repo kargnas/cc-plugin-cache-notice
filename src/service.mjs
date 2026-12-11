@@ -1,12 +1,14 @@
-import { spawn, spawnSync } from "node:child_process";
+import { execFile, spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { writeFileAtomic } from "./files.mjs";
 import { shQuote } from "./launchers.mjs";
+import { serveCleanupScript } from "./tailscale.mjs";
 
 export const SERVICE_LABEL = "as.kargn.cache-notice";
 export const SYSTEMD_UNIT = "cache-notice.service";
 export const SERVER_PORT = 47830;
+export const LAN_PORT = 47831;
 export const SERVICE_PLATFORMS = Object.freeze(["darwin", "linux"]);
 
 export function runCommand(command, args, { detached = false } = {}) {
@@ -19,6 +21,16 @@ export function runCommand(command, args, { detached = false } = {}) {
   const result = spawnSync(command, args, { encoding: "utf8" });
   if (result.error) return { status: null, stdout: "", stderr: result.error.message };
   return { status: result.status, stdout: result.stdout, stderr: result.stderr };
+}
+
+export function runCommandAsync(command, args, { timeoutMs } = {}) {
+  return new Promise((resolve) => {
+    execFile(command, args, { encoding: "utf8", timeout: timeoutMs, maxBuffer: 16 * 1024 * 1024 }, (error, stdout, stderr) => {
+      if (error?.code === "ENOENT") resolve({ status: null, stdout: "", stderr: error.message, missing: true });
+      else if (error && typeof error.code !== "number") resolve({ status: null, stdout, stderr: stderr || error.message });
+      else resolve({ status: error ? error.code : 0, stdout, stderr });
+    });
+  });
 }
 
 export const sleepSync = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
@@ -36,7 +48,7 @@ const launchdTarget = (uid) => `gui/${uid}/${SERVICE_LABEL}`;
 
 // The script opens server.log itself: systemd refuses to start a unit whose output file's directory is gone (status 209/STDOUT), so the removal branch would never run.
 const serviceProgram = (paths, removeService) =>
-  `if [ -x ${shQuote(paths.serverLauncher)} ]; then exec ${shQuote(paths.serverLauncher)} >>${shQuote(paths.log)} 2>&1; fi; ${removeService}; exit 0`;
+  `if [ -x ${shQuote(paths.serverLauncher)} ]; then exec ${shQuote(paths.serverLauncher)} >>${shQuote(paths.log)} 2>&1; fi; ${serveCleanupScript(SERVER_PORT)}; ${removeService}; exit 0`;
 
 export function launchAgentPlist({ paths, file, uid }) {
   // bootout stops this shell, so the plist is removed first.

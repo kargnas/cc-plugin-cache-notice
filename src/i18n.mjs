@@ -21,3 +21,5 @@ await i18n.init({
 });
 
 export const translator = (language) => i18n.getFixedT(language);
+
+export const hasMessage = (key) => typeof key.split(".").reduce((node, part) => node?.[part], LOCALES[DEFAULT_LANGUAGE]) === "string";

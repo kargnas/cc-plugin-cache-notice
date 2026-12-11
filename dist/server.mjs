@@ -1,3 +1,3317 @@
+import { createRequire as __createRequire } from "node:module";
+const require = __createRequire(import.meta.url);
+var __create = Object.create;
+var __defProp = Object.defineProperty;
+var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+var __getOwnPropNames = Object.getOwnPropertyNames;
+var __getProtoOf = Object.getPrototypeOf;
+var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __require = /* @__PURE__ */ ((x) => typeof require !== "undefined" ? require : typeof Proxy !== "undefined" ? new Proxy(x, {
+  get: (a, b) => (typeof require !== "undefined" ? require : a)[b]
+}) : x)(function(x) {
+  if (typeof require !== "undefined") return require.apply(this, arguments);
+  throw Error('Dynamic require of "' + x + '" is not supported');
+});
+var __commonJS = (cb, mod) => function __require2() {
+  try {
+    return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
+  } catch (e) {
+    throw mod = 0, e;
+  }
+};
+var __copyProps = (to, from, except, desc) => {
+  if (from && typeof from === "object" || typeof from === "function") {
+    for (let key of __getOwnPropNames(from))
+      if (!__hasOwnProp.call(to, key) && key !== except)
+        __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+  }
+  return to;
+};
+var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(
+  // If the importer is in node compatibility mode or this is not an ESM
+  // file that has been converted to a CommonJS file using a Babel-
+  // compatible transform (i.e. "__esModule" has not been set), then set
+  // "default" to the CommonJS "module.exports" for node compatibility.
+  isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", { value: mod, enumerable: true }) : target,
+  mod
+));
+
+// node_modules/bonjour-service/dist/lib/utils/dns-equal.js
+var require_dns_equal = __commonJS({
+  "node_modules/bonjour-service/dist/lib/utils/dns-equal.js"(exports) {
+    "use strict";
+    Object.defineProperty(exports, "__esModule", { value: true });
+    exports.default = dnsEqual;
+    var capitalLetterRegex = /[A-Z]/g;
+    function toLowerCase(input) {
+      return input.toLowerCase();
+    }
+    function dnsEqual(a, b) {
+      const aFormatted = a.replace(capitalLetterRegex, toLowerCase);
+      const bFormatted = b.replace(capitalLetterRegex, toLowerCase);
+      return aFormatted === bFormatted;
+    }
+  }
+});
+
+// node_modules/bonjour-service/dist/lib/dns-txt.js
+var require_dns_txt = __commonJS({
+  "node_modules/bonjour-service/dist/lib/dns-txt.js"(exports) {
+    "use strict";
+    Object.defineProperty(exports, "__esModule", { value: true });
+    exports.DnsTxt = void 0;
+    var DnsTxt = class {
+      constructor(opts = {}) {
+        this.binary = opts ? opts.binary : false;
+      }
+      encode(data2 = {}) {
+        return Object.entries(data2).map(([key, value]) => {
+          let item = `${key}=${value}`;
+          return Buffer.from(item);
+        });
+      }
+      decode(buffer) {
+        var data2 = {};
+        try {
+          let format = buffer.toString();
+          let parts = format.split(/=(.+)/);
+          let key = parts[0];
+          let value = parts[1];
+          data2[key] = value;
+        } catch (_) {
+        }
+        return data2;
+      }
+      decodeAll(buffer) {
+        return buffer.filter((i) => i.length > 1).map((i) => this.decode(i)).reduce((prev, curr) => {
+          var obj = prev;
+          let [key] = Object.keys(curr);
+          let [value] = Object.values(curr);
+          obj[key] = value;
+          return obj;
+        }, {});
+      }
+    };
+    exports.DnsTxt = DnsTxt;
+    exports.default = DnsTxt;
+  }
+});
+
+// node_modules/bonjour-service/dist/lib/service-types.js
+var require_service_types = __commonJS({
+  "node_modules/bonjour-service/dist/lib/service-types.js"(exports) {
+    "use strict";
+    Object.defineProperty(exports, "__esModule", { value: true });
+    exports.toType = exports.toString = void 0;
+    var Prefix = (name) => {
+      return "_" + name;
+    };
+    var AllowedProp = (key) => {
+      let keys = ["name", "protocol", "subtype"];
+      return keys.includes(key);
+    };
+    var toString = (data2) => {
+      let formatted = {
+        name: data2.name,
+        protocol: data2.protocol,
+        subtype: data2.subtype
+      };
+      let entries = Object.entries(formatted);
+      return entries.filter(([key, val]) => AllowedProp(key) && val !== void 0).reduce((prev, [key, val]) => {
+        switch (typeof val) {
+          case "object":
+            val.map((i) => prev.push(Prefix(i)));
+            break;
+          default:
+            prev.push(Prefix(val));
+            break;
+        }
+        return prev;
+      }, []).join(".");
+    };
+    exports.toString = toString;
+    var toType = (string) => {
+      let parts = string.split(".");
+      let subtype;
+      for (let i in parts) {
+        if (parts[i][0] !== "_")
+          continue;
+        parts[i] = parts[i].slice(1);
+      }
+      if (parts.includes("sub")) {
+        subtype = parts.shift();
+        parts.shift();
+      }
+      return {
+        name: parts.shift(),
+        protocol: parts.shift() || null,
+        subtype
+      };
+    };
+    exports.toType = toType;
+  }
+});
+
+// node_modules/bonjour-service/dist/lib/service.js
+var require_service = __commonJS({
+  "node_modules/bonjour-service/dist/lib/service.js"(exports) {
+    "use strict";
+    var __importDefault = exports && exports.__importDefault || function(mod) {
+      return mod && mod.__esModule ? mod : { "default": mod };
+    };
+    Object.defineProperty(exports, "__esModule", { value: true });
+    exports.Service = void 0;
+    var os_1 = __importDefault(__require("os"));
+    var dns_txt_1 = __importDefault(require_dns_txt());
+    var events_1 = __require("events");
+    var service_types_1 = require_service_types();
+    var TLD = ".local";
+    var Service = class extends events_1.EventEmitter {
+      constructor(config, start, stop) {
+        super();
+        this.start = start;
+        this.stop = stop;
+        this.probe = true;
+        this.published = false;
+        this.activated = false;
+        this.destroyed = false;
+        this.txtService = new dns_txt_1.default();
+        if (!config.name)
+          throw new Error("ServiceConfig requires `name` property to be set");
+        if (!config.type)
+          throw new Error("ServiceConfig requires `type` property to be set");
+        if (!config.port)
+          throw new Error("ServiceConfig requires `port` property to be set");
+        this.name = config.name.split(".").join("-");
+        this.protocol = config.protocol || "tcp";
+        this.type = (0, service_types_1.toString)({ name: config.type, protocol: this.protocol });
+        this.port = config.port;
+        this.host = config.host || os_1.default.hostname();
+        this.fqdn = `${this.name}.${this.type}${TLD}`;
+        this.txt = config.txt;
+        this.subtypes = config.subtypes;
+        this.disableIPv6 = !!config.disableIPv6;
+      }
+      records() {
+        var records = [
+          this.RecordPTR(this),
+          this.RecordSRV(this),
+          this.RecordTXT(this),
+          this.RecordServicePTR(this)
+        ];
+        for (let subtype of this.subtypes || []) {
+          records.push(this.RecordSubtypePTR(this, subtype));
+        }
+        let ifaces = Object.values(os_1.default.networkInterfaces());
+        for (let iface of ifaces) {
+          let addrs = iface;
+          for (let addr of addrs) {
+            if (addr.internal || addr.mac === "00:00:00:00:00:00")
+              continue;
+            switch (addr.family) {
+              case "IPv4":
+                records.push(this.RecordA(this, addr.address));
+                break;
+              case "IPv6":
+                if (this.disableIPv6)
+                  break;
+                records.push(this.RecordAAAA(this, addr.address));
+                break;
+            }
+          }
+        }
+        return records;
+      }
+      RecordPTR(service) {
+        return {
+          name: `${service.type}${TLD}`,
+          type: "PTR",
+          ttl: 28800,
+          data: service.fqdn
+        };
+      }
+      RecordServicePTR(service) {
+        return {
+          name: `_services._dns-sd._udp${TLD}`,
+          type: "PTR",
+          ttl: 120,
+          data: `${service.type}${TLD}`
+        };
+      }
+      RecordSubtypePTR(service, subtype) {
+        return {
+          name: `_${subtype}._sub.${service.type}${TLD}`,
+          type: "PTR",
+          ttl: 28800,
+          data: `${service.name}.${service.type}${TLD}`
+        };
+      }
+      RecordSRV(service) {
+        return {
+          name: service.fqdn,
+          type: "SRV",
+          ttl: 120,
+          data: {
+            port: service.port,
+            target: service.host
+          }
+        };
+      }
+      RecordTXT(service) {
+        return {
+          name: service.fqdn,
+          type: "TXT",
+          ttl: 4500,
+          data: this.txtService.encode(service.txt)
+        };
+      }
+      RecordA(service, ip) {
+        return {
+          name: service.host,
+          type: "A",
+          ttl: 120,
+          data: ip
+        };
+      }
+      RecordAAAA(service, ip) {
+        return {
+          name: service.host,
+          type: "AAAA",
+          ttl: 120,
+          data: ip
+        };
+      }
+    };
+    exports.Service = Service;
+    exports.default = Service;
+  }
+});
+
+// node_modules/bonjour-service/dist/lib/registry.js
+var require_registry = __commonJS({
+  "node_modules/bonjour-service/dist/lib/registry.js"(exports) {
+    "use strict";
+    var __importDefault = exports && exports.__importDefault || function(mod) {
+      return mod && mod.__esModule ? mod : { "default": mod };
+    };
+    Object.defineProperty(exports, "__esModule", { value: true });
+    exports.Registry = void 0;
+    var dns_equal_1 = __importDefault(require_dns_equal());
+    var service_1 = __importDefault(require_service());
+    var REANNOUNCE_MAX_MS = 60 * 60 * 1e3;
+    var REANNOUNCE_FACTOR = 3;
+    var noop2 = function() {
+    };
+    var Registry = class {
+      constructor(server) {
+        this.services = [];
+        this.server = server;
+      }
+      publish(config) {
+        const configProbe = config.probe !== false;
+        const service = new service_1.default(config, start.bind(null, this), stop.bind(null, this));
+        function start(registry, { probe = configProbe } = {}) {
+          if (service.activated)
+            return;
+          service.activated = true;
+          registry.services.push(service);
+          if (!(service instanceof service_1.default))
+            return;
+          if (probe) {
+            registry.probe(registry.server.mdns, service, (exists2) => {
+              if (exists2) {
+                if (service.stop !== void 0)
+                  service.stop();
+                console.log(new Error("Service name is already in use on the network"));
+                return;
+              }
+              registry.announce(registry.server, service);
+            });
+          } else {
+            registry.announce(registry.server, service);
+          }
+        }
+        function stop(registry, callback) {
+          if (!callback)
+            callback = noop2;
+          if (!service.activated)
+            return process.nextTick(callback);
+          if (!(service instanceof service_1.default))
+            return process.nextTick(callback);
+          registry.teardown(registry.server, service, callback);
+          const index = registry.services.indexOf(service);
+          if (index !== -1)
+            registry.services.splice(index, 1);
+        }
+        service.start();
+        return service;
+      }
+      unpublishAll(callback) {
+        this.teardown(this.server, this.services, callback);
+        this.services = [];
+      }
+      destroy() {
+        this.services.map((service) => service.destroyed = true);
+      }
+      probe(mdns, service, callback) {
+        var sent = false;
+        var retries = 0;
+        var timer;
+        const send2 = () => {
+          if (!service.activated || service.destroyed)
+            return;
+          mdns.query(service.fqdn, "ANY", function() {
+            sent = true;
+            timer = setTimeout(++retries < 3 ? send2 : done, 250);
+            timer.unref();
+          });
+        };
+        const onresponse = (packet) => {
+          if (!sent)
+            return;
+          if (packet.answers.some(matchRR) || packet.additionals.some(matchRR))
+            done(true);
+        };
+        const matchRR = (rr) => {
+          return (0, dns_equal_1.default)(rr.name, service.fqdn);
+        };
+        const done = (exists2) => {
+          mdns.removeListener("response", onresponse);
+          clearTimeout(timer);
+          callback(!!exists2);
+        };
+        mdns.on("response", onresponse);
+        setTimeout(send2, Math.random() * 250);
+      }
+      announce(server, service) {
+        var delay = 1e3;
+        var packet = service.records();
+        server.register(packet);
+        const broadcast = () => {
+          if (!service.activated || service.destroyed)
+            return;
+          server.mdns.respond(packet, function() {
+            if (!service.published) {
+              service.activated = true;
+              service.published = true;
+              service.emit("up");
+            }
+            delay = delay * REANNOUNCE_FACTOR;
+            if (delay < REANNOUNCE_MAX_MS && !service.destroyed) {
+              setTimeout(broadcast, delay).unref();
+            }
+          });
+        };
+        broadcast();
+      }
+      teardown(server, services, callback) {
+        if (!Array.isArray(services))
+          services = [services];
+        services = services.filter((service) => service.activated);
+        var records = services.flatMap(function(service) {
+          service.activated = false;
+          var records2 = service.records();
+          records2.forEach((record) => {
+            record.ttl = 0;
+          });
+          return records2;
+        });
+        if (records.length === 0)
+          return callback && process.nextTick(callback);
+        server.unregister(records);
+        server.mdns.respond(records, function() {
+          services.forEach(function(service) {
+            service.published = false;
+          });
+          if (typeof callback === "function") {
+            callback.apply(null, arguments);
+          }
+        });
+      }
+    };
+    exports.Registry = Registry;
+    exports.default = Registry;
+  }
+});
+
+// node_modules/dns-packet/types.js
+var require_types = __commonJS({
+  "node_modules/dns-packet/types.js"(exports) {
+    "use strict";
+    exports.toString = function(type) {
+      switch (type) {
+        case 1:
+          return "A";
+        case 10:
+          return "NULL";
+        case 28:
+          return "AAAA";
+        case 18:
+          return "AFSDB";
+        case 42:
+          return "APL";
+        case 257:
+          return "CAA";
+        case 60:
+          return "CDNSKEY";
+        case 59:
+          return "CDS";
+        case 37:
+          return "CERT";
+        case 5:
+          return "CNAME";
+        case 49:
+          return "DHCID";
+        case 32769:
+          return "DLV";
+        case 39:
+          return "DNAME";
+        case 48:
+          return "DNSKEY";
+        case 43:
+          return "DS";
+        case 55:
+          return "HIP";
+        case 13:
+          return "HINFO";
+        case 45:
+          return "IPSECKEY";
+        case 25:
+          return "KEY";
+        case 36:
+          return "KX";
+        case 29:
+          return "LOC";
+        case 15:
+          return "MX";
+        case 35:
+          return "NAPTR";
+        case 2:
+          return "NS";
+        case 47:
+          return "NSEC";
+        case 50:
+          return "NSEC3";
+        case 51:
+          return "NSEC3PARAM";
+        case 12:
+          return "PTR";
+        case 46:
+          return "RRSIG";
+        case 17:
+          return "RP";
+        case 24:
+          return "SIG";
+        case 6:
+          return "SOA";
+        case 99:
+          return "SPF";
+        case 33:
+          return "SRV";
+        case 44:
+          return "SSHFP";
+        case 32768:
+          return "TA";
+        case 249:
+          return "TKEY";
+        case 52:
+          return "TLSA";
+        case 250:
+          return "TSIG";
+        case 16:
+          return "TXT";
+        case 252:
+          return "AXFR";
+        case 251:
+          return "IXFR";
+        case 41:
+          return "OPT";
+        case 255:
+          return "ANY";
+      }
+      return "UNKNOWN_" + type;
+    };
+    exports.toType = function(name) {
+      switch (name.toUpperCase()) {
+        case "A":
+          return 1;
+        case "NULL":
+          return 10;
+        case "AAAA":
+          return 28;
+        case "AFSDB":
+          return 18;
+        case "APL":
+          return 42;
+        case "CAA":
+          return 257;
+        case "CDNSKEY":
+          return 60;
+        case "CDS":
+          return 59;
+        case "CERT":
+          return 37;
+        case "CNAME":
+          return 5;
+        case "DHCID":
+          return 49;
+        case "DLV":
+          return 32769;
+        case "DNAME":
+          return 39;
+        case "DNSKEY":
+          return 48;
+        case "DS":
+          return 43;
+        case "HIP":
+          return 55;
+        case "HINFO":
+          return 13;
+        case "IPSECKEY":
+          return 45;
+        case "KEY":
+          return 25;
+        case "KX":
+          return 36;
+        case "LOC":
+          return 29;
+        case "MX":
+          return 15;
+        case "NAPTR":
+          return 35;
+        case "NS":
+          return 2;
+        case "NSEC":
+          return 47;
+        case "NSEC3":
+          return 50;
+        case "NSEC3PARAM":
+          return 51;
+        case "PTR":
+          return 12;
+        case "RRSIG":
+          return 46;
+        case "RP":
+          return 17;
+        case "SIG":
+          return 24;
+        case "SOA":
+          return 6;
+        case "SPF":
+          return 99;
+        case "SRV":
+          return 33;
+        case "SSHFP":
+          return 44;
+        case "TA":
+          return 32768;
+        case "TKEY":
+          return 249;
+        case "TLSA":
+          return 52;
+        case "TSIG":
+          return 250;
+        case "TXT":
+          return 16;
+        case "AXFR":
+          return 252;
+        case "IXFR":
+          return 251;
+        case "OPT":
+          return 41;
+        case "ANY":
+          return 255;
+        case "*":
+          return 255;
+      }
+      if (name.toUpperCase().startsWith("UNKNOWN_")) return parseInt(name.slice(8));
+      return 0;
+    };
+  }
+});
+
+// node_modules/dns-packet/rcodes.js
+var require_rcodes = __commonJS({
+  "node_modules/dns-packet/rcodes.js"(exports) {
+    "use strict";
+    exports.toString = function(rcode) {
+      switch (rcode) {
+        case 0:
+          return "NOERROR";
+        case 1:
+          return "FORMERR";
+        case 2:
+          return "SERVFAIL";
+        case 3:
+          return "NXDOMAIN";
+        case 4:
+          return "NOTIMP";
+        case 5:
+          return "REFUSED";
+        case 6:
+          return "YXDOMAIN";
+        case 7:
+          return "YXRRSET";
+        case 8:
+          return "NXRRSET";
+        case 9:
+          return "NOTAUTH";
+        case 10:
+          return "NOTZONE";
+        case 11:
+          return "RCODE_11";
+        case 12:
+          return "RCODE_12";
+        case 13:
+          return "RCODE_13";
+        case 14:
+          return "RCODE_14";
+        case 15:
+          return "RCODE_15";
+      }
+      return "RCODE_" + rcode;
+    };
+    exports.toRcode = function(code) {
+      switch (code.toUpperCase()) {
+        case "NOERROR":
+          return 0;
+        case "FORMERR":
+          return 1;
+        case "SERVFAIL":
+          return 2;
+        case "NXDOMAIN":
+          return 3;
+        case "NOTIMP":
+          return 4;
+        case "REFUSED":
+          return 5;
+        case "YXDOMAIN":
+          return 6;
+        case "YXRRSET":
+          return 7;
+        case "NXRRSET":
+          return 8;
+        case "NOTAUTH":
+          return 9;
+        case "NOTZONE":
+          return 10;
+        case "RCODE_11":
+          return 11;
+        case "RCODE_12":
+          return 12;
+        case "RCODE_13":
+          return 13;
+        case "RCODE_14":
+          return 14;
+        case "RCODE_15":
+          return 15;
+      }
+      return 0;
+    };
+  }
+});
+
+// node_modules/dns-packet/opcodes.js
+var require_opcodes = __commonJS({
+  "node_modules/dns-packet/opcodes.js"(exports) {
+    "use strict";
+    exports.toString = function(opcode) {
+      switch (opcode) {
+        case 0:
+          return "QUERY";
+        case 1:
+          return "IQUERY";
+        case 2:
+          return "STATUS";
+        case 3:
+          return "OPCODE_3";
+        case 4:
+          return "NOTIFY";
+        case 5:
+          return "UPDATE";
+        case 6:
+          return "OPCODE_6";
+        case 7:
+          return "OPCODE_7";
+        case 8:
+          return "OPCODE_8";
+        case 9:
+          return "OPCODE_9";
+        case 10:
+          return "OPCODE_10";
+        case 11:
+          return "OPCODE_11";
+        case 12:
+          return "OPCODE_12";
+        case 13:
+          return "OPCODE_13";
+        case 14:
+          return "OPCODE_14";
+        case 15:
+          return "OPCODE_15";
+      }
+      return "OPCODE_" + opcode;
+    };
+    exports.toOpcode = function(code) {
+      switch (code.toUpperCase()) {
+        case "QUERY":
+          return 0;
+        case "IQUERY":
+          return 1;
+        case "STATUS":
+          return 2;
+        case "OPCODE_3":
+          return 3;
+        case "NOTIFY":
+          return 4;
+        case "UPDATE":
+          return 5;
+        case "OPCODE_6":
+          return 6;
+        case "OPCODE_7":
+          return 7;
+        case "OPCODE_8":
+          return 8;
+        case "OPCODE_9":
+          return 9;
+        case "OPCODE_10":
+          return 10;
+        case "OPCODE_11":
+          return 11;
+        case "OPCODE_12":
+          return 12;
+        case "OPCODE_13":
+          return 13;
+        case "OPCODE_14":
+          return 14;
+        case "OPCODE_15":
+          return 15;
+      }
+      return 0;
+    };
+  }
+});
+
+// node_modules/dns-packet/classes.js
+var require_classes = __commonJS({
+  "node_modules/dns-packet/classes.js"(exports) {
+    "use strict";
+    exports.toString = function(klass) {
+      switch (klass) {
+        case 1:
+          return "IN";
+        case 2:
+          return "CS";
+        case 3:
+          return "CH";
+        case 4:
+          return "HS";
+        case 255:
+          return "ANY";
+      }
+      return "UNKNOWN_" + klass;
+    };
+    exports.toClass = function(name) {
+      switch (name.toUpperCase()) {
+        case "IN":
+          return 1;
+        case "CS":
+          return 2;
+        case "CH":
+          return 3;
+        case "HS":
+          return 4;
+        case "ANY":
+          return 255;
+      }
+      return 0;
+    };
+  }
+});
+
+// node_modules/dns-packet/optioncodes.js
+var require_optioncodes = __commonJS({
+  "node_modules/dns-packet/optioncodes.js"(exports) {
+    "use strict";
+    exports.toString = function(type) {
+      switch (type) {
+        // list at
+        // https://www.iana.org/assignments/dns-parameters/dns-parameters.xhtml#dns-parameters-11
+        case 1:
+          return "LLQ";
+        case 2:
+          return "UL";
+        case 3:
+          return "NSID";
+        case 5:
+          return "DAU";
+        case 6:
+          return "DHU";
+        case 7:
+          return "N3U";
+        case 8:
+          return "CLIENT_SUBNET";
+        case 9:
+          return "EXPIRE";
+        case 10:
+          return "COOKIE";
+        case 11:
+          return "TCP_KEEPALIVE";
+        case 12:
+          return "PADDING";
+        case 13:
+          return "CHAIN";
+        case 14:
+          return "KEY_TAG";
+        case 26946:
+          return "DEVICEID";
+      }
+      if (type < 0) {
+        return null;
+      }
+      return `OPTION_${type}`;
+    };
+    exports.toCode = function(name) {
+      if (typeof name === "number") {
+        return name;
+      }
+      if (!name) {
+        return -1;
+      }
+      switch (name.toUpperCase()) {
+        case "OPTION_0":
+          return 0;
+        case "LLQ":
+          return 1;
+        case "UL":
+          return 2;
+        case "NSID":
+          return 3;
+        case "OPTION_4":
+          return 4;
+        case "DAU":
+          return 5;
+        case "DHU":
+          return 6;
+        case "N3U":
+          return 7;
+        case "CLIENT_SUBNET":
+          return 8;
+        case "EXPIRE":
+          return 9;
+        case "COOKIE":
+          return 10;
+        case "TCP_KEEPALIVE":
+          return 11;
+        case "PADDING":
+          return 12;
+        case "CHAIN":
+          return 13;
+        case "KEY_TAG":
+          return 14;
+        case "DEVICEID":
+          return 26946;
+        case "OPTION_65535":
+          return 65535;
+      }
+      const m = name.match(/_(\d+)$/);
+      if (m) {
+        return parseInt(m[1], 10);
+      }
+      return -1;
+    };
+  }
+});
+
+// node_modules/@leichtgewicht/ip-codec/index.cjs
+var require_ip_codec = __commonJS({
+  "node_modules/@leichtgewicht/ip-codec/index.cjs"(exports, module) {
+    var ipCodec = (function(exports2) {
+      "use strict";
+      Object.defineProperty(exports2, "__esModule", {
+        value: true
+      });
+      exports2.decode = decode;
+      exports2.encode = encode;
+      exports2.familyOf = familyOf;
+      exports2.name = void 0;
+      exports2.sizeOf = sizeOf;
+      exports2.v6 = exports2.v4 = void 0;
+      const v4Regex = /^(\d{1,3}\.){3,3}\d{1,3}$/;
+      const v4Size = 4;
+      const v6Regex = /^(::)?(((\d{1,3}\.){3}(\d{1,3}){1})?([0-9a-f]){0,4}:{0,2}){1,8}(::)?$/i;
+      const v6Size = 16;
+      const v4 = {
+        name: "v4",
+        size: v4Size,
+        isFormat: (ip) => v4Regex.test(ip),
+        encode(ip, buff, offset) {
+          offset = ~~offset;
+          buff = buff || new Uint8Array(offset + v4Size);
+          const max = ip.length;
+          let n = 0;
+          for (let i = 0; i < max; ) {
+            const c = ip.charCodeAt(i++);
+            if (c === 46) {
+              buff[offset++] = n;
+              n = 0;
+            } else {
+              n = n * 10 + (c - 48);
+            }
+          }
+          buff[offset] = n;
+          return buff;
+        },
+        decode(buff, offset) {
+          offset = ~~offset;
+          return `${buff[offset++]}.${buff[offset++]}.${buff[offset++]}.${buff[offset]}`;
+        }
+      };
+      exports2.v4 = v4;
+      const v6 = {
+        name: "v6",
+        size: v6Size,
+        isFormat: (ip) => ip.length > 0 && v6Regex.test(ip),
+        encode(ip, buff, offset) {
+          offset = ~~offset;
+          let end = offset + v6Size;
+          let fill = -1;
+          let hexN = 0;
+          let decN = 0;
+          let prevColon = true;
+          let useDec = false;
+          buff = buff || new Uint8Array(offset + v6Size);
+          for (let i = 0; i < ip.length; i++) {
+            let c = ip.charCodeAt(i);
+            if (c === 58) {
+              if (prevColon) {
+                if (fill !== -1) {
+                  if (offset < end) buff[offset] = 0;
+                  if (offset < end - 1) buff[offset + 1] = 0;
+                  offset += 2;
+                } else if (offset < end) {
+                  fill = offset;
+                }
+              } else {
+                if (useDec === true) {
+                  if (offset < end) buff[offset] = decN;
+                  offset++;
+                } else {
+                  if (offset < end) buff[offset] = hexN >> 8;
+                  if (offset < end - 1) buff[offset + 1] = hexN & 255;
+                  offset += 2;
+                }
+                hexN = 0;
+                decN = 0;
+              }
+              prevColon = true;
+              useDec = false;
+            } else if (c === 46) {
+              if (offset < end) buff[offset] = decN;
+              offset++;
+              decN = 0;
+              hexN = 0;
+              prevColon = false;
+              useDec = true;
+            } else {
+              prevColon = false;
+              if (c >= 97) {
+                c -= 87;
+              } else if (c >= 65) {
+                c -= 55;
+              } else {
+                c -= 48;
+                decN = decN * 10 + c;
+              }
+              hexN = (hexN << 4) + c;
+            }
+          }
+          if (prevColon === false) {
+            if (useDec === true) {
+              if (offset < end) buff[offset] = decN;
+              offset++;
+            } else {
+              if (offset < end) buff[offset] = hexN >> 8;
+              if (offset < end - 1) buff[offset + 1] = hexN & 255;
+              offset += 2;
+            }
+          } else if (fill === 0) {
+            if (offset < end) buff[offset] = 0;
+            if (offset < end - 1) buff[offset + 1] = 0;
+            offset += 2;
+          } else if (fill !== -1) {
+            offset += 2;
+            for (let i = Math.min(offset - 1, end - 1); i >= fill + 2; i--) {
+              buff[i] = buff[i - 2];
+            }
+            buff[fill] = 0;
+            buff[fill + 1] = 0;
+            fill = offset;
+          }
+          if (fill !== offset && fill !== -1) {
+            if (offset > end - 2) {
+              offset = end - 2;
+            }
+            while (end > fill) {
+              buff[--end] = offset < end && offset > fill ? buff[--offset] : 0;
+            }
+          } else {
+            while (offset < end) {
+              buff[offset++] = 0;
+            }
+          }
+          return buff;
+        },
+        decode(buff, offset) {
+          offset = ~~offset;
+          let result = "";
+          for (let i = 0; i < v6Size; i += 2) {
+            if (i !== 0) {
+              result += ":";
+            }
+            result += (buff[offset + i] << 8 | buff[offset + i + 1]).toString(16);
+          }
+          return result.replace(/(^|:)0(:0)*:0(:|$)/, "$1::$3").replace(/:{3,4}/, "::");
+        }
+      };
+      exports2.v6 = v6;
+      const name = "ip";
+      exports2.name = name;
+      function sizeOf(ip) {
+        if (v4.isFormat(ip)) return v4.size;
+        if (v6.isFormat(ip)) return v6.size;
+        throw Error(`Invalid ip address: ${ip}`);
+      }
+      function familyOf(string) {
+        return sizeOf(string) === v4.size ? 1 : 2;
+      }
+      function encode(ip, buff, offset) {
+        offset = ~~offset;
+        const size = sizeOf(ip);
+        if (typeof buff === "function") {
+          buff = buff(offset + size);
+        }
+        if (size === v4.size) {
+          return v4.encode(ip, buff, offset);
+        }
+        return v6.encode(ip, buff, offset);
+      }
+      function decode(buff, offset, length) {
+        offset = ~~offset;
+        length = length || buff.length - offset;
+        if (length === v4.size) {
+          return v4.decode(buff, offset, length);
+        }
+        if (length === v6.size) {
+          return v6.decode(buff, offset, length);
+        }
+        throw Error(`Invalid buffer size needs to be ${v4.size} for v4 or ${v6.size} for v6.`);
+      }
+      return "default" in exports2 ? exports2.default : exports2;
+    })({});
+    if (typeof define === "function" && define.amd) define([], function() {
+      return ipCodec;
+    });
+    else if (typeof module === "object" && typeof exports === "object") module.exports = ipCodec;
+  }
+});
+
+// node_modules/dns-packet/index.js
+var require_dns_packet = __commonJS({
+  "node_modules/dns-packet/index.js"(exports) {
+    "use strict";
+    var Buffer2 = __require("buffer").Buffer;
+    var types = require_types();
+    var rcodes = require_rcodes();
+    var opcodes = require_opcodes();
+    var classes = require_classes();
+    var optioncodes = require_optioncodes();
+    var ip = require_ip_codec();
+    var QUERY_FLAG = 0;
+    var RESPONSE_FLAG = 1 << 15;
+    var FLUSH_MASK = 1 << 15;
+    var NOT_FLUSH_MASK = ~FLUSH_MASK;
+    var QU_MASK = 1 << 15;
+    var NOT_QU_MASK = ~QU_MASK;
+    var name = exports.name = {};
+    name.encode = function(str, buf, offset, { mail = false } = {}) {
+      if (!buf) buf = Buffer2.alloc(name.encodingLength(str));
+      if (!offset) offset = 0;
+      const oldOffset = offset;
+      const n = str.replace(/^\.|\.$/gm, "");
+      if (n.length) {
+        let list = [];
+        if (mail) {
+          let localPart = "";
+          n.split(".").forEach((label) => {
+            if (label.endsWith("\\")) {
+              localPart += (localPart.length ? "." : "") + label.slice(0, -1);
+            } else {
+              if (list.length === 0 && localPart.length) {
+                list.push(localPart + "." + label);
+              } else {
+                list.push(label);
+              }
+            }
+          });
+        } else {
+          list = n.split(".");
+        }
+        for (let i = 0; i < list.length; i++) {
+          const len = buf.write(list[i], offset + 1);
+          buf[offset] = len;
+          offset += len + 1;
+        }
+      }
+      buf[offset++] = 0;
+      name.encode.bytes = offset - oldOffset;
+      return buf;
+    };
+    name.encode.bytes = 0;
+    name.decode = function(buf, offset, { mail = false } = {}) {
+      if (!offset) offset = 0;
+      const list = [];
+      let oldOffset = offset;
+      let totalLength = 0;
+      let consumedBytes = 0;
+      let jumped = false;
+      while (true) {
+        if (offset >= buf.length) {
+          throw new Error("Cannot decode name (buffer overflow)");
+        }
+        const len = buf[offset++];
+        consumedBytes += jumped ? 0 : 1;
+        if (len === 0) {
+          break;
+        } else if ((len & 192) === 0) {
+          if (offset + len > buf.length) {
+            throw new Error("Cannot decode name (buffer overflow)");
+          }
+          totalLength += len + 1;
+          if (totalLength > 254) {
+            throw new Error("Cannot decode name (name too long)");
+          }
+          let label = buf.toString("utf-8", offset, offset + len);
+          if (mail) {
+            label = label.replace(/\./g, "\\.");
+          }
+          list.push(label);
+          offset += len;
+          consumedBytes += jumped ? 0 : len;
+        } else if ((len & 192) === 192) {
+          if (offset + 1 > buf.length) {
+            throw new Error("Cannot decode name (buffer overflow)");
+          }
+          const jumpOffset = buf.readUInt16BE(offset - 1) - 49152;
+          if (jumpOffset >= oldOffset) {
+            throw new Error("Cannot decode name (bad pointer)");
+          }
+          offset = jumpOffset;
+          oldOffset = jumpOffset;
+          consumedBytes += jumped ? 0 : 1;
+          jumped = true;
+        } else {
+          throw new Error("Cannot decode name (bad label)");
+        }
+      }
+      name.decode.bytes = consumedBytes;
+      return list.length === 0 ? "." : list.join(".");
+    };
+    name.decode.bytes = 0;
+    name.encodingLength = function(n) {
+      if (n === "." || n === "..") return 1;
+      return Buffer2.byteLength(n.replace(/^\.|\.$/gm, "")) + 2;
+    };
+    var string = {};
+    string.encode = function(s, buf, offset) {
+      if (!buf) buf = Buffer2.alloc(string.encodingLength(s));
+      if (!offset) offset = 0;
+      const len = buf.write(s, offset + 1);
+      buf[offset] = len;
+      string.encode.bytes = len + 1;
+      return buf;
+    };
+    string.encode.bytes = 0;
+    string.decode = function(buf, offset) {
+      if (!offset) offset = 0;
+      const len = buf[offset];
+      const s = buf.toString("utf-8", offset + 1, offset + 1 + len);
+      string.decode.bytes = len + 1;
+      return s;
+    };
+    string.decode.bytes = 0;
+    string.encodingLength = function(s) {
+      return Buffer2.byteLength(s) + 1;
+    };
+    var header = {};
+    header.encode = function(h, buf, offset) {
+      if (!buf) buf = header.encodingLength(h);
+      if (!offset) offset = 0;
+      const flags = (h.flags || 0) & 32767;
+      const type = h.type === "response" ? RESPONSE_FLAG : QUERY_FLAG;
+      buf.writeUInt16BE(h.id || 0, offset);
+      buf.writeUInt16BE(flags | type, offset + 2);
+      buf.writeUInt16BE(h.questions.length, offset + 4);
+      buf.writeUInt16BE(h.answers.length, offset + 6);
+      buf.writeUInt16BE(h.authorities.length, offset + 8);
+      buf.writeUInt16BE(h.additionals.length, offset + 10);
+      return buf;
+    };
+    header.encode.bytes = 12;
+    header.decode = function(buf, offset) {
+      if (!offset) offset = 0;
+      if (buf.length < 12) throw new Error("Header must be 12 bytes");
+      const flags = buf.readUInt16BE(offset + 2);
+      return {
+        id: buf.readUInt16BE(offset),
+        type: flags & RESPONSE_FLAG ? "response" : "query",
+        flags: flags & 32767,
+        flag_qr: (flags >> 15 & 1) === 1,
+        opcode: opcodes.toString(flags >> 11 & 15),
+        flag_aa: (flags >> 10 & 1) === 1,
+        flag_tc: (flags >> 9 & 1) === 1,
+        flag_rd: (flags >> 8 & 1) === 1,
+        flag_ra: (flags >> 7 & 1) === 1,
+        flag_z: (flags >> 6 & 1) === 1,
+        flag_ad: (flags >> 5 & 1) === 1,
+        flag_cd: (flags >> 4 & 1) === 1,
+        rcode: rcodes.toString(flags & 15),
+        questions: new Array(buf.readUInt16BE(offset + 4)),
+        answers: new Array(buf.readUInt16BE(offset + 6)),
+        authorities: new Array(buf.readUInt16BE(offset + 8)),
+        additionals: new Array(buf.readUInt16BE(offset + 10))
+      };
+    };
+    header.decode.bytes = 12;
+    header.encodingLength = function() {
+      return 12;
+    };
+    var runknown = exports.unknown = {};
+    runknown.encode = function(data2, buf, offset) {
+      if (!buf) buf = Buffer2.alloc(runknown.encodingLength(data2));
+      if (!offset) offset = 0;
+      buf.writeUInt16BE(data2.length, offset);
+      data2.copy(buf, offset + 2);
+      runknown.encode.bytes = data2.length + 2;
+      return buf;
+    };
+    runknown.encode.bytes = 0;
+    runknown.decode = function(buf, offset) {
+      if (!offset) offset = 0;
+      const len = buf.readUInt16BE(offset);
+      const data2 = buf.slice(offset + 2, offset + 2 + len);
+      runknown.decode.bytes = len + 2;
+      return data2;
+    };
+    runknown.decode.bytes = 0;
+    runknown.encodingLength = function(data2) {
+      return data2.length + 2;
+    };
+    var rns = exports.ns = {};
+    rns.encode = function(data2, buf, offset) {
+      if (!buf) buf = Buffer2.alloc(rns.encodingLength(data2));
+      if (!offset) offset = 0;
+      name.encode(data2, buf, offset + 2);
+      buf.writeUInt16BE(name.encode.bytes, offset);
+      rns.encode.bytes = name.encode.bytes + 2;
+      return buf;
+    };
+    rns.encode.bytes = 0;
+    rns.decode = function(buf, offset) {
+      if (!offset) offset = 0;
+      const len = buf.readUInt16BE(offset);
+      const dd = name.decode(buf, offset + 2);
+      rns.decode.bytes = len + 2;
+      return dd;
+    };
+    rns.decode.bytes = 0;
+    rns.encodingLength = function(data2) {
+      return name.encodingLength(data2) + 2;
+    };
+    var rsoa = exports.soa = {};
+    rsoa.encode = function(data2, buf, offset) {
+      if (!buf) buf = Buffer2.alloc(rsoa.encodingLength(data2));
+      if (!offset) offset = 0;
+      const oldOffset = offset;
+      offset += 2;
+      name.encode(data2.mname, buf, offset);
+      offset += name.encode.bytes;
+      name.encode(data2.rname, buf, offset, { mail: true });
+      offset += name.encode.bytes;
+      buf.writeUInt32BE(data2.serial || 0, offset);
+      offset += 4;
+      buf.writeUInt32BE(data2.refresh || 0, offset);
+      offset += 4;
+      buf.writeUInt32BE(data2.retry || 0, offset);
+      offset += 4;
+      buf.writeUInt32BE(data2.expire || 0, offset);
+      offset += 4;
+      buf.writeUInt32BE(data2.minimum || 0, offset);
+      offset += 4;
+      buf.writeUInt16BE(offset - oldOffset - 2, oldOffset);
+      rsoa.encode.bytes = offset - oldOffset;
+      return buf;
+    };
+    rsoa.encode.bytes = 0;
+    rsoa.decode = function(buf, offset) {
+      if (!offset) offset = 0;
+      const oldOffset = offset;
+      const data2 = {};
+      offset += 2;
+      data2.mname = name.decode(buf, offset);
+      offset += name.decode.bytes;
+      data2.rname = name.decode(buf, offset, { mail: true });
+      offset += name.decode.bytes;
+      data2.serial = buf.readUInt32BE(offset);
+      offset += 4;
+      data2.refresh = buf.readUInt32BE(offset);
+      offset += 4;
+      data2.retry = buf.readUInt32BE(offset);
+      offset += 4;
+      data2.expire = buf.readUInt32BE(offset);
+      offset += 4;
+      data2.minimum = buf.readUInt32BE(offset);
+      offset += 4;
+      rsoa.decode.bytes = offset - oldOffset;
+      return data2;
+    };
+    rsoa.decode.bytes = 0;
+    rsoa.encodingLength = function(data2) {
+      return 22 + name.encodingLength(data2.mname) + name.encodingLength(data2.rname);
+    };
+    var rtxt = exports.txt = {};
+    rtxt.encode = function(data2, buf, offset) {
+      if (!Array.isArray(data2)) data2 = [data2];
+      for (let i = 0; i < data2.length; i++) {
+        if (typeof data2[i] === "string") {
+          data2[i] = Buffer2.from(data2[i]);
+        }
+        if (!Buffer2.isBuffer(data2[i])) {
+          throw new Error("Must be a Buffer");
+        }
+      }
+      if (!buf) buf = Buffer2.alloc(rtxt.encodingLength(data2));
+      if (!offset) offset = 0;
+      const oldOffset = offset;
+      offset += 2;
+      data2.forEach(function(d) {
+        buf[offset++] = d.length;
+        d.copy(buf, offset, 0, d.length);
+        offset += d.length;
+      });
+      buf.writeUInt16BE(offset - oldOffset - 2, oldOffset);
+      rtxt.encode.bytes = offset - oldOffset;
+      return buf;
+    };
+    rtxt.encode.bytes = 0;
+    rtxt.decode = function(buf, offset) {
+      if (!offset) offset = 0;
+      const oldOffset = offset;
+      let remaining = buf.readUInt16BE(offset);
+      offset += 2;
+      let data2 = [];
+      while (remaining > 0) {
+        const len = buf[offset++];
+        --remaining;
+        if (remaining < len) {
+          throw new Error("Buffer overflow");
+        }
+        data2.push(buf.slice(offset, offset + len));
+        offset += len;
+        remaining -= len;
+      }
+      rtxt.decode.bytes = offset - oldOffset;
+      return data2;
+    };
+    rtxt.decode.bytes = 0;
+    rtxt.encodingLength = function(data2) {
+      if (!Array.isArray(data2)) data2 = [data2];
+      let length = 2;
+      data2.forEach(function(buf) {
+        if (typeof buf === "string") {
+          length += Buffer2.byteLength(buf) + 1;
+        } else {
+          length += buf.length + 1;
+        }
+      });
+      return length;
+    };
+    var rnull = exports.null = {};
+    rnull.encode = function(data2, buf, offset) {
+      if (!buf) buf = Buffer2.alloc(rnull.encodingLength(data2));
+      if (!offset) offset = 0;
+      if (typeof data2 === "string") data2 = Buffer2.from(data2);
+      if (!data2) data2 = Buffer2.alloc(0);
+      const oldOffset = offset;
+      offset += 2;
+      const len = data2.length;
+      data2.copy(buf, offset, 0, len);
+      offset += len;
+      buf.writeUInt16BE(offset - oldOffset - 2, oldOffset);
+      rnull.encode.bytes = offset - oldOffset;
+      return buf;
+    };
+    rnull.encode.bytes = 0;
+    rnull.decode = function(buf, offset) {
+      if (!offset) offset = 0;
+      const oldOffset = offset;
+      const len = buf.readUInt16BE(offset);
+      offset += 2;
+      const data2 = buf.slice(offset, offset + len);
+      offset += len;
+      rnull.decode.bytes = offset - oldOffset;
+      return data2;
+    };
+    rnull.decode.bytes = 0;
+    rnull.encodingLength = function(data2) {
+      if (!data2) return 2;
+      return (Buffer2.isBuffer(data2) ? data2.length : Buffer2.byteLength(data2)) + 2;
+    };
+    var rhinfo = exports.hinfo = {};
+    rhinfo.encode = function(data2, buf, offset) {
+      if (!buf) buf = Buffer2.alloc(rhinfo.encodingLength(data2));
+      if (!offset) offset = 0;
+      const oldOffset = offset;
+      offset += 2;
+      string.encode(data2.cpu, buf, offset);
+      offset += string.encode.bytes;
+      string.encode(data2.os, buf, offset);
+      offset += string.encode.bytes;
+      buf.writeUInt16BE(offset - oldOffset - 2, oldOffset);
+      rhinfo.encode.bytes = offset - oldOffset;
+      return buf;
+    };
+    rhinfo.encode.bytes = 0;
+    rhinfo.decode = function(buf, offset) {
+      if (!offset) offset = 0;
+      const oldOffset = offset;
+      const data2 = {};
+      offset += 2;
+      data2.cpu = string.decode(buf, offset);
+      offset += string.decode.bytes;
+      data2.os = string.decode(buf, offset);
+      offset += string.decode.bytes;
+      rhinfo.decode.bytes = offset - oldOffset;
+      return data2;
+    };
+    rhinfo.decode.bytes = 0;
+    rhinfo.encodingLength = function(data2) {
+      return string.encodingLength(data2.cpu) + string.encodingLength(data2.os) + 2;
+    };
+    var rptr = exports.ptr = {};
+    var rcname = exports.cname = rptr;
+    var rdname = exports.dname = rptr;
+    rptr.encode = function(data2, buf, offset) {
+      if (!buf) buf = Buffer2.alloc(rptr.encodingLength(data2));
+      if (!offset) offset = 0;
+      name.encode(data2, buf, offset + 2);
+      buf.writeUInt16BE(name.encode.bytes, offset);
+      rptr.encode.bytes = name.encode.bytes + 2;
+      return buf;
+    };
+    rptr.encode.bytes = 0;
+    rptr.decode = function(buf, offset) {
+      if (!offset) offset = 0;
+      const data2 = name.decode(buf, offset + 2);
+      rptr.decode.bytes = name.decode.bytes + 2;
+      return data2;
+    };
+    rptr.decode.bytes = 0;
+    rptr.encodingLength = function(data2) {
+      return name.encodingLength(data2) + 2;
+    };
+    var rsrv = exports.srv = {};
+    rsrv.encode = function(data2, buf, offset) {
+      if (!buf) buf = Buffer2.alloc(rsrv.encodingLength(data2));
+      if (!offset) offset = 0;
+      buf.writeUInt16BE(data2.priority || 0, offset + 2);
+      buf.writeUInt16BE(data2.weight || 0, offset + 4);
+      buf.writeUInt16BE(data2.port || 0, offset + 6);
+      name.encode(data2.target, buf, offset + 8);
+      const len = name.encode.bytes + 6;
+      buf.writeUInt16BE(len, offset);
+      rsrv.encode.bytes = len + 2;
+      return buf;
+    };
+    rsrv.encode.bytes = 0;
+    rsrv.decode = function(buf, offset) {
+      if (!offset) offset = 0;
+      const len = buf.readUInt16BE(offset);
+      const data2 = {};
+      data2.priority = buf.readUInt16BE(offset + 2);
+      data2.weight = buf.readUInt16BE(offset + 4);
+      data2.port = buf.readUInt16BE(offset + 6);
+      data2.target = name.decode(buf, offset + 8);
+      rsrv.decode.bytes = len + 2;
+      return data2;
+    };
+    rsrv.decode.bytes = 0;
+    rsrv.encodingLength = function(data2) {
+      return 8 + name.encodingLength(data2.target);
+    };
+    var rcaa = exports.caa = {};
+    rcaa.ISSUER_CRITICAL = 1 << 7;
+    rcaa.encode = function(data2, buf, offset) {
+      const len = rcaa.encodingLength(data2);
+      if (!buf) buf = Buffer2.alloc(rcaa.encodingLength(data2));
+      if (!offset) offset = 0;
+      if (data2.issuerCritical) {
+        data2.flags = rcaa.ISSUER_CRITICAL;
+      }
+      buf.writeUInt16BE(len - 2, offset);
+      offset += 2;
+      buf.writeUInt8(data2.flags || 0, offset);
+      offset += 1;
+      string.encode(data2.tag, buf, offset);
+      offset += string.encode.bytes;
+      buf.write(data2.value, offset);
+      offset += Buffer2.byteLength(data2.value);
+      rcaa.encode.bytes = len;
+      return buf;
+    };
+    rcaa.encode.bytes = 0;
+    rcaa.decode = function(buf, offset) {
+      if (!offset) offset = 0;
+      const len = buf.readUInt16BE(offset);
+      offset += 2;
+      const oldOffset = offset;
+      const data2 = {};
+      data2.flags = buf.readUInt8(offset);
+      offset += 1;
+      data2.tag = string.decode(buf, offset);
+      offset += string.decode.bytes;
+      data2.value = buf.toString("utf-8", offset, oldOffset + len);
+      data2.issuerCritical = !!(data2.flags & rcaa.ISSUER_CRITICAL);
+      rcaa.decode.bytes = len + 2;
+      return data2;
+    };
+    rcaa.decode.bytes = 0;
+    rcaa.encodingLength = function(data2) {
+      return string.encodingLength(data2.tag) + string.encodingLength(data2.value) + 2;
+    };
+    var rmx = exports.mx = {};
+    rmx.encode = function(data2, buf, offset) {
+      if (!buf) buf = Buffer2.alloc(rmx.encodingLength(data2));
+      if (!offset) offset = 0;
+      const oldOffset = offset;
+      offset += 2;
+      buf.writeUInt16BE(data2.preference || 0, offset);
+      offset += 2;
+      name.encode(data2.exchange, buf, offset);
+      offset += name.encode.bytes;
+      buf.writeUInt16BE(offset - oldOffset - 2, oldOffset);
+      rmx.encode.bytes = offset - oldOffset;
+      return buf;
+    };
+    rmx.encode.bytes = 0;
+    rmx.decode = function(buf, offset) {
+      if (!offset) offset = 0;
+      const oldOffset = offset;
+      const data2 = {};
+      offset += 2;
+      data2.preference = buf.readUInt16BE(offset);
+      offset += 2;
+      data2.exchange = name.decode(buf, offset);
+      offset += name.decode.bytes;
+      rmx.decode.bytes = offset - oldOffset;
+      return data2;
+    };
+    rmx.encodingLength = function(data2) {
+      return 4 + name.encodingLength(data2.exchange);
+    };
+    var ra = exports.a = {};
+    ra.encode = function(host, buf, offset) {
+      if (!buf) buf = Buffer2.alloc(ra.encodingLength(host));
+      if (!offset) offset = 0;
+      buf.writeUInt16BE(4, offset);
+      offset += 2;
+      ip.v4.encode(host, buf, offset);
+      ra.encode.bytes = 6;
+      return buf;
+    };
+    ra.encode.bytes = 0;
+    ra.decode = function(buf, offset) {
+      if (!offset) offset = 0;
+      offset += 2;
+      const host = ip.v4.decode(buf, offset);
+      ra.decode.bytes = 6;
+      return host;
+    };
+    ra.decode.bytes = 0;
+    ra.encodingLength = function() {
+      return 6;
+    };
+    var raaaa = exports.aaaa = {};
+    raaaa.encode = function(host, buf, offset) {
+      if (!buf) buf = Buffer2.alloc(raaaa.encodingLength(host));
+      if (!offset) offset = 0;
+      buf.writeUInt16BE(16, offset);
+      offset += 2;
+      ip.v6.encode(host, buf, offset);
+      raaaa.encode.bytes = 18;
+      return buf;
+    };
+    raaaa.encode.bytes = 0;
+    raaaa.decode = function(buf, offset) {
+      if (!offset) offset = 0;
+      offset += 2;
+      const host = ip.v6.decode(buf, offset);
+      raaaa.decode.bytes = 18;
+      return host;
+    };
+    raaaa.decode.bytes = 0;
+    raaaa.encodingLength = function() {
+      return 18;
+    };
+    var roption = exports.option = {};
+    roption.encode = function(option, buf, offset) {
+      if (!buf) buf = Buffer2.alloc(roption.encodingLength(option));
+      if (!offset) offset = 0;
+      const oldOffset = offset;
+      const code = optioncodes.toCode(option.code);
+      buf.writeUInt16BE(code, offset);
+      offset += 2;
+      if (option.data) {
+        buf.writeUInt16BE(option.data.length, offset);
+        offset += 2;
+        option.data.copy(buf, offset);
+        offset += option.data.length;
+      } else {
+        switch (code) {
+          // case 3: NSID.  No encode makes sense.
+          // case 5,6,7: Not implementable
+          case 8:
+            const spl = option.sourcePrefixLength || 0;
+            const fam = option.family || ip.familyOf(option.ip);
+            const ipBuf = ip.encode(option.ip, Buffer2.alloc);
+            const ipLen = Math.ceil(spl / 8);
+            buf.writeUInt16BE(ipLen + 4, offset);
+            offset += 2;
+            buf.writeUInt16BE(fam, offset);
+            offset += 2;
+            buf.writeUInt8(spl, offset++);
+            buf.writeUInt8(option.scopePrefixLength || 0, offset++);
+            ipBuf.copy(buf, offset, 0, ipLen);
+            offset += ipLen;
+            break;
+          // case 9: EXPIRE (experimental)
+          // case 10: COOKIE.  No encode makes sense.
+          case 11:
+            if (option.timeout) {
+              buf.writeUInt16BE(2, offset);
+              offset += 2;
+              buf.writeUInt16BE(option.timeout, offset);
+              offset += 2;
+            } else {
+              buf.writeUInt16BE(0, offset);
+              offset += 2;
+            }
+            break;
+          case 12:
+            const len = option.length || 0;
+            buf.writeUInt16BE(len, offset);
+            offset += 2;
+            buf.fill(0, offset, offset + len);
+            offset += len;
+            break;
+          // case 13:  CHAIN.  Experimental.
+          case 14:
+            const tagsLen = option.tags.length * 2;
+            buf.writeUInt16BE(tagsLen, offset);
+            offset += 2;
+            for (const tag of option.tags) {
+              buf.writeUInt16BE(tag, offset);
+              offset += 2;
+            }
+            break;
+          default:
+            throw new Error(`Unknown roption code: ${option.code}`);
+        }
+      }
+      roption.encode.bytes = offset - oldOffset;
+      return buf;
+    };
+    roption.encode.bytes = 0;
+    roption.decode = function(buf, offset) {
+      if (!offset) offset = 0;
+      const option = {};
+      option.code = buf.readUInt16BE(offset);
+      option.type = optioncodes.toString(option.code);
+      offset += 2;
+      const len = buf.readUInt16BE(offset);
+      offset += 2;
+      option.data = buf.slice(offset, offset + len);
+      switch (option.code) {
+        // case 3: NSID.  No decode makes sense.
+        case 8:
+          option.family = buf.readUInt16BE(offset);
+          offset += 2;
+          option.sourcePrefixLength = buf.readUInt8(offset++);
+          option.scopePrefixLength = buf.readUInt8(offset++);
+          const padded = Buffer2.alloc(option.family === 1 ? 4 : 16);
+          buf.copy(padded, 0, offset, offset + len - 4);
+          option.ip = ip.decode(padded);
+          break;
+        // case 12: Padding.  No decode makes sense.
+        case 11:
+          if (len > 0) {
+            option.timeout = buf.readUInt16BE(offset);
+            offset += 2;
+          }
+          break;
+        case 14:
+          option.tags = [];
+          for (let i = 0; i < len; i += 2) {
+            option.tags.push(buf.readUInt16BE(offset));
+            offset += 2;
+          }
+      }
+      roption.decode.bytes = len + 4;
+      return option;
+    };
+    roption.decode.bytes = 0;
+    roption.encodingLength = function(option) {
+      if (option.data) {
+        return option.data.length + 4;
+      }
+      const code = optioncodes.toCode(option.code);
+      switch (code) {
+        case 8:
+          const spl = option.sourcePrefixLength || 0;
+          return Math.ceil(spl / 8) + 8;
+        case 11:
+          return typeof option.timeout === "number" ? 6 : 4;
+        case 12:
+          return option.length + 4;
+        case 14:
+          return 4 + option.tags.length * 2;
+      }
+      throw new Error(`Unknown roption code: ${option.code}`);
+    };
+    var ropt = exports.opt = {};
+    ropt.encode = function(options, buf, offset) {
+      if (!buf) buf = Buffer2.alloc(ropt.encodingLength(options));
+      if (!offset) offset = 0;
+      const oldOffset = offset;
+      const rdlen = encodingLengthList(options, roption);
+      buf.writeUInt16BE(rdlen, offset);
+      offset = encodeList(options, roption, buf, offset + 2);
+      ropt.encode.bytes = offset - oldOffset;
+      return buf;
+    };
+    ropt.encode.bytes = 0;
+    ropt.decode = function(buf, offset) {
+      if (!offset) offset = 0;
+      const oldOffset = offset;
+      const options = [];
+      let rdlen = buf.readUInt16BE(offset);
+      offset += 2;
+      let o = 0;
+      while (rdlen > 0) {
+        options[o++] = roption.decode(buf, offset);
+        offset += roption.decode.bytes;
+        rdlen -= roption.decode.bytes;
+      }
+      ropt.decode.bytes = offset - oldOffset;
+      return options;
+    };
+    ropt.decode.bytes = 0;
+    ropt.encodingLength = function(options) {
+      return 2 + encodingLengthList(options || [], roption);
+    };
+    var rdnskey = exports.dnskey = {};
+    rdnskey.PROTOCOL_DNSSEC = 3;
+    rdnskey.ZONE_KEY = 128;
+    rdnskey.SECURE_ENTRYPOINT = 32768;
+    rdnskey.encode = function(key, buf, offset) {
+      if (!buf) buf = Buffer2.alloc(rdnskey.encodingLength(key));
+      if (!offset) offset = 0;
+      const oldOffset = offset;
+      const keydata = key.key;
+      if (!Buffer2.isBuffer(keydata)) {
+        throw new Error("Key must be a Buffer");
+      }
+      offset += 2;
+      buf.writeUInt16BE(key.flags, offset);
+      offset += 2;
+      buf.writeUInt8(rdnskey.PROTOCOL_DNSSEC, offset);
+      offset += 1;
+      buf.writeUInt8(key.algorithm, offset);
+      offset += 1;
+      keydata.copy(buf, offset, 0, keydata.length);
+      offset += keydata.length;
+      rdnskey.encode.bytes = offset - oldOffset;
+      buf.writeUInt16BE(rdnskey.encode.bytes - 2, oldOffset);
+      return buf;
+    };
+    rdnskey.encode.bytes = 0;
+    rdnskey.decode = function(buf, offset) {
+      if (!offset) offset = 0;
+      const oldOffset = offset;
+      var key = {};
+      var length = buf.readUInt16BE(offset);
+      offset += 2;
+      key.flags = buf.readUInt16BE(offset);
+      offset += 2;
+      if (buf.readUInt8(offset) !== rdnskey.PROTOCOL_DNSSEC) {
+        throw new Error("Protocol must be 3");
+      }
+      offset += 1;
+      key.algorithm = buf.readUInt8(offset);
+      offset += 1;
+      key.key = buf.slice(offset, oldOffset + length + 2);
+      offset += key.key.length;
+      rdnskey.decode.bytes = offset - oldOffset;
+      return key;
+    };
+    rdnskey.decode.bytes = 0;
+    rdnskey.encodingLength = function(key) {
+      return 6 + Buffer2.byteLength(key.key);
+    };
+    var rrrsig = exports.rrsig = {};
+    rrrsig.encode = function(sig, buf, offset) {
+      if (!buf) buf = Buffer2.alloc(rrrsig.encodingLength(sig));
+      if (!offset) offset = 0;
+      const oldOffset = offset;
+      const signature = sig.signature;
+      if (!Buffer2.isBuffer(signature)) {
+        throw new Error("Signature must be a Buffer");
+      }
+      offset += 2;
+      buf.writeUInt16BE(types.toType(sig.typeCovered), offset);
+      offset += 2;
+      buf.writeUInt8(sig.algorithm, offset);
+      offset += 1;
+      buf.writeUInt8(sig.labels, offset);
+      offset += 1;
+      buf.writeUInt32BE(sig.originalTTL, offset);
+      offset += 4;
+      buf.writeUInt32BE(sig.expiration, offset);
+      offset += 4;
+      buf.writeUInt32BE(sig.inception, offset);
+      offset += 4;
+      buf.writeUInt16BE(sig.keyTag, offset);
+      offset += 2;
+      name.encode(sig.signersName, buf, offset);
+      offset += name.encode.bytes;
+      signature.copy(buf, offset, 0, signature.length);
+      offset += signature.length;
+      rrrsig.encode.bytes = offset - oldOffset;
+      buf.writeUInt16BE(rrrsig.encode.bytes - 2, oldOffset);
+      return buf;
+    };
+    rrrsig.encode.bytes = 0;
+    rrrsig.decode = function(buf, offset) {
+      if (!offset) offset = 0;
+      const oldOffset = offset;
+      var sig = {};
+      var length = buf.readUInt16BE(offset);
+      offset += 2;
+      sig.typeCovered = types.toString(buf.readUInt16BE(offset));
+      offset += 2;
+      sig.algorithm = buf.readUInt8(offset);
+      offset += 1;
+      sig.labels = buf.readUInt8(offset);
+      offset += 1;
+      sig.originalTTL = buf.readUInt32BE(offset);
+      offset += 4;
+      sig.expiration = buf.readUInt32BE(offset);
+      offset += 4;
+      sig.inception = buf.readUInt32BE(offset);
+      offset += 4;
+      sig.keyTag = buf.readUInt16BE(offset);
+      offset += 2;
+      sig.signersName = name.decode(buf, offset);
+      offset += name.decode.bytes;
+      sig.signature = buf.slice(offset, oldOffset + length + 2);
+      offset += sig.signature.length;
+      rrrsig.decode.bytes = offset - oldOffset;
+      return sig;
+    };
+    rrrsig.decode.bytes = 0;
+    rrrsig.encodingLength = function(sig) {
+      return 20 + name.encodingLength(sig.signersName) + Buffer2.byteLength(sig.signature);
+    };
+    var rrp = exports.rp = {};
+    rrp.encode = function(data2, buf, offset) {
+      if (!buf) buf = Buffer2.alloc(rrp.encodingLength(data2));
+      if (!offset) offset = 0;
+      const oldOffset = offset;
+      offset += 2;
+      name.encode(data2.mbox || ".", buf, offset, { mail: true });
+      offset += name.encode.bytes;
+      name.encode(data2.txt || ".", buf, offset);
+      offset += name.encode.bytes;
+      rrp.encode.bytes = offset - oldOffset;
+      buf.writeUInt16BE(rrp.encode.bytes - 2, oldOffset);
+      return buf;
+    };
+    rrp.encode.bytes = 0;
+    rrp.decode = function(buf, offset) {
+      if (!offset) offset = 0;
+      const oldOffset = offset;
+      const data2 = {};
+      offset += 2;
+      data2.mbox = name.decode(buf, offset, { mail: true }) || ".";
+      offset += name.decode.bytes;
+      data2.txt = name.decode(buf, offset) || ".";
+      offset += name.decode.bytes;
+      rrp.decode.bytes = offset - oldOffset;
+      return data2;
+    };
+    rrp.decode.bytes = 0;
+    rrp.encodingLength = function(data2) {
+      return 2 + name.encodingLength(data2.mbox || ".") + name.encodingLength(data2.txt || ".");
+    };
+    var typebitmap = {};
+    typebitmap.encode = function(typelist, buf, offset) {
+      if (!buf) buf = Buffer2.alloc(typebitmap.encodingLength(typelist));
+      if (!offset) offset = 0;
+      const oldOffset = offset;
+      var typesByWindow = [];
+      for (var i = 0; i < typelist.length; i++) {
+        var typeid = types.toType(typelist[i]);
+        if (typesByWindow[typeid >> 8] === void 0) {
+          typesByWindow[typeid >> 8] = [];
+        }
+        typesByWindow[typeid >> 8][typeid >> 3 & 31] |= 1 << 7 - (typeid & 7);
+      }
+      for (i = 0; i < typesByWindow.length; i++) {
+        if (typesByWindow[i] !== void 0) {
+          var windowBuf = Buffer2.from(typesByWindow[i]);
+          buf.writeUInt8(i, offset);
+          offset += 1;
+          buf.writeUInt8(windowBuf.length, offset);
+          offset += 1;
+          windowBuf.copy(buf, offset);
+          offset += windowBuf.length;
+        }
+      }
+      typebitmap.encode.bytes = offset - oldOffset;
+      return buf;
+    };
+    typebitmap.encode.bytes = 0;
+    typebitmap.decode = function(buf, offset, length) {
+      if (!offset) offset = 0;
+      const oldOffset = offset;
+      var typelist = [];
+      while (offset - oldOffset < length) {
+        var window = buf.readUInt8(offset);
+        offset += 1;
+        var windowLength = buf.readUInt8(offset);
+        offset += 1;
+        for (var i = 0; i < windowLength; i++) {
+          var b = buf.readUInt8(offset + i);
+          for (var j = 0; j < 8; j++) {
+            if (b & 1 << 7 - j) {
+              var typeid = types.toString(window << 8 | i << 3 | j);
+              typelist.push(typeid);
+            }
+          }
+        }
+        offset += windowLength;
+      }
+      typebitmap.decode.bytes = offset - oldOffset;
+      return typelist;
+    };
+    typebitmap.decode.bytes = 0;
+    typebitmap.encodingLength = function(typelist) {
+      var extents = [];
+      for (var i = 0; i < typelist.length; i++) {
+        var typeid = types.toType(typelist[i]);
+        extents[typeid >> 8] = Math.max(extents[typeid >> 8] || 0, typeid & 255);
+      }
+      var len = 0;
+      for (i = 0; i < extents.length; i++) {
+        if (extents[i] !== void 0) {
+          len += 2 + Math.ceil((extents[i] + 1) / 8);
+        }
+      }
+      return len;
+    };
+    var rnsec = exports.nsec = {};
+    rnsec.encode = function(record, buf, offset) {
+      if (!buf) buf = Buffer2.alloc(rnsec.encodingLength(record));
+      if (!offset) offset = 0;
+      const oldOffset = offset;
+      offset += 2;
+      name.encode(record.nextDomain, buf, offset);
+      offset += name.encode.bytes;
+      typebitmap.encode(record.rrtypes, buf, offset);
+      offset += typebitmap.encode.bytes;
+      rnsec.encode.bytes = offset - oldOffset;
+      buf.writeUInt16BE(rnsec.encode.bytes - 2, oldOffset);
+      return buf;
+    };
+    rnsec.encode.bytes = 0;
+    rnsec.decode = function(buf, offset) {
+      if (!offset) offset = 0;
+      const oldOffset = offset;
+      var record = {};
+      var length = buf.readUInt16BE(offset);
+      offset += 2;
+      record.nextDomain = name.decode(buf, offset);
+      offset += name.decode.bytes;
+      record.rrtypes = typebitmap.decode(buf, offset, length - (offset - oldOffset));
+      offset += typebitmap.decode.bytes;
+      rnsec.decode.bytes = offset - oldOffset;
+      return record;
+    };
+    rnsec.decode.bytes = 0;
+    rnsec.encodingLength = function(record) {
+      return 2 + name.encodingLength(record.nextDomain) + typebitmap.encodingLength(record.rrtypes);
+    };
+    var rnsec3 = exports.nsec3 = {};
+    rnsec3.encode = function(record, buf, offset) {
+      if (!buf) buf = Buffer2.alloc(rnsec3.encodingLength(record));
+      if (!offset) offset = 0;
+      const oldOffset = offset;
+      const salt = record.salt;
+      if (!Buffer2.isBuffer(salt)) {
+        throw new Error("salt must be a Buffer");
+      }
+      const nextDomain = record.nextDomain;
+      if (!Buffer2.isBuffer(nextDomain)) {
+        throw new Error("nextDomain must be a Buffer");
+      }
+      offset += 2;
+      buf.writeUInt8(record.algorithm, offset);
+      offset += 1;
+      buf.writeUInt8(record.flags, offset);
+      offset += 1;
+      buf.writeUInt16BE(record.iterations, offset);
+      offset += 2;
+      buf.writeUInt8(salt.length, offset);
+      offset += 1;
+      salt.copy(buf, offset, 0, salt.length);
+      offset += salt.length;
+      buf.writeUInt8(nextDomain.length, offset);
+      offset += 1;
+      nextDomain.copy(buf, offset, 0, nextDomain.length);
+      offset += nextDomain.length;
+      typebitmap.encode(record.rrtypes, buf, offset);
+      offset += typebitmap.encode.bytes;
+      rnsec3.encode.bytes = offset - oldOffset;
+      buf.writeUInt16BE(rnsec3.encode.bytes - 2, oldOffset);
+      return buf;
+    };
+    rnsec3.encode.bytes = 0;
+    rnsec3.decode = function(buf, offset) {
+      if (!offset) offset = 0;
+      const oldOffset = offset;
+      var record = {};
+      var length = buf.readUInt16BE(offset);
+      offset += 2;
+      record.algorithm = buf.readUInt8(offset);
+      offset += 1;
+      record.flags = buf.readUInt8(offset);
+      offset += 1;
+      record.iterations = buf.readUInt16BE(offset);
+      offset += 2;
+      const saltLength = buf.readUInt8(offset);
+      offset += 1;
+      record.salt = buf.slice(offset, offset + saltLength);
+      offset += saltLength;
+      const hashLength = buf.readUInt8(offset);
+      offset += 1;
+      record.nextDomain = buf.slice(offset, offset + hashLength);
+      offset += hashLength;
+      record.rrtypes = typebitmap.decode(buf, offset, length - (offset - oldOffset));
+      offset += typebitmap.decode.bytes;
+      rnsec3.decode.bytes = offset - oldOffset;
+      return record;
+    };
+    rnsec3.decode.bytes = 0;
+    rnsec3.encodingLength = function(record) {
+      return 8 + record.salt.length + record.nextDomain.length + typebitmap.encodingLength(record.rrtypes);
+    };
+    var rds = exports.ds = {};
+    rds.encode = function(digest2, buf, offset) {
+      if (!buf) buf = Buffer2.alloc(rds.encodingLength(digest2));
+      if (!offset) offset = 0;
+      const oldOffset = offset;
+      const digestdata = digest2.digest;
+      if (!Buffer2.isBuffer(digestdata)) {
+        throw new Error("Digest must be a Buffer");
+      }
+      offset += 2;
+      buf.writeUInt16BE(digest2.keyTag, offset);
+      offset += 2;
+      buf.writeUInt8(digest2.algorithm, offset);
+      offset += 1;
+      buf.writeUInt8(digest2.digestType, offset);
+      offset += 1;
+      digestdata.copy(buf, offset, 0, digestdata.length);
+      offset += digestdata.length;
+      rds.encode.bytes = offset - oldOffset;
+      buf.writeUInt16BE(rds.encode.bytes - 2, oldOffset);
+      return buf;
+    };
+    rds.encode.bytes = 0;
+    rds.decode = function(buf, offset) {
+      if (!offset) offset = 0;
+      const oldOffset = offset;
+      var digest2 = {};
+      var length = buf.readUInt16BE(offset);
+      offset += 2;
+      digest2.keyTag = buf.readUInt16BE(offset);
+      offset += 2;
+      digest2.algorithm = buf.readUInt8(offset);
+      offset += 1;
+      digest2.digestType = buf.readUInt8(offset);
+      offset += 1;
+      digest2.digest = buf.slice(offset, oldOffset + length + 2);
+      offset += digest2.digest.length;
+      rds.decode.bytes = offset - oldOffset;
+      return digest2;
+    };
+    rds.decode.bytes = 0;
+    rds.encodingLength = function(digest2) {
+      return 6 + Buffer2.byteLength(digest2.digest);
+    };
+    var rsshfp = exports.sshfp = {};
+    rsshfp.getFingerprintLengthForHashType = function getFingerprintLengthForHashType(hashType) {
+      switch (hashType) {
+        case 1:
+          return 20;
+        case 2:
+          return 32;
+      }
+    };
+    rsshfp.encode = function encode(record, buf, offset) {
+      if (!buf) buf = Buffer2.alloc(rsshfp.encodingLength(record));
+      if (!offset) offset = 0;
+      const oldOffset = offset;
+      offset += 2;
+      buf[offset] = record.algorithm;
+      offset += 1;
+      buf[offset] = record.hash;
+      offset += 1;
+      const fingerprintBuf = Buffer2.from(record.fingerprint.toUpperCase(), "hex");
+      if (fingerprintBuf.length !== rsshfp.getFingerprintLengthForHashType(record.hash)) {
+        throw new Error("Invalid fingerprint length");
+      }
+      fingerprintBuf.copy(buf, offset);
+      offset += fingerprintBuf.byteLength;
+      rsshfp.encode.bytes = offset - oldOffset;
+      buf.writeUInt16BE(rsshfp.encode.bytes - 2, oldOffset);
+      return buf;
+    };
+    rsshfp.encode.bytes = 0;
+    rsshfp.decode = function decode(buf, offset) {
+      if (!offset) offset = 0;
+      const oldOffset = offset;
+      const record = {};
+      offset += 2;
+      record.algorithm = buf[offset];
+      offset += 1;
+      record.hash = buf[offset];
+      offset += 1;
+      const fingerprintLength = rsshfp.getFingerprintLengthForHashType(record.hash);
+      record.fingerprint = buf.slice(offset, offset + fingerprintLength).toString("hex").toUpperCase();
+      offset += fingerprintLength;
+      rsshfp.decode.bytes = offset - oldOffset;
+      return record;
+    };
+    rsshfp.decode.bytes = 0;
+    rsshfp.encodingLength = function(record) {
+      return 4 + Buffer2.from(record.fingerprint, "hex").byteLength;
+    };
+    var rnaptr = exports.naptr = {};
+    rnaptr.encode = function(data2, buf, offset) {
+      if (!buf) buf = Buffer2.alloc(rnaptr.encodingLength(data2));
+      if (!offset) offset = 0;
+      const oldOffset = offset;
+      offset += 2;
+      buf.writeUInt16BE(data2.order || 0, offset);
+      offset += 2;
+      buf.writeUInt16BE(data2.preference || 0, offset);
+      offset += 2;
+      string.encode(data2.flags, buf, offset);
+      offset += string.encode.bytes;
+      string.encode(data2.services, buf, offset);
+      offset += string.encode.bytes;
+      string.encode(data2.regexp, buf, offset);
+      offset += string.encode.bytes;
+      name.encode(data2.replacement, buf, offset);
+      offset += name.encode.bytes;
+      rnaptr.encode.bytes = offset - oldOffset;
+      buf.writeUInt16BE(rnaptr.encode.bytes - 2, oldOffset);
+      return buf;
+    };
+    rnaptr.encode.bytes = 0;
+    rnaptr.decode = function(buf, offset) {
+      if (!offset) offset = 0;
+      const oldOffset = offset;
+      const data2 = {};
+      offset += 2;
+      data2.order = buf.readUInt16BE(offset);
+      offset += 2;
+      data2.preference = buf.readUInt16BE(offset);
+      offset += 2;
+      data2.flags = string.decode(buf, offset);
+      offset += string.decode.bytes;
+      data2.services = string.decode(buf, offset);
+      offset += string.decode.bytes;
+      data2.regexp = string.decode(buf, offset);
+      offset += string.decode.bytes;
+      data2.replacement = name.decode(buf, offset);
+      offset += name.decode.bytes;
+      rnaptr.decode.bytes = offset - oldOffset;
+      return data2;
+    };
+    rnaptr.decode.bytes = 0;
+    rnaptr.encodingLength = function(data2) {
+      return string.encodingLength(data2.flags) + string.encodingLength(data2.services) + string.encodingLength(data2.regexp) + name.encodingLength(data2.replacement) + 6;
+    };
+    var rtlsa = exports.tlsa = {};
+    rtlsa.encode = function(cert, buf, offset) {
+      if (!buf) buf = Buffer2.alloc(rtlsa.encodingLength(cert));
+      if (!offset) offset = 0;
+      const oldOffset = offset;
+      const certdata = cert.certificate;
+      if (!Buffer2.isBuffer(certdata)) {
+        throw new Error("Certificate must be a Buffer");
+      }
+      offset += 2;
+      buf.writeUInt8(cert.usage, offset);
+      offset += 1;
+      buf.writeUInt8(cert.selector, offset);
+      offset += 1;
+      buf.writeUInt8(cert.matchingType, offset);
+      offset += 1;
+      certdata.copy(buf, offset, 0, certdata.length);
+      offset += certdata.length;
+      rtlsa.encode.bytes = offset - oldOffset;
+      buf.writeUInt16BE(rtlsa.encode.bytes - 2, oldOffset);
+      return buf;
+    };
+    rtlsa.encode.bytes = 0;
+    rtlsa.decode = function(buf, offset) {
+      if (!offset) offset = 0;
+      const oldOffset = offset;
+      const cert = {};
+      const length = buf.readUInt16BE(offset);
+      offset += 2;
+      cert.usage = buf.readUInt8(offset);
+      offset += 1;
+      cert.selector = buf.readUInt8(offset);
+      offset += 1;
+      cert.matchingType = buf.readUInt8(offset);
+      offset += 1;
+      cert.certificate = buf.slice(offset, oldOffset + length + 2);
+      offset += cert.certificate.length;
+      rtlsa.decode.bytes = offset - oldOffset;
+      return cert;
+    };
+    rtlsa.decode.bytes = 0;
+    rtlsa.encodingLength = function(cert) {
+      return 5 + Buffer2.byteLength(cert.certificate);
+    };
+    var renc = exports.record = function(type) {
+      switch (type.toUpperCase()) {
+        case "A":
+          return ra;
+        case "PTR":
+          return rptr;
+        case "CNAME":
+          return rcname;
+        case "DNAME":
+          return rdname;
+        case "TXT":
+          return rtxt;
+        case "NULL":
+          return rnull;
+        case "AAAA":
+          return raaaa;
+        case "SRV":
+          return rsrv;
+        case "HINFO":
+          return rhinfo;
+        case "CAA":
+          return rcaa;
+        case "NS":
+          return rns;
+        case "SOA":
+          return rsoa;
+        case "MX":
+          return rmx;
+        case "OPT":
+          return ropt;
+        case "DNSKEY":
+          return rdnskey;
+        case "RRSIG":
+          return rrrsig;
+        case "RP":
+          return rrp;
+        case "NSEC":
+          return rnsec;
+        case "NSEC3":
+          return rnsec3;
+        case "SSHFP":
+          return rsshfp;
+        case "DS":
+          return rds;
+        case "NAPTR":
+          return rnaptr;
+        case "TLSA":
+          return rtlsa;
+      }
+      return runknown;
+    };
+    var answer = exports.answer = {};
+    answer.encode = function(a, buf, offset) {
+      if (!buf) buf = Buffer2.alloc(answer.encodingLength(a));
+      if (!offset) offset = 0;
+      const oldOffset = offset;
+      name.encode(a.name, buf, offset);
+      offset += name.encode.bytes;
+      buf.writeUInt16BE(types.toType(a.type), offset);
+      if (a.type.toUpperCase() === "OPT") {
+        if (a.name !== ".") {
+          throw new Error("OPT name must be root.");
+        }
+        buf.writeUInt16BE(a.udpPayloadSize || 4096, offset + 2);
+        buf.writeUInt8(a.extendedRcode || 0, offset + 4);
+        buf.writeUInt8(a.ednsVersion || 0, offset + 5);
+        buf.writeUInt16BE(a.flags || 0, offset + 6);
+        offset += 8;
+        ropt.encode(a.options || [], buf, offset);
+        offset += ropt.encode.bytes;
+      } else {
+        let klass = classes.toClass(a.class === void 0 ? "IN" : a.class);
+        if (a.flush) klass |= FLUSH_MASK;
+        buf.writeUInt16BE(klass, offset + 2);
+        buf.writeUInt32BE(a.ttl || 0, offset + 4);
+        offset += 8;
+        const enc = renc(a.type);
+        enc.encode(a.data, buf, offset);
+        offset += enc.encode.bytes;
+      }
+      answer.encode.bytes = offset - oldOffset;
+      return buf;
+    };
+    answer.encode.bytes = 0;
+    answer.decode = function(buf, offset) {
+      if (!offset) offset = 0;
+      const a = {};
+      const oldOffset = offset;
+      a.name = name.decode(buf, offset);
+      offset += name.decode.bytes;
+      a.type = types.toString(buf.readUInt16BE(offset));
+      if (a.type === "OPT") {
+        a.udpPayloadSize = buf.readUInt16BE(offset + 2);
+        a.extendedRcode = buf.readUInt8(offset + 4);
+        a.ednsVersion = buf.readUInt8(offset + 5);
+        a.flags = buf.readUInt16BE(offset + 6);
+        a.flag_do = (a.flags >> 15 & 1) === 1;
+        a.options = ropt.decode(buf, offset + 8);
+        offset += 8 + ropt.decode.bytes;
+      } else {
+        const klass = buf.readUInt16BE(offset + 2);
+        a.ttl = buf.readUInt32BE(offset + 4);
+        a.class = classes.toString(klass & NOT_FLUSH_MASK);
+        a.flush = !!(klass & FLUSH_MASK);
+        const enc = renc(a.type);
+        a.data = enc.decode(buf, offset + 8);
+        offset += 8 + enc.decode.bytes;
+      }
+      answer.decode.bytes = offset - oldOffset;
+      return a;
+    };
+    answer.decode.bytes = 0;
+    answer.encodingLength = function(a) {
+      const data2 = a.data !== null && a.data !== void 0 ? a.data : a.options;
+      return name.encodingLength(a.name) + 8 + renc(a.type).encodingLength(data2);
+    };
+    var question = exports.question = {};
+    question.encode = function(q, buf, offset) {
+      if (!buf) buf = Buffer2.alloc(question.encodingLength(q));
+      if (!offset) offset = 0;
+      const oldOffset = offset;
+      name.encode(q.name, buf, offset);
+      offset += name.encode.bytes;
+      buf.writeUInt16BE(types.toType(q.type), offset);
+      offset += 2;
+      buf.writeUInt16BE(classes.toClass(q.class === void 0 ? "IN" : q.class), offset);
+      offset += 2;
+      question.encode.bytes = offset - oldOffset;
+      return q;
+    };
+    question.encode.bytes = 0;
+    question.decode = function(buf, offset) {
+      if (!offset) offset = 0;
+      const oldOffset = offset;
+      const q = {};
+      q.name = name.decode(buf, offset);
+      offset += name.decode.bytes;
+      q.type = types.toString(buf.readUInt16BE(offset));
+      offset += 2;
+      q.class = classes.toString(buf.readUInt16BE(offset));
+      offset += 2;
+      const qu = !!(q.class & QU_MASK);
+      if (qu) q.class &= NOT_QU_MASK;
+      question.decode.bytes = offset - oldOffset;
+      return q;
+    };
+    question.decode.bytes = 0;
+    question.encodingLength = function(q) {
+      return name.encodingLength(q.name) + 4;
+    };
+    exports.AUTHORITATIVE_ANSWER = 1 << 10;
+    exports.TRUNCATED_RESPONSE = 1 << 9;
+    exports.RECURSION_DESIRED = 1 << 8;
+    exports.RECURSION_AVAILABLE = 1 << 7;
+    exports.AUTHENTIC_DATA = 1 << 5;
+    exports.CHECKING_DISABLED = 1 << 4;
+    exports.DNSSEC_OK = 1 << 15;
+    exports.encode = function(result, buf, offset) {
+      const allocing = !buf;
+      if (allocing) buf = Buffer2.alloc(exports.encodingLength(result));
+      if (!offset) offset = 0;
+      const oldOffset = offset;
+      if (!result.questions) result.questions = [];
+      if (!result.answers) result.answers = [];
+      if (!result.authorities) result.authorities = [];
+      if (!result.additionals) result.additionals = [];
+      header.encode(result, buf, offset);
+      offset += header.encode.bytes;
+      offset = encodeList(result.questions, question, buf, offset);
+      offset = encodeList(result.answers, answer, buf, offset);
+      offset = encodeList(result.authorities, answer, buf, offset);
+      offset = encodeList(result.additionals, answer, buf, offset);
+      exports.encode.bytes = offset - oldOffset;
+      if (allocing && exports.encode.bytes !== buf.length) {
+        return buf.slice(0, exports.encode.bytes);
+      }
+      return buf;
+    };
+    exports.encode.bytes = 0;
+    exports.decode = function(buf, offset) {
+      if (!offset) offset = 0;
+      const oldOffset = offset;
+      const result = header.decode(buf, offset);
+      offset += header.decode.bytes;
+      offset = decodeList(result.questions, question, buf, offset);
+      offset = decodeList(result.answers, answer, buf, offset);
+      offset = decodeList(result.authorities, answer, buf, offset);
+      offset = decodeList(result.additionals, answer, buf, offset);
+      exports.decode.bytes = offset - oldOffset;
+      return result;
+    };
+    exports.decode.bytes = 0;
+    exports.encodingLength = function(result) {
+      return header.encodingLength(result) + encodingLengthList(result.questions || [], question) + encodingLengthList(result.answers || [], answer) + encodingLengthList(result.authorities || [], answer) + encodingLengthList(result.additionals || [], answer);
+    };
+    exports.streamEncode = function(result) {
+      const buf = exports.encode(result);
+      const sbuf = Buffer2.alloc(2);
+      sbuf.writeUInt16BE(buf.byteLength);
+      const combine = Buffer2.concat([sbuf, buf]);
+      exports.streamEncode.bytes = combine.byteLength;
+      return combine;
+    };
+    exports.streamEncode.bytes = 0;
+    exports.streamDecode = function(sbuf) {
+      const len = sbuf.readUInt16BE(0);
+      if (sbuf.byteLength < len + 2) {
+        return null;
+      }
+      const result = exports.decode(sbuf.slice(2));
+      exports.streamDecode.bytes = exports.decode.bytes;
+      return result;
+    };
+    exports.streamDecode.bytes = 0;
+    function encodingLengthList(list, enc) {
+      let len = 0;
+      for (let i = 0; i < list.length; i++) len += enc.encodingLength(list[i]);
+      return len;
+    }
+    function encodeList(list, enc, buf, offset) {
+      for (let i = 0; i < list.length; i++) {
+        enc.encode(list[i], buf, offset);
+        offset += enc.encode.bytes;
+      }
+      return offset;
+    }
+    function decodeList(list, enc, buf, offset) {
+      for (let i = 0; i < list.length; i++) {
+        list[i] = enc.decode(buf, offset);
+        offset += enc.decode.bytes;
+      }
+      return offset;
+    }
+  }
+});
+
+// node_modules/thunky/index.js
+var require_thunky = __commonJS({
+  "node_modules/thunky/index.js"(exports, module) {
+    "use strict";
+    var nextTick = nextTickArgs;
+    process.nextTick(upgrade, 42);
+    module.exports = thunky;
+    function thunky(fn) {
+      var state = run;
+      return thunk;
+      function thunk(callback) {
+        state(callback || noop2);
+      }
+      function run(callback) {
+        var stack = [callback];
+        state = wait;
+        fn(done);
+        function wait(callback2) {
+          stack.push(callback2);
+        }
+        function done(err) {
+          var args = arguments;
+          state = isError(err) ? run : finished;
+          while (stack.length) finished(stack.shift());
+          function finished(callback2) {
+            nextTick(apply, callback2, args);
+          }
+        }
+      }
+    }
+    function isError(err) {
+      return Object.prototype.toString.call(err) === "[object Error]";
+    }
+    function noop2() {
+    }
+    function apply(callback, args) {
+      callback.apply(null, args);
+    }
+    function upgrade(val) {
+      if (val === 42) nextTick = process.nextTick;
+    }
+    function nextTickArgs(fn, a, b) {
+      process.nextTick(function() {
+        fn(a, b);
+      });
+    }
+  }
+});
+
+// node_modules/multicast-dns/index.js
+var require_multicast_dns = __commonJS({
+  "node_modules/multicast-dns/index.js"(exports, module) {
+    var packet = require_dns_packet();
+    var dgram = __require("dgram");
+    var thunky = require_thunky();
+    var events = __require("events");
+    var os5 = __require("os");
+    var noop2 = function() {
+    };
+    module.exports = function(opts) {
+      if (!opts) opts = {};
+      var that = new events.EventEmitter();
+      var port2 = typeof opts.port === "number" ? opts.port : 5353;
+      var type = opts.type || "udp4";
+      var ip = opts.ip || opts.host || (type === "udp4" ? "224.0.0.251" : null);
+      var me = { address: ip, port: port2 };
+      var memberships = {};
+      var destroyed = false;
+      var interval = null;
+      if (type === "udp6" && (!ip || !opts.interface)) {
+        throw new Error("For IPv6 multicast you must specify `ip` and `interface`");
+      }
+      var socket = opts.socket || dgram.createSocket({
+        type,
+        reuseAddr: opts.reuseAddr !== false,
+        toString: function() {
+          return type;
+        }
+      });
+      socket.on("error", function(err) {
+        if (err.code === "EACCES" || err.code === "EADDRINUSE") that.emit("error", err);
+        else that.emit("warning", err);
+      });
+      socket.on("message", function(message, rinfo) {
+        try {
+          message = packet.decode(message);
+        } catch (err) {
+          that.emit("warning", err);
+          return;
+        }
+        that.emit("packet", message, rinfo);
+        if (message.type === "query") that.emit("query", message, rinfo);
+        if (message.type === "response") that.emit("response", message, rinfo);
+      });
+      socket.on("listening", function() {
+        if (!port2) port2 = me.port = socket.address().port;
+        if (opts.multicast !== false) {
+          that.update();
+          interval = setInterval(that.update, 5e3);
+          socket.setMulticastTTL(opts.ttl || 255);
+          socket.setMulticastLoopback(opts.loopback !== false);
+        }
+      });
+      var bind = thunky(function(cb) {
+        if (!port2 || opts.bind === false) return cb(null);
+        socket.once("error", cb);
+        socket.bind(port2, opts.bind || opts.interface, function() {
+          socket.removeListener("error", cb);
+          cb(null);
+        });
+      });
+      bind(function(err) {
+        if (err) return that.emit("error", err);
+        that.emit("ready");
+      });
+      that.send = function(value, rinfo, cb) {
+        if (typeof rinfo === "function") return that.send(value, null, rinfo);
+        if (!cb) cb = noop2;
+        if (!rinfo) rinfo = me;
+        else if (!rinfo.host && !rinfo.address) rinfo.address = me.address;
+        bind(onbind);
+        function onbind(err) {
+          if (destroyed) return cb();
+          if (err) return cb(err);
+          var message = packet.encode(value);
+          socket.send(message, 0, message.length, rinfo.port, rinfo.address || rinfo.host, cb);
+        }
+      };
+      that.response = that.respond = function(res, rinfo, cb) {
+        if (Array.isArray(res)) res = { answers: res };
+        res.type = "response";
+        res.flags = (res.flags || 0) | packet.AUTHORITATIVE_ANSWER;
+        that.send(res, rinfo, cb);
+      };
+      that.query = function(q, type2, rinfo, cb) {
+        if (typeof type2 === "function") return that.query(q, null, null, type2);
+        if (typeof type2 === "object" && type2 && type2.port) return that.query(q, null, type2, rinfo);
+        if (typeof rinfo === "function") return that.query(q, type2, null, rinfo);
+        if (!cb) cb = noop2;
+        if (typeof q === "string") q = [{ name: q, type: type2 || "ANY" }];
+        if (Array.isArray(q)) q = { type: "query", questions: q };
+        q.type = "query";
+        that.send(q, rinfo, cb);
+      };
+      that.destroy = function(cb) {
+        if (!cb) cb = noop2;
+        if (destroyed) return process.nextTick(cb);
+        destroyed = true;
+        clearInterval(interval);
+        for (var iface in memberships) {
+          try {
+            socket.dropMembership(ip, iface);
+          } catch (e) {
+          }
+        }
+        memberships = {};
+        socket.close(cb);
+      };
+      that.update = function() {
+        var ifaces = opts.interface ? [].concat(opts.interface) : allInterfaces();
+        var updated = false;
+        for (var i = 0; i < ifaces.length; i++) {
+          var addr = ifaces[i];
+          if (memberships[addr]) continue;
+          try {
+            socket.addMembership(ip, addr);
+            memberships[addr] = true;
+            updated = true;
+          } catch (err) {
+            that.emit("warning", err);
+          }
+        }
+        if (updated) {
+          if (socket.setMulticastInterface) {
+            try {
+              socket.setMulticastInterface(opts.interface || defaultInterface());
+            } catch (err) {
+              that.emit("warning", err);
+            }
+          }
+          that.emit("networkInterface");
+        }
+      };
+      return that;
+    };
+    function defaultInterface() {
+      var networks = os5.networkInterfaces();
+      var names = Object.keys(networks);
+      for (var i = 0; i < names.length; i++) {
+        var net2 = networks[names[i]];
+        for (var j = 0; j < net2.length; j++) {
+          var iface = net2[j];
+          if (isIPv4(iface.family) && !iface.internal) {
+            if (os5.platform() === "darwin" && names[i] === "en0") return iface.address;
+            return "0.0.0.0";
+          }
+        }
+      }
+      return "127.0.0.1";
+    }
+    function allInterfaces() {
+      var networks = os5.networkInterfaces();
+      var names = Object.keys(networks);
+      var res = [];
+      for (var i = 0; i < names.length; i++) {
+        var net2 = networks[names[i]];
+        for (var j = 0; j < net2.length; j++) {
+          var iface = net2[j];
+          if (isIPv4(iface.family)) {
+            res.push(iface.address);
+            break;
+          }
+        }
+      }
+      return res;
+    }
+    function isIPv4(family) {
+      return family === 4 || family === "IPv4";
+    }
+  }
+});
+
+// node_modules/fast-deep-equal/es6/index.js
+var require_es6 = __commonJS({
+  "node_modules/fast-deep-equal/es6/index.js"(exports, module) {
+    "use strict";
+    module.exports = function equal(a, b) {
+      if (a === b) return true;
+      if (a && b && typeof a == "object" && typeof b == "object") {
+        if (a.constructor !== b.constructor) return false;
+        var length, i, keys;
+        if (Array.isArray(a)) {
+          length = a.length;
+          if (length != b.length) return false;
+          for (i = length; i-- !== 0; )
+            if (!equal(a[i], b[i])) return false;
+          return true;
+        }
+        if (a instanceof Map && b instanceof Map) {
+          if (a.size !== b.size) return false;
+          for (i of a.entries())
+            if (!b.has(i[0])) return false;
+          for (i of a.entries())
+            if (!equal(i[1], b.get(i[0]))) return false;
+          return true;
+        }
+        if (a instanceof Set && b instanceof Set) {
+          if (a.size !== b.size) return false;
+          for (i of a.entries())
+            if (!b.has(i[0])) return false;
+          return true;
+        }
+        if (ArrayBuffer.isView(a) && ArrayBuffer.isView(b)) {
+          length = a.length;
+          if (length != b.length) return false;
+          for (i = length; i-- !== 0; )
+            if (a[i] !== b[i]) return false;
+          return true;
+        }
+        if (a.constructor === RegExp) return a.source === b.source && a.flags === b.flags;
+        if (a.valueOf !== Object.prototype.valueOf) return a.valueOf() === b.valueOf();
+        if (a.toString !== Object.prototype.toString) return a.toString() === b.toString();
+        keys = Object.keys(a);
+        length = keys.length;
+        if (length !== Object.keys(b).length) return false;
+        for (i = length; i-- !== 0; )
+          if (!Object.prototype.hasOwnProperty.call(b, keys[i])) return false;
+        for (i = length; i-- !== 0; ) {
+          var key = keys[i];
+          if (!equal(a[key], b[key])) return false;
+        }
+        return true;
+      }
+      return a !== a && b !== b;
+    };
+  }
+});
+
+// node_modules/bonjour-service/dist/lib/mdns-server.js
+var require_mdns_server = __commonJS({
+  "node_modules/bonjour-service/dist/lib/mdns-server.js"(exports) {
+    "use strict";
+    var __importDefault = exports && exports.__importDefault || function(mod) {
+      return mod && mod.__esModule ? mod : { "default": mod };
+    };
+    Object.defineProperty(exports, "__esModule", { value: true });
+    exports.Server = void 0;
+    var multicast_dns_1 = __importDefault(require_multicast_dns());
+    var es6_1 = __importDefault(require_es6());
+    var dns_equal_1 = __importDefault(require_dns_equal());
+    var Server = class {
+      constructor(opts, errorCallback) {
+        this.registry = {};
+        this.mdns = (0, multicast_dns_1.default)(opts);
+        this.mdns.setMaxListeners(0);
+        this.mdns.on("query", this.respondToQuery.bind(this));
+        this.errorCallback = errorCallback !== null && errorCallback !== void 0 ? errorCallback : function(err) {
+          throw err;
+        };
+      }
+      register(records) {
+        const shouldRegister = (record) => {
+          var subRegistry = this.registry[record.type];
+          if (!subRegistry) {
+            subRegistry = this.registry[record.type] = [];
+          } else if (subRegistry.some(this.isDuplicateRecord(record))) {
+            return;
+          }
+          subRegistry.push(record);
+        };
+        if (Array.isArray(records)) {
+          records.forEach(shouldRegister);
+        } else {
+          shouldRegister(records);
+        }
+      }
+      unregister(records) {
+        const shouldUnregister = (record) => {
+          let type = record.type;
+          if (!(type in this.registry)) {
+            return;
+          }
+          this.registry[type] = this.registry[type].filter((i) => i.name !== record.name);
+        };
+        if (Array.isArray(records)) {
+          records.forEach(shouldUnregister);
+        } else {
+          shouldUnregister(records);
+        }
+      }
+      respondToQuery(query) {
+        let self = this;
+        query.questions.forEach((question) => {
+          var type = question.type;
+          var name = question.name;
+          var answers = type === "ANY" ? Object.keys(self.registry).map(self.recordsFor.bind(self, name)).flat(1) : self.recordsFor(name, type);
+          if (answers.length === 0)
+            return;
+          var additionals = [];
+          if (type !== "ANY") {
+            answers.forEach((answer) => {
+              if (answer.type !== "PTR")
+                return;
+              additionals = additionals.concat(self.recordsFor(answer.data, "SRV")).concat(self.recordsFor(answer.data, "TXT"));
+            });
+            additionals.filter(function(record) {
+              return record.type === "SRV";
+            }).map(function(record) {
+              return record.data.target;
+            }).filter(this.unique()).forEach(function(target) {
+              additionals = additionals.concat(self.recordsFor(target, "A")).concat(self.recordsFor(target, "AAAA"));
+            });
+          }
+          self.mdns.respond({ answers, additionals }, (err) => {
+            if (err) {
+              this.errorCallback(err);
+            }
+          });
+        });
+      }
+      recordsFor(name, type) {
+        if (!(type in this.registry)) {
+          return [];
+        }
+        return this.registry[type].filter((record) => {
+          var _name = ~name.indexOf(".") ? record.name : record.name.split(".")[0];
+          return (0, dns_equal_1.default)(_name, name);
+        });
+      }
+      isDuplicateRecord(a) {
+        return (b) => {
+          return a.type === b.type && a.name === b.name && (0, es6_1.default)(a.data, b.data);
+        };
+      }
+      unique() {
+        var set = [];
+        return (obj) => {
+          if (~set.indexOf(obj))
+            return false;
+          set.push(obj);
+          return true;
+        };
+      }
+    };
+    exports.Server = Server;
+    exports.default = Server;
+  }
+});
+
+// node_modules/bonjour-service/dist/lib/utils/filter-service.js
+var require_filter_service = __commonJS({
+  "node_modules/bonjour-service/dist/lib/utils/filter-service.js"(exports) {
+    "use strict";
+    Object.defineProperty(exports, "__esModule", { value: true });
+    exports.default = (service, txtQuery) => {
+      if (txtQuery === void 0)
+        return true;
+      let serviceTxt = service.txt;
+      let query = Object.entries(txtQuery).map(([key, value]) => {
+        let queryValue = serviceTxt[key];
+        if (queryValue === void 0)
+          return false;
+        if (value != queryValue)
+          return false;
+        return true;
+      });
+      if (query.length == 0)
+        return true;
+      if (query.includes(false))
+        return false;
+      return true;
+    };
+  }
+});
+
+// node_modules/bonjour-service/dist/lib/utils/filter-txt.js
+var require_filter_txt = __commonJS({
+  "node_modules/bonjour-service/dist/lib/utils/filter-txt.js"(exports) {
+    "use strict";
+    Object.defineProperty(exports, "__esModule", { value: true });
+    exports.default = (data2) => Object.keys(data2).filter((key) => !key.includes("binary")).reduce((cur, key) => {
+      return Object.assign(cur, { [key]: data2[key] });
+    }, {});
+  }
+});
+
+// node_modules/bonjour-service/dist/lib/utils/equal-txt.js
+var require_equal_txt = __commonJS({
+  "node_modules/bonjour-service/dist/lib/utils/equal-txt.js"(exports) {
+    "use strict";
+    Object.defineProperty(exports, "__esModule", { value: true });
+    exports.default = equalTxt;
+    function equalTxt(a, b) {
+      if (a === void 0 || b === void 0)
+        return false;
+      let aKeys = Object.keys(a);
+      let bKeys = Object.keys(b);
+      if (aKeys.length != bKeys.length)
+        return false;
+      for (let key of aKeys) {
+        if (a[key] != b[key])
+          return false;
+      }
+      return true;
+    }
+  }
+});
+
+// node_modules/bonjour-service/dist/lib/browser.js
+var require_browser = __commonJS({
+  "node_modules/bonjour-service/dist/lib/browser.js"(exports) {
+    "use strict";
+    var __importDefault = exports && exports.__importDefault || function(mod) {
+      return mod && mod.__esModule ? mod : { "default": mod };
+    };
+    Object.defineProperty(exports, "__esModule", { value: true });
+    exports.Browser = void 0;
+    var dns_txt_1 = __importDefault(require_dns_txt());
+    var dns_equal_1 = __importDefault(require_dns_equal());
+    var events_1 = __require("events");
+    var service_types_1 = require_service_types();
+    var filter_service_1 = __importDefault(require_filter_service());
+    var filter_txt_1 = __importDefault(require_filter_txt());
+    var equal_txt_1 = __importDefault(require_equal_txt());
+    var TLD = ".local";
+    var WILDCARD = "_services._dns-sd._udp" + TLD;
+    var Browser = class _Browser extends events_1.EventEmitter {
+      constructor(mdns, opts, onup) {
+        super();
+        this.onresponse = void 0;
+        this.serviceMap = {};
+        this.wildcard = false;
+        this._services = [];
+        if (typeof opts === "function")
+          return new _Browser(mdns, null, opts);
+        this.mdns = mdns;
+        this.txt = new dns_txt_1.default(opts !== null && opts.txt != null ? opts.txt : void 0);
+        if (opts === null || opts.type === void 0) {
+          this.name = WILDCARD;
+          this.wildcard = true;
+        } else {
+          this.name = (0, service_types_1.toString)({ name: opts.type, protocol: opts.protocol || "tcp" }) + TLD;
+          if (opts.name)
+            this.name = opts.name + "." + this.name;
+          this.wildcard = false;
+        }
+        if (opts != null && opts.txt !== void 0)
+          this.txtQuery = (0, filter_txt_1.default)(opts.txt);
+        if (onup)
+          this.on("up", onup);
+        this.start();
+      }
+      start() {
+        if (this.onresponse || this.name === void 0)
+          return;
+        var self = this;
+        var nameMap = {};
+        if (!this.wildcard)
+          nameMap[this.name] = true;
+        this.onresponse = (packet, rinfo) => {
+          if (self.wildcard) {
+            packet.answers.forEach((answer) => {
+              if (answer.type !== "PTR" || answer.name !== self.name || answer.name in nameMap)
+                return;
+              nameMap[answer.data] = true;
+              self.mdns.query(answer.data, "PTR");
+            });
+          }
+          const receiveTime = Date.now();
+          Object.keys(nameMap).forEach(function(name) {
+            self.goodbyes(name, packet).forEach(self.removeService.bind(self));
+            var matches = self.buildServicesFor(name, packet, self.txt, rinfo, receiveTime);
+            if (matches.length === 0)
+              return;
+            matches.forEach((service) => {
+              const existingService = self._services.find((s) => (0, dns_equal_1.default)(s.fqdn, service.fqdn));
+              if (existingService) {
+                self.updateServiceSrv(existingService, service);
+                self.updateServiceTxt(existingService, service);
+                return;
+              }
+              self.addService(service);
+            });
+          });
+        };
+        this.mdns.on("response", this.onresponse);
+        this.update();
+      }
+      stop() {
+        if (!this.onresponse)
+          return;
+        this.mdns.removeListener("response", this.onresponse);
+        this.onresponse = void 0;
+      }
+      update() {
+        this.mdns.query(this.name, "PTR");
+      }
+      expire() {
+        const currentTime = Date.now();
+        this._services = this._services.filter((service) => {
+          if (!service.ttl || service.lastSeen === void 0)
+            return true;
+          const expireTime = service.lastSeen + service.ttl * 1e3;
+          if (expireTime < currentTime) {
+            this.emit("down", service);
+            return false;
+          }
+          return true;
+        });
+      }
+      get services() {
+        return this._services;
+      }
+      addService(service) {
+        if ((0, filter_service_1.default)(service, this.txtQuery) === false)
+          return;
+        this._services.push(service);
+        this.serviceMap[service.fqdn] = true;
+        this.emit("up", service);
+      }
+      updateServiceSrv(existingService, newService) {
+        if (existingService.name !== newService.name || existingService.host !== newService.host || existingService.port !== newService.port || existingService.type !== newService.type || existingService.protocol !== newService.protocol) {
+          this.replaceService(newService);
+          this.emit("srv-update", newService, existingService);
+        }
+      }
+      updateServiceTxt(existingService, service) {
+        if ((0, equal_txt_1.default)(service.txt, (existingService === null || existingService === void 0 ? void 0 : existingService.txt) || {}))
+          return;
+        if (!(0, filter_service_1.default)(service, this.txtQuery)) {
+          this.removeService(service.fqdn);
+          return;
+        }
+        this.replaceService(service);
+        this.emit("txt-update", service, existingService);
+      }
+      replaceService(service) {
+        this._services = this._services.map((s) => {
+          if (!(0, dns_equal_1.default)(s.fqdn, service.fqdn))
+            return s;
+          return service;
+        });
+      }
+      removeService(fqdn) {
+        var service, index;
+        this._services.some(function(s, i) {
+          if ((0, dns_equal_1.default)(s.fqdn, fqdn)) {
+            service = s;
+            index = i;
+            return true;
+          }
+        });
+        if (!service || index === void 0)
+          return;
+        this._services.splice(index, 1);
+        delete this.serviceMap[fqdn];
+        this.emit("down", service);
+      }
+      goodbyes(name, packet) {
+        return packet.answers.concat(packet.additionals).filter((rr) => rr.type === "PTR" && rr.ttl === 0 && (0, dns_equal_1.default)(rr.name, name)).map((rr) => rr.data);
+      }
+      buildServicesFor(name, packet, txt, referer, receiveTime) {
+        var records = packet.answers.concat(packet.additionals).filter((rr) => rr.ttl > 0);
+        return records.filter((rr) => rr.type === "PTR" && (0, dns_equal_1.default)(rr.name, name)).map((ptr) => {
+          const service = {
+            addresses: [],
+            subtypes: [],
+            ttl: ptr.ttl,
+            lastSeen: receiveTime
+          };
+          records.filter((rr) => {
+            return rr.type === "PTR" && (0, dns_equal_1.default)(rr.data, ptr.data) && rr.name.includes("._sub");
+          }).forEach((rr) => {
+            const types = (0, service_types_1.toType)(rr.name);
+            service.subtypes.push(types.subtype);
+          });
+          records.filter((rr) => {
+            return (rr.type === "SRV" || rr.type === "TXT") && (0, dns_equal_1.default)(rr.name, ptr.data);
+          }).forEach((rr) => {
+            if (rr.type === "SRV") {
+              var parts = rr.name.split(".");
+              var name2 = parts[0];
+              var types = (0, service_types_1.toType)(parts.slice(1, -1).join("."));
+              service.name = name2;
+              service.fqdn = rr.name;
+              service.host = rr.data.target;
+              service.referer = referer;
+              service.port = rr.data.port;
+              service.type = types.name;
+              service.protocol = types.protocol;
+            } else if (rr.type === "TXT") {
+              service.rawTxt = rr.data;
+              service.txt = this.txt.decodeAll(rr.data);
+            }
+          });
+          if (!service.name)
+            return;
+          records.filter((rr) => (rr.type === "A" || rr.type === "AAAA") && (0, dns_equal_1.default)(rr.name, service.host)).forEach((rr) => service.addresses.push(rr.data));
+          return service;
+        }).filter((rr) => !!rr);
+      }
+    };
+    exports.Browser = Browser;
+    exports.default = Browser;
+  }
+});
+
+// node_modules/bonjour-service/dist/lib/bonjour.js
+var require_bonjour = __commonJS({
+  "node_modules/bonjour-service/dist/lib/bonjour.js"(exports) {
+    "use strict";
+    var __importDefault = exports && exports.__importDefault || function(mod) {
+      return mod && mod.__esModule ? mod : { "default": mod };
+    };
+    Object.defineProperty(exports, "__esModule", { value: true });
+    exports.Browser = exports.Service = void 0;
+    var registry_1 = __importDefault(require_registry());
+    var mdns_server_1 = __importDefault(require_mdns_server());
+    var browser_1 = __importDefault(require_browser());
+    exports.Browser = browser_1.default;
+    var service_1 = __importDefault(require_service());
+    exports.Service = service_1.default;
+    var Bonjour2 = class {
+      constructor(opts = {}, errorCallback) {
+        this.server = new mdns_server_1.default(opts, errorCallback);
+        this.registry = new registry_1.default(this.server);
+      }
+      publish(opts) {
+        return this.registry.publish(opts);
+      }
+      unpublishAll(callback) {
+        return this.registry.unpublishAll(callback);
+      }
+      find(opts = null, onup) {
+        return new browser_1.default(this.server.mdns, opts, onup);
+      }
+      findOne(opts = null, timeout = 1e4, callback) {
+        const browser = new browser_1.default(this.server.mdns, opts);
+        var timer;
+        browser.once("up", (service) => {
+          if (timer !== void 0)
+            clearTimeout(timer);
+          browser.stop();
+          if (callback)
+            callback(service);
+        });
+        timer = setTimeout(() => {
+          browser.stop();
+          if (callback)
+            callback(null);
+        }, timeout);
+        return browser;
+      }
+      destroy(callback) {
+        this.registry.destroy();
+        this.server.mdns.destroy(callback);
+      }
+    };
+    exports.default = Bonjour2;
+  }
+});
+
+// node_modules/bonjour-service/dist/index.js
+var require_dist = __commonJS({
+  "node_modules/bonjour-service/dist/index.js"(exports, module) {
+    "use strict";
+    var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
+      if (k2 === void 0) k2 = k;
+      var desc = Object.getOwnPropertyDescriptor(m, k);
+      if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+        desc = { enumerable: true, get: function() {
+          return m[k];
+        } };
+      }
+      Object.defineProperty(o, k2, desc);
+    }) : (function(o, m, k, k2) {
+      if (k2 === void 0) k2 = k;
+      o[k2] = m[k];
+    }));
+    var __setModuleDefault = exports && exports.__setModuleDefault || (Object.create ? (function(o, v) {
+      Object.defineProperty(o, "default", { enumerable: true, value: v });
+    }) : function(o, v) {
+      o["default"] = v;
+    });
+    var __importStar = exports && exports.__importStar || /* @__PURE__ */ (function() {
+      var ownKeys = function(o) {
+        ownKeys = Object.getOwnPropertyNames || function(o2) {
+          var ar = [];
+          for (var k in o2) if (Object.prototype.hasOwnProperty.call(o2, k)) ar[ar.length] = k;
+          return ar;
+        };
+        return ownKeys(o);
+      };
+      return function(mod) {
+        if (mod && mod.__esModule) return mod;
+        var result = {};
+        if (mod != null) {
+          for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding(result, mod, k[i]);
+        }
+        __setModuleDefault(result, mod);
+        return result;
+      };
+    })();
+    var __importDefault = exports && exports.__importDefault || function(mod) {
+      return mod && mod.__esModule ? mod : { "default": mod };
+    };
+    var bonjour_1 = __importDefault(require_bonjour());
+    var imported = __importStar(require_bonjour());
+    var Bonjour2 = class extends bonjour_1.default {
+    };
+    var BonjourClass = Bonjour2;
+    (function(Bonjour3) {
+      Bonjour3.Bonjour = BonjourClass;
+      Bonjour3.Service = imported.Service;
+      Bonjour3.Browser = imported.Browser;
+    })(Bonjour2 || (Bonjour2 = {}));
+    Object.defineProperty(Bonjour2, "default", {
+      enumerable: true,
+      value: Bonjour2
+    });
+    module.exports.Bonjour = Bonjour2;
+    module.exports.Service = imported.Service;
+    module.exports.Browser = imported.Browser;
+    module.exports.default = Bonjour2;
+    module.exports = Bonjour2;
+  }
+});
+
 // src/args.mjs
 function optionValue(argv, name) {
   const index = argv.indexOf(name);
@@ -42,6 +3356,8 @@ function dataPaths(data2) {
     counts: path2.join(data2, "counts.json"),
     ntfyToken: path2.join(data2, "ntfy.token"),
     device: path2.join(data2, "device.json"),
+    peers: path2.join(data2, "peers.json"),
+    tailnetServe: path2.join(data2, "tailnet-serve.json"),
     currentRoot: path2.join(data2, "current-root"),
     bin,
     serverLauncher: path2.join(bin, "server"),
@@ -100,17 +3416,79 @@ function pluginVersion(root2) {
 }
 
 // src/service.mjs
-import { spawn, spawnSync } from "node:child_process";
+import { execFile, spawn, spawnSync } from "node:child_process";
 import fs4 from "node:fs";
 import path4 from "node:path";
 
 // src/launchers.mjs
 var shQuote = (value) => `'${String(value).replaceAll("'", `'\\''`)}'`;
 
+// src/tailscale.mjs
+var TAILSCALE_COMMANDS = Object.freeze(["tailscale", "/Applications/Tailscale.app/Contents/MacOS/Tailscale", "/opt/homebrew/bin/tailscale", "/usr/local/bin/tailscale"]);
+var TAILSCALE_TIMEOUT_MS = 15e3;
+async function tailscale(run, args) {
+  for (const command of TAILSCALE_COMMANDS) {
+    const result = await run(command, args, { timeoutMs: TAILSCALE_TIMEOUT_MS });
+    if (!result.missing) return result;
+  }
+  return null;
+}
+var output = (result) => [result.stderr, result.stdout].map((text) => (text ?? "").trim()).filter(Boolean).join(" ");
+function must(result, step) {
+  if (result.status !== 0) throw new Error(`${step} failed (exit ${result.status}): ${output(result)}`);
+  return result;
+}
+function json(result, step) {
+  must(result, step);
+  try {
+    return JSON.parse(result.stdout.trim() || "{}");
+  } catch {
+    throw new Error(`${step} did not print JSON: ${output(result).slice(0, 200)}`);
+  }
+}
+async function tailnetStatus(run) {
+  const result = await tailscale(run, ["status", "--json"]);
+  if (!result) return { available: false, reason: "missing" };
+  let status;
+  try {
+    status = json(result, "tailscale status");
+  } catch (error) {
+    return { available: false, reason: "failed", detail: error.message };
+  }
+  if (status.BackendState !== "Running") return { available: false, reason: "stopped", detail: String(status.BackendState) };
+  const suffix = status.MagicDNSSuffix ? `.${status.MagicDNSSuffix}.` : null;
+  const hosts = Object.values(status.Peer ?? {}).filter((peer) => peer.Online === true && suffix !== null && typeof peer.DNSName === "string" && peer.DNSName.endsWith(suffix)).map((peer) => peer.DNSName.slice(0, -1));
+  return { available: true, self: status.Self?.DNSName?.replace(/\.$/, "") || null, hosts };
+}
+var proxyTarget = (port2) => `http://127.0.0.1:${port2}`;
+async function serveInstalled(run, port2) {
+  const result = await tailscale(run, ["serve", "status", "--json"]);
+  if (!result) return null;
+  const config = json(result, "tailscale serve status");
+  return config.TCP?.[port2]?.HTTPS === true && Object.entries(config.Web ?? {}).some(([host, web]) => host.endsWith(`:${port2}`) && web?.Handlers?.["/"]?.Proxy === proxyTarget(port2));
+}
+async function addServe(run, port2) {
+  const result = await tailscale(run, ["serve", "--bg", `--https=${port2}`, proxyTarget(port2)]);
+  if (!result) return false;
+  must(result, "tailscale serve");
+  return true;
+}
+async function removeServe(run, port2) {
+  if (!await serveInstalled(run, port2)) return false;
+  must(await tailscale(run, ["serve", `--https=${port2}`, "off"]), "tailscale serve off");
+  return true;
+}
+function serveCleanupScript(port2) {
+  const pattern = shQuote(`"Proxy": *"${proxyTarget(port2).replaceAll(".", "\\.")}"`);
+  const serveOff = `"$t" serve status --json 2>/dev/null | grep -q ${pattern} && "$t" serve --https=${port2} off >/dev/null 2>&1`;
+  return `for t in ${TAILSCALE_COMMANDS.map(shQuote).join(" ")}; do if command -v "$t" >/dev/null 2>&1; then ${serveOff}; break; fi; done`;
+}
+
 // src/service.mjs
 var SERVICE_LABEL = "as.kargn.cache-notice";
 var SYSTEMD_UNIT = "cache-notice.service";
 var SERVER_PORT = 47830;
+var LAN_PORT = 47831;
 var SERVICE_PLATFORMS = Object.freeze(["darwin", "linux"]);
 function runCommand(command, args, { detached = false } = {}) {
   if (detached) {
@@ -124,15 +3502,24 @@ function runCommand(command, args, { detached = false } = {}) {
   if (result.error) return { status: null, stdout: "", stderr: result.error.message };
   return { status: result.status, stdout: result.stdout, stderr: result.stderr };
 }
+function runCommandAsync(command, args, { timeoutMs } = {}) {
+  return new Promise((resolve) => {
+    execFile(command, args, { encoding: "utf8", timeout: timeoutMs, maxBuffer: 16 * 1024 * 1024 }, (error, stdout, stderr) => {
+      if (error?.code === "ENOENT") resolve({ status: null, stdout: "", stderr: error.message, missing: true });
+      else if (error && typeof error.code !== "number") resolve({ status: null, stdout, stderr: stderr || error.message });
+      else resolve({ status: error ? error.code : 0, stdout, stderr });
+    });
+  });
+}
 var sleepSync = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
-function must(result, step) {
+function must2(result, step) {
   if (result.status === 0) return result;
   throw new Error(`${step} failed (exit ${result.status}): ${(result.stderr || result.stdout).trim()}`);
 }
 var readText = (file) => fs4.existsSync(file) ? fs4.readFileSync(file, "utf8") : null;
 var xmlString = (value) => `<string>${value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")}</string>`;
 var launchdTarget = (uid) => `gui/${uid}/${SERVICE_LABEL}`;
-var serviceProgram = (paths, removeService) => `if [ -x ${shQuote(paths.serverLauncher)} ]; then exec ${shQuote(paths.serverLauncher)} >>${shQuote(paths.log)} 2>&1; fi; ${removeService}; exit 0`;
+var serviceProgram = (paths, removeService) => `if [ -x ${shQuote(paths.serverLauncher)} ]; then exec ${shQuote(paths.serverLauncher)} >>${shQuote(paths.log)} 2>&1; fi; ${serveCleanupScript(SERVER_PORT)}; ${removeService}; exit 0`;
 function launchAgentPlist({ paths, file, uid }) {
   const program = serviceProgram(paths, `rm -f ${shQuote(file)}; launchctl bootout ${shQuote(launchdTarget(uid))}`);
   return `<?xml version="1.0" encoding="UTF-8"?>
@@ -181,20 +3568,20 @@ function launchdService({ home, uid, paths, run, wait }) {
       if (same && wasLoaded) return "unchanged";
       if (!same) writeFileAtomic(file, want, 420);
       if (wasLoaded) {
-        must(run("launchctl", ["bootout", target]), "launchctl bootout");
+        must2(run("launchctl", ["bootout", target]), "launchctl bootout");
         for (let waited = 0; loaded() && waited < 5e3; waited += 100) wait(100);
       }
-      must(run("launchctl", ["bootstrap", domain, file]), "launchctl bootstrap");
+      must2(run("launchctl", ["bootstrap", domain, file]), "launchctl bootstrap");
       return wasLoaded ? "reloaded" : "registered";
     },
     restart() {
-      must(run("launchctl", ["kickstart", "-k", target]), "launchctl kickstart");
+      must2(run("launchctl", ["kickstart", "-k", target]), "launchctl kickstart");
     },
     unregister({ self = false } = {}) {
       fs4.rmSync(file, { force: true });
       if (!loaded()) return;
       if (self) run("launchctl", ["bootout", target], { detached: true });
-      else must(run("launchctl", ["bootout", target]), "launchctl bootout");
+      else must2(run("launchctl", ["bootout", target]), "launchctl bootout");
     }
   };
 }
@@ -211,28 +3598,28 @@ function systemdService({ home, env, paths, run }) {
       const changed = readText(file) !== want;
       if (changed) {
         writeFileAtomic(file, want, 420);
-        must(systemctl("daemon-reload"), "systemctl daemon-reload");
+        must2(systemctl("daemon-reload"), "systemctl daemon-reload");
       }
       if (!enabled() || !active()) {
-        must(systemctl("enable", "--now", SYSTEMD_UNIT), "systemctl enable");
+        must2(systemctl("enable", "--now", SYSTEMD_UNIT), "systemctl enable");
         return "registered";
       }
       if (!changed) return "unchanged";
-      must(systemctl("restart", SYSTEMD_UNIT), "systemctl restart");
+      must2(systemctl("restart", SYSTEMD_UNIT), "systemctl restart");
       return "reloaded";
     },
     restart() {
-      must(systemctl("restart", SYSTEMD_UNIT), "systemctl restart");
+      must2(systemctl("restart", SYSTEMD_UNIT), "systemctl restart");
     },
     unregister({ self = false } = {}) {
-      if (enabled()) must(systemctl("disable", SYSTEMD_UNIT), "systemctl disable");
+      if (enabled()) must2(systemctl("disable", SYSTEMD_UNIT), "systemctl disable");
       if (fs4.existsSync(file)) {
         fs4.rmSync(file, { force: true });
-        must(systemctl("daemon-reload"), "systemctl daemon-reload");
+        must2(systemctl("daemon-reload"), "systemctl daemon-reload");
       }
       if (!active()) return;
       if (self) run("systemctl", ["--user", "stop", SYSTEMD_UNIT], { detached: true });
-      else must(systemctl("stop", SYSTEMD_UNIT), "systemctl stop");
+      else must2(systemctl("stop", SYSTEMD_UNIT), "systemctl stop");
     }
   };
 }
@@ -243,8 +3630,104 @@ function createService({ platform, home, env, uid, paths, run = runCommand, wait
 }
 
 // src/server/run.mjs
-import fs9 from "node:fs";
+import fs10 from "node:fs";
+import os4 from "node:os";
 import path9 from "node:path";
+
+// src/pairing.mjs
+import { randomInt } from "node:crypto";
+
+// src/peers.mjs
+import { createHash, randomBytes as randomBytes3, timingSafeEqual } from "node:crypto";
+var APP = "cache-notice";
+var PROTOCOL = 1;
+var ROUTE_KINDS = Object.freeze(["tailnet", "lan"]);
+var ROUTE_PROTOCOLS = Object.freeze({ tailnet: "https:", lan: "http:" });
+var DEVICE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+var NAME_MAX = 64;
+var TOKEN = /^[A-Za-z0-9_-]{43}$/;
+var newToken = () => randomBytes3(32).toString("base64url");
+var digest = (value) => createHash("sha256").update(String(value)).digest();
+var sameSecret = (given, expected) => typeof given === "string" && timingSafeEqual(digest(given), digest(expected));
+var isDeviceId = (value) => typeof value === "string" && DEVICE_ID.test(value);
+var isToken = (value) => typeof value === "string" && TOKEN.test(value);
+function deviceName(value) {
+  if (typeof value !== "string") return null;
+  const name = value.replace(new RegExp("\\p{Cc}", "gu"), "").trim().slice(0, NAME_MAX);
+  return name || null;
+}
+function routeUrl(kind, value) {
+  if (typeof value !== "string") return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === ROUTE_PROTOCOLS[kind] && !url.username && !url.password ? url.origin : null;
+  } catch {
+    return null;
+  }
+}
+function routesFrom(value) {
+  const routes = {};
+  if (typeof value !== "object" || value === null) return routes;
+  for (const kind of ROUTE_KINDS) {
+    const url = routeUrl(kind, value[kind]);
+    if (url) routes[kind] = url;
+  }
+  return routes;
+}
+function selectRoute(routes) {
+  const kind = ROUTE_KINDS.find((candidate) => routes?.[candidate]);
+  return kind ? { kind, url: routes[kind] } : null;
+}
+var readPeers = (file) => readJsonFile(file) ?? [];
+var writePeers = (file, peers) => writeFileAtomic(file, `${JSON.stringify(peers, null, 2)}
+`);
+var findPeer = (file, id) => readPeers(file).find((peer) => peer.id === id) ?? null;
+function savePeer(file, { id, name, urls, token, pairedAt }) {
+  const peer = { id, name, urls, token, pairedAt };
+  writePeers(file, [...readPeers(file).filter((existing) => existing.id !== id), peer]);
+  return peer;
+}
+function forgetPeer(file, id) {
+  const peers = readPeers(file);
+  const kept = peers.filter((peer) => peer.id !== id);
+  if (kept.length === peers.length) return false;
+  writePeers(file, kept);
+  return true;
+}
+
+// src/pairing.mjs
+var PAIRING_TTL_MS = 5 * 6e4;
+var PAIRING_ATTEMPTS = 5;
+var PAIRING_CODE = /^\d{6}$/;
+function createPairing({ now = Date.now } = {}) {
+  let active = null;
+  const live = () => {
+    if (active && now() >= active.expiresAt) active = null;
+    return active;
+  };
+  const shown = () => {
+    const code = live();
+    return code && { code: code.code, expiresAt: new Date(code.expiresAt).toISOString() };
+  };
+  return {
+    issue() {
+      if (!live()) active = { code: String(randomInt(0, 1e6)).padStart(6, "0"), expiresAt: now() + PAIRING_TTL_MS, wrong: 0 };
+      return shown();
+    },
+    redeem(code) {
+      const current = live();
+      if (!current) return { ok: false, reason: "noCode" };
+      if (sameSecret(code, current.code)) {
+        active = null;
+        return { ok: true };
+      }
+      current.wrong += 1;
+      if (current.wrong < PAIRING_ATTEMPTS) return { ok: false, reason: "wrongCode", left: PAIRING_ATTEMPTS - current.wrong };
+      active = null;
+      return { ok: false, reason: "locked" };
+    }
+  };
+}
 
 // src/session.mjs
 import os from "node:os";
@@ -2934,7 +6417,7 @@ var de_default = {
     }
   },
   cli: {
-    usage: "Aufruf: /cache-notice:dashboard [stop | status | url] oder /cache-notice:t3 install | uninstall | status",
+    usage: "Aufruf: /cache-notice:dashboard [stop | status | url], /cache-notice:pair oder /cache-notice:t3 install | uninstall | status",
     unsupported: "Der Dashboard-Server läuft nur unter macOS und Linux. Die Hinweise im Chat funktionieren auf diesem System trotzdem.",
     on: "an",
     off: "aus",
@@ -2967,6 +6450,49 @@ var de_default = {
       wrapper: "Wrapper {{path}}: {{state}}",
       present: "installiert",
       absent: "nicht installiert"
+    },
+    pair: {
+      code: "Kopplungscode für {{name}}: {{code}}",
+      expires_one: "Gib ihn innerhalb von {{count}} Minute auf dem Bildschirm „Geräte“ des anderen Geräts ein. Er gilt nur einmal.",
+      expires_other: "Gib ihn innerhalb von {{count}} Minuten auf dem Bildschirm „Geräte“ des anderen Geräts ein. Er gilt nur einmal.",
+      hidden: "Andere Geräte können dieses Gerät noch nicht erreichen. Schalte im Dashboard unter „Geräte“ Tailnet oder LAN ein."
+    }
+  },
+  fleet: {
+    error: {
+      since: "since: gib eine ISO-8601-Zeit an, etwa 2026-12-11T09:00:00Z",
+      notFound: "Dieses Gerät war bei der letzten Suche nicht dabei. Suche erneut und versuche es noch einmal.",
+      notPaired: "Dieses Gerät ist nicht mit diesem Gerät gekoppelt.",
+      unreachable: "{{name}} ist nicht erreichbar: {{reason}}",
+      peer: "{{name}} hat die Anfrage abgelehnt: {{reason}}",
+      protocol: "{{name}} verwendet Protokoll {{protocol}}, dieses Gerät Protokoll {{expected}}. Aktualisiere cache-notice auf beiden Geräten.",
+      code: "code: gib den 6-stelligen Code ein, den das andere Gerät zeigt",
+      targets: "targets: nenne jede Geräte-ID einmal, oder self für dieses Gerät",
+      badAnswer: "{{name}} hat eine Antwort geschickt, die diese Version nicht versteht."
+    },
+    reason: {
+      timeout: "keine Antwort rechtzeitig",
+      noRoute: "keine Adresse bekannt"
+    },
+    source: {
+      missing: "Tailscale ist nicht installiert.",
+      stopped: "Tailscale läuft nicht ({{detail}}).",
+      failed: "Der Tailscale-Status konnte nicht gelesen werden: {{detail}}",
+      mdnsFailed: "Die Suche im lokalen Netz ist fehlgeschlagen: {{detail}}"
+    },
+    exposure: {
+      lanFailed: "Der Port im lokalen Netz konnte nicht geöffnet werden: {{reason}}",
+      mdnsFailed: "Dieses Gerät konnte im lokalen Netz nicht angekündigt werden: {{reason}}",
+      tailscaleFailed: "tailscale serve ist fehlgeschlagen: {{reason}}"
+    }
+  },
+  peer: {
+    error: {
+      identity: "Die Kopplungsanfrage braucht eine Geräte-ID und einen Gerätenamen.",
+      noCode: "Dieses Gerät hat keinen gültigen Kopplungscode. Zeige dort einen neuen an.",
+      wrongCode: "Falscher Kopplungscode. Verbleibende Versuche: {{left}}.",
+      locked: "Zu viele falsche Codes, deshalb gilt dieser Code nicht mehr. Zeige auf dem Gerät einen neuen an.",
+      unauthorized: "Dieses Gerät kennt diese Kopplung nicht. Kopple die beiden Geräte erneut."
     }
   }
 };
@@ -3149,7 +6675,7 @@ var en_default = {
     }
   },
   cli: {
-    usage: "Usage: /cache-notice:dashboard [stop | status | url], or /cache-notice:t3 install | uninstall | status",
+    usage: "Usage: /cache-notice:dashboard [stop | status | url], /cache-notice:pair, or /cache-notice:t3 install | uninstall | status",
     unsupported: "The dashboard server runs only on macOS and Linux. Chat notices still work on this system.",
     on: "on",
     off: "off",
@@ -3182,6 +6708,49 @@ var en_default = {
       wrapper: "Wrapper {{path}}: {{state}}",
       present: "installed",
       absent: "not installed"
+    },
+    pair: {
+      code: "Pairing code for {{name}}: {{code}}",
+      expires_one: "Enter it on the other device's Devices screen within {{count}} minute. It works once.",
+      expires_other: "Enter it on the other device's Devices screen within {{count}} minutes. It works once.",
+      hidden: "Other devices cannot reach this one yet. Turn on Tailnet or LAN on the dashboard's Devices screen."
+    }
+  },
+  fleet: {
+    error: {
+      since: "since: use an ISO 8601 time such as 2026-12-11T09:00:00Z",
+      notFound: "That device was not in the last discovery. Discover again and try once more.",
+      notPaired: "That device is not paired with this one.",
+      unreachable: "Could not reach {{name}}: {{reason}}",
+      peer: "{{name}} refused the request: {{reason}}",
+      protocol: "{{name}} uses protocol {{protocol}} and this device uses {{expected}}. Update cache-notice on both devices.",
+      code: "code: enter the 6-digit code shown on the other device",
+      targets: "targets: list each device ID once, or self for this device",
+      badAnswer: "{{name}} sent an answer that this version does not understand."
+    },
+    reason: {
+      timeout: "no answer in time",
+      noRoute: "no address is known for it"
+    },
+    source: {
+      missing: "Tailscale is not installed.",
+      stopped: "Tailscale is not running ({{detail}}).",
+      failed: "Could not read the Tailscale status: {{detail}}",
+      mdnsFailed: "Local network discovery failed: {{detail}}"
+    },
+    exposure: {
+      lanFailed: "Could not open the local network port: {{reason}}",
+      mdnsFailed: "Could not announce this device on the local network: {{reason}}",
+      tailscaleFailed: "tailscale serve failed: {{reason}}"
+    }
+  },
+  peer: {
+    error: {
+      identity: "The pairing request needs a device ID and a device name.",
+      noCode: "That device has no active pairing code. Show a new one on that device.",
+      wrongCode: "Wrong pairing code. Attempts left: {{left}}.",
+      locked: "Too many wrong codes, so that code no longer works. Show a new one on that device.",
+      unauthorized: "That device does not know this pairing. Pair the two devices again."
     }
   }
 };
@@ -3364,7 +6933,7 @@ var es_default = {
     }
   },
   cli: {
-    usage: "Uso: /cache-notice:dashboard [stop | status | url], o /cache-notice:t3 install | uninstall | status",
+    usage: "Uso: /cache-notice:dashboard [stop | status | url], /cache-notice:pair, o /cache-notice:t3 install | uninstall | status",
     unsupported: "El servidor del panel solo funciona en macOS y Linux. Los avisos en el chat siguen funcionando en este sistema.",
     on: "activado",
     off: "desactivado",
@@ -3397,6 +6966,49 @@ var es_default = {
       wrapper: "Wrapper {{path}}: {{state}}",
       present: "instalado",
       absent: "no instalado"
+    },
+    pair: {
+      code: "Código de emparejamiento de {{name}}: {{code}}",
+      expires_one: "Introdúcelo en la pantalla Dispositivos del otro dispositivo en {{count}} minuto. Solo sirve una vez.",
+      expires_other: "Introdúcelo en la pantalla Dispositivos del otro dispositivo en {{count}} minutos. Solo sirve una vez.",
+      hidden: "Los otros dispositivos todavía no pueden llegar a este. Activa Tailnet o LAN en la pantalla Dispositivos del panel."
+    }
+  },
+  fleet: {
+    error: {
+      since: "since: usa una hora ISO 8601, por ejemplo 2026-12-11T09:00:00Z",
+      notFound: "Ese dispositivo no apareció en la última búsqueda. Busca de nuevo e inténtalo otra vez.",
+      notPaired: "Ese dispositivo no está emparejado con este.",
+      unreachable: "No se pudo llegar a {{name}}: {{reason}}",
+      peer: "{{name}} rechazó la solicitud: {{reason}}",
+      protocol: "{{name}} usa el protocolo {{protocol}} y este dispositivo usa el {{expected}}. Actualiza cache-notice en los dos dispositivos.",
+      code: "code: introduce el código de 6 dígitos que muestra el otro dispositivo",
+      targets: "targets: indica cada ID de dispositivo una sola vez, o self para este dispositivo",
+      badAnswer: "{{name}} envió una respuesta que esta versión no entiende."
+    },
+    reason: {
+      timeout: "no respondió a tiempo",
+      noRoute: "no se conoce ninguna dirección"
+    },
+    source: {
+      missing: "Tailscale no está instalado.",
+      stopped: "Tailscale no está en marcha ({{detail}}).",
+      failed: "No se pudo leer el estado de Tailscale: {{detail}}",
+      mdnsFailed: "Falló la búsqueda en la red local: {{detail}}"
+    },
+    exposure: {
+      lanFailed: "No se pudo abrir el puerto de la red local: {{reason}}",
+      mdnsFailed: "No se pudo anunciar este dispositivo en la red local: {{reason}}",
+      tailscaleFailed: "tailscale serve falló: {{reason}}"
+    }
+  },
+  peer: {
+    error: {
+      identity: "La solicitud de emparejamiento necesita un ID y un nombre de dispositivo.",
+      noCode: "Ese dispositivo no tiene un código de emparejamiento activo. Muestra uno nuevo en ese dispositivo.",
+      wrongCode: "Código de emparejamiento incorrecto. Intentos restantes: {{left}}.",
+      locked: "Demasiados códigos incorrectos, así que ese código ya no sirve. Muestra uno nuevo en ese dispositivo.",
+      unauthorized: "Ese dispositivo no reconoce este emparejamiento. Empareja los dos dispositivos de nuevo."
     }
   }
 };
@@ -3579,7 +7191,7 @@ var fr_default = {
     }
   },
   cli: {
-    usage: "Utilisation : /cache-notice:dashboard [stop | status | url], ou /cache-notice:t3 install | uninstall | status",
+    usage: "Utilisation : /cache-notice:dashboard [stop | status | url], /cache-notice:pair, ou /cache-notice:t3 install | uninstall | status",
     unsupported: "Le serveur du tableau de bord ne fonctionne que sous macOS et Linux. Les alertes dans le chat fonctionnent quand même sur ce système.",
     on: "activé",
     off: "désactivé",
@@ -3612,6 +7224,49 @@ var fr_default = {
       wrapper: "Wrapper {{path}} : {{state}}",
       present: "installé",
       absent: "non installé"
+    },
+    pair: {
+      code: "Code d'appairage de {{name}} : {{code}}",
+      expires_one: "Saisissez-le dans l'écran Appareils de l'autre appareil d'ici {{count}} minute. Il ne sert qu'une fois.",
+      expires_other: "Saisissez-le dans l'écran Appareils de l'autre appareil d'ici {{count}} minutes. Il ne sert qu'une fois.",
+      hidden: "Les autres appareils ne peuvent pas encore joindre celui-ci. Activez Tailnet ou LAN dans l'écran Appareils du tableau de bord."
+    }
+  },
+  fleet: {
+    error: {
+      since: "since : utilisez une heure ISO 8601, par exemple 2026-12-11T09:00:00Z",
+      notFound: "Cet appareil n'était pas dans la dernière recherche. Relancez la recherche puis réessayez.",
+      notPaired: "Cet appareil n'est pas appairé avec celui-ci.",
+      unreachable: "Impossible de joindre {{name}} : {{reason}}",
+      peer: "{{name}} a refusé la demande : {{reason}}",
+      protocol: "{{name}} utilise le protocole {{protocol}} et cet appareil le {{expected}}. Mettez à jour cache-notice sur les deux appareils.",
+      code: "code : saisissez le code à 6 chiffres affiché sur l'autre appareil",
+      targets: "targets : indiquez chaque identifiant d'appareil une seule fois, ou self pour cet appareil",
+      badAnswer: "{{name}} a envoyé une réponse que cette version ne comprend pas."
+    },
+    reason: {
+      timeout: "pas de réponse à temps",
+      noRoute: "aucune adresse connue"
+    },
+    source: {
+      missing: "Tailscale n'est pas installé.",
+      stopped: "Tailscale ne fonctionne pas ({{detail}}).",
+      failed: "Impossible de lire l'état de Tailscale : {{detail}}",
+      mdnsFailed: "La recherche sur le réseau local a échoué : {{detail}}"
+    },
+    exposure: {
+      lanFailed: "Impossible d'ouvrir le port du réseau local : {{reason}}",
+      mdnsFailed: "Impossible d'annoncer cet appareil sur le réseau local : {{reason}}",
+      tailscaleFailed: "tailscale serve a échoué : {{reason}}"
+    }
+  },
+  peer: {
+    error: {
+      identity: "La demande d'appairage doit contenir un identifiant et un nom d'appareil.",
+      noCode: "Cet appareil n'a pas de code d'appairage actif. Affichez-en un nouveau sur cet appareil.",
+      wrongCode: "Code d'appairage incorrect. Essais restants : {{left}}.",
+      locked: "Trop de codes incorrects : ce code ne fonctionne plus. Affichez-en un nouveau sur cet appareil.",
+      unauthorized: "Cet appareil ne reconnaît pas cet appairage. Appairez à nouveau les deux appareils."
     }
   }
 };
@@ -3793,7 +7448,7 @@ var ja_default = {
     }
   },
   cli: {
-    usage: "使い方: /cache-notice:dashboard [stop | status | url]、または /cache-notice:t3 install | uninstall | status",
+    usage: "使い方: /cache-notice:dashboard [stop | status | url]、/cache-notice:pair、または /cache-notice:t3 install | uninstall | status",
     unsupported: "ダッシュボードサーバーは macOS と Linux でのみ動作します。チャットの通知はこのシステムでも使えます。",
     on: "オン",
     off: "オフ",
@@ -3826,6 +7481,48 @@ var ja_default = {
       wrapper: "ラッパー {{path}}: {{state}}",
       present: "インストール済み",
       absent: "未インストール"
+    },
+    pair: {
+      code: "{{name}} のペアリングコード: {{code}}",
+      expires_other: "{{count}} 分以内にもう一方のデバイスの「デバイス」画面で入力してください。コードは一度だけ使えます。",
+      hidden: "ほかのデバイスはまだこのデバイスに接続できません。ダッシュボードの「デバイス」画面で Tailnet か LAN をオンにしてください。"
+    }
+  },
+  fleet: {
+    error: {
+      since: "since: 2026-12-11T09:00:00Z のような ISO 8601 の時刻を指定してください",
+      notFound: "前回の検索でそのデバイスは見つかりませんでした。もう一度検索してから試してください。",
+      notPaired: "そのデバイスはこのデバイスとペアリングされていません。",
+      unreachable: "{{name}} に接続できません: {{reason}}",
+      peer: "{{name}} が要求を拒否しました: {{reason}}",
+      protocol: "{{name}} はプロトコル {{protocol}}、このデバイスは {{expected}} を使っています。両方のデバイスで cache-notice を更新してください。",
+      code: "code: もう一方のデバイスに表示された 6 桁のコードを入力してください",
+      targets: "targets: デバイス ID を一度ずつ並べてください。このデバイスは self です",
+      badAnswer: "{{name}} からこのバージョンでは解釈できない応答が返りました。"
+    },
+    reason: {
+      timeout: "時間内に応答がありません",
+      noRoute: "既知のアドレスがありません"
+    },
+    source: {
+      missing: "Tailscale がインストールされていません。",
+      stopped: "Tailscale が動作していません ({{detail}})。",
+      failed: "Tailscale の状態を読み取れませんでした: {{detail}}",
+      mdnsFailed: "ローカルネットワークの検索に失敗しました: {{detail}}"
+    },
+    exposure: {
+      lanFailed: "ローカルネットワークのポートを開けませんでした: {{reason}}",
+      mdnsFailed: "ローカルネットワークにこのデバイスを通知できませんでした: {{reason}}",
+      tailscaleFailed: "tailscale serve に失敗しました: {{reason}}"
+    }
+  },
+  peer: {
+    error: {
+      identity: "ペアリング要求にはデバイス ID とデバイス名が必要です。",
+      noCode: "そのデバイスに有効なペアリングコードがありません。そのデバイスで新しいコードを表示してください。",
+      wrongCode: "ペアリングコードが違います。残りの試行回数: {{left}}。",
+      locked: "間違いが多すぎたため、そのコードは使えなくなりました。そのデバイスで新しいコードを表示してください。",
+      unauthorized: "そのデバイスはこのペアリングを認識していません。2 台をもう一度ペアリングしてください。"
     }
   }
 };
@@ -4007,7 +7704,7 @@ var ko_default = {
     }
   },
   cli: {
-    usage: "사용법: /cache-notice:dashboard [stop | status | url] 또는 /cache-notice:t3 install | uninstall | status",
+    usage: "사용법: /cache-notice:dashboard [stop | status | url], /cache-notice:pair 또는 /cache-notice:t3 install | uninstall | status",
     unsupported: "대시보드 서버는 macOS와 Linux에서만 실행됩니다. 채팅 알림은 이 시스템에서도 동작합니다.",
     on: "켜짐",
     off: "꺼짐",
@@ -4040,6 +7737,48 @@ var ko_default = {
       wrapper: "wrapper {{path}}: {{state}}",
       present: "설치됨",
       absent: "설치되지 않음"
+    },
+    pair: {
+      code: "{{name}}의 페어링 코드: {{code}}",
+      expires_other: "{{count}}분 안에 다른 기기의 기기 화면에 입력하세요. 코드는 한 번만 쓸 수 있습니다.",
+      hidden: "다른 기기가 아직 이 기기에 접속할 수 없습니다. 대시보드의 기기 화면에서 Tailnet이나 LAN을 켜세요."
+    }
+  },
+  fleet: {
+    error: {
+      since: "since: 2026-12-11T09:00:00Z 같은 ISO 8601 시각을 쓰세요",
+      notFound: "마지막 검색에서 그 기기를 찾지 못했습니다. 다시 검색한 뒤 시도하세요.",
+      notPaired: "그 기기는 이 기기와 페어링되어 있지 않습니다.",
+      unreachable: "{{name}}에 접속할 수 없습니다: {{reason}}",
+      peer: "{{name}}이(가) 요청을 거부했습니다: {{reason}}",
+      protocol: "{{name}}은(는) 프로토콜 {{protocol}}, 이 기기는 {{expected}}을(를) 씁니다. 두 기기의 cache-notice를 모두 업데이트하세요.",
+      code: "code: 다른 기기에 표시된 6자리 코드를 입력하세요",
+      targets: "targets: 기기 ID를 한 번씩 나열하세요. 이 기기는 self입니다",
+      badAnswer: "{{name}}이(가) 이 버전이 이해하지 못하는 응답을 보냈습니다."
+    },
+    reason: {
+      timeout: "제때 응답이 없음",
+      noRoute: "알려진 주소가 없음"
+    },
+    source: {
+      missing: "Tailscale이 설치되어 있지 않습니다.",
+      stopped: "Tailscale이 실행 중이 아닙니다 ({{detail}}).",
+      failed: "Tailscale 상태를 읽지 못했습니다: {{detail}}",
+      mdnsFailed: "로컬 네트워크 검색에 실패했습니다: {{detail}}"
+    },
+    exposure: {
+      lanFailed: "로컬 네트워크 포트를 열지 못했습니다: {{reason}}",
+      mdnsFailed: "로컬 네트워크에 이 기기를 알리지 못했습니다: {{reason}}",
+      tailscaleFailed: "tailscale serve 실패: {{reason}}"
+    }
+  },
+  peer: {
+    error: {
+      identity: "페어링 요청에는 기기 ID와 기기 이름이 필요합니다.",
+      noCode: "그 기기에 유효한 페어링 코드가 없습니다. 그 기기에서 새 코드를 띄우세요.",
+      wrongCode: "페어링 코드가 틀렸습니다. 남은 시도: {{left}}.",
+      locked: "틀린 코드가 너무 많아 그 코드는 더 이상 쓸 수 없습니다. 그 기기에서 새 코드를 띄우세요.",
+      unauthorized: "그 기기가 이 페어링을 모릅니다. 두 기기를 다시 페어링하세요."
     }
   }
 };
@@ -4221,7 +7960,7 @@ var zh_CN_default = {
     }
   },
   cli: {
-    usage: "用法：/cache-notice:dashboard [stop | status | url]，或 /cache-notice:t3 install | uninstall | status",
+    usage: "用法：/cache-notice:dashboard [stop | status | url]、/cache-notice:pair，或 /cache-notice:t3 install | uninstall | status",
     unsupported: "仪表板服务器只能在 macOS 和 Linux 上运行。在这个系统上，聊天提醒仍然可用。",
     on: "开",
     off: "关",
@@ -4254,6 +7993,48 @@ var zh_CN_default = {
       wrapper: "包装器 {{path}}：{{state}}",
       present: "已安装",
       absent: "未安装"
+    },
+    pair: {
+      code: "{{name}} 的配对码：{{code}}",
+      expires_other: "请在 {{count}} 分钟内在另一台设备的“设备”页面输入。此码只能使用一次。",
+      hidden: "其他设备暂时无法连接到本设备。请在仪表板的“设备”页面打开 Tailnet 或 LAN。"
+    }
+  },
+  fleet: {
+    error: {
+      since: "since：请使用 ISO 8601 时间，例如 2026-12-11T09:00:00Z",
+      notFound: "上次发现中没有该设备。请重新发现后再试。",
+      notPaired: "该设备未与本设备配对。",
+      unreachable: "无法连接 {{name}}：{{reason}}",
+      peer: "{{name}} 拒绝了请求：{{reason}}",
+      protocol: "{{name}} 使用协议 {{protocol}}，本设备使用 {{expected}}。请在两台设备上都更新 cache-notice。",
+      code: "code：请输入另一台设备上显示的 6 位数字码",
+      targets: "targets：每个设备 ID 只列一次，本设备用 self",
+      badAnswer: "{{name}} 返回了此版本无法理解的应答。"
+    },
+    reason: {
+      timeout: "未及时应答",
+      noRoute: "没有已知地址"
+    },
+    source: {
+      missing: "未安装 Tailscale。",
+      stopped: "Tailscale 未运行（{{detail}}）。",
+      failed: "无法读取 Tailscale 状态：{{detail}}",
+      mdnsFailed: "本地网络发现失败：{{detail}}"
+    },
+    exposure: {
+      lanFailed: "无法打开本地网络端口：{{reason}}",
+      mdnsFailed: "无法在本地网络中广播本设备：{{reason}}",
+      tailscaleFailed: "tailscale serve 失败：{{reason}}"
+    }
+  },
+  peer: {
+    error: {
+      identity: "配对请求需要设备 ID 和设备名称。",
+      noCode: "该设备没有有效的配对码。请在该设备上显示新的配对码。",
+      wrongCode: "配对码错误。剩余次数：{{left}}。",
+      locked: "错误次数过多，该配对码已失效。请在该设备上显示新的配对码。",
+      unauthorized: "该设备不认识此配对。请重新配对两台设备。"
     }
   }
 };
@@ -4271,6 +8052,7 @@ await i18n.init({
   interpolation: { escapeValue: false }
 });
 var translator = (language) => i18n.getFixedT(language);
+var hasMessage = (key) => typeof key.split(".").reduce((node, part) => node?.[part], LOCALES[DEFAULT_LANGUAGE]) === "string";
 
 // src/rule.mjs
 var CACHE_REUSE_RULE = Object.freeze({ minReusableTokens: 5e4, minReusePercent: 50 });
@@ -4560,6 +8342,8 @@ function applyPatch(current, patch) {
   if (unknown.length) throw new SettingsError("error.unknownKeys", { keys: unknown.join(", ") }, { unknownKeys: unknown });
   return normalizeSettings({ ...current, ...patch });
 }
+var SETTINGS_KEYS = Object.freeze(Object.keys(VALIDATORS));
+var saveSettings = (file, patch) => writeSettings(applyPatch(readSettings(file), patch), file);
 function readSettings(file) {
   if (!fs5.existsSync(file)) return normalizeSettings({});
   return normalizeSettings(JSON.parse(fs5.readFileSync(file, "utf8")));
@@ -4616,7 +8400,6 @@ function t3Status({ home }) {
 }
 
 // src/server/app.mjs
-import { timingSafeEqual } from "node:crypto";
 import fs8 from "node:fs";
 import http from "node:http";
 import path8 from "node:path";
@@ -4660,6 +8443,7 @@ function loadEntries(file, device) {
   return migrated;
 }
 var readHistory = (file, limit, device) => loadEntries(file, device).slice(-limit).reverse();
+var historySince = (file, since, device) => loadEntries(file, device).filter((entry) => since === null || Date.parse(entry.at) >= since).reverse();
 
 // src/push.mjs
 import os2 from "node:os";
@@ -4700,52 +8484,28 @@ async function sendPush({ ntfyServer, ntfyTopic }, content, token = null) {
   throw new Error(`ntfy answered HTTP ${response.status}${reason ? ` (${reason})` : ""}`);
 }
 
-// src/server/samples.mjs
-var SAMPLE_KEPT = Object.freeze({ model: "claude-opus-5-5", read: 751960, write: 560, hit: 99.9, since: 8e3, status: "kept", cause: null });
-var SAMPLE_LOW = Object.freeze({ model: "claude-opus-5-5", read: 22634, write: 78515, hit: 22.3, since: 75e4, status: "low", cause: { kind: "expired", gapMs: 75e4, lifetimeMs: 3e5 } });
-var SAMPLE_BROKE = Object.freeze({ model: "claude-opus-5-5", read: 4e3, write: 2e5, hit: 1.9, since: 95e3, status: "broke", cause: { kind: "effort", from: "xhigh", to: "high" } });
-var SAMPLE_RUNNING = Object.freeze({ responses: 3, read: 22e5, write: 21e4, hit: 91.2, status: "kept", broke: 1, duration: 95e3 });
-var SAMPLE_TURN = Object.freeze({ responses: 7, read: 63e5, write: 245e3, hit: 96.3, status: "kept", broke: 1, duration: 252e3 });
-function previewLines(format, language) {
-  const settings = { format, language };
-  return {
-    kept: responseLine(SAMPLE_KEPT, settings),
-    low: responseLine(SAMPLE_LOW, settings),
-    broke: responseLine(SAMPLE_BROKE, settings),
-    running: summaryLine(SAMPLE_RUNNING, settings, { running: true }),
-    turn: summaryLine(SAMPLE_TURN, settings)
-  };
-}
-
-// src/server/app.mjs
+// src/server/http.mjs
 var BODY_LIMIT = 64 * 1024;
-var HISTORY_SHOWN = 50;
 var HEADERS = Object.freeze({
   "Cache-Control": "no-store",
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "no-referrer",
   "X-Frame-Options": "DENY"
 });
-var CONTENT_TYPES = Object.freeze({
-  ".html": "text/html; charset=utf-8",
-  ".js": "text/javascript; charset=utf-8",
-  ".css": "text/css; charset=utf-8",
-  ".json": "application/json; charset=utf-8",
-  ".svg": "image/svg+xml",
-  ".png": "image/png",
-  ".ico": "image/x-icon",
-  ".woff2": "font/woff2"
-});
-var hostName = (host) => String(host ?? "").replace(/:\d+$/, "").toLowerCase();
-function allowedHost(host) {
-  const name = hostName(host);
-  return name === "127.0.0.1" || name === "localhost" || name.endsWith(".ts.net");
+function listen(server, port2, host) {
+  return new Promise((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(port2, host, () => {
+      server.off("error", reject);
+      resolve(server.address().port);
+    });
+  });
 }
-var pageOrigin = (host) => `${hostName(host).endsWith(".ts.net") ? "https" : "http"}://${String(host).toLowerCase()}`;
-function keyMatches(given, key) {
-  const a = Buffer.from(given);
-  const b = Buffer.from(key);
-  return a.length === b.length && timingSafeEqual(a, b);
+function close(server, { force = false } = {}) {
+  return new Promise((resolve) => {
+    server.close(() => resolve());
+    if (force) server.closeAllConnections();
+  });
 }
 function send(response, status, body, type = "application/json; charset=utf-8") {
   response.writeHead(status, { ...HEADERS, "Content-Type": type });
@@ -4782,15 +8542,157 @@ function decodeSegment(segment) {
     return null;
   }
 }
+var escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+function router(table) {
+  const routes = Object.entries(table).map(([key, handler]) => {
+    const [method, pattern] = key.split(" ");
+    const names = [];
+    const source = pattern.split("/").map((part) => {
+      if (!part.startsWith(":")) return escapeRegex(part);
+      names.push(part.slice(1));
+      return "([^/]+)";
+    }).join("/");
+    return { method, regex: new RegExp(`^${source}$`), names, handler };
+  });
+  return (method, route) => {
+    for (const { method: wanted, regex, names, handler } of routes) {
+      const match = wanted === method ? regex.exec(route) : null;
+      if (!match) continue;
+      const values = match.slice(1).map(decodeSegment);
+      if (values.includes(null)) return null;
+      return { handler, params: Object.fromEntries(names.map((name, index) => [name, values[index]])) };
+    }
+    return null;
+  };
+}
+var ApiError = class extends Error {
+  constructor(status, code, params = {}, extra = {}) {
+    super(code);
+    this.name = "ApiError";
+    this.status = status;
+    this.code = code;
+    this.params = params;
+    this.extra = extra;
+  }
+};
+function errorReply(error, t2) {
+  if (error instanceof ApiError) return [error.status, { error: t2(error.code, error.params), code: error.code, params: error.params, ...error.extra }];
+  if (!(error instanceof SettingsError)) return [500, { error: error.message }];
+  const body = { error: t2(error.code, error.params), code: error.code, params: error.params };
+  return error.unknownKeys ? [422, { ...body, unknownKeys: error.unknownKeys }] : [400, body];
+}
+function sinceParam(url) {
+  const value = url.searchParams.get("since");
+  if (value === null) return null;
+  const time = /^\d{4}-\d{2}-\d{2}T/.test(value) ? Date.parse(value) : Number.NaN;
+  if (Number.isNaN(time)) throw new ApiError(400, "fleet.error.since");
+  return time;
+}
+
+// src/counts.mjs
+var COUNTS_RETENTION_MS = 90 * 864e5;
+var hourKey = (ms) => new Date(ms).toISOString().slice(0, 13);
+function readCounts(file, since) {
+  const first = since === null ? "" : hourKey(since);
+  return Object.fromEntries(Object.entries(readJsonFile(file) ?? {}).filter(([hour]) => hour >= first));
+}
+
+// src/server/peer-api.mjs
+var PEER_PREFIX = "/peer/v1/";
+var OPEN_ROUTES = /* @__PURE__ */ new Set(["GET hello", "POST pair"]);
+var NO_TOKEN = newToken();
+function createPeerApi({ identity, paths, pairing, ownUrls, save, now = Date.now }) {
+  const t2 = translator(DEFAULT_LANGUAGE);
+  function caller(request) {
+    const id = request.headers["x-cache-notice-device"];
+    const token = /^Bearer (\S+)$/.exec(request.headers.authorization ?? "")?.[1] ?? "";
+    const peer = isDeviceId(id) ? findPeer(paths.peers, id) : null;
+    if (!sameSecret(token, peer?.token ?? NO_TOKEN) || !peer) throw new ApiError(401, "peer.error.unauthorized");
+    return peer;
+  }
+  const routes = router({
+    "GET hello": () => ({ app: APP, version: identity.version, protocol: PROTOCOL, id: identity.id, name: identity.name }),
+    "POST pair": async ({ request }) => {
+      const body = await readJson(request);
+      const name = deviceName(body.name);
+      if (!isDeviceId(body.id) || body.id === identity.id || name === null) throw new ApiError(400, "peer.error.identity");
+      const redeemed = pairing.redeem(body.code);
+      if (!redeemed.ok) throw new ApiError(403, `peer.error.${redeemed.reason}`, redeemed.left === void 0 ? {} : { left: redeemed.left });
+      const peer = savePeer(paths.peers, { id: body.id, name, urls: routesFrom(body.urls), token: newToken(), pairedAt: new Date(now()).toISOString() });
+      return { token: peer.token, id: identity.id, name: identity.name, urls: ownUrls() };
+    },
+    "DELETE pair": ({ peer }) => ({ removed: forgetPeer(paths.peers, peer.id) }),
+    "GET settings": () => ({
+      settings: readSettings(paths.settings),
+      ntfyTokenSet: readNtfyToken(paths.ntfyToken) !== null,
+      version: identity.version,
+      protocol: PROTOCOL,
+      keys: SETTINGS_KEYS
+    }),
+    "PATCH settings": async ({ request, response }) => ({ settings: save((await readJson(request)).patch, response) }),
+    "GET history": ({ url }) => ({ entries: historySince(paths.history, sinceParam(url), identity.id) }),
+    "GET counts": ({ url }) => ({ counts: readCounts(paths.counts, sinceParam(url)) })
+  });
+  return async function handlePeer(request, response, url) {
+    if (request.headers.origin !== void 0) return send(response, 403, { error: "browsers may not call the peer API" });
+    const route = url.pathname.slice(PEER_PREFIX.length);
+    const found = routes(request.method, route);
+    if (!found) return send(response, 404, { error: "not found" });
+    const hasBody = request.method === "POST" || request.method === "PATCH";
+    if (hasBody && !String(request.headers["content-type"] ?? "").startsWith("application/json")) return send(response, 415, { error: "the body must be application/json" });
+    try {
+      const peer = OPEN_ROUTES.has(`${request.method} ${route}`) ? null : caller(request);
+      return send(response, 200, await found.handler({ request, response, url, peer }));
+    } catch (error) {
+      return send(response, ...errorReply(error, t2));
+    }
+  };
+}
+
+// src/server/samples.mjs
+var SAMPLE_KEPT = Object.freeze({ model: "claude-opus-5-5", read: 751960, write: 560, hit: 99.9, since: 8e3, status: "kept", cause: null });
+var SAMPLE_LOW = Object.freeze({ model: "claude-opus-5-5", read: 22634, write: 78515, hit: 22.3, since: 75e4, status: "low", cause: { kind: "expired", gapMs: 75e4, lifetimeMs: 3e5 } });
+var SAMPLE_BROKE = Object.freeze({ model: "claude-opus-5-5", read: 4e3, write: 2e5, hit: 1.9, since: 95e3, status: "broke", cause: { kind: "effort", from: "xhigh", to: "high" } });
+var SAMPLE_RUNNING = Object.freeze({ responses: 3, read: 22e5, write: 21e4, hit: 91.2, status: "kept", broke: 1, duration: 95e3 });
+var SAMPLE_TURN = Object.freeze({ responses: 7, read: 63e5, write: 245e3, hit: 96.3, status: "kept", broke: 1, duration: 252e3 });
+function previewLines(format, language) {
+  const settings = { format, language };
+  return {
+    kept: responseLine(SAMPLE_KEPT, settings),
+    low: responseLine(SAMPLE_LOW, settings),
+    broke: responseLine(SAMPLE_BROKE, settings),
+    running: summaryLine(SAMPLE_RUNNING, settings, { running: true }),
+    turn: summaryLine(SAMPLE_TURN, settings)
+  };
+}
+
+// src/server/app.mjs
+var HISTORY_SHOWN = 50;
+var CONTENT_TYPES = Object.freeze({
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".ico": "image/x-icon",
+  ".woff2": "font/woff2"
+});
+var hostName = (host) => String(host ?? "").replace(/:\d+$/, "").toLowerCase();
+function allowedHost(host) {
+  const name = hostName(host);
+  return name === "127.0.0.1" || name === "localhost" || name.endsWith(".ts.net");
+}
+var pageOrigin = (host) => `${hostName(host).endsWith(".ts.net") ? "https" : "http"}://${String(host).toLowerCase()}`;
 function staticFile(webRoot, route) {
   const segments = (route === "" ? "index.html" : route).split("/").map(decodeSegment);
   if (segments.some((segment) => !segment || segment === "." || segment === ".." || /[\\/]/.test(segment))) return null;
   const file = path8.join(webRoot, ...segments);
   return fs8.existsSync(file) && fs8.statSync(file).isFile() ? file : null;
 }
-function createLocalServer({ device, paths, webRoot, status, push = sendPush, hostname }) {
+function createLocalServer({ device, paths, webRoot, status, push = sendPush, hostname, handlePeer, fleet = {}, save = (patch) => saveSettings(paths.settings, patch) }) {
   const tokenState = () => ({ ntfyTokenSet: readNtfyToken(paths.ntfyToken) !== null });
-  const api = {
+  const api = router({
     "GET api/settings": ({ settings, t: t2 }) => ({
       settings,
       defaults: DEFAULT_SETTINGS,
@@ -4801,7 +8703,7 @@ function createLocalServer({ device, paths, webRoot, status, push = sendPush, ho
       path: paths.settings,
       ...tokenState()
     }),
-    "PATCH api/settings": async ({ request, settings }) => ({ settings: writeSettings(applyPatch(settings, (await readJson(request)).patch), paths.settings) }),
+    "PATCH api/settings": async ({ request, response }) => ({ settings: save((await readJson(request)).patch, response) }),
     "PUT api/ntfy-token": async ({ request }) => {
       writeNtfyToken((await readJson(request)).token ?? null, paths.ntfyToken);
       return tokenState();
@@ -4825,15 +8727,17 @@ function createLocalServer({ device, paths, webRoot, status, push = sendPush, ho
         return [502, { error: t2("error.pushFailed", { reason: error.message }) }];
       }
       return { sent: true, url: `${settings.ntfyServer}/${settings.ntfyTopic}` };
-    }
-  };
+    },
+    ...fleet
+  });
   return http.createServer(async (request, response) => {
     const host = request.headers.host;
     if (!allowedHost(host)) return send(response, 403, { error: "host not allowed" });
     const url = requestUrl(request);
     if (!url) return send(response, 400, { error: "bad request" });
+    if (url.pathname.startsWith(PEER_PREFIX)) return handlePeer ? handlePeer(request, response, url) : send(response, 404, { error: "not found" });
     const [, given = "", ...rest] = url.pathname.split("/");
-    if (!keyMatches(given, device.urlKey)) return send(response, 404, { error: "not found" });
+    if (!sameSecret(given, device.urlKey)) return send(response, 404, { error: "not found" });
     if (rest.length === 0) {
       response.writeHead(308, { ...HEADERS, Location: `${url.pathname}/` });
       return response.end();
@@ -4851,76 +8755,545 @@ function createLocalServer({ device, paths, webRoot, status, push = sendPush, ho
         if (!file) return send(response, 404, { error: "not found" });
         return send(response, 200, fs8.readFileSync(file), CONTENT_TYPES[path8.extname(file)] ?? "application/octet-stream");
       }
-      const handler = api[`${request.method} ${route}`];
-      if (!handler) return send(response, 404, { error: "not found" });
+      const found = api(request.method, route);
+      if (!found) return send(response, 404, { error: "not found" });
       const settings = readSettings(paths.settings);
       language = settings.language;
-      const result = await handler({ request, settings, t: translator(language) });
+      const result = await found.handler({ request, response, url, params: found.params, settings, t: translator(language) });
       return Array.isArray(result) ? send(response, ...result) : send(response, 200, result);
     } catch (error) {
-      if (!(error instanceof SettingsError)) return send(response, 500, { error: error.message });
-      const body = { error: translator(language)(error.code, error.params) };
-      return error.unknownKeys ? send(response, 422, { ...body, unknownKeys: error.unknownKeys }) : send(response, 400, body);
+      return send(response, ...errorReply(error, translator(language)));
     }
   });
 }
 
-// src/server/run.mjs
-var DATA_POLL_MS = 6e4;
-function listen(server, port2) {
-  return new Promise((resolve, reject) => {
-    server.once("error", reject);
-    server.listen(port2, "127.0.0.1", () => {
-      server.off("error", reject);
-      resolve(server.address().port);
-    });
+// src/server/exposure.mjs
+import fs9 from "node:fs";
+import http2 from "node:http";
+
+// src/mdns.mjs
+var import_bonjour_service = __toESM(require_dist(), 1);
+import net from "node:net";
+import os3 from "node:os";
+var BROWSE_MS = 2e3;
+var instanceName = (id) => `${APP}-${id}`;
+function closeQuietly(bonjour) {
+  return new Promise((resolve) => {
+    try {
+      bonjour.destroy(() => resolve());
+    } catch {
+      resolve();
+    }
   });
 }
+function open(options, onError) {
+  const bonjour = new import_bonjour_service.Bonjour(options, onError);
+  bonjour.server.mdns.on("error", onError);
+  return bonjour;
+}
+function advertise({ id, name, port: port2, options = {}, onError }) {
+  const bonjour = open(options, onError);
+  bonjour.publish({ name: instanceName(id), type: APP, port: port2, host: `${instanceName(id)}.local`, txt: { id, v: String(PROTOCOL), name }, disableIPv6: true, probe: false });
+  return {
+    stop: () => new Promise((resolve) => bonjour.unpublishAll(() => closeQuietly(bonjour).then(resolve)))
+  };
+}
+function browse({ options = {}, durationMs = BROWSE_MS } = {}) {
+  return new Promise((resolve, reject) => {
+    let failure = null;
+    const bonjour = open(options, (error) => {
+      failure ??= error;
+    });
+    const browser = bonjour.find({ type: APP });
+    setTimeout(async () => {
+      browser.stop();
+      const found = browser.services.map((service) => ({
+        id: service.txt?.id ?? null,
+        port: service.port,
+        addresses: [...new Set([service.referer?.address, ...service.addresses].filter((address) => net.isIPv4(address ?? "")))]
+      }));
+      await closeQuietly(bonjour);
+      if (failure) reject(failure);
+      else resolve(found);
+    }, durationMs);
+  });
+}
+function lanAddress(host) {
+  if (host !== "0.0.0.0") return host;
+  for (const addresses of Object.values(os3.networkInterfaces())) {
+    const found = addresses?.find((address) => address.family === "IPv4" && !address.internal && address.mac !== "00:00:00:00:00:00");
+    if (found) return found.address;
+  }
+  return null;
+}
+
+// src/server/exposure.mjs
+var OFF = Object.freeze({ enabled: false, active: false, url: null, error: null });
+function createExposure({ paths, identity, port: port2, lanPort: lanPort2, lanHost, mdns, run, handlePeer, log }) {
+  const state = { tailnet: OFF, lan: OFF };
+  let lan = null;
+  let queue = Promise.resolve();
+  async function openLan() {
+    const server = http2.createServer((request, response) => {
+      const url = requestUrl(request);
+      if (url?.pathname.startsWith(PEER_PREFIX)) return handlePeer(request, response, url);
+      return send(response, 404, { error: "not found" });
+    });
+    const bound = await listen(server, lanPort2, lanHost);
+    const advert = advertise({
+      id: identity.id,
+      name: identity.name,
+      port: bound,
+      options: mdns,
+      onError: (error) => {
+        log(`cache-notice mDNS advertisement failed: ${errorText(error)}`);
+        state.lan = { ...state.lan, error: { code: "fleet.exposure.mdnsFailed", params: { reason: error.message } } };
+      }
+    });
+    lan = { server, advert };
+    const address = lanAddress(lanHost);
+    state.lan = { enabled: true, active: true, url: address ? `http://${address}:${bound}` : null, error: null };
+  }
+  async function closeLan() {
+    const current = lan;
+    lan = null;
+    state.lan = OFF;
+    await current.advert.stop();
+    await close(current.server);
+  }
+  async function applyTailnet(wanted) {
+    if (!wanted) {
+      if (fs9.existsSync(paths.tailnetServe)) {
+        await removeServe(run, port2);
+        fs9.rmSync(paths.tailnetServe, { force: true });
+      }
+      state.tailnet = OFF;
+      return;
+    }
+    const status = await tailnetStatus(run);
+    if (!status.available) {
+      state.tailnet = { ...OFF, enabled: true, error: { code: `fleet.source.${status.reason}`, params: { detail: status.detail ?? "" } } };
+      return;
+    }
+    if (!await serveInstalled(run, port2)) await addServe(run, port2);
+    writeFileAtomic(paths.tailnetServe, `${JSON.stringify({ port: port2 })}
+`);
+    state.tailnet = { enabled: true, active: true, url: status.self ? `https://${status.self}:${port2}` : null, error: null };
+  }
+  async function step(kind, wanted, action, failure) {
+    try {
+      await action();
+    } catch (error) {
+      log(`cache-notice could not apply ${kind} exposure: ${errorText(error)}`);
+      state[kind] = { ...state[kind], enabled: wanted, active: kind === "lan" && lan !== null, error: { code: failure, params: { reason: error.message } } };
+    }
+  }
+  async function apply() {
+    let wanted;
+    try {
+      wanted = readSettings(paths.settings).server;
+    } catch (error) {
+      log(`cache-notice could not read the settings to apply network exposure: ${errorText(error)}`);
+      return;
+    }
+    await step("lan", wanted.lan, () => wanted.lan === (lan !== null) ? null : wanted.lan ? openLan() : closeLan(), "fleet.exposure.lanFailed");
+    await step("tailnet", wanted.tailnet, () => applyTailnet(wanted.tailnet), "fleet.exposure.tailscaleFailed");
+  }
+  return {
+    reconcile() {
+      queue = queue.then(apply).catch((error) => log(`cache-notice could not apply network exposure: ${errorText(error)}`));
+      return queue;
+    },
+    settled: () => queue,
+    state: () => ({ tailnet: { ...state.tailnet }, lan: { ...state.lan } }),
+    ownUrls: () => Object.fromEntries(Object.entries(state).filter(([, kind]) => kind.active && kind.url).map(([name, kind]) => [name, kind.url])),
+    async removeTailnetForUninstall() {
+      try {
+        await removeServe(run, port2);
+      } catch (error) {
+        log(`cache-notice could not remove its tailscale serve entry: ${errorText(error)}`);
+      }
+    },
+    async stop() {
+      await queue;
+      if (lan) await closeLan();
+    }
+  };
+}
+
+// src/server/fleet.mjs
+var DISCOVERY_TTL_MS = 3e4;
+var PROBE_TIMEOUT_MS = 1500;
+var PROBE_CONCURRENCY = 8;
+var PEER_TIMEOUT_MS = 5e3;
+var RESPONSE_LIMIT = 4 * 1024 * 1024;
+var REMOTE_MESSAGE = /^(error|peer\.error)\./;
+var HOUR_KEY = /^\d{4}-\d{2}-\d{2}T\d{2}$/;
+function limiter(size) {
+  let running = 0;
+  const waiting = [];
+  const next = () => {
+    if (running >= size || waiting.length === 0) return;
+    running += 1;
+    const { task, resolve, reject } = waiting.shift();
+    task().then(resolve, reject).finally(() => {
+      running -= 1;
+      next();
+    });
+  };
+  return (task) => new Promise((resolve, reject) => {
+    waiting.push({ task, resolve, reject });
+    next();
+  });
+}
+async function readLimited(response) {
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of response.body ?? []) {
+    size += chunk.length;
+    if (size > RESPONSE_LIMIT) throw new Error(`the answer is larger than ${RESPONSE_LIMIT} bytes`);
+    chunks.push(chunk);
+  }
+  const text = Buffer.concat(chunks).toString("utf8");
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+var iso = (ms) => new Date(ms).toISOString();
+var plainParams = (params) => Object.fromEntries(Object.entries(params ?? {}).filter(([, value]) => ["string", "number"].includes(typeof value)));
+var knownCause = (cause) => typeof cause?.kind === "string" && (cause.kind === "unknown" || CAUSES.some(({ kind }) => kind === cause.kind));
+function causeTextOrUnknown(cause, language) {
+  if (knownCause(cause)) {
+    try {
+      return causeText(cause, language);
+    } catch {
+      return causeText({ kind: "unknown" }, language);
+    }
+  }
+  return causeText({ kind: "unknown" }, language);
+}
+var validEntry = (entry) => typeof entry === "object" && entry !== null && typeof entry.at === "string" && !Number.isNaN(Date.parse(entry.at));
+var validBucket = (bucket) => Number.isInteger(bucket?.responses) && Number.isInteger(bucket?.breaks) && bucket.responses >= 0 && bucket.breaks >= 0;
+var validCounts = (counts) => Object.fromEntries(Object.entries(typeof counts === "object" && counts !== null ? counts : {}).filter(([hour, bucket]) => HOUR_KEY.test(hour) && validBucket(bucket)));
+function createFleet({ identity, paths, pairing, ownUrls, exposureState, save, run, fetch: fetch2, mdns, browseMs, now = Date.now }) {
+  const lastSeen = /* @__PURE__ */ new Map();
+  let cache = null;
+  let discovering = null;
+  async function getJson(url, init2, timeoutMs) {
+    const response = await fetch2(url, { ...init2, redirect: "error", signal: AbortSignal.timeout(timeoutMs) });
+    return { status: response.status, body: await readLimited(response) };
+  }
+  const networkReason = (error, t2) => error.name === "TimeoutError" ? t2("fleet.reason.timeout") : String(error.cause?.code ?? error.cause?.message ?? error.message);
+  async function hello(url) {
+    try {
+      const { status, body } = await getJson(`${url}/peer/v1/hello`, {}, PROBE_TIMEOUT_MS);
+      if (status !== 200 || body?.app !== APP || !isDeviceId(body.id)) return null;
+      return {
+        id: body.id,
+        name: deviceName(body.name) ?? body.id.slice(0, 8),
+        version: typeof body.version === "string" ? body.version : null,
+        protocol: Number.isInteger(body.protocol) ? body.protocol : null
+      };
+    } catch {
+      return null;
+    }
+  }
+  async function discover() {
+    const found = /* @__PURE__ */ new Map();
+    const probed = /* @__PURE__ */ new Set();
+    const schedule = limiter(PROBE_CONCURRENCY);
+    const probe = (kind, url) => {
+      if (probed.has(url)) return null;
+      probed.add(url);
+      return schedule(async () => {
+        const answer = await hello(url);
+        if (!answer || answer.id === identity.id) return;
+        const device = found.get(answer.id) ?? { ...answer, routes: {} };
+        device.routes[kind] ??= url;
+        found.set(answer.id, device);
+      });
+    };
+    const pairedProbes = readPeers(paths.peers).flatMap((peer) => ROUTE_KINDS.filter((kind) => peer.urls?.[kind]).map((kind) => probe(kind, peer.urls[kind])));
+    const tailnet = tailnetStatus(run).then(async (status) => {
+      if (status.available) await Promise.all(status.hosts.map((host) => probe("tailnet", `https://${host}:${SERVER_PORT}`)));
+      return status;
+    });
+    const lan = browse({ options: mdns, durationMs: browseMs }).then(
+      async (services) => {
+        const others = services.filter((service) => service.id !== identity.id);
+        await Promise.all(others.flatMap((service) => service.addresses.map((address) => probe("lan", `http://${address}:${service.port}`))));
+        return { available: true };
+      },
+      (error) => ({ available: false, reason: "mdnsFailed", detail: error.message })
+    );
+    const [tailnetSource, lanSource] = await Promise.all([tailnet, lan, ...pairedProbes]);
+    const at = now();
+    for (const id of found.keys()) lastSeen.set(id, at);
+    for (const peer of readPeers(paths.peers)) {
+      const routes = { ...peer.urls, ...found.get(peer.id)?.routes };
+      if (JSON.stringify(routes) !== JSON.stringify(peer.urls)) savePeer(paths.peers, { ...peer, urls: routes });
+    }
+    cache = { at, devices: found, sources: { tailnet: tailnetSource, lan: lanSource } };
+    return cache;
+  }
+  const rediscover = () => discovering ??= discover().finally(() => discovering = null);
+  const current = () => cache && now() - cache.at < DISCOVERY_TTL_MS ? cache : rediscover();
+  const routesFor = async (peer) => (selectRoute(peer.urls) ? cache : await current())?.devices.get(peer.id)?.routes ?? peer.urls;
+  function deviceRow(id, seen, peer) {
+    const routes = seen?.routes ?? peer?.urls ?? {};
+    return {
+      id,
+      name: seen?.name ?? peer.name,
+      self: false,
+      routes,
+      route: selectRoute(routes)?.kind ?? null,
+      version: seen?.version ?? null,
+      protocol: seen?.protocol ?? null,
+      paired: Boolean(peer),
+      pairedAt: peer?.pairedAt ?? null,
+      reachable: Boolean(seen),
+      lastSeen: lastSeen.has(id) ? iso(lastSeen.get(id)) : null
+    };
+  }
+  function sourceView(source, t2) {
+    if (source.available) return { available: true };
+    return { available: false, reason: source.reason, message: t2(`fleet.source.${source.reason}`, { detail: source.detail ?? "" }) };
+  }
+  function view(found, t2) {
+    const peers = readPeers(paths.peers);
+    const ids = [.../* @__PURE__ */ new Set([...peers.map((peer) => peer.id), ...found.devices.keys()])];
+    const others = ids.map((id) => deviceRow(id, found.devices.get(id), peers.find((peer) => peer.id === id)));
+    others.sort((a, b) => Number(b.paired) - Number(a.paired) || a.name.localeCompare(b.name));
+    const routes = ownUrls();
+    const self = { id: identity.id, name: identity.name, self: true, routes, route: selectRoute(routes)?.kind ?? null, version: identity.version, protocol: PROTOCOL, paired: false, pairedAt: null, reachable: true, lastSeen: iso(now()) };
+    const exposure = Object.fromEntries(Object.entries(exposureState()).map(([kind, state]) => [kind, { ...state, error: state.error && t2(state.error.code, state.error.params) }]));
+    return { devices: [self, ...others], sources: { tailnet: sourceView(found.sources.tailnet, t2), lan: sourceView(found.sources.lan, t2) }, exposure, discoveredAt: iso(found.at) };
+  }
+  async function callPeer(peer, method, route, body, t2) {
+    const target = selectRoute(await routesFor(peer));
+    if (!target) return { unreachable: t2("fleet.reason.noRoute") };
+    const headers = { authorization: `Bearer ${peer.token}`, "x-cache-notice-device": identity.id, ...body === void 0 ? {} : { "content-type": "application/json" } };
+    try {
+      return await getJson(`${target.url}/peer/v1/${route}`, { method, headers, body: body === void 0 ? void 0 : JSON.stringify(body) }, PEER_TIMEOUT_MS);
+    } catch (error) {
+      return { unreachable: networkReason(error, t2) };
+    }
+  }
+  function remoteReason({ status, body }, t2) {
+    if (typeof body?.code === "string" && REMOTE_MESSAGE.test(body.code) && hasMessage(body.code)) return t2(body.code, plainParams(body.params));
+    return typeof body?.error === "string" ? body.error : `HTTP ${status}`;
+  }
+  const unknownKeysOf = (body) => Array.isArray(body?.unknownKeys) ? { unknownKeys: body.unknownKeys.filter((key) => typeof key === "string") } : {};
+  function outcome(peer, answer, t2) {
+    const device = { id: peer.id, name: peer.name };
+    if (answer.unreachable !== void 0) return { ...device, result: "unreachable", reason: answer.unreachable };
+    if (answer.status === 200) return { ...device, result: "ok", settings: answer.body?.settings ?? null };
+    return { ...device, result: "rejected", reason: remoteReason(answer, t2), ...unknownKeysOf(answer.body) };
+  }
+  function answerOrThrow(peer, answer, t2) {
+    const result = outcome(peer, answer, t2);
+    if (result.result === "ok") return answer.body;
+    if (result.result === "unreachable") throw new ApiError(502, "fleet.error.unreachable", { name: peer.name, reason: result.reason });
+    const status = [400, 422].includes(answer.status) ? answer.status : answer.status < 500 ? 409 : 502;
+    throw new ApiError(status, "fleet.error.peer", { name: peer.name, reason: result.reason }, unknownKeysOf(answer.body));
+  }
+  function pairedPeer(id) {
+    const peer = isDeviceId(id) ? findPeer(paths.peers, id) : null;
+    if (!peer) throw new ApiError(404, "fleet.error.notPaired");
+    return peer;
+  }
+  function applySelf(patch, response, t2) {
+    const device = { id: identity.id, name: identity.name, self: true };
+    try {
+      return { ...device, result: "ok", settings: save(patch, response) };
+    } catch (error) {
+      if (!(error instanceof SettingsError)) throw error;
+      return { ...device, result: "rejected", reason: t2(error.code, error.params), ...error.unknownKeys ? { unknownKeys: error.unknownKeys } : {} };
+    }
+  }
+  async function applyTo(target, patch, response, t2) {
+    if (target === "self" || target === identity.id) return applySelf(patch, response, t2);
+    const peer = isDeviceId(target) ? findPeer(paths.peers, target) : null;
+    if (!peer) return { id: target, name: null, result: "rejected", reason: t2("fleet.error.notPaired") };
+    return outcome(peer, await callPeer(peer, "PATCH", "settings", { patch }, t2), t2);
+  }
+  async function fromEveryDevice(route, since, own, read, t2) {
+    const query = since === null ? route : `${route}?since=${encodeURIComponent(iso(since))}`;
+    const peers = readPeers(paths.peers);
+    const answers = await Promise.all(peers.map((peer) => callPeer(peer, "GET", query, void 0, t2)));
+    const devices = [{ id: identity.id, name: identity.name, self: true, data: own }];
+    const unreachable = [];
+    answers.forEach((answer, index) => {
+      const peer = peers[index];
+      const data2 = answer.status === 200 ? read(answer.body) : null;
+      if (data2 === null) unreachable.push({ id: peer.id, name: peer.name, reason: answer.unreachable ?? remoteReason(answer, t2) });
+      else devices.push({ id: peer.id, name: peer.name, self: false, data: data2 });
+    });
+    return { devices, unreachable };
+  }
+  async function pair({ request, t: t2 }) {
+    const body = await readJson(request);
+    if (typeof body.code !== "string" || !PAIRING_CODE.test(body.code)) throw new ApiError(400, "fleet.error.code");
+    const seen = isDeviceId(body.id) ? (await current()).devices.get(body.id) : null;
+    if (!seen) throw new ApiError(404, "fleet.error.notFound");
+    if (seen.protocol !== PROTOCOL) throw new ApiError(409, "fleet.error.protocol", { name: seen.name, protocol: String(seen.protocol), expected: String(PROTOCOL) });
+    const target = selectRoute(seen.routes);
+    let answer;
+    try {
+      const payload = { code: body.code, id: identity.id, name: identity.name, urls: ownUrls() };
+      answer = await getJson(`${target.url}/peer/v1/pair`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) }, PEER_TIMEOUT_MS);
+    } catch (error) {
+      throw new ApiError(502, "fleet.error.unreachable", { name: seen.name, reason: networkReason(error, t2) });
+    }
+    if (answer.status !== 200) answerOrThrow(seen, answer, t2);
+    if (answer.body?.id !== seen.id || !isToken(answer.body.token)) throw new ApiError(502, "fleet.error.badAnswer", { name: seen.name });
+    const peer = savePeer(paths.peers, {
+      id: seen.id,
+      name: deviceName(answer.body.name) ?? seen.name,
+      urls: { ...routesFrom(answer.body.urls), ...seen.routes },
+      token: answer.body.token,
+      pairedAt: iso(now())
+    });
+    return { device: deviceRow(peer.id, seen, peer) };
+  }
+  return {
+    "GET api/fleet": async ({ t: t2 }) => view(await current(), t2),
+    "POST api/fleet/discover": async ({ t: t2 }) => view(await rediscover(), t2),
+    "POST api/fleet/pair": pair,
+    "DELETE api/fleet/peers/:id": async ({ params, t: t2 }) => {
+      const peer = pairedPeer(params.id);
+      const result = outcome(peer, await callPeer(peer, "DELETE", "pair", void 0, t2), t2);
+      forgetPeer(paths.peers, peer.id);
+      return { removed: true, peer: result.result, ...result.reason === void 0 ? {} : { reason: result.reason } };
+    },
+    "GET api/fleet/peers/:id/settings": async ({ params, t: t2 }) => {
+      const peer = pairedPeer(params.id);
+      return answerOrThrow(peer, await callPeer(peer, "GET", "settings", void 0, t2), t2);
+    },
+    "PATCH api/fleet/peers/:id/settings": async ({ request, params, t: t2 }) => {
+      const peer = pairedPeer(params.id);
+      const { patch } = await readJson(request);
+      return answerOrThrow(peer, await callPeer(peer, "PATCH", "settings", { patch }, t2), t2);
+    },
+    "POST api/fleet/apply": async ({ request, response, t: t2 }) => {
+      const { targets, patch } = await readJson(request);
+      if (!Array.isArray(targets) || targets.length === 0 || !targets.every((target) => typeof target === "string") || new Set(targets).size !== targets.length) {
+        throw new ApiError(400, "fleet.error.targets");
+      }
+      return { results: await Promise.all(targets.map((target) => applyTo(target, patch, response, t2))) };
+    },
+    "GET api/fleet/history": async ({ url, settings, t: t2 }) => {
+      const since = sinceParam(url);
+      const read = (body) => Array.isArray(body?.entries) ? body.entries.filter(validEntry) : null;
+      const { devices, unreachable } = await fromEveryDevice("history", since, historySince(paths.history, since, identity.id), read, t2);
+      const entries = devices.flatMap(({ id, name, data: data2 }) => data2.map((entry) => ({ ...entry, device: id, deviceName: name, causeText: causeTextOrUnknown(entry.cause, settings.language) }))).sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+      return { entries, devices: devices.map(({ id, name, self, data: data2 }) => ({ id, name, self, entries: data2.length })), unreachable };
+    },
+    "GET api/fleet/counts": async ({ url, t: t2 }) => {
+      const since = sinceParam(url);
+      const read = (body) => typeof body?.counts === "object" && body.counts !== null ? validCounts(body.counts) : null;
+      const { devices, unreachable } = await fromEveryDevice("counts", since, readCounts(paths.counts, since), read, t2);
+      const total = {};
+      for (const { data: data2 } of devices) {
+        for (const [hour, bucket] of Object.entries(data2)) {
+          const sum = total[hour] ?? { responses: 0, breaks: 0 };
+          total[hour] = { responses: sum.responses + bucket.responses, breaks: sum.breaks + bucket.breaks };
+        }
+      }
+      return { devices: devices.map(({ id, name, self, data: data2 }) => ({ id, name, self, counts: data2 })), total, unreachable };
+    },
+    "POST api/pairing-code": () => ({ ...pairing.issue(), name: identity.name, exposed: Object.keys(ownUrls()).length > 0 })
+  };
+}
+
+// src/server/run.mjs
+var DATA_POLL_MS = 6e4;
 var logLine = (message) => console.error(`${(/* @__PURE__ */ new Date()).toISOString()} ${message}`);
-async function startServer({ paths, root: root2, port: port2, system = systemContext(), pollMs = DATA_POLL_MS, onGone = () => {
-}, log = logLine }) {
+var hostDeviceName = (hostname = os4.hostname()) => deviceName(hostname.replace(/\.local$/i, "")) ?? "cache-notice";
+async function startServer({
+  paths,
+  root: root2,
+  port: port2,
+  lanPort: lanPort2 = LAN_PORT,
+  lanHost = "0.0.0.0",
+  name = hostDeviceName(),
+  system = systemContext(),
+  pollMs = DATA_POLL_MS,
+  onGone = () => {
+  },
+  log = logLine,
+  fetch: fetch2 = globalThis.fetch,
+  mdns = {},
+  browseMs,
+  now = Date.now
+}) {
   const device = ensureDevice(paths);
   const version = pluginVersion(root2);
+  const identity = { id: device.id, name, version };
+  const run = system.run ?? runCommandAsync;
+  const pairing = createPairing({ now });
+  let exposure = null;
+  const save = (patch, response) => {
+    const settings = saveSettings(paths.settings, patch);
+    response.once("finish", () => exposure.reconcile());
+    return settings;
+  };
+  const ownUrls = () => exposure.ownUrls();
+  const handlePeer = createPeerApi({ identity, paths, pairing, ownUrls, save, now });
+  const fleet = createFleet({ identity, paths, pairing, ownUrls, exposureState: () => exposure.state(), save, run, fetch: fetch2, mdns, browseMs, now });
   const server = createLocalServer({
     device,
     paths,
     webRoot: path9.join(root2, "dist", "web"),
-    status: () => ({ version, root: root2, data: paths.data, t3: t3Status({ home: system.home }) })
+    status: () => ({ version, root: root2, data: paths.data, t3: t3Status({ home: system.home }) }),
+    handlePeer,
+    fleet,
+    save
   });
-  const bound = await listen(server, port2);
+  const bound = await listen(server, port2, "127.0.0.1");
+  exposure = createExposure({ paths, identity, port: bound, lanPort: lanPort2, lanHost, mdns, run, handlePeer, log });
   writeFileAtomic(paths.serverState, `${JSON.stringify({ pid: process.pid, root: root2, version, port: bound, startedAt: (/* @__PURE__ */ new Date()).toISOString() }, null, 2)}
 `);
+  exposure.reconcile();
   let watcher = null;
-  const stop = () => new Promise((resolve) => {
+  let cleaning = false;
+  const stop = async () => {
     clearInterval(watcher);
-    if (readServerState(paths)?.pid === process.pid) fs9.rmSync(paths.serverState, { force: true });
-    server.close(() => resolve());
-    server.closeAllConnections();
-  });
+    await exposure.stop();
+    if (readServerState(paths)?.pid === process.pid) fs10.rmSync(paths.serverState, { force: true });
+    await close(server, { force: true });
+  };
   watcher = setInterval(async () => {
-    if (fs9.existsSync(paths.currentRoot)) return;
+    if (cleaning || fs10.existsSync(paths.currentRoot)) return;
+    cleaning = true;
     try {
+      await exposure.removeTailnetForUninstall();
       createService({ ...system, paths })?.unregister({ self: true });
     } catch (error) {
       log(`cache-notice self-cleanup failed, trying again in ${pollMs / 1e3} s: ${errorText(error)}`);
+      cleaning = false;
       return;
     }
     await stop();
     onGone();
   }, pollMs);
-  return { port: bound, urlKey: device.urlKey, version, stop };
+  return { port: bound, urlKey: device.urlKey, id: device.id, version, stop, settled: () => exposure.settled() };
 }
 
 // src/server/main.mjs
 var data = optionValue(process.argv, "--data");
 var port = Number(optionValue(process.argv, "--port") ?? SERVER_PORT);
-if (data === null || !Number.isInteger(port) || port < 0 || port > 65535) {
-  console.error("usage: server.mjs --data <dir> [--port <port>]");
+var lanPort = Number(optionValue(process.argv, "--lan-port") ?? LAN_PORT);
+var validPort = (value) => Number.isInteger(value) && value >= 0 && value <= 65535;
+if (data === null || !validPort(port) || !validPort(lanPort)) {
+  console.error("usage: server.mjs --data <dir> [--port <port>] [--lan-port <port>]");
   process.exit(2);
 }
 var root = findPluginRoot(moduleDir(import.meta.url));
 try {
-  const running = await startServer({ paths: dataPaths(data), root, port, onGone: () => process.exit(0) });
+  const running = await startServer({ paths: dataPaths(data), root, port, lanPort, onGone: () => process.exit(0) });
   console.log(`${(/* @__PURE__ */ new Date()).toISOString()} cache-notice ${running.version} listening on 127.0.0.1:${running.port}`);
   const shutdown = () => running.stop().then(() => process.exit(0));
   process.on("SIGTERM", shutdown);

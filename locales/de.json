@@ -175,7 +175,7 @@
     }
   },
   "cli": {
-    "usage": "Aufruf: /cache-notice:dashboard [stop | status | url] oder /cache-notice:t3 install | uninstall | status",
+    "usage": "Aufruf: /cache-notice:dashboard [stop | status | url], /cache-notice:pair oder /cache-notice:t3 install | uninstall | status",
     "unsupported": "Der Dashboard-Server läuft nur unter macOS und Linux. Die Hinweise im Chat funktionieren auf diesem System trotzdem.",
     "on": "an",
     "off": "aus",
@@ -208,6 +208,49 @@
       "wrapper": "Wrapper {{path}}: {{state}}",
       "present": "installiert",
       "absent": "nicht installiert"
+    },
+    "pair": {
+      "code": "Kopplungscode für {{name}}: {{code}}",
+      "expires_one": "Gib ihn innerhalb von {{count}} Minute auf dem Bildschirm „Geräte“ des anderen Geräts ein. Er gilt nur einmal.",
+      "expires_other": "Gib ihn innerhalb von {{count}} Minuten auf dem Bildschirm „Geräte“ des anderen Geräts ein. Er gilt nur einmal.",
+      "hidden": "Andere Geräte können dieses Gerät noch nicht erreichen. Schalte im Dashboard unter „Geräte“ Tailnet oder LAN ein."
+    }
+  },
+  "fleet": {
+    "error": {
+      "since": "since: gib eine ISO-8601-Zeit an, etwa 2026-12-11T09:00:00Z",
+      "notFound": "Dieses Gerät war bei der letzten Suche nicht dabei. Suche erneut und versuche es noch einmal.",
+      "notPaired": "Dieses Gerät ist nicht mit diesem Gerät gekoppelt.",
+      "unreachable": "{{name}} ist nicht erreichbar: {{reason}}",
+      "peer": "{{name}} hat die Anfrage abgelehnt: {{reason}}",
+      "protocol": "{{name}} verwendet Protokoll {{protocol}}, dieses Gerät Protokoll {{expected}}. Aktualisiere cache-notice auf beiden Geräten.",
+      "code": "code: gib den 6-stelligen Code ein, den das andere Gerät zeigt",
+      "targets": "targets: nenne jede Geräte-ID einmal, oder self für dieses Gerät",
+      "badAnswer": "{{name}} hat eine Antwort geschickt, die diese Version nicht versteht."
+    },
+    "reason": {
+      "timeout": "keine Antwort rechtzeitig",
+      "noRoute": "keine Adresse bekannt"
+    },
+    "source": {
+      "missing": "Tailscale ist nicht installiert.",
+      "stopped": "Tailscale läuft nicht ({{detail}}).",
+      "failed": "Der Tailscale-Status konnte nicht gelesen werden: {{detail}}",
+      "mdnsFailed": "Die Suche im lokalen Netz ist fehlgeschlagen: {{detail}}"
+    },
+    "exposure": {
+      "lanFailed": "Der Port im lokalen Netz konnte nicht geöffnet werden: {{reason}}",
+      "mdnsFailed": "Dieses Gerät konnte im lokalen Netz nicht angekündigt werden: {{reason}}",
+      "tailscaleFailed": "tailscale serve ist fehlgeschlagen: {{reason}}"
+    }
+  },
+  "peer": {
+    "error": {
+      "identity": "Die Kopplungsanfrage braucht eine Geräte-ID und einen Gerätenamen.",
+      "noCode": "Dieses Gerät hat keinen gültigen Kopplungscode. Zeige dort einen neuen an.",
+      "wrongCode": "Falscher Kopplungscode. Verbleibende Versuche: {{left}}.",
+      "locked": "Zu viele falsche Codes, deshalb gilt dieser Code nicht mehr. Zeige auf dem Gerät einen neuen an.",
+      "unauthorized": "Dieses Gerät kennt diese Kopplung nicht. Kopple die beiden Geräte erneut."
     }
   }
 }

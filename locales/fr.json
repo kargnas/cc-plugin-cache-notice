@@ -175,7 +175,7 @@
     }
   },
   "cli": {
-    "usage": "Utilisation : /cache-notice:dashboard [stop | status | url], ou /cache-notice:t3 install | uninstall | status",
+    "usage": "Utilisation : /cache-notice:dashboard [stop | status | url], /cache-notice:pair, ou /cache-notice:t3 install | uninstall | status",
     "unsupported": "Le serveur du tableau de bord ne fonctionne que sous macOS et Linux. Les alertes dans le chat fonctionnent quand même sur ce système.",
     "on": "activé",
     "off": "désactivé",
@@ -208,6 +208,49 @@
       "wrapper": "Wrapper {{path}} : {{state}}",
       "present": "installé",
       "absent": "non installé"
+    },
+    "pair": {
+      "code": "Code d'appairage de {{name}} : {{code}}",
+      "expires_one": "Saisissez-le dans l'écran Appareils de l'autre appareil d'ici {{count}} minute. Il ne sert qu'une fois.",
+      "expires_other": "Saisissez-le dans l'écran Appareils de l'autre appareil d'ici {{count}} minutes. Il ne sert qu'une fois.",
+      "hidden": "Les autres appareils ne peuvent pas encore joindre celui-ci. Activez Tailnet ou LAN dans l'écran Appareils du tableau de bord."
+    }
+  },
+  "fleet": {
+    "error": {
+      "since": "since : utilisez une heure ISO 8601, par exemple 2026-12-11T09:00:00Z",
+      "notFound": "Cet appareil n'était pas dans la dernière recherche. Relancez la recherche puis réessayez.",
+      "notPaired": "Cet appareil n'est pas appairé avec celui-ci.",
+      "unreachable": "Impossible de joindre {{name}} : {{reason}}",
+      "peer": "{{name}} a refusé la demande : {{reason}}",
+      "protocol": "{{name}} utilise le protocole {{protocol}} et cet appareil le {{expected}}. Mettez à jour cache-notice sur les deux appareils.",
+      "code": "code : saisissez le code à 6 chiffres affiché sur l'autre appareil",
+      "targets": "targets : indiquez chaque identifiant d'appareil une seule fois, ou self pour cet appareil",
+      "badAnswer": "{{name}} a envoyé une réponse que cette version ne comprend pas."
+    },
+    "reason": {
+      "timeout": "pas de réponse à temps",
+      "noRoute": "aucune adresse connue"
+    },
+    "source": {
+      "missing": "Tailscale n'est pas installé.",
+      "stopped": "Tailscale ne fonctionne pas ({{detail}}).",
+      "failed": "Impossible de lire l'état de Tailscale : {{detail}}",
+      "mdnsFailed": "La recherche sur le réseau local a échoué : {{detail}}"
+    },
+    "exposure": {
+      "lanFailed": "Impossible d'ouvrir le port du réseau local : {{reason}}",
+      "mdnsFailed": "Impossible d'annoncer cet appareil sur le réseau local : {{reason}}",
+      "tailscaleFailed": "tailscale serve a échoué : {{reason}}"
+    }
+  },
+  "peer": {
+    "error": {
+      "identity": "La demande d'appairage doit contenir un identifiant et un nom d'appareil.",
+      "noCode": "Cet appareil n'a pas de code d'appairage actif. Affichez-en un nouveau sur cet appareil.",
+      "wrongCode": "Code d'appairage incorrect. Essais restants : {{left}}.",
+      "locked": "Trop de codes incorrects : ce code ne fonctionne plus. Affichez-en un nouveau sur cet appareil.",
+      "unauthorized": "Cet appareil ne reconnaît pas cet appairage. Appairez à nouveau les deux appareils."
     }
   }
 }

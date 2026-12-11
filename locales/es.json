@@ -175,7 +175,7 @@
     }
   },
   "cli": {
-    "usage": "Uso: /cache-notice:dashboard [stop | status | url], o /cache-notice:t3 install | uninstall | status",
+    "usage": "Uso: /cache-notice:dashboard [stop | status | url], /cache-notice:pair, o /cache-notice:t3 install | uninstall | status",
     "unsupported": "El servidor del panel solo funciona en macOS y Linux. Los avisos en el chat siguen funcionando en este sistema.",
     "on": "activado",
     "off": "desactivado",
@@ -208,6 +208,49 @@
       "wrapper": "Wrapper {{path}}: {{state}}",
       "present": "instalado",
       "absent": "no instalado"
+    },
+    "pair": {
+      "code": "Código de emparejamiento de {{name}}: {{code}}",
+      "expires_one": "Introdúcelo en la pantalla Dispositivos del otro dispositivo en {{count}} minuto. Solo sirve una vez.",
+      "expires_other": "Introdúcelo en la pantalla Dispositivos del otro dispositivo en {{count}} minutos. Solo sirve una vez.",
+      "hidden": "Los otros dispositivos todavía no pueden llegar a este. Activa Tailnet o LAN en la pantalla Dispositivos del panel."
+    }
+  },
+  "fleet": {
+    "error": {
+      "since": "since: usa una hora ISO 8601, por ejemplo 2026-12-11T09:00:00Z",
+      "notFound": "Ese dispositivo no apareció en la última búsqueda. Busca de nuevo e inténtalo otra vez.",
+      "notPaired": "Ese dispositivo no está emparejado con este.",
+      "unreachable": "No se pudo llegar a {{name}}: {{reason}}",
+      "peer": "{{name}} rechazó la solicitud: {{reason}}",
+      "protocol": "{{name}} usa el protocolo {{protocol}} y este dispositivo usa el {{expected}}. Actualiza cache-notice en los dos dispositivos.",
+      "code": "code: introduce el código de 6 dígitos que muestra el otro dispositivo",
+      "targets": "targets: indica cada ID de dispositivo una sola vez, o self para este dispositivo",
+      "badAnswer": "{{name}} envió una respuesta que esta versión no entiende."
+    },
+    "reason": {
+      "timeout": "no respondió a tiempo",
+      "noRoute": "no se conoce ninguna dirección"
+    },
+    "source": {
+      "missing": "Tailscale no está instalado.",
+      "stopped": "Tailscale no está en marcha ({{detail}}).",
+      "failed": "No se pudo leer el estado de Tailscale: {{detail}}",
+      "mdnsFailed": "Falló la búsqueda en la red local: {{detail}}"
+    },
+    "exposure": {
+      "lanFailed": "No se pudo abrir el puerto de la red local: {{reason}}",
+      "mdnsFailed": "No se pudo anunciar este dispositivo en la red local: {{reason}}",
+      "tailscaleFailed": "tailscale serve falló: {{reason}}"
+    }
+  },
+  "peer": {
+    "error": {
+      "identity": "La solicitud de emparejamiento necesita un ID y un nombre de dispositivo.",
+      "noCode": "Ese dispositivo no tiene un código de emparejamiento activo. Muestra uno nuevo en ese dispositivo.",
+      "wrongCode": "Código de emparejamiento incorrecto. Intentos restantes: {{left}}.",
+      "locked": "Demasiados códigos incorrectos, así que ese código ya no sirve. Muestra uno nuevo en ese dispositivo.",
+      "unauthorized": "Ese dispositivo no reconoce este emparejamiento. Empareja los dos dispositivos de nuevo."
     }
   }
 }

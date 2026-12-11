@@ -160,6 +160,10 @@ export function applyPatch(current, patch) {
   return normalizeSettings({ ...current, ...patch });
 }
 
+export const SETTINGS_KEYS = Object.freeze(Object.keys(VALIDATORS));
+
+export const saveSettings = (file, patch) => writeSettings(applyPatch(readSettings(file), patch), file);
+
 export function readSettings(file) {
   if (!fs.existsSync(file)) return normalizeSettings({});
   return normalizeSettings(JSON.parse(fs.readFileSync(file, "utf8")));

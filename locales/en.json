@@ -175,7 +175,7 @@
     }
   },
   "cli": {
-    "usage": "Usage: /cache-notice:dashboard [stop | status | url], or /cache-notice:t3 install | uninstall | status",
+    "usage": "Usage: /cache-notice:dashboard [stop | status | url], /cache-notice:pair, or /cache-notice:t3 install | uninstall | status",
     "unsupported": "The dashboard server runs only on macOS and Linux. Chat notices still work on this system.",
     "on": "on",
     "off": "off",
@@ -208,6 +208,49 @@
       "wrapper": "Wrapper {{path}}: {{state}}",
       "present": "installed",
       "absent": "not installed"
+    },
+    "pair": {
+      "code": "Pairing code for {{name}}: {{code}}",
+      "expires_one": "Enter it on the other device's Devices screen within {{count}} minute. It works once.",
+      "expires_other": "Enter it on the other device's Devices screen within {{count}} minutes. It works once.",
+      "hidden": "Other devices cannot reach this one yet. Turn on Tailnet or LAN on the dashboard's Devices screen."
+    }
+  },
+  "fleet": {
+    "error": {
+      "since": "since: use an ISO 8601 time such as 2026-12-11T09:00:00Z",
+      "notFound": "That device was not in the last discovery. Discover again and try once more.",
+      "notPaired": "That device is not paired with this one.",
+      "unreachable": "Could not reach {{name}}: {{reason}}",
+      "peer": "{{name}} refused the request: {{reason}}",
+      "protocol": "{{name}} uses protocol {{protocol}} and this device uses {{expected}}. Update cache-notice on both devices.",
+      "code": "code: enter the 6-digit code shown on the other device",
+      "targets": "targets: list each device ID once, or self for this device",
+      "badAnswer": "{{name}} sent an answer that this version does not understand."
+    },
+    "reason": {
+      "timeout": "no answer in time",
+      "noRoute": "no address is known for it"
+    },
+    "source": {
+      "missing": "Tailscale is not installed.",
+      "stopped": "Tailscale is not running ({{detail}}).",
+      "failed": "Could not read the Tailscale status: {{detail}}",
+      "mdnsFailed": "Local network discovery failed: {{detail}}"
+    },
+    "exposure": {
+      "lanFailed": "Could not open the local network port: {{reason}}",
+      "mdnsFailed": "Could not announce this device on the local network: {{reason}}",
+      "tailscaleFailed": "tailscale serve failed: {{reason}}"
+    }
+  },
+  "peer": {
+    "error": {
+      "identity": "The pairing request needs a device ID and a device name.",
+      "noCode": "That device has no active pairing code. Show a new one on that device.",
+      "wrongCode": "Wrong pairing code. Attempts left: {{left}}.",
+      "locked": "Too many wrong codes, so that code no longer works. Show a new one on that device.",
+      "unauthorized": "That device does not know this pairing. Pair the two devices again."
     }
   }
 }

@@ -174,7 +174,7 @@
     }
   },
   "cli": {
-    "usage": "사용법: /cache-notice:dashboard [stop | status | url] 또는 /cache-notice:t3 install | uninstall | status",
+    "usage": "사용법: /cache-notice:dashboard [stop | status | url], /cache-notice:pair 또는 /cache-notice:t3 install | uninstall | status",
     "unsupported": "대시보드 서버는 macOS와 Linux에서만 실행됩니다. 채팅 알림은 이 시스템에서도 동작합니다.",
     "on": "켜짐",
     "off": "꺼짐",
@@ -207,6 +207,48 @@
       "wrapper": "wrapper {{path}}: {{state}}",
       "present": "설치됨",
       "absent": "설치되지 않음"
+    },
+    "pair": {
+      "code": "{{name}}의 페어링 코드: {{code}}",
+      "expires_other": "{{count}}분 안에 다른 기기의 기기 화면에 입력하세요. 코드는 한 번만 쓸 수 있습니다.",
+      "hidden": "다른 기기가 아직 이 기기에 접속할 수 없습니다. 대시보드의 기기 화면에서 Tailnet이나 LAN을 켜세요."
+    }
+  },
+  "fleet": {
+    "error": {
+      "since": "since: 2026-12-11T09:00:00Z 같은 ISO 8601 시각을 쓰세요",
+      "notFound": "마지막 검색에서 그 기기를 찾지 못했습니다. 다시 검색한 뒤 시도하세요.",
+      "notPaired": "그 기기는 이 기기와 페어링되어 있지 않습니다.",
+      "unreachable": "{{name}}에 접속할 수 없습니다: {{reason}}",
+      "peer": "{{name}}이(가) 요청을 거부했습니다: {{reason}}",
+      "protocol": "{{name}}은(는) 프로토콜 {{protocol}}, 이 기기는 {{expected}}을(를) 씁니다. 두 기기의 cache-notice를 모두 업데이트하세요.",
+      "code": "code: 다른 기기에 표시된 6자리 코드를 입력하세요",
+      "targets": "targets: 기기 ID를 한 번씩 나열하세요. 이 기기는 self입니다",
+      "badAnswer": "{{name}}이(가) 이 버전이 이해하지 못하는 응답을 보냈습니다."
+    },
+    "reason": {
+      "timeout": "제때 응답이 없음",
+      "noRoute": "알려진 주소가 없음"
+    },
+    "source": {
+      "missing": "Tailscale이 설치되어 있지 않습니다.",
+      "stopped": "Tailscale이 실행 중이 아닙니다 ({{detail}}).",
+      "failed": "Tailscale 상태를 읽지 못했습니다: {{detail}}",
+      "mdnsFailed": "로컬 네트워크 검색에 실패했습니다: {{detail}}"
+    },
+    "exposure": {
+      "lanFailed": "로컬 네트워크 포트를 열지 못했습니다: {{reason}}",
+      "mdnsFailed": "로컬 네트워크에 이 기기를 알리지 못했습니다: {{reason}}",
+      "tailscaleFailed": "tailscale serve 실패: {{reason}}"
+    }
+  },
+  "peer": {
+    "error": {
+      "identity": "페어링 요청에는 기기 ID와 기기 이름이 필요합니다.",
+      "noCode": "그 기기에 유효한 페어링 코드가 없습니다. 그 기기에서 새 코드를 띄우세요.",
+      "wrongCode": "페어링 코드가 틀렸습니다. 남은 시도: {{left}}.",
+      "locked": "틀린 코드가 너무 많아 그 코드는 더 이상 쓸 수 없습니다. 그 기기에서 새 코드를 띄우세요.",
+      "unauthorized": "그 기기가 이 페어링을 모릅니다. 두 기기를 다시 페어링하세요."
     }
   }
 }

@@ -1,3 +1,6 @@
+import { createRequire as __createRequire } from "node:module";
+const require = __createRequire(import.meta.url);
+
 // src/relay.mjs
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";

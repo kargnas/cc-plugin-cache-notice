@@ -71,3 +71,8 @@ export function appendHistory(file, entry, device) {
 }
 
 export const readHistory = (file, limit, device) => loadEntries(file, device).slice(-limit).reverse();
+
+export const historySince = (file, since, device) =>
+  loadEntries(file, device)
+    .filter((entry) => since === null || Date.parse(entry.at) >= since)
+    .reverse();

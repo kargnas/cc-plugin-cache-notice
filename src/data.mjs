@@ -12,6 +12,8 @@ export function dataPaths(data) {
     counts: path.join(data, "counts.json"),
     ntfyToken: path.join(data, "ntfy.token"),
     device: path.join(data, "device.json"),
+    peers: path.join(data, "peers.json"),
+    tailnetServe: path.join(data, "tailnet-serve.json"),
     currentRoot: path.join(data, "current-root"),
     bin,
     serverLauncher: path.join(bin, "server"),

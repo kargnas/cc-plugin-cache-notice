@@ -15,3 +15,8 @@ export async function countResponse(file, { at, broken }, { now = Date.now() } =
     writeFileAtomic(file, `${JSON.stringify(Object.fromEntries(kept.map((key) => [key, counts[key]])))}\n`);
   });
 }
+
+export function readCounts(file, since) {
+  const first = since === null ? "" : hourKey(since);
+  return Object.fromEntries(Object.entries(readJsonFile(file) ?? {}).filter(([hour]) => hour >= first));
+}

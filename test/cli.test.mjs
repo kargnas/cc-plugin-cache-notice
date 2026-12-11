@@ -78,9 +78,32 @@ test("dashboard reports a server that does not answer, other platforms, and wron
   assert.deepEqual(await cli(["dashboard", "url"], { paths: emptied, system, port }), { code: 1, lines: ["The dashboard has no address yet. Run /cache-notice:dashboard to start it."] }, "an unreadable device.json is replaced when the server starts");
   const windows = await cli(["dashboard"], { paths, system: { ...system, platform: "win32" }, port });
   assert.deepEqual(windows, { code: 1, lines: ["The dashboard server runs only on macOS and Linux. Chat notices still work on this system."] });
-  for (const args of [[], ["dashboard", "start"], ["t3"], ["pair"], ["t3", "status", "extra"]]) assert.equal((await cli(args, { paths, system, port })).code, 2, args.join(" "));
+  for (const args of [[], ["dashboard", "start"], ["t3"], ["pair", "now"], ["t3", "status", "extra"]]) assert.equal((await cli(args, { paths, system, port })).code, 2, args.join(" "));
   fs.writeFileSync(paths.settings, JSON.stringify({ server: { autoStart: false }, language: "ko" }));
   assert.deepEqual((await cli(["dashboard", "stop"], { paths, system, port })).lines, ["대시보드 서버를 멈췄습니다. 자동 시작이 꺼져 있으므로 계속 멈춰 있습니다."]);
+});
+
+test("pair starts the server if needed and prints this device's code, the same code until it is used, with a hint while the device is hidden", async () => {
+  const paths = tempData();
+  const { system } = darwin();
+  const running = await startServer({ paths, root: ROOT, port: 0, system, name: "studio" });
+  try {
+    const first = await cli(["pair"], { paths, system, port: running.port });
+    assert.equal(first.code, 0);
+    const [codeLine, ...rest] = first.lines;
+    const code = /^Pairing code for studio: (\d{6})$/.exec(codeLine)?.[1];
+    assert.ok(code, codeLine);
+    assert.deepEqual(rest, [
+      "Enter it on the other device's Devices screen within 5 minutes. It works once.",
+      "Other devices cannot reach this one yet. Turn on Tailnet or LAN on the dashboard's Devices screen.",
+    ]);
+    assert.equal((await cli(["pair"], { paths, system, port: running.port })).lines[0], codeLine);
+    fs.writeFileSync(paths.settings, JSON.stringify({ language: "ko" }));
+    assert.equal((await cli(["pair"], { paths, system, port: running.port })).lines[0], `studio의 페어링 코드: ${code}`);
+  } finally {
+    await running.stop();
+  }
+  assert.deepEqual(await cli(["pair"], { paths, system: { ...system, platform: "win32" } }), { code: 1, lines: ["대시보드 서버는 macOS와 Linux에서만 실행됩니다. 채팅 알림은 이 시스템에서도 동작합니다."] });
 });
 
 test("t3 uninstall works when the settings file is broken or has stale keys", async () => {

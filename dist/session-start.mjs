@@ -1,3 +1,6 @@
+import { createRequire as __createRequire } from "node:module";
+const require = __createRequire(import.meta.url);
+
 // src/args.mjs
 function optionValue(argv, name) {
   const index = argv.indexOf(name);
@@ -48,6 +51,8 @@ function dataPaths(data2) {
     counts: path2.join(data2, "counts.json"),
     ntfyToken: path2.join(data2, "ntfy.token"),
     device: path2.join(data2, "device.json"),
+    peers: path2.join(data2, "peers.json"),
+    tailnetServe: path2.join(data2, "tailnet-serve.json"),
     currentRoot: path2.join(data2, "current-root"),
     bin,
     serverLauncher: path2.join(bin, "server"),
@@ -151,11 +156,23 @@ function writeCurrentRoot(paths, root) {
 }
 
 // src/service.mjs
-import { spawn, spawnSync } from "node:child_process";
+import { execFile, spawn, spawnSync } from "node:child_process";
 import fs5 from "node:fs";
 import path4 from "node:path";
+
+// src/tailscale.mjs
+var TAILSCALE_COMMANDS = Object.freeze(["tailscale", "/Applications/Tailscale.app/Contents/MacOS/Tailscale", "/opt/homebrew/bin/tailscale", "/usr/local/bin/tailscale"]);
+var proxyTarget = (port) => `http://127.0.0.1:${port}`;
+function serveCleanupScript(port) {
+  const pattern = shQuote(`"Proxy": *"${proxyTarget(port).replaceAll(".", "\\.")}"`);
+  const serveOff = `"$t" serve status --json 2>/dev/null | grep -q ${pattern} && "$t" serve --https=${port} off >/dev/null 2>&1`;
+  return `for t in ${TAILSCALE_COMMANDS.map(shQuote).join(" ")}; do if command -v "$t" >/dev/null 2>&1; then ${serveOff}; break; fi; done`;
+}
+
+// src/service.mjs
 var SERVICE_LABEL = "as.kargn.cache-notice";
 var SYSTEMD_UNIT = "cache-notice.service";
+var SERVER_PORT = 47830;
 var SERVICE_PLATFORMS = Object.freeze(["darwin", "linux"]);
 function runCommand(command, args, { detached = false } = {}) {
   if (detached) {
@@ -177,7 +194,7 @@ function must(result, step) {
 var readText = (file) => fs5.existsSync(file) ? fs5.readFileSync(file, "utf8") : null;
 var xmlString = (value) => `<string>${value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")}</string>`;
 var launchdTarget = (uid) => `gui/${uid}/${SERVICE_LABEL}`;
-var serviceProgram = (paths, removeService) => `if [ -x ${shQuote(paths.serverLauncher)} ]; then exec ${shQuote(paths.serverLauncher)} >>${shQuote(paths.log)} 2>&1; fi; ${removeService}; exit 0`;
+var serviceProgram = (paths, removeService) => `if [ -x ${shQuote(paths.serverLauncher)} ]; then exec ${shQuote(paths.serverLauncher)} >>${shQuote(paths.log)} 2>&1; fi; ${serveCleanupScript(SERVER_PORT)}; ${removeService}; exit 0`;
 function launchAgentPlist({ paths, file, uid }) {
   const program = serviceProgram(paths, `rm -f ${shQuote(file)}; launchctl bootout ${shQuote(launchdTarget(uid))}`);
   return `<?xml version="1.0" encoding="UTF-8"?>
@@ -2972,7 +2989,7 @@ var de_default = {
     }
   },
   cli: {
-    usage: "Aufruf: /cache-notice:dashboard [stop | status | url] oder /cache-notice:t3 install | uninstall | status",
+    usage: "Aufruf: /cache-notice:dashboard [stop | status | url], /cache-notice:pair oder /cache-notice:t3 install | uninstall | status",
     unsupported: "Der Dashboard-Server läuft nur unter macOS und Linux. Die Hinweise im Chat funktionieren auf diesem System trotzdem.",
     on: "an",
     off: "aus",
@@ -3005,6 +3022,49 @@ var de_default = {
       wrapper: "Wrapper {{path}}: {{state}}",
       present: "installiert",
       absent: "nicht installiert"
+    },
+    pair: {
+      code: "Kopplungscode für {{name}}: {{code}}",
+      expires_one: "Gib ihn innerhalb von {{count}} Minute auf dem Bildschirm „Geräte“ des anderen Geräts ein. Er gilt nur einmal.",
+      expires_other: "Gib ihn innerhalb von {{count}} Minuten auf dem Bildschirm „Geräte“ des anderen Geräts ein. Er gilt nur einmal.",
+      hidden: "Andere Geräte können dieses Gerät noch nicht erreichen. Schalte im Dashboard unter „Geräte“ Tailnet oder LAN ein."
+    }
+  },
+  fleet: {
+    error: {
+      since: "since: gib eine ISO-8601-Zeit an, etwa 2026-12-11T09:00:00Z",
+      notFound: "Dieses Gerät war bei der letzten Suche nicht dabei. Suche erneut und versuche es noch einmal.",
+      notPaired: "Dieses Gerät ist nicht mit diesem Gerät gekoppelt.",
+      unreachable: "{{name}} ist nicht erreichbar: {{reason}}",
+      peer: "{{name}} hat die Anfrage abgelehnt: {{reason}}",
+      protocol: "{{name}} verwendet Protokoll {{protocol}}, dieses Gerät Protokoll {{expected}}. Aktualisiere cache-notice auf beiden Geräten.",
+      code: "code: gib den 6-stelligen Code ein, den das andere Gerät zeigt",
+      targets: "targets: nenne jede Geräte-ID einmal, oder self für dieses Gerät",
+      badAnswer: "{{name}} hat eine Antwort geschickt, die diese Version nicht versteht."
+    },
+    reason: {
+      timeout: "keine Antwort rechtzeitig",
+      noRoute: "keine Adresse bekannt"
+    },
+    source: {
+      missing: "Tailscale ist nicht installiert.",
+      stopped: "Tailscale läuft nicht ({{detail}}).",
+      failed: "Der Tailscale-Status konnte nicht gelesen werden: {{detail}}",
+      mdnsFailed: "Die Suche im lokalen Netz ist fehlgeschlagen: {{detail}}"
+    },
+    exposure: {
+      lanFailed: "Der Port im lokalen Netz konnte nicht geöffnet werden: {{reason}}",
+      mdnsFailed: "Dieses Gerät konnte im lokalen Netz nicht angekündigt werden: {{reason}}",
+      tailscaleFailed: "tailscale serve ist fehlgeschlagen: {{reason}}"
+    }
+  },
+  peer: {
+    error: {
+      identity: "Die Kopplungsanfrage braucht eine Geräte-ID und einen Gerätenamen.",
+      noCode: "Dieses Gerät hat keinen gültigen Kopplungscode. Zeige dort einen neuen an.",
+      wrongCode: "Falscher Kopplungscode. Verbleibende Versuche: {{left}}.",
+      locked: "Zu viele falsche Codes, deshalb gilt dieser Code nicht mehr. Zeige auf dem Gerät einen neuen an.",
+      unauthorized: "Dieses Gerät kennt diese Kopplung nicht. Kopple die beiden Geräte erneut."
     }
   }
 };
@@ -3187,7 +3247,7 @@ var en_default = {
     }
   },
   cli: {
-    usage: "Usage: /cache-notice:dashboard [stop | status | url], or /cache-notice:t3 install | uninstall | status",
+    usage: "Usage: /cache-notice:dashboard [stop | status | url], /cache-notice:pair, or /cache-notice:t3 install | uninstall | status",
     unsupported: "The dashboard server runs only on macOS and Linux. Chat notices still work on this system.",
     on: "on",
     off: "off",
@@ -3220,6 +3280,49 @@ var en_default = {
       wrapper: "Wrapper {{path}}: {{state}}",
       present: "installed",
       absent: "not installed"
+    },
+    pair: {
+      code: "Pairing code for {{name}}: {{code}}",
+      expires_one: "Enter it on the other device's Devices screen within {{count}} minute. It works once.",
+      expires_other: "Enter it on the other device's Devices screen within {{count}} minutes. It works once.",
+      hidden: "Other devices cannot reach this one yet. Turn on Tailnet or LAN on the dashboard's Devices screen."
+    }
+  },
+  fleet: {
+    error: {
+      since: "since: use an ISO 8601 time such as 2026-12-11T09:00:00Z",
+      notFound: "That device was not in the last discovery. Discover again and try once more.",
+      notPaired: "That device is not paired with this one.",
+      unreachable: "Could not reach {{name}}: {{reason}}",
+      peer: "{{name}} refused the request: {{reason}}",
+      protocol: "{{name}} uses protocol {{protocol}} and this device uses {{expected}}. Update cache-notice on both devices.",
+      code: "code: enter the 6-digit code shown on the other device",
+      targets: "targets: list each device ID once, or self for this device",
+      badAnswer: "{{name}} sent an answer that this version does not understand."
+    },
+    reason: {
+      timeout: "no answer in time",
+      noRoute: "no address is known for it"
+    },
+    source: {
+      missing: "Tailscale is not installed.",
+      stopped: "Tailscale is not running ({{detail}}).",
+      failed: "Could not read the Tailscale status: {{detail}}",
+      mdnsFailed: "Local network discovery failed: {{detail}}"
+    },
+    exposure: {
+      lanFailed: "Could not open the local network port: {{reason}}",
+      mdnsFailed: "Could not announce this device on the local network: {{reason}}",
+      tailscaleFailed: "tailscale serve failed: {{reason}}"
+    }
+  },
+  peer: {
+    error: {
+      identity: "The pairing request needs a device ID and a device name.",
+      noCode: "That device has no active pairing code. Show a new one on that device.",
+      wrongCode: "Wrong pairing code. Attempts left: {{left}}.",
+      locked: "Too many wrong codes, so that code no longer works. Show a new one on that device.",
+      unauthorized: "That device does not know this pairing. Pair the two devices again."
     }
   }
 };
@@ -3402,7 +3505,7 @@ var es_default = {
     }
   },
   cli: {
-    usage: "Uso: /cache-notice:dashboard [stop | status | url], o /cache-notice:t3 install | uninstall | status",
+    usage: "Uso: /cache-notice:dashboard [stop | status | url], /cache-notice:pair, o /cache-notice:t3 install | uninstall | status",
     unsupported: "El servidor del panel solo funciona en macOS y Linux. Los avisos en el chat siguen funcionando en este sistema.",
     on: "activado",
     off: "desactivado",
@@ -3435,6 +3538,49 @@ var es_default = {
       wrapper: "Wrapper {{path}}: {{state}}",
       present: "instalado",
       absent: "no instalado"
+    },
+    pair: {
+      code: "Código de emparejamiento de {{name}}: {{code}}",
+      expires_one: "Introdúcelo en la pantalla Dispositivos del otro dispositivo en {{count}} minuto. Solo sirve una vez.",
+      expires_other: "Introdúcelo en la pantalla Dispositivos del otro dispositivo en {{count}} minutos. Solo sirve una vez.",
+      hidden: "Los otros dispositivos todavía no pueden llegar a este. Activa Tailnet o LAN en la pantalla Dispositivos del panel."
+    }
+  },
+  fleet: {
+    error: {
+      since: "since: usa una hora ISO 8601, por ejemplo 2026-12-11T09:00:00Z",
+      notFound: "Ese dispositivo no apareció en la última búsqueda. Busca de nuevo e inténtalo otra vez.",
+      notPaired: "Ese dispositivo no está emparejado con este.",
+      unreachable: "No se pudo llegar a {{name}}: {{reason}}",
+      peer: "{{name}} rechazó la solicitud: {{reason}}",
+      protocol: "{{name}} usa el protocolo {{protocol}} y este dispositivo usa el {{expected}}. Actualiza cache-notice en los dos dispositivos.",
+      code: "code: introduce el código de 6 dígitos que muestra el otro dispositivo",
+      targets: "targets: indica cada ID de dispositivo una sola vez, o self para este dispositivo",
+      badAnswer: "{{name}} envió una respuesta que esta versión no entiende."
+    },
+    reason: {
+      timeout: "no respondió a tiempo",
+      noRoute: "no se conoce ninguna dirección"
+    },
+    source: {
+      missing: "Tailscale no está instalado.",
+      stopped: "Tailscale no está en marcha ({{detail}}).",
+      failed: "No se pudo leer el estado de Tailscale: {{detail}}",
+      mdnsFailed: "Falló la búsqueda en la red local: {{detail}}"
+    },
+    exposure: {
+      lanFailed: "No se pudo abrir el puerto de la red local: {{reason}}",
+      mdnsFailed: "No se pudo anunciar este dispositivo en la red local: {{reason}}",
+      tailscaleFailed: "tailscale serve falló: {{reason}}"
+    }
+  },
+  peer: {
+    error: {
+      identity: "La solicitud de emparejamiento necesita un ID y un nombre de dispositivo.",
+      noCode: "Ese dispositivo no tiene un código de emparejamiento activo. Muestra uno nuevo en ese dispositivo.",
+      wrongCode: "Código de emparejamiento incorrecto. Intentos restantes: {{left}}.",
+      locked: "Demasiados códigos incorrectos, así que ese código ya no sirve. Muestra uno nuevo en ese dispositivo.",
+      unauthorized: "Ese dispositivo no reconoce este emparejamiento. Empareja los dos dispositivos de nuevo."
     }
   }
 };
@@ -3617,7 +3763,7 @@ var fr_default = {
     }
   },
   cli: {
-    usage: "Utilisation : /cache-notice:dashboard [stop | status | url], ou /cache-notice:t3 install | uninstall | status",
+    usage: "Utilisation : /cache-notice:dashboard [stop | status | url], /cache-notice:pair, ou /cache-notice:t3 install | uninstall | status",
     unsupported: "Le serveur du tableau de bord ne fonctionne que sous macOS et Linux. Les alertes dans le chat fonctionnent quand même sur ce système.",
     on: "activé",
     off: "désactivé",
@@ -3650,6 +3796,49 @@ var fr_default = {
       wrapper: "Wrapper {{path}} : {{state}}",
       present: "installé",
       absent: "non installé"
+    },
+    pair: {
+      code: "Code d'appairage de {{name}} : {{code}}",
+      expires_one: "Saisissez-le dans l'écran Appareils de l'autre appareil d'ici {{count}} minute. Il ne sert qu'une fois.",
+      expires_other: "Saisissez-le dans l'écran Appareils de l'autre appareil d'ici {{count}} minutes. Il ne sert qu'une fois.",
+      hidden: "Les autres appareils ne peuvent pas encore joindre celui-ci. Activez Tailnet ou LAN dans l'écran Appareils du tableau de bord."
+    }
+  },
+  fleet: {
+    error: {
+      since: "since : utilisez une heure ISO 8601, par exemple 2026-12-11T09:00:00Z",
+      notFound: "Cet appareil n'était pas dans la dernière recherche. Relancez la recherche puis réessayez.",
+      notPaired: "Cet appareil n'est pas appairé avec celui-ci.",
+      unreachable: "Impossible de joindre {{name}} : {{reason}}",
+      peer: "{{name}} a refusé la demande : {{reason}}",
+      protocol: "{{name}} utilise le protocole {{protocol}} et cet appareil le {{expected}}. Mettez à jour cache-notice sur les deux appareils.",
+      code: "code : saisissez le code à 6 chiffres affiché sur l'autre appareil",
+      targets: "targets : indiquez chaque identifiant d'appareil une seule fois, ou self pour cet appareil",
+      badAnswer: "{{name}} a envoyé une réponse que cette version ne comprend pas."
+    },
+    reason: {
+      timeout: "pas de réponse à temps",
+      noRoute: "aucune adresse connue"
+    },
+    source: {
+      missing: "Tailscale n'est pas installé.",
+      stopped: "Tailscale ne fonctionne pas ({{detail}}).",
+      failed: "Impossible de lire l'état de Tailscale : {{detail}}",
+      mdnsFailed: "La recherche sur le réseau local a échoué : {{detail}}"
+    },
+    exposure: {
+      lanFailed: "Impossible d'ouvrir le port du réseau local : {{reason}}",
+      mdnsFailed: "Impossible d'annoncer cet appareil sur le réseau local : {{reason}}",
+      tailscaleFailed: "tailscale serve a échoué : {{reason}}"
+    }
+  },
+  peer: {
+    error: {
+      identity: "La demande d'appairage doit contenir un identifiant et un nom d'appareil.",
+      noCode: "Cet appareil n'a pas de code d'appairage actif. Affichez-en un nouveau sur cet appareil.",
+      wrongCode: "Code d'appairage incorrect. Essais restants : {{left}}.",
+      locked: "Trop de codes incorrects : ce code ne fonctionne plus. Affichez-en un nouveau sur cet appareil.",
+      unauthorized: "Cet appareil ne reconnaît pas cet appairage. Appairez à nouveau les deux appareils."
     }
   }
 };
@@ -3831,7 +4020,7 @@ var ja_default = {
     }
   },
   cli: {
-    usage: "使い方: /cache-notice:dashboard [stop | status | url]、または /cache-notice:t3 install | uninstall | status",
+    usage: "使い方: /cache-notice:dashboard [stop | status | url]、/cache-notice:pair、または /cache-notice:t3 install | uninstall | status",
     unsupported: "ダッシュボードサーバーは macOS と Linux でのみ動作します。チャットの通知はこのシステムでも使えます。",
     on: "オン",
     off: "オフ",
@@ -3864,6 +4053,48 @@ var ja_default = {
       wrapper: "ラッパー {{path}}: {{state}}",
       present: "インストール済み",
       absent: "未インストール"
+    },
+    pair: {
+      code: "{{name}} のペアリングコード: {{code}}",
+      expires_other: "{{count}} 分以内にもう一方のデバイスの「デバイス」画面で入力してください。コードは一度だけ使えます。",
+      hidden: "ほかのデバイスはまだこのデバイスに接続できません。ダッシュボードの「デバイス」画面で Tailnet か LAN をオンにしてください。"
+    }
+  },
+  fleet: {
+    error: {
+      since: "since: 2026-12-11T09:00:00Z のような ISO 8601 の時刻を指定してください",
+      notFound: "前回の検索でそのデバイスは見つかりませんでした。もう一度検索してから試してください。",
+      notPaired: "そのデバイスはこのデバイスとペアリングされていません。",
+      unreachable: "{{name}} に接続できません: {{reason}}",
+      peer: "{{name}} が要求を拒否しました: {{reason}}",
+      protocol: "{{name}} はプロトコル {{protocol}}、このデバイスは {{expected}} を使っています。両方のデバイスで cache-notice を更新してください。",
+      code: "code: もう一方のデバイスに表示された 6 桁のコードを入力してください",
+      targets: "targets: デバイス ID を一度ずつ並べてください。このデバイスは self です",
+      badAnswer: "{{name}} からこのバージョンでは解釈できない応答が返りました。"
+    },
+    reason: {
+      timeout: "時間内に応答がありません",
+      noRoute: "既知のアドレスがありません"
+    },
+    source: {
+      missing: "Tailscale がインストールされていません。",
+      stopped: "Tailscale が動作していません ({{detail}})。",
+      failed: "Tailscale の状態を読み取れませんでした: {{detail}}",
+      mdnsFailed: "ローカルネットワークの検索に失敗しました: {{detail}}"
+    },
+    exposure: {
+      lanFailed: "ローカルネットワークのポートを開けませんでした: {{reason}}",
+      mdnsFailed: "ローカルネットワークにこのデバイスを通知できませんでした: {{reason}}",
+      tailscaleFailed: "tailscale serve に失敗しました: {{reason}}"
+    }
+  },
+  peer: {
+    error: {
+      identity: "ペアリング要求にはデバイス ID とデバイス名が必要です。",
+      noCode: "そのデバイスに有効なペアリングコードがありません。そのデバイスで新しいコードを表示してください。",
+      wrongCode: "ペアリングコードが違います。残りの試行回数: {{left}}。",
+      locked: "間違いが多すぎたため、そのコードは使えなくなりました。そのデバイスで新しいコードを表示してください。",
+      unauthorized: "そのデバイスはこのペアリングを認識していません。2 台をもう一度ペアリングしてください。"
     }
   }
 };
@@ -4045,7 +4276,7 @@ var ko_default = {
     }
   },
   cli: {
-    usage: "사용법: /cache-notice:dashboard [stop | status | url] 또는 /cache-notice:t3 install | uninstall | status",
+    usage: "사용법: /cache-notice:dashboard [stop | status | url], /cache-notice:pair 또는 /cache-notice:t3 install | uninstall | status",
     unsupported: "대시보드 서버는 macOS와 Linux에서만 실행됩니다. 채팅 알림은 이 시스템에서도 동작합니다.",
     on: "켜짐",
     off: "꺼짐",
@@ -4078,6 +4309,48 @@ var ko_default = {
       wrapper: "wrapper {{path}}: {{state}}",
       present: "설치됨",
       absent: "설치되지 않음"
+    },
+    pair: {
+      code: "{{name}}의 페어링 코드: {{code}}",
+      expires_other: "{{count}}분 안에 다른 기기의 기기 화면에 입력하세요. 코드는 한 번만 쓸 수 있습니다.",
+      hidden: "다른 기기가 아직 이 기기에 접속할 수 없습니다. 대시보드의 기기 화면에서 Tailnet이나 LAN을 켜세요."
+    }
+  },
+  fleet: {
+    error: {
+      since: "since: 2026-12-11T09:00:00Z 같은 ISO 8601 시각을 쓰세요",
+      notFound: "마지막 검색에서 그 기기를 찾지 못했습니다. 다시 검색한 뒤 시도하세요.",
+      notPaired: "그 기기는 이 기기와 페어링되어 있지 않습니다.",
+      unreachable: "{{name}}에 접속할 수 없습니다: {{reason}}",
+      peer: "{{name}}이(가) 요청을 거부했습니다: {{reason}}",
+      protocol: "{{name}}은(는) 프로토콜 {{protocol}}, 이 기기는 {{expected}}을(를) 씁니다. 두 기기의 cache-notice를 모두 업데이트하세요.",
+      code: "code: 다른 기기에 표시된 6자리 코드를 입력하세요",
+      targets: "targets: 기기 ID를 한 번씩 나열하세요. 이 기기는 self입니다",
+      badAnswer: "{{name}}이(가) 이 버전이 이해하지 못하는 응답을 보냈습니다."
+    },
+    reason: {
+      timeout: "제때 응답이 없음",
+      noRoute: "알려진 주소가 없음"
+    },
+    source: {
+      missing: "Tailscale이 설치되어 있지 않습니다.",
+      stopped: "Tailscale이 실행 중이 아닙니다 ({{detail}}).",
+      failed: "Tailscale 상태를 읽지 못했습니다: {{detail}}",
+      mdnsFailed: "로컬 네트워크 검색에 실패했습니다: {{detail}}"
+    },
+    exposure: {
+      lanFailed: "로컬 네트워크 포트를 열지 못했습니다: {{reason}}",
+      mdnsFailed: "로컬 네트워크에 이 기기를 알리지 못했습니다: {{reason}}",
+      tailscaleFailed: "tailscale serve 실패: {{reason}}"
+    }
+  },
+  peer: {
+    error: {
+      identity: "페어링 요청에는 기기 ID와 기기 이름이 필요합니다.",
+      noCode: "그 기기에 유효한 페어링 코드가 없습니다. 그 기기에서 새 코드를 띄우세요.",
+      wrongCode: "페어링 코드가 틀렸습니다. 남은 시도: {{left}}.",
+      locked: "틀린 코드가 너무 많아 그 코드는 더 이상 쓸 수 없습니다. 그 기기에서 새 코드를 띄우세요.",
+      unauthorized: "그 기기가 이 페어링을 모릅니다. 두 기기를 다시 페어링하세요."
     }
   }
 };
@@ -4259,7 +4532,7 @@ var zh_CN_default = {
     }
   },
   cli: {
-    usage: "用法：/cache-notice:dashboard [stop | status | url]，或 /cache-notice:t3 install | uninstall | status",
+    usage: "用法：/cache-notice:dashboard [stop | status | url]、/cache-notice:pair，或 /cache-notice:t3 install | uninstall | status",
     unsupported: "仪表板服务器只能在 macOS 和 Linux 上运行。在这个系统上，聊天提醒仍然可用。",
     on: "开",
     off: "关",
@@ -4292,6 +4565,48 @@ var zh_CN_default = {
       wrapper: "包装器 {{path}}：{{state}}",
       present: "已安装",
       absent: "未安装"
+    },
+    pair: {
+      code: "{{name}} 的配对码：{{code}}",
+      expires_other: "请在 {{count}} 分钟内在另一台设备的“设备”页面输入。此码只能使用一次。",
+      hidden: "其他设备暂时无法连接到本设备。请在仪表板的“设备”页面打开 Tailnet 或 LAN。"
+    }
+  },
+  fleet: {
+    error: {
+      since: "since：请使用 ISO 8601 时间，例如 2026-12-11T09:00:00Z",
+      notFound: "上次发现中没有该设备。请重新发现后再试。",
+      notPaired: "该设备未与本设备配对。",
+      unreachable: "无法连接 {{name}}：{{reason}}",
+      peer: "{{name}} 拒绝了请求：{{reason}}",
+      protocol: "{{name}} 使用协议 {{protocol}}，本设备使用 {{expected}}。请在两台设备上都更新 cache-notice。",
+      code: "code：请输入另一台设备上显示的 6 位数字码",
+      targets: "targets：每个设备 ID 只列一次，本设备用 self",
+      badAnswer: "{{name}} 返回了此版本无法理解的应答。"
+    },
+    reason: {
+      timeout: "未及时应答",
+      noRoute: "没有已知地址"
+    },
+    source: {
+      missing: "未安装 Tailscale。",
+      stopped: "Tailscale 未运行（{{detail}}）。",
+      failed: "无法读取 Tailscale 状态：{{detail}}",
+      mdnsFailed: "本地网络发现失败：{{detail}}"
+    },
+    exposure: {
+      lanFailed: "无法打开本地网络端口：{{reason}}",
+      mdnsFailed: "无法在本地网络中广播本设备：{{reason}}",
+      tailscaleFailed: "tailscale serve 失败：{{reason}}"
+    }
+  },
+  peer: {
+    error: {
+      identity: "配对请求需要设备 ID 和设备名称。",
+      noCode: "该设备没有有效的配对码。请在该设备上显示新的配对码。",
+      wrongCode: "配对码错误。剩余次数：{{left}}。",
+      locked: "错误次数过多，该配对码已失效。请在该设备上显示新的配对码。",
+      unauthorized: "该设备不认识此配对。请重新配对两台设备。"
     }
   }
 };
@@ -4530,6 +4845,7 @@ function normalizeSettings(input) {
   if (settings.pushNotification !== "off" && settings.ntfyTopic === "") throw new SettingsError("error.ntfyTopicRequired");
   return settings;
 }
+var SETTINGS_KEYS = Object.freeze(Object.keys(VALIDATORS));
 function readSettings(file) {
   if (!fs6.existsSync(file)) return normalizeSettings({});
   return normalizeSettings(JSON.parse(fs6.readFileSync(file, "utf8")));

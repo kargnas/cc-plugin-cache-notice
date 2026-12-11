@@ -174,7 +174,7 @@
     }
   },
   "cli": {
-    "usage": "使い方: /cache-notice:dashboard [stop | status | url]、または /cache-notice:t3 install | uninstall | status",
+    "usage": "使い方: /cache-notice:dashboard [stop | status | url]、/cache-notice:pair、または /cache-notice:t3 install | uninstall | status",
     "unsupported": "ダッシュボードサーバーは macOS と Linux でのみ動作します。チャットの通知はこのシステムでも使えます。",
     "on": "オン",
     "off": "オフ",
@@ -207,6 +207,48 @@
       "wrapper": "ラッパー {{path}}: {{state}}",
       "present": "インストール済み",
       "absent": "未インストール"
+    },
+    "pair": {
+      "code": "{{name}} のペアリングコード: {{code}}",
+      "expires_other": "{{count}} 分以内にもう一方のデバイスの「デバイス」画面で入力してください。コードは一度だけ使えます。",
+      "hidden": "ほかのデバイスはまだこのデバイスに接続できません。ダッシュボードの「デバイス」画面で Tailnet か LAN をオンにしてください。"
+    }
+  },
+  "fleet": {
+    "error": {
+      "since": "since: 2026-12-11T09:00:00Z のような ISO 8601 の時刻を指定してください",
+      "notFound": "前回の検索でそのデバイスは見つかりませんでした。もう一度検索してから試してください。",
+      "notPaired": "そのデバイスはこのデバイスとペアリングされていません。",
+      "unreachable": "{{name}} に接続できません: {{reason}}",
+      "peer": "{{name}} が要求を拒否しました: {{reason}}",
+      "protocol": "{{name}} はプロトコル {{protocol}}、このデバイスは {{expected}} を使っています。両方のデバイスで cache-notice を更新してください。",
+      "code": "code: もう一方のデバイスに表示された 6 桁のコードを入力してください",
+      "targets": "targets: デバイス ID を一度ずつ並べてください。このデバイスは self です",
+      "badAnswer": "{{name}} からこのバージョンでは解釈できない応答が返りました。"
+    },
+    "reason": {
+      "timeout": "時間内に応答がありません",
+      "noRoute": "既知のアドレスがありません"
+    },
+    "source": {
+      "missing": "Tailscale がインストールされていません。",
+      "stopped": "Tailscale が動作していません ({{detail}})。",
+      "failed": "Tailscale の状態を読み取れませんでした: {{detail}}",
+      "mdnsFailed": "ローカルネットワークの検索に失敗しました: {{detail}}"
+    },
+    "exposure": {
+      "lanFailed": "ローカルネットワークのポートを開けませんでした: {{reason}}",
+      "mdnsFailed": "ローカルネットワークにこのデバイスを通知できませんでした: {{reason}}",
+      "tailscaleFailed": "tailscale serve に失敗しました: {{reason}}"
+    }
+  },
+  "peer": {
+    "error": {
+      "identity": "ペアリング要求にはデバイス ID とデバイス名が必要です。",
+      "noCode": "そのデバイスに有効なペアリングコードがありません。そのデバイスで新しいコードを表示してください。",
+      "wrongCode": "ペアリングコードが違います。残りの試行回数: {{left}}。",
+      "locked": "間違いが多すぎたため、そのコードは使えなくなりました。そのデバイスで新しいコードを表示してください。",
+      "unauthorized": "そのデバイスはこのペアリングを認識していません。2 台をもう一度ペアリングしてください。"
     }
   }
 }

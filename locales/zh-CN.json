@@ -174,7 +174,7 @@
     }
   },
   "cli": {
-    "usage": "用法：/cache-notice:dashboard [stop | status | url]，或 /cache-notice:t3 install | uninstall | status",
+    "usage": "用法：/cache-notice:dashboard [stop | status | url]、/cache-notice:pair，或 /cache-notice:t3 install | uninstall | status",
     "unsupported": "仪表板服务器只能在 macOS 和 Linux 上运行。在这个系统上，聊天提醒仍然可用。",
     "on": "开",
     "off": "关",
@@ -207,6 +207,48 @@
       "wrapper": "包装器 {{path}}：{{state}}",
       "present": "已安装",
       "absent": "未安装"
+    },
+    "pair": {
+      "code": "{{name}} 的配对码：{{code}}",
+      "expires_other": "请在 {{count}} 分钟内在另一台设备的“设备”页面输入。此码只能使用一次。",
+      "hidden": "其他设备暂时无法连接到本设备。请在仪表板的“设备”页面打开 Tailnet 或 LAN。"
+    }
+  },
+  "fleet": {
+    "error": {
+      "since": "since：请使用 ISO 8601 时间，例如 2026-12-11T09:00:00Z",
+      "notFound": "上次发现中没有该设备。请重新发现后再试。",
+      "notPaired": "该设备未与本设备配对。",
+      "unreachable": "无法连接 {{name}}：{{reason}}",
+      "peer": "{{name}} 拒绝了请求：{{reason}}",
+      "protocol": "{{name}} 使用协议 {{protocol}}，本设备使用 {{expected}}。请在两台设备上都更新 cache-notice。",
+      "code": "code：请输入另一台设备上显示的 6 位数字码",
+      "targets": "targets：每个设备 ID 只列一次，本设备用 self",
+      "badAnswer": "{{name}} 返回了此版本无法理解的应答。"
+    },
+    "reason": {
+      "timeout": "未及时应答",
+      "noRoute": "没有已知地址"
+    },
+    "source": {
+      "missing": "未安装 Tailscale。",
+      "stopped": "Tailscale 未运行（{{detail}}）。",
+      "failed": "无法读取 Tailscale 状态：{{detail}}",
+      "mdnsFailed": "本地网络发现失败：{{detail}}"
+    },
+    "exposure": {
+      "lanFailed": "无法打开本地网络端口：{{reason}}",
+      "mdnsFailed": "无法在本地网络中广播本设备：{{reason}}",
+      "tailscaleFailed": "tailscale serve 失败：{{reason}}"
+    }
+  },
+  "peer": {
+    "error": {
+      "identity": "配对请求需要设备 ID 和设备名称。",
+      "noCode": "该设备没有有效的配对码。请在该设备上显示新的配对码。",
+      "wrongCode": "配对码错误。剩余次数：{{left}}。",
+      "locked": "错误次数过多，该配对码已失效。请在该设备上显示新的配对码。",
+      "unauthorized": "该设备不认识此配对。请重新配对两台设备。"
     }
   }
 }

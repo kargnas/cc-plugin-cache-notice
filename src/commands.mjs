@@ -32,11 +32,17 @@ async function waitForServer(url, waitMs) {
   return true;
 }
 
+async function startedServer({ paths, root, system, service, t, out, port, waitMs }) {
+  refreshInstall({ paths, root, platform: system.platform, node: system.node });
+  const { urlKey } = ensureDevice(paths);
+  startService({ paths, service });
+  const url = `http://127.0.0.1:${port}/${urlKey}/`;
+  if (await waitForServer(url, waitMs)) return url;
+  out(t("cli.dashboard.notAnswering", { seconds: waitMs / 1000, log: paths.log }));
+  return null;
+}
+
 function dashboard(sub, { paths, root, system, settings, t, out, port, waitMs, open }) {
-  if (!SERVICE_PLATFORMS.includes(system.platform)) {
-    out(t("cli.unsupported"));
-    return 1;
-  }
   const service = createService({ ...system, paths });
   if (sub === "stop") {
     service.unregister();
@@ -60,18 +66,24 @@ function dashboard(sub, { paths, root, system, settings, t, out, port, waitMs, o
     return 0;
   }
   return (async () => {
-    refreshInstall({ paths, root, platform: system.platform, node: system.node });
-    const { urlKey } = ensureDevice(paths);
-    startService({ paths, service });
-    const url = `http://127.0.0.1:${port}/${urlKey}/`;
-    if (!(await waitForServer(url, waitMs))) {
-      out(t("cli.dashboard.notAnswering", { seconds: waitMs / 1000, log: paths.log }));
-      return 1;
-    }
+    const url = await startedServer({ paths, root, system, service, t, out, port, waitMs });
+    if (!url) return 1;
     out(t("cli.dashboard.url", { url }));
     if (!open(url)) out(t("cli.dashboard.openFailed"));
     return 0;
   })();
+}
+
+async function pair({ paths, root, system, t, out, port, waitMs }) {
+  const url = await startedServer({ paths, root, system, service: createService({ ...system, paths }), t, out, port, waitMs });
+  if (!url) return 1;
+  const response = await fetch(`${url}api/pairing-code`, { method: "POST", headers: { origin: `http://127.0.0.1:${port}`, "content-type": "application/json" }, body: "{}", signal: AbortSignal.timeout(waitMs) });
+  const answer = await response.json();
+  if (!response.ok) throw new Error(answer.error);
+  out(t("cli.pair.code", { name: answer.name, code: answer.code }));
+  out(t("cli.pair.expires", { count: Math.ceil((Date.parse(answer.expiresAt) - Date.now()) / 60_000) }));
+  if (!answer.exposed) out(t("cli.pair.hidden"));
+  return 0;
 }
 
 function t3(sub, { paths, system, t, out }) {
@@ -103,7 +115,7 @@ function t3(sub, { paths, system, t, out }) {
   return 0;
 }
 
-const COMMANDS = Object.freeze({ dashboard: [undefined, "stop", "status", "url"], t3: ["install", "uninstall", "status"] });
+const COMMANDS = Object.freeze({ dashboard: [undefined, "stop", "status", "url"], pair: [undefined], t3: ["install", "uninstall", "status"] });
 
 function messageLanguage(file) {
   try {
@@ -122,5 +134,10 @@ export async function runCli(args, { paths, root, system, out = (line) => consol
   }
   const opener = open ?? ((url) => runCommand(OPENERS[system.platform], [url]).status === 0);
   const context = { paths, root, system, t, out, port, waitMs, open: opener };
-  return command === "dashboard" ? dashboard(sub, { ...context, settings: readSettings(paths.settings) }) : t3(sub, context);
+  if (command === "t3") return t3(sub, context);
+  if (!SERVICE_PLATFORMS.includes(system.platform)) {
+    out(t("cli.unsupported"));
+    return 1;
+  }
+  return command === "pair" ? pair(context) : dashboard(sub, { ...context, settings: readSettings(paths.settings) });
 }

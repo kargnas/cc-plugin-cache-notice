@@ -1,23 +1,18 @@
-import { timingSafeEqual } from "node:crypto";
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
 import { DEFAULT_LANGUAGE, LANGUAGES, LOCALES, translator } from "../i18n.mjs";
 import { readHistory } from "../history.mjs";
 import { causeText, CHIP_IDS } from "../lines.mjs";
+import { sameSecret } from "../peers.mjs";
 import { pushContent, pushContext, sendPush } from "../push.mjs";
-import { applyPatch, DEFAULT_SETTINGS, readNtfyToken, readSettings, SettingsError, writeNtfyToken, writeSettings } from "../settings.mjs";
+import { DEFAULT_SETTINGS, readNtfyToken, readSettings, saveSettings, SettingsError, writeNtfyToken } from "../settings.mjs";
 import { PLACEHOLDERS } from "../template.mjs";
+import { decodeSegment, errorReply, HEADERS, readJson, requestUrl, router, send } from "./http.mjs";
+import { PEER_PREFIX } from "./peer-api.mjs";
 import { previewLines, SAMPLE_BROKE } from "./samples.mjs";
 
-const BODY_LIMIT = 64 * 1024;
 const HISTORY_SHOWN = 50;
-const HEADERS = Object.freeze({
-  "Cache-Control": "no-store",
-  "X-Content-Type-Options": "nosniff",
-  "Referrer-Policy": "no-referrer",
-  "X-Frame-Options": "DENY",
-});
 const CONTENT_TYPES = Object.freeze({
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
@@ -38,51 +33,6 @@ export function allowedHost(host) {
 
 export const pageOrigin = (host) => `${hostName(host).endsWith(".ts.net") ? "https" : "http"}://${String(host).toLowerCase()}`;
 
-function keyMatches(given, key) {
-  const a = Buffer.from(given);
-  const b = Buffer.from(key);
-  return a.length === b.length && timingSafeEqual(a, b);
-}
-
-function send(response, status, body, type = "application/json; charset=utf-8") {
-  response.writeHead(status, { ...HEADERS, "Content-Type": type });
-  response.end(typeof body === "string" || Buffer.isBuffer(body) ? body : JSON.stringify(body));
-}
-
-async function readJson(request) {
-  const chunks = [];
-  let size = 0;
-  for await (const chunk of request) {
-    size += chunk.length;
-    if (size > BODY_LIMIT) throw new SettingsError("error.bodyTooLarge");
-    chunks.push(chunk);
-  }
-  let body;
-  try {
-    body = JSON.parse(Buffer.concat(chunks).toString("utf8"));
-  } catch {
-    throw new SettingsError("error.bodyNotJson");
-  }
-  if (typeof body !== "object" || body === null || Array.isArray(body)) throw new SettingsError("error.notObject");
-  return body;
-}
-
-function requestUrl(request) {
-  try {
-    return new URL(request.url, "http://localhost");
-  } catch {
-    return null;
-  }
-}
-
-function decodeSegment(segment) {
-  try {
-    return decodeURIComponent(segment);
-  } catch {
-    return null;
-  }
-}
-
 function staticFile(webRoot, route) {
   const segments = (route === "" ? "index.html" : route).split("/").map(decodeSegment);
   if (segments.some((segment) => !segment || segment === "." || segment === ".." || /[\\/]/.test(segment))) return null;
@@ -90,9 +40,9 @@ function staticFile(webRoot, route) {
   return fs.existsSync(file) && fs.statSync(file).isFile() ? file : null;
 }
 
-export function createLocalServer({ device, paths, webRoot, status, push = sendPush, hostname }) {
+export function createLocalServer({ device, paths, webRoot, status, push = sendPush, hostname, handlePeer, fleet = {}, save = (patch) => saveSettings(paths.settings, patch) }) {
   const tokenState = () => ({ ntfyTokenSet: readNtfyToken(paths.ntfyToken) !== null });
-  const api = {
+  const api = router({
     "GET api/settings": ({ settings, t }) => ({
       settings,
       defaults: DEFAULT_SETTINGS,
@@ -103,7 +53,7 @@ export function createLocalServer({ device, paths, webRoot, status, push = sendP
       path: paths.settings,
       ...tokenState(),
     }),
-    "PATCH api/settings": async ({ request, settings }) => ({ settings: writeSettings(applyPatch(settings, (await readJson(request)).patch), paths.settings) }),
+    "PATCH api/settings": async ({ request, response }) => ({ settings: save((await readJson(request)).patch, response) }),
     "PUT api/ntfy-token": async ({ request }) => {
       writeNtfyToken((await readJson(request)).token ?? null, paths.ntfyToken);
       return tokenState();
@@ -128,15 +78,17 @@ export function createLocalServer({ device, paths, webRoot, status, push = sendP
       }
       return { sent: true, url: `${settings.ntfyServer}/${settings.ntfyTopic}` };
     },
-  };
+    ...fleet,
+  });
 
   return http.createServer(async (request, response) => {
     const host = request.headers.host;
     if (!allowedHost(host)) return send(response, 403, { error: "host not allowed" });
     const url = requestUrl(request);
     if (!url) return send(response, 400, { error: "bad request" });
+    if (url.pathname.startsWith(PEER_PREFIX)) return handlePeer ? handlePeer(request, response, url) : send(response, 404, { error: "not found" });
     const [, given = "", ...rest] = url.pathname.split("/");
-    if (!keyMatches(given, device.urlKey)) return send(response, 404, { error: "not found" });
+    if (!sameSecret(given, device.urlKey)) return send(response, 404, { error: "not found" });
     if (rest.length === 0) {
       response.writeHead(308, { ...HEADERS, Location: `${url.pathname}/` });
       return response.end();
@@ -154,16 +106,14 @@ export function createLocalServer({ device, paths, webRoot, status, push = sendP
         if (!file) return send(response, 404, { error: "not found" });
         return send(response, 200, fs.readFileSync(file), CONTENT_TYPES[path.extname(file)] ?? "application/octet-stream");
       }
-      const handler = api[`${request.method} ${route}`];
-      if (!handler) return send(response, 404, { error: "not found" });
+      const found = api(request.method, route);
+      if (!found) return send(response, 404, { error: "not found" });
       const settings = readSettings(paths.settings);
       language = settings.language;
-      const result = await handler({ request, settings, t: translator(language) });
+      const result = await found.handler({ request, response, url, params: found.params, settings, t: translator(language) });
       return Array.isArray(result) ? send(response, ...result) : send(response, 200, result);
     } catch (error) {
-      if (!(error instanceof SettingsError)) return send(response, 500, { error: error.message });
-      const body = { error: translator(language)(error.code, error.params) };
-      return error.unknownKeys ? send(response, 422, { ...body, unknownKeys: error.unknownKeys }) : send(response, 400, body);
+      return send(response, ...errorReply(error, translator(language)));
     }
   });
 }
