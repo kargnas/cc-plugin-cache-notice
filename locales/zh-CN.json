@@ -44,6 +44,7 @@
     "httpUrl": "{{key}}：必须是 http(s) 服务器地址",
     "ntfyTopic": "{{key}}：只能使用 1 到 64 个字母、数字、- 或 _",
     "ignoreModels": "{{key}}：最多 50 项，每项不超过 200 个字符",
+    "causes": "{{key}}：只能选择 {{allowed}} 中的原因",
     "ntfyToken": "ntfyToken：必须是不含空格、不超过 200 个字符的令牌",
     "bodyTooLarge": "请求正文过大",
     "bodyNotJson": "请求正文不是 JSON",
@@ -233,6 +234,11 @@
           "help": "每行一个。模型 ID 包含这段文字时不提醒。",
           "keywords": "忽略 模型 排除 跳过 ignore model skip exclude",
           "placeholder": "haiku"
+        },
+        "excludeCauses": {
+          "label": "不算作失效的原因",
+          "help": "因勾选的原因导致缓存失效的响应显示为 🟡 而不是 🔴，不推送，也不记录。",
+          "keywords": "排除 忽略 原因 压缩 对话压缩 exclude ignore cause compaction"
         },
         "history": {
           "label": "保留记录",

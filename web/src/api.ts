@@ -47,6 +47,7 @@ export type Settings = {
   minReusableTokens: number;
   minRewrittenTokens: number;
   ignoreModels: string[];
+  excludeCauses: string[];
   format: "detailed" | "compact";
   language: string;
   pushNotification: "off" | "final" | "all";

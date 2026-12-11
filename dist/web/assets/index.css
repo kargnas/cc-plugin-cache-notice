@@ -672,6 +672,10 @@
     min-height: calc(var(--spacing) * 5);
   }
 
+  .min-h-7 {
+    min-height: calc(var(--spacing) * 7);
+  }
+
   .min-h-8 {
     min-height: calc(var(--spacing) * 8);
   }
@@ -1700,6 +1704,10 @@
       display: table-cell;
     }
 
+    .\@md\:grid-cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
     .\@md\:flex-row {
       flex-direction: row;
     }
@@ -1736,6 +1744,10 @@
 
     .\@2xl\:table-cell {
       display: table-cell;
+    }
+
+    .\@2xl\:grid-cols-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
 

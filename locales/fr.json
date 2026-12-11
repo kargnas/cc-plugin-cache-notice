@@ -45,6 +45,7 @@
     "httpUrl": "{{key}} : doit être l’adresse d’un serveur http(s)",
     "ntfyTopic": "{{key}} : utilisez de 1 à 64 lettres, chiffres, - ou _",
     "ignoreModels": "{{key}} : jusqu’à 50 entrées de 200 caractères au plus",
+    "causes": "{{key}} : indiquez uniquement des causes parmi {{allowed}}",
     "ntfyToken": "ntfyToken : doit être un jeton sans espace de 200 caractères au plus",
     "bodyTooLarge": "Le corps de la requête est trop volumineux",
     "bodyNotJson": "Le corps de la requête n’est pas du JSON",
@@ -236,6 +237,11 @@
           "help": "Un par ligne. Pas d’alerte quand l’ID du modèle contient ce texte.",
           "keywords": "ignorer modèle exclure passer ignore model skip exclude",
           "placeholder": "haiku"
+        },
+        "excludeCauses": {
+          "label": "Causes qui ne comptent pas comme une perte",
+          "help": "Une réponse dont le cache a été perdu pour une cause cochée s’affiche en 🟡 au lieu de 🔴, sans push ni entrée dans l’historique.",
+          "keywords": "exclure ignorer passer cause compactage compacté exclude ignore cause compaction"
         },
         "history": {
           "label": "Garder l’historique",

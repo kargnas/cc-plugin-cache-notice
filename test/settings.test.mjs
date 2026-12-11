@@ -12,6 +12,8 @@ test("settings accept only known keys and values in range, and the language is o
   assert.equal(normalizeSettings({}).language, "en");
   for (const language of LANGUAGES) assert.equal(normalizeSettings({ language }).language, language);
   assert.deepEqual(normalizeSettings({ ignoreModels: [" a ", "a", ""] }).ignoreModels, ["a"]);
+  assert.deepEqual(normalizeSettings({ excludeCauses: ["unknown", "compaction", "compaction"] }).excludeCauses, ["compaction", "unknown"]);
+  for (const excludeCauses of ["compaction", ["account"], [null]]) assert.throws(() => normalizeSettings({ excludeCauses }), { code: "error.causes" }, JSON.stringify(excludeCauses));
   assert.equal(normalizeSettings({ ntfyServer: " https://ntfy.example.com/ " }).ntfyServer, "https://ntfy.example.com");
   const invalid = [{ breakBelowPercent: 0 }, { breakBelowPercent: 50.5 }, { format: "loud" }, { enabled: "yes" }, { unknown: 1 }, []];
   invalid.push({ ntfyServer: "ftp://ntfy.example.com" }, { ntfyServer: "https://ntfy.example.com/?x=1" }, { ntfyServer: "not a url" }, { ntfyTopic: "a/b" });

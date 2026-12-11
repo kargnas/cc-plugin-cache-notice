@@ -434,7 +434,90 @@ function createService({ platform, home, env, uid, paths, node = process.execPat
 // src/settings.mjs
 import fs6 from "node:fs";
 
-// ../../../Volumes/Projects-4TB/projects/cc-plugin-cache-notice/node_modules/i18next/dist/esm/i18next.js
+// src/rule.mjs
+var CACHE_REUSE_RULE = Object.freeze({ minReusableTokens: 5e4, minReusePercent: 50 });
+var FIVE_MINUTES_MS = 5 * 6e4;
+var ONE_HOUR_MS = 60 * 6e4;
+var isTokenCount = (value) => Number.isSafeInteger(value) && value >= 0;
+function promptTokens(input, read, write) {
+  const tokens = [input, read, write ?? 0];
+  return tokens.every(isTokenCount) ? tokens[0] + tokens[1] + tokens[2] : null;
+}
+function cachedPromptTokens(usage) {
+  const write = usage.cache_creation_input_tokens;
+  const cached = (usage.cache_read_input_tokens ?? 0) + (write ?? 0);
+  if (cached === 0) return 0;
+  return write == null ? promptTokens(usage.input_tokens, usage.cache_read_input_tokens, write) : cached;
+}
+function writtenCacheTtlMs(usage) {
+  const written = usage.cache_creation;
+  if ((written?.ephemeral_1h_input_tokens ?? 0) > 0) return ONE_HOUR_MS;
+  if ((written?.ephemeral_5m_input_tokens ?? 0) > 0) return FIVE_MINUTES_MS;
+  return null;
+}
+var cacheLifetimeMs = (usage) => writtenCacheTtlMs(usage) ?? FIVE_MINUTES_MS;
+
+// src/causes.mjs
+var SHOWN_TOOL_NAMES = 3;
+function toolNames({ added, removed }) {
+  const names = [...added.map((name) => `+${name}`), ...removed.map((name) => `−${name}`)];
+  const hidden = names.length - SHOWN_TOOL_NAMES;
+  return [...names.slice(0, SHOWN_TOOL_NAMES), ...hidden > 0 ? [`+${hidden}`] : []].join(" ");
+}
+var CAUSES = Object.freeze([
+  {
+    kind: "expired",
+    fact: ({ latest, previous }) => {
+      if (!previous) return null;
+      const gapMs = latest.at - previous.at;
+      const lifetimeMs = cacheLifetimeMs(previous.usage);
+      return gapMs > lifetimeMs ? { gapMs, lifetimeMs } : null;
+    },
+    params: (cause, { duration }) => ({ gap: duration(cause.gapMs), lifetime: duration(cause.lifetimeMs) })
+  },
+  {
+    kind: "compaction",
+    fact: ({ compacted }) => compacted ? {} : null,
+    params: () => ({})
+  },
+  {
+    kind: "system",
+    fact: ({ request }) => request?.()?.system ? {} : null,
+    params: () => ({})
+  },
+  {
+    kind: "tools",
+    fact: ({ request }) => request?.()?.tools ?? null,
+    params: (cause) => ({ names: toolNames(cause) })
+  },
+  {
+    kind: "model",
+    fact: ({ latest, previous }) => previous && previous.model !== latest.model ? { from: previous.model, to: latest.model } : null,
+    params: (cause, { model }) => ({ from: model(cause.from), to: model(cause.to) })
+  },
+  {
+    kind: "effort",
+    fact: ({ latest, previous }) => previous?.effort && latest.effort && previous.effort !== latest.effort ? { from: previous.effort, to: latest.effort } : null,
+    params: (cause) => ({ from: cause.from, to: cause.to })
+  },
+  {
+    kind: "first",
+    fact: ({ previous }) => !previous || cachedPromptTokens(previous.lastRequest) === 0 ? {} : null,
+    params: () => ({})
+  },
+  {
+    kind: "unchanged",
+    fact: ({ request }) => {
+      const change = request?.();
+      return change?.sameShape && change.sameSettings && change.keptMessages === true ? {} : null;
+    },
+    params: () => ({})
+  }
+]);
+var UNKNOWN_CAUSE = Object.freeze({ kind: "unknown", params: () => ({}) });
+var CAUSE_KINDS = Object.freeze([...CAUSES.map(({ kind }) => kind), UNKNOWN_CAUSE.kind]);
+
+// node_modules/i18next/dist/esm/i18next.js
 var isString = (obj) => typeof obj === "string";
 var defer = () => {
   let res;
@@ -2986,6 +3069,7 @@ var de_default = {
     httpUrl: "{{key}}: muss eine http(s)-Serveradresse sein",
     ntfyTopic: "{{key}}: 1 bis 64 Buchstaben, Ziffern, - oder _",
     ignoreModels: "{{key}}: bis zu 50 Einträge mit je höchstens 200 Zeichen",
+    causes: "{{key}}: gib nur Ursachen aus dieser Liste an: {{allowed}}",
     ntfyToken: "ntfyToken: muss ein Token ohne Leerzeichen mit höchstens 200 Zeichen sein",
     bodyTooLarge: "Der Anfrageinhalt ist zu groß",
     bodyNotJson: "Der Anfrageinhalt ist kein JSON",
@@ -3177,6 +3261,11 @@ var de_default = {
           help: "Eines pro Zeile. Kein Hinweis, wenn die Modell-ID diesen Text enthält.",
           keywords: "ignorieren Modell ausschließen überspringen ignore model skip exclude",
           placeholder: "haiku"
+        },
+        excludeCauses: {
+          label: "Ursachen, die nicht als Verlust zählen",
+          help: "Eine Antwort, deren Cache aus einer markierten Ursache verloren ging, erhält 🟡 statt 🔴, ohne Push und ohne Eintrag im Verlauf.",
+          keywords: "ausschließen ignorieren überspringen Ursache Komprimierung komprimiert exclude ignore cause compaction"
         },
         history: {
           label: "Verlauf speichern",
@@ -3714,6 +3803,7 @@ var en_default = {
     httpUrl: "{{key}}: must be an http(s) server address",
     ntfyTopic: "{{key}}: use 1 to 64 letters, digits, - or _",
     ignoreModels: "{{key}}: up to 50 entries of at most 200 characters each",
+    causes: "{{key}}: list only causes from {{allowed}}",
     ntfyToken: "ntfyToken: must be a token of up to 200 characters without spaces",
     bodyTooLarge: "The request body is too large",
     bodyNotJson: "The request body is not JSON",
@@ -3905,6 +3995,11 @@ var en_default = {
           help: "One per line. No notice when the model ID contains the text.",
           keywords: "ignore model skip exclude",
           placeholder: "haiku"
+        },
+        excludeCauses: {
+          label: "Causes that are not breaks",
+          help: "A response that broke the cache for a checked cause gets 🟡 instead of 🔴, with no push and no history entry.",
+          keywords: "exclude ignore skip cause expected compaction compacted"
         },
         history: {
           label: "Keep history",
@@ -4442,6 +4537,7 @@ var es_default = {
     httpUrl: "{{key}}: debe ser la dirección de un servidor http(s)",
     ntfyTopic: "{{key}}: usa de 1 a 64 letras, dígitos, - o _",
     ignoreModels: "{{key}}: hasta 50 entradas de 200 caracteres como máximo",
+    causes: "{{key}}: indica solo causas de {{allowed}}",
     ntfyToken: "ntfyToken: debe ser un token sin espacios de hasta 200 caracteres",
     bodyTooLarge: "El cuerpo de la solicitud es demasiado grande",
     bodyNotJson: "El cuerpo de la solicitud no es JSON",
@@ -4633,6 +4729,11 @@ var es_default = {
           help: "Uno por línea. No hay aviso cuando el ID del modelo contiene el texto.",
           keywords: "ignorar modelo excluir omitir ignore model skip exclude",
           placeholder: "haiku"
+        },
+        excludeCauses: {
+          label: "Causas que no cuentan como pérdida",
+          help: "Una respuesta que perdió la caché por una causa marcada se muestra con 🟡 en lugar de 🔴, sin push ni entrada en el historial.",
+          keywords: "excluir ignorar omitir causa compactación compactada exclude ignore cause compaction"
         },
         history: {
           label: "Guardar historial",
@@ -5170,6 +5271,7 @@ var fr_default = {
     httpUrl: "{{key}} : doit être l’adresse d’un serveur http(s)",
     ntfyTopic: "{{key}} : utilisez de 1 à 64 lettres, chiffres, - ou _",
     ignoreModels: "{{key}} : jusqu’à 50 entrées de 200 caractères au plus",
+    causes: "{{key}} : indiquez uniquement des causes parmi {{allowed}}",
     ntfyToken: "ntfyToken : doit être un jeton sans espace de 200 caractères au plus",
     bodyTooLarge: "Le corps de la requête est trop volumineux",
     bodyNotJson: "Le corps de la requête n’est pas du JSON",
@@ -5361,6 +5463,11 @@ var fr_default = {
           help: "Un par ligne. Pas d’alerte quand l’ID du modèle contient ce texte.",
           keywords: "ignorer modèle exclure passer ignore model skip exclude",
           placeholder: "haiku"
+        },
+        excludeCauses: {
+          label: "Causes qui ne comptent pas comme une perte",
+          help: "Une réponse dont le cache a été perdu pour une cause cochée s’affiche en 🟡 au lieu de 🔴, sans push ni entrée dans l’historique.",
+          keywords: "exclure ignorer passer cause compactage compacté exclude ignore cause compaction"
         },
         history: {
           label: "Garder l’historique",
@@ -5897,6 +6004,7 @@ var ja_default = {
     httpUrl: "{{key}}: http(s) のサーバーアドレスを指定してください",
     ntfyTopic: "{{key}}: 英数字・-・_ で 1〜64 文字にしてください",
     ignoreModels: "{{key}}: 200 文字以内の項目を 50 個まで指定できます",
+    causes: "{{key}}: 原因は {{allowed}} の中から選んでください",
     ntfyToken: "ntfyToken: 空白を含まない 200 文字以内のトークンを指定してください",
     bodyTooLarge: "リクエスト本文が大きすぎます",
     bodyNotJson: "リクエスト本文が JSON ではありません",
@@ -6086,6 +6194,11 @@ var ja_default = {
           help: "1 行に 1 つずつ書きます。モデル ID にこの文字列が含まれると通知しません。",
           keywords: "除外 無視 モデル スキップ ignore model skip exclude",
           placeholder: "haiku"
+        },
+        excludeCauses: {
+          label: "キャッシュ切れとみなさない原因",
+          help: "チェックした原因でキャッシュが切れた応答は 🔴 ではなく 🟡 で表示し、プッシュも履歴への記録もしません。",
+          keywords: "除外 無視 原因 圧縮 会話の圧縮 exclude ignore cause compaction"
         },
         history: {
           label: "履歴を保存",
@@ -6616,6 +6729,7 @@ var ko_default = {
     httpUrl: "{{key}}: http(s) 서버 주소여야 합니다",
     ntfyTopic: "{{key}}: 영문·숫자·-·_로 된 1~64자여야 합니다",
     ignoreModels: "{{key}}: 200자 이하 글을 50개까지 넣을 수 있습니다",
+    causes: "{{key}}: {{allowed}} 중에서만 원인을 고르세요",
     ntfyToken: "ntfyToken: 공백 없는 200자 이하 토큰이어야 합니다",
     bodyTooLarge: "요청 본문이 너무 큽니다",
     bodyNotJson: "요청 본문이 JSON이 아닙니다",
@@ -6805,6 +6919,11 @@ var ko_default = {
           help: "한 줄에 하나씩 적어요. 모델 ID에 이 글자가 들어 있으면 알리지 않아요.",
           keywords: "무시 모델 제외 ignore",
           placeholder: "haiku"
+        },
+        excludeCauses: {
+          label: "깨짐으로 보지 않을 원인",
+          help: "체크한 원인으로 캐시가 깨진 응답은 🔴 대신 🟡로 보여 주고, 푸시하거나 기록하지 않아요.",
+          keywords: "제외 무시 원인 압축 대화 압축 exclude ignore cause compaction"
         },
         history: {
           label: "기록 남기기",
@@ -7335,6 +7454,7 @@ var zh_CN_default = {
     httpUrl: "{{key}}：必须是 http(s) 服务器地址",
     ntfyTopic: "{{key}}：只能使用 1 到 64 个字母、数字、- 或 _",
     ignoreModels: "{{key}}：最多 50 项，每项不超过 200 个字符",
+    causes: "{{key}}：只能选择 {{allowed}} 中的原因",
     ntfyToken: "ntfyToken：必须是不含空格、不超过 200 个字符的令牌",
     bodyTooLarge: "请求正文过大",
     bodyNotJson: "请求正文不是 JSON",
@@ -7524,6 +7644,11 @@ var zh_CN_default = {
           help: "每行一个。模型 ID 包含这段文字时不提醒。",
           keywords: "忽略 模型 排除 跳过 ignore model skip exclude",
           placeholder: "haiku"
+        },
+        excludeCauses: {
+          label: "不算作失效的原因",
+          help: "因勾选的原因导致缓存失效的响应显示为 🟡 而不是 🔴，不推送，也不记录。",
+          keywords: "排除 忽略 原因 压缩 对话压缩 exclude ignore cause compaction"
         },
         history: {
           label: "保留记录",
@@ -8021,88 +8146,6 @@ await i18n.init({
 });
 var translator = (language) => i18n.getFixedT(language);
 
-// src/rule.mjs
-var CACHE_REUSE_RULE = Object.freeze({ minReusableTokens: 5e4, minReusePercent: 50 });
-var FIVE_MINUTES_MS = 5 * 6e4;
-var ONE_HOUR_MS = 60 * 6e4;
-var isTokenCount = (value) => Number.isSafeInteger(value) && value >= 0;
-function promptTokens(input, read, write) {
-  const tokens = [input, read, write ?? 0];
-  return tokens.every(isTokenCount) ? tokens[0] + tokens[1] + tokens[2] : null;
-}
-function cachedPromptTokens(usage) {
-  const write = usage.cache_creation_input_tokens;
-  const cached = (usage.cache_read_input_tokens ?? 0) + (write ?? 0);
-  if (cached === 0) return 0;
-  return write == null ? promptTokens(usage.input_tokens, usage.cache_read_input_tokens, write) : cached;
-}
-function writtenCacheTtlMs(usage) {
-  const written = usage.cache_creation;
-  if ((written?.ephemeral_1h_input_tokens ?? 0) > 0) return ONE_HOUR_MS;
-  if ((written?.ephemeral_5m_input_tokens ?? 0) > 0) return FIVE_MINUTES_MS;
-  return null;
-}
-var cacheLifetimeMs = (usage) => writtenCacheTtlMs(usage) ?? FIVE_MINUTES_MS;
-
-// src/causes.mjs
-var SHOWN_TOOL_NAMES = 3;
-function toolNames({ added, removed }) {
-  const names = [...added.map((name) => `+${name}`), ...removed.map((name) => `−${name}`)];
-  const hidden = names.length - SHOWN_TOOL_NAMES;
-  return [...names.slice(0, SHOWN_TOOL_NAMES), ...hidden > 0 ? [`+${hidden}`] : []].join(" ");
-}
-var CAUSES = Object.freeze([
-  {
-    kind: "expired",
-    fact: ({ latest, previous }) => {
-      if (!previous) return null;
-      const gapMs = latest.at - previous.at;
-      const lifetimeMs = cacheLifetimeMs(previous.usage);
-      return gapMs > lifetimeMs ? { gapMs, lifetimeMs } : null;
-    },
-    params: (cause, { duration }) => ({ gap: duration(cause.gapMs), lifetime: duration(cause.lifetimeMs) })
-  },
-  {
-    kind: "compaction",
-    fact: ({ compacted }) => compacted ? {} : null,
-    params: () => ({})
-  },
-  {
-    kind: "system",
-    fact: ({ request }) => request?.()?.system ? {} : null,
-    params: () => ({})
-  },
-  {
-    kind: "tools",
-    fact: ({ request }) => request?.()?.tools ?? null,
-    params: (cause) => ({ names: toolNames(cause) })
-  },
-  {
-    kind: "model",
-    fact: ({ latest, previous }) => previous && previous.model !== latest.model ? { from: previous.model, to: latest.model } : null,
-    params: (cause, { model }) => ({ from: model(cause.from), to: model(cause.to) })
-  },
-  {
-    kind: "effort",
-    fact: ({ latest, previous }) => previous?.effort && latest.effort && previous.effort !== latest.effort ? { from: previous.effort, to: latest.effort } : null,
-    params: (cause) => ({ from: cause.from, to: cause.to })
-  },
-  {
-    kind: "first",
-    fact: ({ previous }) => !previous || cachedPromptTokens(previous.lastRequest) === 0 ? {} : null,
-    params: () => ({})
-  },
-  {
-    kind: "unchanged",
-    fact: ({ request }) => {
-      const change = request?.();
-      return change?.sameShape && change.sameSettings && change.keptMessages === true ? {} : null;
-    },
-    params: () => ({})
-  }
-]);
-var UNKNOWN_CAUSE = Object.freeze({ kind: "unknown", params: () => ({}) });
-
 // src/marks.mjs
 var STATUS_MARKS = Object.freeze({ kept: "🟢", low: "🟡", broke: "🔴" });
 var TURN_MARKS = Object.freeze({ final: "📊", running: "📈" });
@@ -8148,6 +8191,7 @@ var DEFAULT_SETTINGS = deepFreeze({
   minReusableTokens: CACHE_REUSE_RULE.minReusableTokens,
   minRewrittenTokens: 0,
   ignoreModels: [],
+  excludeCauses: [],
   format: "detailed",
   language: DEFAULT_LANGUAGE,
   pushNotification: "off",
@@ -8234,6 +8278,10 @@ var VALIDATORS = {
       throw new SettingsError("error.ignoreModels", { key });
     }
     return [...new Set(value.map((item) => item.trim()).filter(Boolean))];
+  },
+  excludeCauses: (value, key) => {
+    if (!Array.isArray(value) || !value.every((kind) => CAUSE_KINDS.includes(kind))) throw new SettingsError("error.causes", { key, allowed: CAUSE_KINDS.join(", ") });
+    return CAUSE_KINDS.filter((kind) => value.includes(kind));
   },
   format: oneOf(FORMATS),
   language: oneOf(LANGUAGES),

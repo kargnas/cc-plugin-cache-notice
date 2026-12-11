@@ -6,7 +6,7 @@ import test from "node:test";
 import { historySince } from "../src/history.mjs";
 import { runNotice } from "../src/notice.mjs";
 import { pluginVersion } from "../src/plugin.mjs";
-import { MINUTE, ROOT, T0, apiRequest, entry, requestShape, synthetic, tempData, transcript, userLine } from "./helpers.mjs";
+import { MINUTE, ROOT, T0, apiRequest, compaction, entry, requestShape, synthetic, tempData, transcript, userLine } from "./helpers.mjs";
 
 const HOOK = path.join(ROOT, "src", "hook.mjs");
 
@@ -66,6 +66,39 @@ test("the hour counters count every judged main response, and skip subagent and 
   await stop([...turn, entry("msg_b", T0 + MINUTE, { read: 200_000, write: 1_000 })]);
   await stop([...turn, entry("msg_c", T0 + MINUTE, { read: 5_000, write: 196_000 })]);
   assert.deepEqual(JSON.parse(fs.readFileSync(paths.counts, "utf8")), { "2026-12-10T09": { responses: 2, breaks: 1 } });
+});
+
+test("a break whose cause is excluded gets a 🟡 line, and no push, history entry, or break count", async () => {
+  const compacted = [
+    userLine("p1", T0 - 30_000, "prompt"),
+    entry("msg_a", T0, { read: 0, write: 200_000 }, { content: [{ type: "tool_use", id: "t1" }] }),
+    userLine("p1", T0 + 10_000),
+    compaction(T0 + 90_000),
+    entry("msg_b", T0 + 2 * MINUTE, { read: 10_000, write: 195_000 }),
+  ];
+  const stop = async (excludeCauses) => {
+    const paths = tempData();
+    fs.mkdirSync(paths.data, { recursive: true });
+    fs.writeFileSync(paths.settings, JSON.stringify({ responseLines: "all", turnSummary: "end", pushNotification: "all", ntfyTopic: "topic", excludeCauses }));
+    const pushes = [];
+    const output = await runNotice({ hook_event_name: "Stop", transcript_path: transcript(compacted), prompt_id: "p1", cwd: "/tmp/p" }, { paths, send: async (settings, content) => pushes.push(content) });
+    const [line, summary] = output.systemMessage.split("\n");
+    return { line, summaryBroke: summary.includes("🔴"), pushes: pushes.length, history: fs.existsSync(paths.history), counts: JSON.parse(fs.readFileSync(paths.counts, "utf8"))["2026-12-10T09"] };
+  };
+  assert.deepEqual(await stop(["effort"]), {
+    line: "🔴 4.8% ｜ 📥 10,000 ｜ ✍️ 195,000 ｜ ⏳ 1h ｜ ⏱ 2m ｜ opus-5-5 ｜ cache broke: conversation compacted",
+    summaryBroke: true,
+    pushes: 1,
+    history: true,
+    counts: { responses: 1, breaks: 1 },
+  });
+  assert.deepEqual(await stop(["compaction"]), {
+    line: "🟡 4.8% ｜ 📥 10,000 ｜ ✍️ 195,000 ｜ ⏳ 1h ｜ ⏱ 2m ｜ opus-5-5 ｜ low hit: conversation compacted",
+    summaryBroke: false,
+    pushes: 0,
+    history: false,
+    counts: { responses: 1, breaks: 0 },
+  });
 });
 
 test("turn summary end shows only after the final response, and every also shows a running summary after tool calls", () => {

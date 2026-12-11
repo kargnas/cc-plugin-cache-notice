@@ -44,6 +44,7 @@
     "httpUrl": "{{key}}: http(s) のサーバーアドレスを指定してください",
     "ntfyTopic": "{{key}}: 英数字・-・_ で 1〜64 文字にしてください",
     "ignoreModels": "{{key}}: 200 文字以内の項目を 50 個まで指定できます",
+    "causes": "{{key}}: 原因は {{allowed}} の中から選んでください",
     "ntfyToken": "ntfyToken: 空白を含まない 200 文字以内のトークンを指定してください",
     "bodyTooLarge": "リクエスト本文が大きすぎます",
     "bodyNotJson": "リクエスト本文が JSON ではありません",
@@ -233,6 +234,11 @@
           "help": "1 行に 1 つずつ書きます。モデル ID にこの文字列が含まれると通知しません。",
           "keywords": "除外 無視 モデル スキップ ignore model skip exclude",
           "placeholder": "haiku"
+        },
+        "excludeCauses": {
+          "label": "キャッシュ切れとみなさない原因",
+          "help": "チェックした原因でキャッシュが切れた応答は 🔴 ではなく 🟡 で表示し、プッシュも履歴への記録もしません。",
+          "keywords": "除外 無視 原因 圧縮 会話の圧縮 exclude ignore cause compaction"
         },
         "history": {
           "label": "履歴を保存",

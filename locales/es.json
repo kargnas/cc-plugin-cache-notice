@@ -45,6 +45,7 @@
     "httpUrl": "{{key}}: debe ser la dirección de un servidor http(s)",
     "ntfyTopic": "{{key}}: usa de 1 a 64 letras, dígitos, - o _",
     "ignoreModels": "{{key}}: hasta 50 entradas de 200 caracteres como máximo",
+    "causes": "{{key}}: indica solo causas de {{allowed}}",
     "ntfyToken": "ntfyToken: debe ser un token sin espacios de hasta 200 caracteres",
     "bodyTooLarge": "El cuerpo de la solicitud es demasiado grande",
     "bodyNotJson": "El cuerpo de la solicitud no es JSON",
@@ -236,6 +237,11 @@
           "help": "Uno por línea. No hay aviso cuando el ID del modelo contiene el texto.",
           "keywords": "ignorar modelo excluir omitir ignore model skip exclude",
           "placeholder": "haiku"
+        },
+        "excludeCauses": {
+          "label": "Causas que no cuentan como pérdida",
+          "help": "Una respuesta que perdió la caché por una causa marcada se muestra con 🟡 en lugar de 🔴, sin push ni entrada en el historial.",
+          "keywords": "excluir ignorar omitir causa compactación compactada exclude ignore cause compaction"
         },
         "history": {
           "label": "Guardar historial",

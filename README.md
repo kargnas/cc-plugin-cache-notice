@@ -62,7 +62,7 @@ Start a new session. Notices appear from the first response, and the dashboard s
 | 📈 | Turn summary so far, after a response that called tools |
 
 - 🔴 means the cache broke. The judgement compares this response with the previous response of the same model: if that response left at least 50,000 tokens in the cache, the cache had not expired, and this response read back less than half of it, the cache broke. A response that adds a large tool result has a low hit rate but still reads the whole previous cache, so it is not a break.
-- 🟢 means not broken, and the response reread at least the threshold share of the previous cache or of its whole prompt. 🟡 is every other response: a new conversation, an expired cache, or a prompt too small to judge.
+- 🟢 means not broken, and the response reread at least the threshold share of the previous cache or of its whole prompt. 🟡 is every other response: a new conversation, an expired cache, a prompt too small to judge, or a break whose cause you excluded (see "Causes").
 - The cache lifetime is 1 hour when the previous response reported a 1-hour cache write, and 5 minutes otherwise.
 - A response that calls the advisor is several requests in one message: the request before the advisor, the advisor, and the request after it. The transcript adds up the two requests of the main model, and keeps the advisor's tokens apart. The line and the judgement use the first request, which is the one that reuses the previous response's cache, so a break in it is not hidden by the second request rereading what the first one wrote. The next response is compared with the cache that the last request left.
 - Responses that call tools are reported after the tools finish (`PostToolBatch` hook). The last response of a turn is reported right after it (`Stop` hook). Only the main conversation is judged, not subagents. Responses that Claude Code writes itself (model `<synthetic>`, such as API errors) are skipped.
@@ -82,6 +82,8 @@ A 🟡 or 🔴 line names a cause only when the transcript shows it. The first m
 9. **cause unknown**: none of the above.
 
 Causes 3, 4, and 8 compare the request records that Claude Code writes into the transcript for each API request (`api-request` and `api-request-shape`). A transcript without them, from an older Claude Code, gets none of these three.
+
+You can stop counting a cause as a break, for example a compacted conversation, which always rewrites the cache. Check it under **Settings › Break rule › Causes that are not breaks** on the dashboard. A break with a checked cause gets 🟡 and `low hit` instead of 🔴, sends no push, adds no history entry, and does not count as a break in the counters or in the turn summary. Only the causes above can be checked, because the gateway's causes are found later, in the dashboard.
 
 When you route Claude Code through a ZGAP gateway and connect it, the dashboard's break history can explain some 🔴 breaks that the transcript cannot. See "Causes from the gateway".
 
@@ -129,6 +131,7 @@ Open the dashboard with `/cache-notice:dashboard`. A change is saved as soon as 
 | Minimum reusable tokens | 50,000 | A smaller reusable cache is not judged |
 | Minimum rewritten tokens | 0 | No notice when the response wrote less than this to the cache |
 | Ignore models | none | No notice when the model ID contains one of these texts (case-insensitive) |
+| Causes that are not breaks | none | A break with a checked cause gets 🟡 instead of 🔴, with no push and no history entry (see "Causes") |
 | Keep history | on | Record breaks for the dashboard (latest 200) |
 | Start the dashboard automatically | on | Register the dashboard server at each session start. When off, the next session removes it |
 | Let other devices find this one: Tailnet / LAN | off / off | See "Devices" |
@@ -174,7 +177,7 @@ The server listens on `127.0.0.1:47830`. Every page sits under a random key in t
 | Report | Breaks of the last 6 hours, 24 hours, or 7 days from this device and every reachable paired device: the break count from the history, and the response count and break rate when every device has counted responses for the whole window (otherwise the report says which device started counting later); a chart of breaks over time with one shape and color per cause (drag across it to zoom); a table of causes; a table of devices, when the breaks came from more than one device; and each break with what changed, such as `+SendMessage`, and an Advisor badge on breaks of responses that called the advisor. Under the device name, each break shows the cache-notice version that recorded it and, with ZGAP connected, the client and version that sent the request (`magpie 0.12.0`). Click a cause in the legend to hide it from the chart until you reopen the report, click a row of the cause table or the device table to show only that cause or device (the cause table then counts only the chosen device, and the device table only the chosen cause), point at a break in the list to mark it in the chart, and click the totals or **Show all** to go back to every break of the window |
 | Devices | Found and paired devices, Discover, Pair and Unpair, this device's pairing code, and the Tailnet and LAN switches |
 
-On Settings and Push notifications, a change is saved as soon as you make it, and a text field saves when you leave it or press Enter. The ntfy access token is the exception: it has its own buttons to save or clear it. The picker at the top chooses where changes go: this device, one paired device, or all devices. When the chosen devices disagree on a setting, the setting shows Mixed and lists each device's value, and a value you choose goes to every device. Only the setting you change is sent, also inside a group such as the push format, so every other setting keeps each device's own value. When a device refuses a change or cannot be reached, the setting names that device and the reason, and offers to try again when a device could not be reached. Resetting a setting to its default offers Undo for a few seconds.
+On Settings and Push notifications, a change is saved as soon as you make it, and a text field saves when you leave it or press Enter. The ntfy access token is the exception: it has its own buttons to save or clear it. The picker at the top chooses where changes go: this device, one paired device, or all devices. When the chosen devices disagree on a setting, the setting shows Mixed and lists each device's value, and a value you choose goes to every device. Only the setting you change is sent, also inside a group such as the push format, so every other setting keeps each device's own value. A checkbox under **Causes that are not breaks** adds or removes only its own cause on each device. When a device refuses a change or cannot be reached, the setting names that device and the reason, and offers to try again when a device could not be reached. Resetting a setting to its default offers Undo for a few seconds.
 
 ## Devices
 
