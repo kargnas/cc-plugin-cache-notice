@@ -1,4 +1,4 @@
-const EXPLAINED_BY_GATEWAY = new Set(["unknown", "first"]);
+const EXPLAINED_BY_GATEWAY = new Set(["unknown", "first", "unchanged"]);
 // The gateway can see a request's start up to the length of the response before the transcript's timestamp.
 export const REQUEST_LEAD_MS = 60 * 60_000;
 

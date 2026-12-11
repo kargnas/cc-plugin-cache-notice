@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import { ONE_HOUR_MS } from "./rule.mjs";
 
@@ -7,10 +8,6 @@ const RECORD_POLL_MS = 25;
 const SYNTHETIC_MODEL = "<synthetic>";
 const COMPACTION = Object.freeze({ compaction: true });
 const CONTINUATION_STOP_REASONS = new Set(["tool_use", "max_tokens", "pause_turn"]);
-const TOOL_ATTACHMENTS = Object.freeze({
-  deferred_tools_record: (attachment) => ({ added: (attachment.entries ?? []).map((tool) => tool.name), removed: [] }),
-  deferred_tools_delta: (attachment) => ({ added: [...(attachment.addedNames ?? []), ...(attachment.readdedNames ?? [])], removed: attachment.removedNames ?? [] }),
-});
 
 function parseLine(line) {
   try {
@@ -43,21 +40,6 @@ function responseFrom(entry) {
   };
 }
 
-function toolsChange(attachment) {
-  const read = TOOL_ATTACHMENTS[attachment?.type];
-  if (!read) return null;
-  const { added, removed } = read(attachment);
-  const names = { added: added.filter(Boolean), removed: removed.filter(Boolean) };
-  return names.added.length || names.removed.length ? { tools: names } : null;
-}
-
-const uniqueNames = (names) => [...new Set(names)];
-
-function mergeTools(changes) {
-  if (changes.length === 0) return null;
-  return { added: uniqueNames(changes.flatMap((change) => change.added)), removed: uniqueNames(changes.flatMap((change) => change.removed)) };
-}
-
 function mergeLine(response, line) {
   response.advisor ||= line.advisor;
   for (const type of line.blockTypes) response.blockTypes.add(type);
@@ -66,11 +48,10 @@ function mergeLine(response, line) {
 }
 
 function timelineItem(line, { users }) {
-  if (!line.includes('"assistant"') && !line.includes('"compact_boundary"') && !line.includes('"deferred_tools_') && !(users && line.includes('"promptId"'))) return null;
+  if (!line.includes('"assistant"') && !line.includes('"compact_boundary"') && !(users && line.includes('"promptId"'))) return null;
   const entry = parseLine(line);
   if (entry.isSidechain) return null;
   if (entry.type === "system" && entry.subtype === "compact_boundary") return COMPACTION;
-  if (entry.type === "attachment") return toolsChange(entry.attachment);
   if (entry.type === "user") return users && entry.promptId ? { promptId: entry.promptId, meta: entry.isMeta === true, at: Date.parse(entry.timestamp) } : null;
   return entry.type === "assistant" ? responseFrom(entry) : null;
 }
@@ -113,13 +94,10 @@ function pairAt(timeline, index) {
   let previous = null;
   let sameModel = null;
   let compacted = false;
-  const toolChanges = [];
   for (let earlier = index - 1; earlier >= 0; earlier -= 1) {
     const item = timeline[earlier];
     if (!isResponse(item)) {
-      if (previous !== null) continue;
-      if (item === COMPACTION) compacted = true;
-      else toolChanges.unshift(item.tools);
+      if (previous === null && item === COMPACTION) compacted = true;
       continue;
     }
     previous ??= item;
@@ -129,7 +107,95 @@ function pairAt(timeline, index) {
       break;
     }
   }
-  return { latest, previous, sameModel, compacted, tools: mergeTools(toolChanges) };
+  return { latest, previous, sameModel, compacted };
+}
+
+const digest = (value) => createHash("sha256").update(JSON.stringify(value ?? null)).digest("hex");
+
+// Claude Code puts a billing header in system block 0, so only later blocks show an edited system prompt.
+const shapeSummary = (shape) => ({ system: digest(shape?.system?.slice(1)), tools: new Set((shape?.tools ?? []).map((tool) => tool.name)) });
+
+const requestSummary = (entry) => ({ id: entry.id, shapeHash: entry.shapeHash, settings: digest(entry.params), base: entry.base ?? null, keep: entry.keep ?? 0, tail: entry.tail ?? [] });
+
+const blockCount = (request) => (request.base === null ? 0 : request.keep) + request.tail.length;
+
+function blockList(id, requests) {
+  const chain = [];
+  let request = requests.get(id);
+  while (request) {
+    chain.push(request);
+    if (request.base === null) return chain.reduceRight((blocks, step) => [...blocks.slice(0, step.keep), ...step.tail], []);
+    request = requests.get(request.base);
+  }
+  return null;
+}
+
+function keptMessages(before, now, requests) {
+  if (now.base === before.id) return now.keep === blockCount(before);
+  const earlier = blockList(before.id, requests);
+  const later = blockList(now.id, requests);
+  return earlier && later ? earlier.every((hash, index) => later[index] === hash) : null;
+}
+
+function toolsChanged(before, now) {
+  const added = [...now.tools].filter((name) => !before.tools.has(name));
+  const removed = [...before.tools].filter((name) => !now.tools.has(name));
+  return added.length || removed.length ? { added, removed } : null;
+}
+
+function requestChange(transcriptPath, latestId, previousId) {
+  const requests = new Map();
+  const shapes = new Map();
+  const requestOf = new Map();
+  const waiting = new Set();
+  const pairOf = () => [requests.get(requestOf.get(previousId)), requests.get(requestOf.get(latestId))];
+  const complete = () => {
+    const [before, now] = pairOf();
+    if (!before || !now) return false;
+    if (before.shapeHash !== now.shapeHash && !(shapes.has(before.shapeHash) && shapes.has(now.shapeHash))) return false;
+    return now.base === before.id || keptMessages(before, now, requests) !== null;
+  };
+  readLinesBackward(transcriptPath, (line) => {
+    if (line.includes('"api-request-shape"')) {
+      const entry = parseLine(line);
+      if (entry.type !== "api-request-shape" || shapes.has(entry.shapeHash)) return false;
+      shapes.set(entry.shapeHash, shapeSummary(entry.shape));
+      return complete();
+    }
+    if (line.includes('"api-request"')) {
+      const entry = parseLine(line);
+      if (entry.type !== "api-request") return false;
+      requests.set(entry.id, requestSummary(entry));
+      for (const id of waiting) requestOf.set(id, entry.id);
+      waiting.clear();
+      return complete();
+    }
+    for (const id of [latestId, previousId]) {
+      if (requestOf.has(id) || !line.includes(id)) continue;
+      const entry = parseLine(line);
+      if (entry.type === "assistant" && !entry.isSidechain && entry.message?.id === id) waiting.add(id);
+    }
+    return false;
+  });
+  const [before, now] = pairOf();
+  if (!before || !now) return null;
+  const sameShape = before.shapeHash === now.shapeHash;
+  const earlierShape = shapes.get(before.shapeHash);
+  const laterShape = shapes.get(now.shapeHash);
+  const shapesKnown = !sameShape && earlierShape && laterShape;
+  return {
+    sameShape,
+    system: shapesKnown ? earlierShape.system !== laterShape.system : false,
+    tools: shapesKnown ? toolsChanged(earlierShape, laterShape) : null,
+    sameSettings: before.settings === now.settings,
+    keptMessages: keptMessages(before, now, requests),
+  };
+}
+
+export function withRequestChange(transcriptPath, pair) {
+  let change = null;
+  const request = () => (change ??= { value: pair.previous ? requestChange(transcriptPath, pair.latest.id, pair.previous.id) : null }).value;
+  return { ...pair, request };
 }
 
 export function latestResponsePair(transcriptPath, { promptId = null } = {}) {
@@ -171,7 +237,7 @@ export function latestResponsePair(transcriptPath, { promptId = null } = {}) {
     pairDone ||= item.model === latest.model || latest.at - item.at > ONE_HOUR_MS;
     return pairDone && turnKnown;
   });
-  if (items.length === 0) return { latest: null, previous: null, sameModel: null, compacted: false, tools: null, usersAfter, turnPromptId };
+  if (items.length === 0) return { latest: null, previous: null, sameModel: null, compacted: false, usersAfter, turnPromptId };
   const timeline = items.reverse();
   return { ...pairAt(timeline, timeline.length - 1), usersAfter, turnPromptId };
 }
@@ -242,7 +308,7 @@ export async function waitForResponse(transcriptPath, input, { waitMs = RECORD_W
   const deadline = Date.now() + waitMs;
   for (;;) {
     const found = latestResponsePair(transcriptPath, { promptId: target.promptId });
-    if (found.latest && target.matches(found)) return found;
+    if (found.latest && target.matches(found)) return withRequestChange(transcriptPath, found);
     if (Date.now() >= deadline) throw new Error(`the response this ${input.hook_event_name} hook ran for was not in the transcript after ${waitMs} ms`);
     await new Promise((resolve) => setTimeout(resolve, RECORD_POLL_MS));
   }

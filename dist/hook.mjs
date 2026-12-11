@@ -305,8 +305,13 @@ var CAUSES = Object.freeze([
     params: () => ({})
   },
   {
+    kind: "system",
+    fact: ({ request }) => request?.()?.system ? {} : null,
+    params: () => ({})
+  },
+  {
     kind: "tools",
-    fact: ({ previous, tools }) => previous ? tools : null,
+    fact: ({ request }) => request?.()?.tools ?? null,
     params: (cause) => ({ names: toolNames(cause) })
   },
   {
@@ -322,6 +327,14 @@ var CAUSES = Object.freeze([
   {
     kind: "first",
     fact: ({ previous }) => !previous || cachedPromptTokens(previous.lastRequest) === 0 ? {} : null,
+    params: () => ({})
+  },
+  {
+    kind: "unchanged",
+    fact: ({ request }) => {
+      const change = request?.();
+      return change?.sameShape && change.sameSettings && change.keptMessages === true ? {} : null;
+    },
     params: () => ({})
   }
 ]);
@@ -376,7 +389,7 @@ function turnSummary({ startedAt, pairs }, settings) {
   };
 }
 
-// ../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/i18next/dist/esm/i18next.js
+// node_modules/i18next/dist/esm/i18next.js
 var isString = (obj) => typeof obj === "string";
 var defer = () => {
   let res;
@@ -2895,10 +2908,12 @@ var de_default = {
   cause: {
     expired: "abgelaufen {{gap}} > {{lifetime}}",
     compaction: "Unterhaltung komprimiert",
+    system: "System-Prompt geändert",
     tools: "Tools {{names}}",
     model: "Modell {{from}}→{{to}}",
     effort: "Effort {{from}}→{{to}}",
     first: "kein früherer Cache",
+    unchanged: "Anfrage unverändert",
     unknown: "Ursache unbekannt"
   },
   status: {
@@ -3382,6 +3397,10 @@ var de_default = {
           label: "Kein früherer Cache",
           description: "Keine vorherige Antwort hatte den Prompt im Cache gespeichert."
         },
+        unchanged: {
+          label: "Anfrage unverändert",
+          description: "Claude Code hat dieselben Tools, denselben System-Prompt, dieselben Einstellungen und dieselben früheren Nachrichten gesendet, aber der Cache war weg. Er ging außerhalb von Claude Code verloren, zum Beispiel weil ein Gateway das Konto gewechselt hat."
+        },
         unknown: {
           label: "Ursache unbekannt",
           description: "Nichts im Transkript erklärt den Verlust."
@@ -3613,10 +3632,12 @@ var en_default = {
   cause: {
     expired: "expired {{gap}} > {{lifetime}}",
     compaction: "conversation compacted",
+    system: "system prompt changed",
     tools: "tools {{names}}",
     model: "model {{from}}→{{to}}",
     effort: "effort {{from}}→{{to}}",
     first: "no earlier cache",
+    unchanged: "request unchanged",
     unknown: "cause unknown"
   },
   status: {
@@ -4100,6 +4121,10 @@ var en_default = {
           label: "No earlier cache",
           description: "No previous response had cached the prompt."
         },
+        unchanged: {
+          label: "Request unchanged",
+          description: "Claude Code sent the same tools, system prompt, settings, and earlier messages as before, yet the cache was gone. It was lost outside Claude Code, for example when a gateway switched accounts."
+        },
         unknown: {
           label: "Cause unknown",
           description: "Nothing in the transcript explains the break."
@@ -4331,10 +4356,12 @@ var es_default = {
   cause: {
     expired: "caducada {{gap}} > {{lifetime}}",
     compaction: "conversación compactada",
+    system: "prompt de sistema cambiado",
     tools: "herramientas {{names}}",
     model: "modelo {{from}}→{{to}}",
     effort: "effort {{from}}→{{to}}",
     first: "sin caché previa",
+    unchanged: "solicitud sin cambios",
     unknown: "causa desconocida"
   },
   status: {
@@ -4818,6 +4845,10 @@ var es_default = {
           label: "Sin caché previa",
           description: "Ninguna respuesta anterior había guardado el prompt en caché."
         },
+        unchanged: {
+          label: "Solicitud sin cambios",
+          description: "Claude Code envió las mismas herramientas, el mismo prompt de sistema, los mismos ajustes y los mismos mensajes anteriores, pero la caché ya no estaba. Se perdió fuera de Claude Code, por ejemplo cuando una pasarela cambió de cuenta."
+        },
         unknown: {
           label: "Causa desconocida",
           description: "Nada en la transcripción explica la pérdida."
@@ -5049,10 +5080,12 @@ var fr_default = {
   cause: {
     expired: "expiré {{gap}} > {{lifetime}}",
     compaction: "conversation compactée",
+    system: "prompt système modifié",
     tools: "outils {{names}}",
     model: "modèle {{from}}→{{to}}",
     effort: "effort {{from}}→{{to}}",
     first: "aucun cache antérieur",
+    unchanged: "requête inchangée",
     unknown: "cause inconnue"
   },
   status: {
@@ -5536,6 +5569,10 @@ var fr_default = {
           label: "Aucun cache antérieur",
           description: "Aucune réponse précédente n’avait mis le prompt en cache."
         },
+        unchanged: {
+          label: "Requête inchangée",
+          description: "Claude Code a envoyé les mêmes outils, le même prompt système, les mêmes réglages et les mêmes messages précédents, mais le cache avait disparu. Il a été perdu en dehors de Claude Code, par exemple quand une passerelle a changé de compte."
+        },
         unknown: {
           label: "Cause inconnue",
           description: "Rien dans la transcription n’explique la perte."
@@ -5766,10 +5803,12 @@ var ja_default = {
   cause: {
     expired: "期限切れ {{gap}} > {{lifetime}}",
     compaction: "会話を圧縮",
+    system: "システムプロンプト変更",
     tools: "ツール {{names}}",
     model: "モデル {{from}}→{{to}}",
     effort: "effort {{from}}→{{to}}",
     first: "以前のキャッシュなし",
+    unchanged: "リクエスト変化なし",
     unknown: "原因不明"
   },
   status: {
@@ -6246,6 +6285,10 @@ var ja_default = {
           label: "以前のキャッシュなし",
           description: "このプロンプトをキャッシュした以前の応答がありませんでした。"
         },
+        unchanged: {
+          label: "リクエスト変化なし",
+          description: "Claude Code は前回と同じツール、システムプロンプト、設定、過去のメッセージを送りましたが、キャッシュがありませんでした。ゲートウェイがアカウントを切り替えたときのように、Claude Code の外でキャッシュが失われました。"
+        },
         unknown: {
           label: "原因不明",
           description: "会話記録にはキャッシュ切れの理由が見つかりませんでした。"
@@ -6475,10 +6518,12 @@ var ko_default = {
   cause: {
     expired: "만료 {{gap}} > {{lifetime}}",
     compaction: "대화 압축됨",
+    system: "시스템 프롬프트 바뀜",
     tools: "도구 {{names}}",
     model: "모델 {{from}}→{{to}}",
     effort: "effort {{from}}→{{to}}",
     first: "이전 캐시 없음",
+    unchanged: "요청 변화 없음",
     unknown: "원인 모름"
   },
   status: {
@@ -6955,6 +7000,10 @@ var ko_default = {
           label: "이전 캐시 없음",
           description: "프롬프트를 캐시한 이전 응답이 없었어요."
         },
+        unchanged: {
+          label: "요청 변화 없음",
+          description: "Claude Code가 이전과 같은 도구, 시스템 프롬프트, 설정, 이전 메시지를 보냈는데도 캐시가 없었어요. 게이트웨이가 계정을 바꾼 경우처럼 Claude Code 밖에서 캐시가 사라졌어요."
+        },
         unknown: {
           label: "원인 불명",
           description: "대화 기록에서 깨진 이유를 찾지 못했어요."
@@ -7184,10 +7233,12 @@ var zh_CN_default = {
   cause: {
     expired: "已过期 {{gap}} > {{lifetime}}",
     compaction: "对话已压缩",
+    system: "系统提示已变化",
     tools: "工具 {{names}}",
     model: "模型 {{from}}→{{to}}",
     effort: "effort {{from}}→{{to}}",
     first: "此前没有缓存",
+    unchanged: "请求未变",
     unknown: "原因不明"
   },
   status: {
@@ -7663,6 +7714,10 @@ var zh_CN_default = {
         first: {
           label: "此前没有缓存",
           description: "之前没有响应缓存过这段提示。"
+        },
+        unchanged: {
+          label: "请求未变",
+          description: "Claude Code 发送的工具、系统提示、设置和之前的消息都与上次相同，但缓存已经不在了。缓存是在 Claude Code 之外丢失的，例如网关切换了账号。"
         },
         unknown: {
           label: "原因不明",
@@ -8179,6 +8234,7 @@ function readNtfyToken(file) {
 }
 
 // src/transcript.mjs
+import { createHash } from "node:crypto";
 import fs5 from "node:fs";
 var CHUNK_BYTES = 1 << 20;
 var RECORD_WAIT_MS = 2e3;
@@ -8186,10 +8242,6 @@ var RECORD_POLL_MS = 25;
 var SYNTHETIC_MODEL = "<synthetic>";
 var COMPACTION = Object.freeze({ compaction: true });
 var CONTINUATION_STOP_REASONS = /* @__PURE__ */ new Set(["tool_use", "max_tokens", "pause_turn"]);
-var TOOL_ATTACHMENTS = Object.freeze({
-  deferred_tools_record: (attachment) => ({ added: (attachment.entries ?? []).map((tool) => tool.name), removed: [] }),
-  deferred_tools_delta: (attachment) => ({ added: [...attachment.addedNames ?? [], ...attachment.readdedNames ?? []], removed: attachment.removedNames ?? [] })
-});
 function parseLine(line) {
   try {
     return JSON.parse(line);
@@ -8218,18 +8270,6 @@ function responseFrom(entry) {
     effort: entry.perTurnEffort ?? null
   };
 }
-function toolsChange(attachment) {
-  const read = TOOL_ATTACHMENTS[attachment?.type];
-  if (!read) return null;
-  const { added, removed } = read(attachment);
-  const names = { added: added.filter(Boolean), removed: removed.filter(Boolean) };
-  return names.added.length || names.removed.length ? { tools: names } : null;
-}
-var uniqueNames = (names) => [...new Set(names)];
-function mergeTools(changes) {
-  if (changes.length === 0) return null;
-  return { added: uniqueNames(changes.flatMap((change) => change.added)), removed: uniqueNames(changes.flatMap((change) => change.removed)) };
-}
 function mergeLine(response, line) {
   response.advisor ||= line.advisor;
   for (const type of line.blockTypes) response.blockTypes.add(type);
@@ -8237,11 +8277,10 @@ function mergeLine(response, line) {
   for (const reason of line.stopReasons) response.stopReasons.add(reason);
 }
 function timelineItem(line, { users }) {
-  if (!line.includes('"assistant"') && !line.includes('"compact_boundary"') && !line.includes('"deferred_tools_') && !(users && line.includes('"promptId"'))) return null;
+  if (!line.includes('"assistant"') && !line.includes('"compact_boundary"') && !(users && line.includes('"promptId"'))) return null;
   const entry = parseLine(line);
   if (entry.isSidechain) return null;
   if (entry.type === "system" && entry.subtype === "compact_boundary") return COMPACTION;
-  if (entry.type === "attachment") return toolsChange(entry.attachment);
   if (entry.type === "user") return users && entry.promptId ? { promptId: entry.promptId, meta: entry.isMeta === true, at: Date.parse(entry.timestamp) } : null;
   return entry.type === "assistant" ? responseFrom(entry) : null;
 }
@@ -8281,13 +8320,10 @@ function pairAt(timeline, index) {
   let previous = null;
   let sameModel = null;
   let compacted = false;
-  const toolChanges = [];
   for (let earlier = index - 1; earlier >= 0; earlier -= 1) {
     const item = timeline[earlier];
     if (!isResponse(item)) {
-      if (previous !== null) continue;
-      if (item === COMPACTION) compacted = true;
-      else toolChanges.unshift(item.tools);
+      if (previous === null && item === COMPACTION) compacted = true;
       continue;
     }
     previous ??= item;
@@ -8297,7 +8333,85 @@ function pairAt(timeline, index) {
       break;
     }
   }
-  return { latest, previous, sameModel, compacted, tools: mergeTools(toolChanges) };
+  return { latest, previous, sameModel, compacted };
+}
+var digest = (value) => createHash("sha256").update(JSON.stringify(value ?? null)).digest("hex");
+var shapeSummary = (shape) => ({ system: digest(shape?.system?.slice(1)), tools: new Set((shape?.tools ?? []).map((tool) => tool.name)) });
+var requestSummary = (entry) => ({ id: entry.id, shapeHash: entry.shapeHash, settings: digest(entry.params), base: entry.base ?? null, keep: entry.keep ?? 0, tail: entry.tail ?? [] });
+var blockCount = (request) => (request.base === null ? 0 : request.keep) + request.tail.length;
+function blockList(id, requests) {
+  const chain = [];
+  let request = requests.get(id);
+  while (request) {
+    chain.push(request);
+    if (request.base === null) return chain.reduceRight((blocks, step) => [...blocks.slice(0, step.keep), ...step.tail], []);
+    request = requests.get(request.base);
+  }
+  return null;
+}
+function keptMessages(before, now, requests) {
+  if (now.base === before.id) return now.keep === blockCount(before);
+  const earlier = blockList(before.id, requests);
+  const later = blockList(now.id, requests);
+  return earlier && later ? earlier.every((hash, index) => later[index] === hash) : null;
+}
+function toolsChanged(before, now) {
+  const added = [...now.tools].filter((name) => !before.tools.has(name));
+  const removed = [...before.tools].filter((name) => !now.tools.has(name));
+  return added.length || removed.length ? { added, removed } : null;
+}
+function requestChange(transcriptPath, latestId, previousId) {
+  const requests = /* @__PURE__ */ new Map();
+  const shapes = /* @__PURE__ */ new Map();
+  const requestOf = /* @__PURE__ */ new Map();
+  const waiting = /* @__PURE__ */ new Set();
+  const pairOf = () => [requests.get(requestOf.get(previousId)), requests.get(requestOf.get(latestId))];
+  const complete = () => {
+    const [before2, now2] = pairOf();
+    if (!before2 || !now2) return false;
+    if (before2.shapeHash !== now2.shapeHash && !(shapes.has(before2.shapeHash) && shapes.has(now2.shapeHash))) return false;
+    return now2.base === before2.id || keptMessages(before2, now2, requests) !== null;
+  };
+  readLinesBackward(transcriptPath, (line) => {
+    if (line.includes('"api-request-shape"')) {
+      const entry = parseLine(line);
+      if (entry.type !== "api-request-shape" || shapes.has(entry.shapeHash)) return false;
+      shapes.set(entry.shapeHash, shapeSummary(entry.shape));
+      return complete();
+    }
+    if (line.includes('"api-request"')) {
+      const entry = parseLine(line);
+      if (entry.type !== "api-request") return false;
+      requests.set(entry.id, requestSummary(entry));
+      for (const id of waiting) requestOf.set(id, entry.id);
+      waiting.clear();
+      return complete();
+    }
+    for (const id of [latestId, previousId]) {
+      if (requestOf.has(id) || !line.includes(id)) continue;
+      const entry = parseLine(line);
+      if (entry.type === "assistant" && !entry.isSidechain && entry.message?.id === id) waiting.add(id);
+    }
+    return false;
+  });
+  const [before, now] = pairOf();
+  if (!before || !now) return null;
+  const sameShape = before.shapeHash === now.shapeHash;
+  const earlierShape = shapes.get(before.shapeHash);
+  const laterShape = shapes.get(now.shapeHash);
+  const shapesKnown = !sameShape && earlierShape && laterShape;
+  return {
+    sameShape,
+    system: shapesKnown ? earlierShape.system !== laterShape.system : false,
+    tools: shapesKnown ? toolsChanged(earlierShape, laterShape) : null,
+    sameSettings: before.settings === now.settings,
+    keptMessages: keptMessages(before, now, requests)
+  };
+}
+function withRequestChange(transcriptPath, pair) {
+  let change = null;
+  const request = () => (change ??= { value: pair.previous ? requestChange(transcriptPath, pair.latest.id, pair.previous.id) : null }).value;
+  return { ...pair, request };
 }
 function latestResponsePair(transcriptPath, { promptId = null } = {}) {
   const items = [];
@@ -8338,7 +8452,7 @@ function latestResponsePair(transcriptPath, { promptId = null } = {}) {
     pairDone ||= item.model === latest.model || latest.at - item.at > ONE_HOUR_MS;
     return pairDone && turnKnown;
   });
-  if (items.length === 0) return { latest: null, previous: null, sameModel: null, compacted: false, tools: null, usersAfter, turnPromptId };
+  if (items.length === 0) return { latest: null, previous: null, sameModel: null, compacted: false, usersAfter, turnPromptId };
   const timeline = items.reverse();
   return { ...pairAt(timeline, timeline.length - 1), usersAfter, turnPromptId };
 }
@@ -8401,7 +8515,7 @@ async function waitForResponse(transcriptPath, input, { waitMs = RECORD_WAIT_MS 
   const deadline = Date.now() + waitMs;
   for (; ; ) {
     const found = latestResponsePair(transcriptPath, { promptId: target.promptId });
-    if (found.latest && target.matches(found)) return found;
+    if (found.latest && target.matches(found)) return withRequestChange(transcriptPath, found);
     if (Date.now() >= deadline) throw new Error(`the response this ${input.hook_event_name} hook ran for was not in the transcript after ${waitMs} ms`);
     await new Promise((resolve) => setTimeout(resolve, RECORD_POLL_MS));
   }

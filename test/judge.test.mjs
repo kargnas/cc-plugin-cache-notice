@@ -6,10 +6,11 @@ import { cacheBreak, cacheReuse, turnSummary } from "../src/judge.mjs";
 import { causeText, responseLine, summaryLine } from "../src/lines.mjs";
 import { CACHE_REUSE_RULE, isCacheReuseBreak, promptTokens } from "../src/rule.mjs";
 import { historyEntry } from "../src/history.mjs";
-import { latestResponsePair, turnPairs, waitForResponse } from "../src/transcript.mjs";
-import { DEFAULTS, KO, MINUTE, T0, advisorEntries, compaction, entry, settingsWith, synthetic, toolsDelta, toolsRecord, transcript, usage, userLine } from "./helpers.mjs";
+import { latestResponsePair, turnPairs, waitForResponse, withRequestChange } from "../src/transcript.mjs";
+import { DEFAULTS, KO, MINUTE, T0, advisorEntries, apiRequest, compaction, entry, requestShape, settingsWith, synthetic, transcript, usage, userLine } from "./helpers.mjs";
 
-const lastStats = (lines, settings = DEFAULTS) => cacheReuse(latestResponsePair(transcript(lines)), settings);
+const judged = (file) => withRequestChange(file, latestResponsePair(file));
+const lastStats = (lines, settings = DEFAULTS) => cacheReuse(judged(transcript(lines)), settings);
 
 test("a response that rereads 5% of a 1-hour cache written 30 minutes earlier is reported as a break", () => {
   const file = transcript([entry("msg_a", T0, { read: 0, write: 200_000 }), entry("msg_b", T0 + 30 * MINUTE, { read: 10_000, write: 195_000 })]);
@@ -175,7 +176,7 @@ test("the hit rate floors to one decimal, and a turn divides the sums", () => {
   assert.equal(turnSummary({ startedAt: T0, pairs: [pair(1, 999, 0), pair(0, 0, 1_000)] }, DEFAULTS).hit, 49.9);
 });
 
-const causeOf = (lines) => cacheReuse(latestResponsePair(transcript(lines)), DEFAULTS).cause;
+const causeOf = (lines) => lastStats(lines).cause;
 const prior = entry("msg_a", T0, { read: 0, write: 200_000 }, { effort: "xhigh" });
 const fiveMinute = entry("msg_a", T0, { read: 0, write: 200_000, oneHour: false });
 const broke = (at, options) => entry("msg_b", at, { read: 10_000, write: 195_000 }, options);
@@ -190,29 +191,32 @@ const CAUSE_FACTS = {
     const cause = causeOf([prior, compaction(T0 + MINUTE), broke(T0 + 2 * MINUTE, { effort: "xhigh" })]);
     assert.deepEqual([causeText(cause, "en"), causeText(cause, "ko")], ["conversation compacted", "대화 압축됨"]);
   },
+  system: () => {
+    const edited = requestShape("s2", { system: ["billing header", "edited prompt"] });
+    const cause = causeOf([requestShape("s1"), apiRequest("r1", { shape: "s1", tail: ["m1"] }), prior, edited, apiRequest("r2", { shape: "s2", base: "r1", keep: 1, tail: ["m2"] }), broke(T0 + MINUTE, { effort: "xhigh" })]);
+    assert.deepEqual([causeText(cause, "en"), causeText(cause, "ko")], ["system prompt changed", "시스템 프롬프트 바뀜"]);
+    const header = requestShape("s2", { system: ["another billing header", "main prompt"] });
+    assert.equal(causeOf([requestShape("s1"), apiRequest("r1", { shape: "s1", tail: ["m1"] }), prior, header, apiRequest("r2", { shape: "s2", base: "r1", keep: 1, tail: ["m2"] }), broke(T0 + MINUTE, { effort: "xhigh" })]).kind, "unknown", "the billing header in system block 0 is not the system prompt");
+  },
   tools: () => {
-    const observed = lastStats([entry("msg_a", T0, { read: 247_000, write: 1_200 }), toolsRecord(T0 + 20_000, ["SendMessage"]), entry("msg_b", T0 + 30_000, { read: 24_785, write: 192_635 })]);
+    const before = [requestShape("s1"), apiRequest("r1", { shape: "s1", tail: ["m1"] })];
+    const after = (tools) => [requestShape("s2", { tools }), apiRequest("r2", { shape: "s2", base: "r1", keep: 1, tail: ["m2"] })];
+    const observed = lastStats([...before, entry("msg_a", T0, { read: 247_000, write: 1_200 }), ...after(["Bash", "Read", "SendMessage"]), entry("msg_b", T0 + 30_000, { read: 24_785, write: 192_635 })]);
     assert.deepEqual(observed.cause, { kind: "tools", added: ["SendMessage"], removed: [] });
     assert.equal(responseLine(observed, DEFAULTS), "🔴 11.3% ｜ 📥 24,785 ｜ ✍️ 192,635 ｜ ⏳ 1h ｜ ⏱ 30s ｜ opus-5-5 ｜ cache broke: tools +SendMessage");
     assert.equal(responseLine(observed, KO), "🔴 11.3% ｜ 📥 24,785 ｜ ✍️ 192,635 ｜ ⏳ 1시간 ｜ ⏱ 30초 ｜ opus-5-5 ｜ 캐시 깨짐: 도구 +SendMessage");
 
-    const mcp = causeOf([
-      prior,
-      toolsDelta(T0 + 10_000, { added: ["mcp__exa__web_search_exa", "mcp__exa__web_fetch_exa"], removed: [], readded: [] }),
-      toolsDelta(T0 + 20_000, { added: [], removed: ["mcp__notion__notion-search"], readded: ["mcp__exa__web_search_exa", "WebFetch"] }),
-      toolsRecord(T0 + 30_000, []),
-      broke(T0 + MINUTE, { effort: "xhigh" }),
-    ]);
+    const mcp = causeOf([requestShape("s1", { tools: ["Bash", "mcp__notion__notion-search"] }), apiRequest("r1", { shape: "s1", tail: ["m1"] }), prior, ...after(["Bash", "mcp__exa__web_search_exa", "mcp__exa__web_fetch_exa", "WebFetch"]), broke(T0 + MINUTE, { effort: "xhigh" })]);
     assert.deepEqual(mcp, { kind: "tools", added: ["mcp__exa__web_search_exa", "mcp__exa__web_fetch_exa", "WebFetch"], removed: ["mcp__notion__notion-search"] });
     assert.equal(causeText(mcp, "en"), "tools +mcp__exa__web_search_exa +mcp__exa__web_fetch_exa +WebFetch +1");
     assert.equal(causeText({ kind: "tools", added: [], removed: ["Monitor"] }, "ja"), "ツール −Monitor");
 
-    assert.equal(causeOf([fiveMinute, toolsRecord(T0 + MINUTE, ["SendMessage"]), broke(T0 + 12 * MINUTE)]).kind, "expired", "expiry comes before tools");
-    assert.equal(causeOf([prior, toolsRecord(T0 + 30_000, ["SendMessage"]), broke(T0 + MINUTE, { effort: "high" })]).kind, "tools", "tools come before effort");
-    const quiet = [toolsRecord(T0 + 10_000, []), toolsDelta(T0 + 20_000, {}), toolsDelta(T0 + 25_000, { added: ["Monitor"] }, { sidechain: true })];
-    assert.deepEqual(causeOf([prior, ...quiet, broke(T0 + MINUTE, { effort: "high" })]), { kind: "effort", from: "xhigh", to: "high" }, "empty and subagent attachments change nothing");
-    assert.equal(causeOf([toolsRecord(T0 - MINUTE, ["SendMessage"]), prior, broke(T0 + MINUTE, { effort: "xhigh" })]).kind, "unknown", "tools loaded before the previous response are already in its cache");
-    assert.equal(causeOf([toolsRecord(T0 - MINUTE, ["SendMessage"]), entry("msg_b", T0, { read: 0, write: 200_000 })]).kind, "first");
+    const earlier = [requestShape("s1"), apiRequest("r0", { shape: "s1", tail: ["m0"] }), entry("msg_0", T0 - 2 * MINUTE, { read: 0, write: 190_000 }, { effort: "xhigh" }), apiRequest("r1", { shape: "s1", base: "r0", keep: 1, tail: ["m1"] })];
+    assert.equal(causeOf([...earlier, prior, ...after(["Bash", "Read", "SendMessage"]), broke(T0 + MINUTE, { effort: "xhigh" })]).kind, "tools", "the shape of the previous request can be far back in the file");
+    assert.equal(causeOf([...before, fiveMinute, ...after(["Bash", "Read", "SendMessage"]), broke(T0 + 12 * MINUTE)]).kind, "expired", "expiry comes before tools");
+    assert.equal(causeOf([...before, prior, ...after(["Bash", "Read", "SendMessage"]), broke(T0 + MINUTE, { effort: "high" })]).kind, "tools", "tools come before effort");
+    const sameShape = [requestShape("s1"), apiRequest("r1", { shape: "s1", tail: ["m1"] }), prior, apiRequest("r2", { shape: "s1", base: "r1", keep: 1, tail: ["m2"] })];
+    assert.deepEqual(causeOf([...sameShape, broke(T0 + MINUTE, { effort: "high" })]), { kind: "effort", from: "xhigh", to: "high" }, "a request with the previous request's shape changed no tools");
   },
   model: () => {
     const haiku = entry("msg_h", T0 + MINUTE, { read: 0, write: 300_000 }, { model: "anthropic/claude-haiku-5-5", effort: "xhigh" });
@@ -228,6 +232,16 @@ const CAUSE_FACTS = {
     const cause = causeOf([entry("msg_b", T0, { read: 0, write: 200_000 })]);
     assert.deepEqual([causeText(cause, "en"), causeText(cause, "ko")], ["no earlier cache", "이전 캐시 없음"]);
     assert.equal(causeOf([entry("msg_a", T0, { read: 0, write: 0 }), entry("msg_b", T0 + MINUTE, { read: 0, write: 200_000 })]).kind, "first");
+  },
+  unchanged: () => {
+    const first = [requestShape("s1"), apiRequest("r0", { shape: "s1", tail: ["m1"] }), apiRequest("r1", { shape: "s1", base: "r0", keep: 1, tail: ["m2"] }), prior];
+    const latest = (request) => causeOf([...first, apiRequest("r2", { shape: "s1", ...request }), broke(T0 + MINUTE, { effort: "xhigh" })]);
+    const cause = latest({ base: "r1", keep: 2, tail: ["m3"] });
+    assert.deepEqual([causeText(cause, "en"), causeText(cause, "ko")], ["request unchanged", "요청 변화 없음"]);
+    assert.equal(latest({ tail: ["m1", "m2", "m3"] }).kind, "unchanged", "a request rebuilt from scratch with the same blocks");
+    assert.equal(latest({ tail: ["m1", "m2-edited", "m3"] }).kind, "unknown", "an earlier message changed");
+    assert.equal(latest({ base: "r1", keep: 1, tail: ["m3"] }).kind, "unknown", "the request dropped a block of the previous one");
+    assert.equal(latest({ base: "r1", keep: 2, tail: ["m3"], params: { model: "claude-opus-5-5", max_tokens: 32_000 } }).kind, "unknown", "the request settings changed");
   },
 };
 

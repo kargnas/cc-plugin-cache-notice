@@ -12,10 +12,12 @@
   "cause": {
     "expired": "expired {{gap}} > {{lifetime}}",
     "compaction": "conversation compacted",
+    "system": "system prompt changed",
     "tools": "tools {{names}}",
     "model": "model {{from}}→{{to}}",
     "effort": "effort {{from}}→{{to}}",
     "first": "no earlier cache",
+    "unchanged": "request unchanged",
     "unknown": "cause unknown"
   },
   "status": {
@@ -498,6 +500,10 @@
         "first": {
           "label": "No earlier cache",
           "description": "No previous response had cached the prompt."
+        },
+        "unchanged": {
+          "label": "Request unchanged",
+          "description": "Claude Code sent the same tools, system prompt, settings, and earlier messages as before, yet the cache was gone. It was lost outside Claude Code, for example when a gateway switched accounts."
         },
         "unknown": {
           "label": "Cause unknown",

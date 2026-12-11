@@ -11,10 +11,12 @@
   "cause": {
     "expired": "已过期 {{gap}} > {{lifetime}}",
     "compaction": "对话已压缩",
+    "system": "系统提示已变化",
     "tools": "工具 {{names}}",
     "model": "模型 {{from}}→{{to}}",
     "effort": "effort {{from}}→{{to}}",
     "first": "此前没有缓存",
+    "unchanged": "请求未变",
     "unknown": "原因不明"
   },
   "status": {
@@ -490,6 +492,10 @@
         "first": {
           "label": "此前没有缓存",
           "description": "之前没有响应缓存过这段提示。"
+        },
+        "unchanged": {
+          "label": "请求未变",
+          "description": "Claude Code 发送的工具、系统提示、设置和之前的消息都与上次相同，但缓存已经不在了。缓存是在 Claude Code 之外丢失的，例如网关切换了账号。"
         },
         "unknown": {
           "label": "原因不明",

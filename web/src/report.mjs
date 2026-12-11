@@ -2,11 +2,11 @@ import { durationText, shortModel } from "../../src/lines.mjs";
 
 const HOUR_MS = 3_600_000;
 
-export const CAUSE_KINDS = Object.freeze(["expired", "compaction", "tools", "model", "effort", "account", "system", "edited", "first", "unknown"]);
+export const CAUSE_KINDS = Object.freeze(["expired", "compaction", "tools", "model", "effort", "account", "system", "edited", "first", "unchanged", "unknown"]);
 export const WINDOWS = Object.freeze({ "6h": 6 * HOUR_MS, "24h": 24 * HOUR_MS, "7d": 7 * 24 * HOUR_MS });
 export const DEFAULT_WINDOW = "24h";
 
-const GATEWAY_EXPLAINS = new Set(["unknown", "first"]);
+const GATEWAY_EXPLAINS = new Set(["unknown", "first", "unchanged"]);
 
 const knownKind = (cause) => typeof cause?.kind === "string" && CAUSE_KINDS.includes(cause.kind);
 

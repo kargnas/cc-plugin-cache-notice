@@ -12,10 +12,12 @@
   "cause": {
     "expired": "caducada {{gap}} > {{lifetime}}",
     "compaction": "conversación compactada",
+    "system": "prompt de sistema cambiado",
     "tools": "herramientas {{names}}",
     "model": "modelo {{from}}→{{to}}",
     "effort": "effort {{from}}→{{to}}",
     "first": "sin caché previa",
+    "unchanged": "solicitud sin cambios",
     "unknown": "causa desconocida"
   },
   "status": {
@@ -498,6 +500,10 @@
         "first": {
           "label": "Sin caché previa",
           "description": "Ninguna respuesta anterior había guardado el prompt en caché."
+        },
+        "unchanged": {
+          "label": "Solicitud sin cambios",
+          "description": "Claude Code envió las mismas herramientas, el mismo prompt de sistema, los mismos ajustes y los mismos mensajes anteriores, pero la caché ya no estaba. Se perdió fuera de Claude Code, por ejemplo cuando una pasarela cambió de cuenta."
         },
         "unknown": {
           "label": "Causa desconocida",

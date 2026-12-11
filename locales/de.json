@@ -12,10 +12,12 @@
   "cause": {
     "expired": "abgelaufen {{gap}} > {{lifetime}}",
     "compaction": "Unterhaltung komprimiert",
+    "system": "System-Prompt geändert",
     "tools": "Tools {{names}}",
     "model": "Modell {{from}}→{{to}}",
     "effort": "Effort {{from}}→{{to}}",
     "first": "kein früherer Cache",
+    "unchanged": "Anfrage unverändert",
     "unknown": "Ursache unbekannt"
   },
   "status": {
@@ -498,6 +500,10 @@
         "first": {
           "label": "Kein früherer Cache",
           "description": "Keine vorherige Antwort hatte den Prompt im Cache gespeichert."
+        },
+        "unchanged": {
+          "label": "Anfrage unverändert",
+          "description": "Claude Code hat dieselben Tools, denselben System-Prompt, dieselben Einstellungen und dieselben früheren Nachrichten gesendet, aber der Cache war weg. Er ging außerhalb von Claude Code verloren, zum Beispiel weil ein Gateway das Konto gewechselt hat."
         },
         "unknown": {
           "label": "Ursache unbekannt",

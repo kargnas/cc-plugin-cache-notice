@@ -36,9 +36,9 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
   mod
 ));
 
-// ../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/bonjour-service/dist/lib/utils/dns-equal.js
+// node_modules/bonjour-service/dist/lib/utils/dns-equal.js
 var require_dns_equal = __commonJS({
-  "../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/bonjour-service/dist/lib/utils/dns-equal.js"(exports) {
+  "node_modules/bonjour-service/dist/lib/utils/dns-equal.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.default = dnsEqual;
@@ -54,9 +54,9 @@ var require_dns_equal = __commonJS({
   }
 });
 
-// ../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/bonjour-service/dist/lib/dns-txt.js
+// node_modules/bonjour-service/dist/lib/dns-txt.js
 var require_dns_txt = __commonJS({
-  "../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/bonjour-service/dist/lib/dns-txt.js"(exports) {
+  "node_modules/bonjour-service/dist/lib/dns-txt.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.DnsTxt = void 0;
@@ -97,9 +97,9 @@ var require_dns_txt = __commonJS({
   }
 });
 
-// ../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/bonjour-service/dist/lib/service-types.js
+// node_modules/bonjour-service/dist/lib/service-types.js
 var require_service_types = __commonJS({
-  "../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/bonjour-service/dist/lib/service-types.js"(exports) {
+  "node_modules/bonjour-service/dist/lib/service-types.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.toType = exports.toString = void 0;
@@ -152,9 +152,9 @@ var require_service_types = __commonJS({
   }
 });
 
-// ../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/bonjour-service/dist/lib/service.js
+// node_modules/bonjour-service/dist/lib/service.js
 var require_service = __commonJS({
-  "../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/bonjour-service/dist/lib/service.js"(exports) {
+  "node_modules/bonjour-service/dist/lib/service.js"(exports) {
     "use strict";
     var __importDefault = exports && exports.__importDefault || function(mod) {
       return mod && mod.__esModule ? mod : { "default": mod };
@@ -287,9 +287,9 @@ var require_service = __commonJS({
   }
 });
 
-// ../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/bonjour-service/dist/lib/registry.js
+// node_modules/bonjour-service/dist/lib/registry.js
 var require_registry = __commonJS({
-  "../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/bonjour-service/dist/lib/registry.js"(exports) {
+  "node_modules/bonjour-service/dist/lib/registry.js"(exports) {
     "use strict";
     var __importDefault = exports && exports.__importDefault || function(mod) {
       return mod && mod.__esModule ? mod : { "default": mod };
@@ -434,9 +434,9 @@ var require_registry = __commonJS({
   }
 });
 
-// ../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/dns-packet/types.js
+// node_modules/dns-packet/types.js
 var require_types = __commonJS({
-  "../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/dns-packet/types.js"(exports) {
+  "node_modules/dns-packet/types.js"(exports) {
     "use strict";
     exports.toString = function(type) {
       switch (type) {
@@ -630,9 +630,9 @@ var require_types = __commonJS({
   }
 });
 
-// ../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/dns-packet/rcodes.js
+// node_modules/dns-packet/rcodes.js
 var require_rcodes = __commonJS({
-  "../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/dns-packet/rcodes.js"(exports) {
+  "node_modules/dns-packet/rcodes.js"(exports) {
     "use strict";
     exports.toString = function(rcode) {
       switch (rcode) {
@@ -711,9 +711,9 @@ var require_rcodes = __commonJS({
   }
 });
 
-// ../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/dns-packet/opcodes.js
+// node_modules/dns-packet/opcodes.js
 var require_opcodes = __commonJS({
-  "../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/dns-packet/opcodes.js"(exports) {
+  "node_modules/dns-packet/opcodes.js"(exports) {
     "use strict";
     exports.toString = function(opcode) {
       switch (opcode) {
@@ -792,9 +792,9 @@ var require_opcodes = __commonJS({
   }
 });
 
-// ../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/dns-packet/classes.js
+// node_modules/dns-packet/classes.js
 var require_classes = __commonJS({
-  "../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/dns-packet/classes.js"(exports) {
+  "node_modules/dns-packet/classes.js"(exports) {
     "use strict";
     exports.toString = function(klass) {
       switch (klass) {
@@ -829,9 +829,9 @@ var require_classes = __commonJS({
   }
 });
 
-// ../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/dns-packet/optioncodes.js
+// node_modules/dns-packet/optioncodes.js
 var require_optioncodes = __commonJS({
-  "../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/dns-packet/optioncodes.js"(exports) {
+  "node_modules/dns-packet/optioncodes.js"(exports) {
     "use strict";
     exports.toString = function(type) {
       switch (type) {
@@ -923,9 +923,9 @@ var require_optioncodes = __commonJS({
   }
 });
 
-// ../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/@leichtgewicht/ip-codec/index.cjs
+// node_modules/@leichtgewicht/ip-codec/index.cjs
 var require_ip_codec = __commonJS({
-  "../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/@leichtgewicht/ip-codec/index.cjs"(exports, module) {
+  "node_modules/@leichtgewicht/ip-codec/index.cjs"(exports, module) {
     var ipCodec = (function(exports2) {
       "use strict";
       Object.defineProperty(exports2, "__esModule", {
@@ -1116,9 +1116,9 @@ var require_ip_codec = __commonJS({
   }
 });
 
-// ../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/dns-packet/index.js
+// node_modules/dns-packet/index.js
 var require_dns_packet = __commonJS({
-  "../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/dns-packet/index.js"(exports) {
+  "node_modules/dns-packet/index.js"(exports) {
     "use strict";
     var Buffer2 = __require("buffer").Buffer;
     var types = require_types();
@@ -2544,9 +2544,9 @@ var require_dns_packet = __commonJS({
   }
 });
 
-// ../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/thunky/index.js
+// node_modules/thunky/index.js
 var require_thunky = __commonJS({
-  "../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/thunky/index.js"(exports, module) {
+  "node_modules/thunky/index.js"(exports, module) {
     "use strict";
     var nextTick = nextTickArgs;
     process.nextTick(upgrade, 42);
@@ -2593,9 +2593,9 @@ var require_thunky = __commonJS({
   }
 });
 
-// ../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/multicast-dns/index.js
+// node_modules/multicast-dns/index.js
 var require_multicast_dns = __commonJS({
-  "../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/multicast-dns/index.js"(exports, module) {
+  "node_modules/multicast-dns/index.js"(exports, module) {
     var packet = require_dns_packet();
     var dgram = __require("dgram");
     var thunky = require_thunky();
@@ -2766,9 +2766,9 @@ var require_multicast_dns = __commonJS({
   }
 });
 
-// ../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/fast-deep-equal/es6/index.js
+// node_modules/fast-deep-equal/es6/index.js
 var require_es6 = __commonJS({
-  "../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/fast-deep-equal/es6/index.js"(exports, module) {
+  "node_modules/fast-deep-equal/es6/index.js"(exports, module) {
     "use strict";
     module.exports = function equal(a, b) {
       if (a === b) return true;
@@ -2822,9 +2822,9 @@ var require_es6 = __commonJS({
   }
 });
 
-// ../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/bonjour-service/dist/lib/mdns-server.js
+// node_modules/bonjour-service/dist/lib/mdns-server.js
 var require_mdns_server = __commonJS({
-  "../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/bonjour-service/dist/lib/mdns-server.js"(exports) {
+  "node_modules/bonjour-service/dist/lib/mdns-server.js"(exports) {
     "use strict";
     var __importDefault = exports && exports.__importDefault || function(mod) {
       return mod && mod.__esModule ? mod : { "default": mod };
@@ -2933,9 +2933,9 @@ var require_mdns_server = __commonJS({
   }
 });
 
-// ../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/bonjour-service/dist/lib/utils/filter-service.js
+// node_modules/bonjour-service/dist/lib/utils/filter-service.js
 var require_filter_service = __commonJS({
-  "../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/bonjour-service/dist/lib/utils/filter-service.js"(exports) {
+  "node_modules/bonjour-service/dist/lib/utils/filter-service.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.default = (service, txtQuery) => {
@@ -2959,9 +2959,9 @@ var require_filter_service = __commonJS({
   }
 });
 
-// ../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/bonjour-service/dist/lib/utils/filter-txt.js
+// node_modules/bonjour-service/dist/lib/utils/filter-txt.js
 var require_filter_txt = __commonJS({
-  "../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/bonjour-service/dist/lib/utils/filter-txt.js"(exports) {
+  "node_modules/bonjour-service/dist/lib/utils/filter-txt.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.default = (data2) => Object.keys(data2).filter((key) => !key.includes("binary")).reduce((cur, key) => {
@@ -2970,9 +2970,9 @@ var require_filter_txt = __commonJS({
   }
 });
 
-// ../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/bonjour-service/dist/lib/utils/equal-txt.js
+// node_modules/bonjour-service/dist/lib/utils/equal-txt.js
 var require_equal_txt = __commonJS({
-  "../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/bonjour-service/dist/lib/utils/equal-txt.js"(exports) {
+  "node_modules/bonjour-service/dist/lib/utils/equal-txt.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.default = equalTxt;
@@ -2992,9 +2992,9 @@ var require_equal_txt = __commonJS({
   }
 });
 
-// ../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/bonjour-service/dist/lib/browser.js
+// node_modules/bonjour-service/dist/lib/browser.js
 var require_browser = __commonJS({
-  "../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/bonjour-service/dist/lib/browser.js"(exports) {
+  "node_modules/bonjour-service/dist/lib/browser.js"(exports) {
     "use strict";
     var __importDefault = exports && exports.__importDefault || function(mod) {
       return mod && mod.__esModule ? mod : { "default": mod };
@@ -3191,9 +3191,9 @@ var require_browser = __commonJS({
   }
 });
 
-// ../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/bonjour-service/dist/lib/bonjour.js
+// node_modules/bonjour-service/dist/lib/bonjour.js
 var require_bonjour = __commonJS({
-  "../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/bonjour-service/dist/lib/bonjour.js"(exports) {
+  "node_modules/bonjour-service/dist/lib/bonjour.js"(exports) {
     "use strict";
     var __importDefault = exports && exports.__importDefault || function(mod) {
       return mod && mod.__esModule ? mod : { "default": mod };
@@ -3246,9 +3246,9 @@ var require_bonjour = __commonJS({
   }
 });
 
-// ../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/bonjour-service/dist/index.js
+// node_modules/bonjour-service/dist/index.js
 var require_dist = __commonJS({
-  "../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/bonjour-service/dist/index.js"(exports, module) {
+  "node_modules/bonjour-service/dist/index.js"(exports, module) {
     "use strict";
     var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
       if (k2 === void 0) k2 = k;
@@ -3808,7 +3808,7 @@ import os from "node:os";
 // src/settings.mjs
 import fs5 from "node:fs";
 
-// ../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/i18next/dist/esm/i18next.js
+// node_modules/i18next/dist/esm/i18next.js
 var isString = (obj) => typeof obj === "string";
 var defer = () => {
   let res;
@@ -6327,10 +6327,12 @@ var de_default = {
   cause: {
     expired: "abgelaufen {{gap}} > {{lifetime}}",
     compaction: "Unterhaltung komprimiert",
+    system: "System-Prompt geändert",
     tools: "Tools {{names}}",
     model: "Modell {{from}}→{{to}}",
     effort: "Effort {{from}}→{{to}}",
     first: "kein früherer Cache",
+    unchanged: "Anfrage unverändert",
     unknown: "Ursache unbekannt"
   },
   status: {
@@ -6814,6 +6816,10 @@ var de_default = {
           label: "Kein früherer Cache",
           description: "Keine vorherige Antwort hatte den Prompt im Cache gespeichert."
         },
+        unchanged: {
+          label: "Anfrage unverändert",
+          description: "Claude Code hat dieselben Tools, denselben System-Prompt, dieselben Einstellungen und dieselben früheren Nachrichten gesendet, aber der Cache war weg. Er ging außerhalb von Claude Code verloren, zum Beispiel weil ein Gateway das Konto gewechselt hat."
+        },
         unknown: {
           label: "Ursache unbekannt",
           description: "Nichts im Transkript erklärt den Verlust."
@@ -7045,10 +7051,12 @@ var en_default = {
   cause: {
     expired: "expired {{gap}} > {{lifetime}}",
     compaction: "conversation compacted",
+    system: "system prompt changed",
     tools: "tools {{names}}",
     model: "model {{from}}→{{to}}",
     effort: "effort {{from}}→{{to}}",
     first: "no earlier cache",
+    unchanged: "request unchanged",
     unknown: "cause unknown"
   },
   status: {
@@ -7532,6 +7540,10 @@ var en_default = {
           label: "No earlier cache",
           description: "No previous response had cached the prompt."
         },
+        unchanged: {
+          label: "Request unchanged",
+          description: "Claude Code sent the same tools, system prompt, settings, and earlier messages as before, yet the cache was gone. It was lost outside Claude Code, for example when a gateway switched accounts."
+        },
         unknown: {
           label: "Cause unknown",
           description: "Nothing in the transcript explains the break."
@@ -7763,10 +7775,12 @@ var es_default = {
   cause: {
     expired: "caducada {{gap}} > {{lifetime}}",
     compaction: "conversación compactada",
+    system: "prompt de sistema cambiado",
     tools: "herramientas {{names}}",
     model: "modelo {{from}}→{{to}}",
     effort: "effort {{from}}→{{to}}",
     first: "sin caché previa",
+    unchanged: "solicitud sin cambios",
     unknown: "causa desconocida"
   },
   status: {
@@ -8250,6 +8264,10 @@ var es_default = {
           label: "Sin caché previa",
           description: "Ninguna respuesta anterior había guardado el prompt en caché."
         },
+        unchanged: {
+          label: "Solicitud sin cambios",
+          description: "Claude Code envió las mismas herramientas, el mismo prompt de sistema, los mismos ajustes y los mismos mensajes anteriores, pero la caché ya no estaba. Se perdió fuera de Claude Code, por ejemplo cuando una pasarela cambió de cuenta."
+        },
         unknown: {
           label: "Causa desconocida",
           description: "Nada en la transcripción explica la pérdida."
@@ -8481,10 +8499,12 @@ var fr_default = {
   cause: {
     expired: "expiré {{gap}} > {{lifetime}}",
     compaction: "conversation compactée",
+    system: "prompt système modifié",
     tools: "outils {{names}}",
     model: "modèle {{from}}→{{to}}",
     effort: "effort {{from}}→{{to}}",
     first: "aucun cache antérieur",
+    unchanged: "requête inchangée",
     unknown: "cause inconnue"
   },
   status: {
@@ -8968,6 +8988,10 @@ var fr_default = {
           label: "Aucun cache antérieur",
           description: "Aucune réponse précédente n’avait mis le prompt en cache."
         },
+        unchanged: {
+          label: "Requête inchangée",
+          description: "Claude Code a envoyé les mêmes outils, le même prompt système, les mêmes réglages et les mêmes messages précédents, mais le cache avait disparu. Il a été perdu en dehors de Claude Code, par exemple quand une passerelle a changé de compte."
+        },
         unknown: {
           label: "Cause inconnue",
           description: "Rien dans la transcription n’explique la perte."
@@ -9198,10 +9222,12 @@ var ja_default = {
   cause: {
     expired: "期限切れ {{gap}} > {{lifetime}}",
     compaction: "会話を圧縮",
+    system: "システムプロンプト変更",
     tools: "ツール {{names}}",
     model: "モデル {{from}}→{{to}}",
     effort: "effort {{from}}→{{to}}",
     first: "以前のキャッシュなし",
+    unchanged: "リクエスト変化なし",
     unknown: "原因不明"
   },
   status: {
@@ -9678,6 +9704,10 @@ var ja_default = {
           label: "以前のキャッシュなし",
           description: "このプロンプトをキャッシュした以前の応答がありませんでした。"
         },
+        unchanged: {
+          label: "リクエスト変化なし",
+          description: "Claude Code は前回と同じツール、システムプロンプト、設定、過去のメッセージを送りましたが、キャッシュがありませんでした。ゲートウェイがアカウントを切り替えたときのように、Claude Code の外でキャッシュが失われました。"
+        },
         unknown: {
           label: "原因不明",
           description: "会話記録にはキャッシュ切れの理由が見つかりませんでした。"
@@ -9907,10 +9937,12 @@ var ko_default = {
   cause: {
     expired: "만료 {{gap}} > {{lifetime}}",
     compaction: "대화 압축됨",
+    system: "시스템 프롬프트 바뀜",
     tools: "도구 {{names}}",
     model: "모델 {{from}}→{{to}}",
     effort: "effort {{from}}→{{to}}",
     first: "이전 캐시 없음",
+    unchanged: "요청 변화 없음",
     unknown: "원인 모름"
   },
   status: {
@@ -10387,6 +10419,10 @@ var ko_default = {
           label: "이전 캐시 없음",
           description: "프롬프트를 캐시한 이전 응답이 없었어요."
         },
+        unchanged: {
+          label: "요청 변화 없음",
+          description: "Claude Code가 이전과 같은 도구, 시스템 프롬프트, 설정, 이전 메시지를 보냈는데도 캐시가 없었어요. 게이트웨이가 계정을 바꾼 경우처럼 Claude Code 밖에서 캐시가 사라졌어요."
+        },
         unknown: {
           label: "원인 불명",
           description: "대화 기록에서 깨진 이유를 찾지 못했어요."
@@ -10616,10 +10652,12 @@ var zh_CN_default = {
   cause: {
     expired: "已过期 {{gap}} > {{lifetime}}",
     compaction: "对话已压缩",
+    system: "系统提示已变化",
     tools: "工具 {{names}}",
     model: "模型 {{from}}→{{to}}",
     effort: "effort {{from}}→{{to}}",
     first: "此前没有缓存",
+    unchanged: "请求未变",
     unknown: "原因不明"
   },
   status: {
@@ -11096,6 +11134,10 @@ var zh_CN_default = {
           label: "此前没有缓存",
           description: "之前没有响应缓存过这段提示。"
         },
+        unchanged: {
+          label: "请求未变",
+          description: "Claude Code 发送的工具、系统提示、设置和之前的消息都与上次相同，但缓存已经不在了。缓存是在 Claude Code 之外丢失的，例如网关切换了账号。"
+        },
         unknown: {
           label: "原因不明",
           description: "对话记录中没有能解释这次失效的内容。"
@@ -11373,8 +11415,13 @@ var CAUSES = Object.freeze([
     params: () => ({})
   },
   {
+    kind: "system",
+    fact: ({ request }) => request?.()?.system ? {} : null,
+    params: () => ({})
+  },
+  {
     kind: "tools",
-    fact: ({ previous, tools }) => previous ? tools : null,
+    fact: ({ request }) => request?.()?.tools ?? null,
     params: (cause) => ({ names: toolNames(cause) })
   },
   {
@@ -11390,6 +11437,14 @@ var CAUSES = Object.freeze([
   {
     kind: "first",
     fact: ({ previous }) => !previous || cachedPromptTokens(previous.lastRequest) === 0 ? {} : null,
+    params: () => ({})
+  },
+  {
+    kind: "unchanged",
+    fact: ({ request }) => {
+      const change = request?.();
+      return change?.sameShape && change.sameSettings && change.keptMessages === true ? {} : null;
+    },
     params: () => ({})
   }
 ]);
@@ -12484,7 +12539,7 @@ function createExposure({ paths, identity, port: port2, lanPort: lanPort2, lanHo
 }
 
 // src/gateway-causes.mjs
-var EXPLAINED_BY_GATEWAY = /* @__PURE__ */ new Set(["unknown", "first"]);
+var EXPLAINED_BY_GATEWAY = /* @__PURE__ */ new Set(["unknown", "first", "unchanged"]);
 var REQUEST_LEAD_MS = 60 * 6e4;
 var prefixFields = ({ prefixChanges }) => typeof prefixChanges === "string" ? prefixChanges.split(",").filter(Boolean) : [];
 var systemPromptField = (field) => field === "system" || Number(/^system\.(\d+)$/.exec(field)?.[1] ?? 0) >= 1;

@@ -84,10 +84,8 @@ export function fakeRunner(responder = () => ({ status: 0 })) {
   return { run, calls };
 }
 
-const attachment = (at, body, { sidechain = false } = {}) => JSON.stringify({ type: "attachment", isSidechain: sidechain, timestamp: new Date(at).toISOString(), attachment: body });
+export const requestShape = (hash, { system = ["billing header", "main prompt"], tools = ["Bash", "Read"], description = "runs a tool" } = {}) =>
+  JSON.stringify({ type: "api-request-shape", sessionId: "s", shapeHash: hash, shape: { system: system.map((text) => ({ type: "text", text })), tools: tools.map((name) => ({ name, description, input_schema: { type: "object" } })) } });
 
-export const toolsRecord = (at, names, { description = "loads a tool" } = {}) =>
-  attachment(at, { type: "deferred_tools_record", entries: names.map((name) => ({ name, description, input_schema: { type: "object" } })), toolInputCopies: [] });
-
-export const toolsDelta = (at, { added = [], removed = [], readded = [] } = {}, options) =>
-  attachment(at, { type: "deferred_tools_delta", addedNames: added, addedLines: added, removedNames: removed, wireHiddenNames: [], readdedNames: readded }, options);
+export const apiRequest = (id, { shape = "shape-1", base, keep = 0, tail = [], params = { model: "claude-opus-5-5", max_tokens: 64_000 } } = {}) =>
+  JSON.stringify({ type: "api-request", sessionId: "s", id, shapeHash: shape, params, ...(base ? { base } : {}), keep, tail });

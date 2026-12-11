@@ -22,6 +22,7 @@ const SHAPES: Record<string, { path: (r: number) => string; hollow: boolean }> =
   system: { path: (r) => `M${-r},${-r * 0.6}L${-r * 0.6},${-r}L0,${-r * 0.4}L${r * 0.6},${-r}L${r},${-r * 0.6}L${r * 0.4},0L${r},${r * 0.6}L${r * 0.6},${r}L0,${r * 0.4}L${-r * 0.6},${r}L${-r},${r * 0.6}L${-r * 0.4},0z`, hollow: false },
   edited: { path: (r) => `M0,${-r * 1.1}L${r * 1.1},0L0,${r * 1.1}L${-r * 1.1},0z`, hollow: true },
   first: { path: (r) => `M${-r * 0.9},0a${r * 0.9},${r * 0.9} 0 1,0 ${1.8 * r},0a${r * 0.9},${r * 0.9} 0 1,0 ${-1.8 * r},0`, hollow: true },
+  unchanged: { path: (r) => `M0,${r * 1.1}L${r},${-r * 0.75}H${-r}z`, hollow: true },
   unknown: { path: (r) => `M${-r * 0.8},${-r * 0.8}h${r * 1.6}v${r * 1.6}h${-r * 1.6}z`, hollow: true },
 };
 

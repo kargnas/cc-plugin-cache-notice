@@ -12,10 +12,12 @@
   "cause": {
     "expired": "expiré {{gap}} > {{lifetime}}",
     "compaction": "conversation compactée",
+    "system": "prompt système modifié",
     "tools": "outils {{names}}",
     "model": "modèle {{from}}→{{to}}",
     "effort": "effort {{from}}→{{to}}",
     "first": "aucun cache antérieur",
+    "unchanged": "requête inchangée",
     "unknown": "cause inconnue"
   },
   "status": {
@@ -498,6 +500,10 @@
         "first": {
           "label": "Aucun cache antérieur",
           "description": "Aucune réponse précédente n’avait mis le prompt en cache."
+        },
+        "unchanged": {
+          "label": "Requête inchangée",
+          "description": "Claude Code a envoyé les mêmes outils, le même prompt système, les mêmes réglages et les mêmes messages précédents, mais le cache avait disparu. Il a été perdu en dehors de Claude Code, par exemple quand une passerelle a changé de compte."
         },
         "unknown": {
           "label": "Cause inconnue",

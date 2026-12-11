@@ -11,10 +11,12 @@
   "cause": {
     "expired": "期限切れ {{gap}} > {{lifetime}}",
     "compaction": "会話を圧縮",
+    "system": "システムプロンプト変更",
     "tools": "ツール {{names}}",
     "model": "モデル {{from}}→{{to}}",
     "effort": "effort {{from}}→{{to}}",
     "first": "以前のキャッシュなし",
+    "unchanged": "リクエスト変化なし",
     "unknown": "原因不明"
   },
   "status": {
@@ -490,6 +492,10 @@
         "first": {
           "label": "以前のキャッシュなし",
           "description": "このプロンプトをキャッシュした以前の応答がありませんでした。"
+        },
+        "unchanged": {
+          "label": "リクエスト変化なし",
+          "description": "Claude Code は前回と同じツール、システムプロンプト、設定、過去のメッセージを送りましたが、キャッシュがありませんでした。ゲートウェイがアカウントを切り替えたときのように、Claude Code の外でキャッシュが失われました。"
         },
         "unknown": {
           "label": "原因不明",

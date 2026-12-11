@@ -1968,6 +1968,7 @@
   --cause-system: #0e7490;
   --cause-edited: #9333ea;
   --cause-first: #4d7c0f;
+  --cause-unchanged: #475569;
   --cause-unknown: #71717a;
   --menu-shadow: 0 16px 44px #14161e29, 0 2px 8px #14161e0f;
 }
@@ -2006,6 +2007,7 @@
   --cause-system: #22d3ee;
   --cause-edited: #c084fc;
   --cause-first: #a3e635;
+  --cause-unchanged: #94a3b8;
   --cause-unknown: #a1a1aa;
   --menu-shadow: 0 16px 44px #0000008c, 0 2px 8px #0000004d;
 }

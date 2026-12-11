@@ -49,17 +49,21 @@ A 🟡 or 🔴 line names a cause only when the transcript shows it. The first m
 
 1. **expired**: more time passed since the previous main response than its cache lifetime (`expired 12m 30s > 5m`).
 2. **conversation compacted**: the conversation was compacted between the two responses.
-3. **tools**: Claude Code loaded or removed tools between the two responses, which rewrites the cached prompt (`tools +SendMessage`). Added tools get `+`, removed tools get `−`. The line lists 3 names and then the count of the rest (`+2`); history and push `{cause}` keep the same text, and history keeps every name.
-4. **model**: the previous main response used another model (`model haiku-5-5→opus-5-5`).
-5. **effort**: the two responses used different effort levels (`effort xhigh→high`).
-6. **no earlier cache**: there is no previous main response, or it cached nothing.
-7. **cause unknown**: none of the above.
+3. **system prompt changed**: the system prompt of this request differs from the previous request's.
+4. **tools**: the request has tools that the previous request did not have, or lacks some it had (`tools +SendMessage`). Added tools get `+`, removed tools get `−`. The line lists 3 names and then the count of the rest (`+2`); history and push `{cause}` keep the same text, and history keeps every name.
+5. **model**: the previous main response used another model (`model haiku-5-5→opus-5-5`).
+6. **effort**: the two responses used different effort levels (`effort xhigh→high`).
+7. **no earlier cache**: there is no previous main response, or it cached nothing.
+8. **request unchanged**: Claude Code sent the same tools, system prompt, request settings, and earlier messages as in the previous request, so the cache was lost outside Claude Code, for example when a gateway switched accounts.
+9. **cause unknown**: none of the above.
+
+Causes 3, 4, and 8 compare the request records that Claude Code writes into the transcript for each API request (`api-request` and `api-request-shape`). A transcript without them, from an older Claude Code, gets none of these three.
 
 When you route Claude Code through a ZGAP gateway and connect it, the dashboard's break history can explain some 🔴 breaks that the transcript cannot. See "Causes from the gateway".
 
 ## Privacy
 
-What the hook reads from the local transcript: token usage, model, effort level, timestamps, prompt IDs, message IDs, tool call IDs, the types of content blocks (text, thinking, tool call), the name of a server tool call (to see an advisor call), the token usage of each request inside a response, stop reasons, compaction markers, and the names of tools that Claude Code loaded or removed. It never reads or stores prompt text, response text, thinking, or tool input and output.
+What the hook reads from the local transcript: token usage, model, effort level, timestamps, prompt IDs, message IDs, tool call IDs, the types of content blocks (text, thinking, tool call), the name of a server tool call (to see an advisor call), the token usage of each request inside a response, stop reasons, compaction markers, and, from the records of each API request, the tool names, the request settings, and hashes of the system prompt and the messages. It compares the system prompt only as a hash and keeps the hash in memory while the hook runs. It never reads or stores prompt text, response text, thinking, or tool input and output.
 
 What it stores, all in the plugin's data directory (`~/.claude/plugins/data/cache-notice-cc-plugin-cache-notice/`): your settings, the ntfy access token if you set one, the device ID and dashboard URL key, a history of breaks, hourly counters, and the paired devices (`peers.json`: ID, name, addresses, and the token shared with each). A history entry holds the time, device ID, session ID, message ID, model, token counts, hit rate, whether the response called the advisor, cause (with tool names for a tools cause), the project folder name, and the push result. The counters (`counts.json`) hold, per UTC hour, how many main responses were judged and how many of them broke, so a break rate can be shown for any time window. They count every judged response whether or not history is kept, and drop hours older than 90 days. After a ZGAP connection, `zgap.json` holds the gateway address and the sign-in tokens, and `device.json` also holds the random device ID that the gateway knows this device by. Both files are readable only by you (mode 0600).
 
@@ -178,7 +182,7 @@ The report shows the gateway mode in one line under the totals: connected, off, 
 
 The connection is read-only: it can read your own request records on the gateway and cannot send model requests. It stays signed in until about 30 days after you last opened the break history. After that, the dashboard asks you to connect again.
 
-The gateway can add these causes, and only to breaks whose cause in the transcript is "no earlier cache" or "cause unknown". A cause that the transcript shows always wins. Each one is marked as coming from the gateway.
+The gateway can add these causes, and only to breaks whose cause in the transcript is "no earlier cache", "request unchanged", or "cause unknown". A cause that the transcript shows always wins. Each one is marked as coming from the gateway.
 
 | Cause | Gateway fact |
 |---|---|
