@@ -28,7 +28,7 @@ test("the bundled hook prints the cache line", () => {
   fs.writeFileSync(paths.settings, JSON.stringify({ responseLines: "all" }));
   const result = spawnSync("node", [dist("hook.mjs"), "--data", paths.data], { input: JSON.stringify({ hook_event_name: "Stop", transcript_path: file, prompt_id: "p1" }) });
   assert.equal(result.status, 0);
-  assert.equal(JSON.parse(result.stdout).systemMessage, "🟡 0% ｜ 📥 0 ｜ ✍️ 200,000 ｜ opus-5-5 ｜ low hit: no earlier cache");
+  assert.equal(JSON.parse(result.stdout).systemMessage, "🟡 0% ｜ 📥 0 ｜ ✍️ 200,000 ｜ ⏳ 1h ｜ opus-5-5 ｜ low hit: no earlier cache");
 });
 
 test("the bundled SessionStart records the root, writes launchers, registers the service, and prints nothing", () => {

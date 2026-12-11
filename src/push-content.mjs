@@ -13,6 +13,7 @@ export function placeholderValues(stats, context, settings) {
     hit: `${stats.hit}%`,
     read: tokens.format(stats.read),
     write: tokens.format(stats.write),
+    ttl: stats.ttl === null ? MISSING : durationText(stats.ttl, t),
     since: stats.since === null ? MISSING : durationText(stats.since, t),
     model: shortModel(stats.model),
     cause: stats.cause ? causeText(stats.cause, settings.language) : MISSING,

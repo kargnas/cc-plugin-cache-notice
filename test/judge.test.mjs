@@ -12,7 +12,7 @@ const lastStats = (lines, settings = DEFAULTS) => cacheReuse(latestResponsePair(
 
 test("a response that rereads 5% of a 1-hour cache written 30 minutes earlier is reported as a break", () => {
   const file = transcript([entry("msg_a", T0, { read: 0, write: 200_000 }), entry("msg_b", T0 + 30 * MINUTE, { read: 10_000, write: 195_000 })]);
-  assert.equal(responseLine(cacheBreak(latestResponsePair(file), DEFAULTS), DEFAULTS), "🔴 4.8% ｜ 📥 10,000 ｜ ✍️ 195,000 ｜ ⏱ 30m ｜ opus-5-5 ｜ cache broke: cause unknown");
+  assert.equal(responseLine(cacheBreak(latestResponsePair(file), DEFAULTS), DEFAULTS), "🔴 4.8% ｜ 📥 10,000 ｜ ✍️ 195,000 ｜ ⏳ 1h ｜ ⏱ 30m ｜ opus-5-5 ｜ cache broke: cause unknown");
 });
 
 test("no break is judged when the cache expired, the reusable cache is small, or the cache was reused", () => {
@@ -109,19 +109,25 @@ test("the threshold, the rewrite minimum, and ignored models from settings chang
   assert.equal(cacheBreak(pair, settingsWith({ breakBelowPercent: 80, minRewrittenTokens: 100_000 })), null);
   assert.equal(cacheBreak(pair, settingsWith({ breakBelowPercent: 80, ignoreModels: ["claude-opus"] })), null);
   assert.equal(responseLine(cacheBreak(pair, strict), { ...strict, format: "compact" }), "🔴 59.9% ｜ ✍️ 80K ｜ cause unknown");
-  assert.equal(responseLine(cacheBreak(pair, strict), strict), "🔴 59.9% ｜ 📥 120,000 ｜ ✍️ 80,000 ｜ ⏱ 1m ｜ Group/Opus-5-5 ｜ cache broke: cause unknown");
+  assert.equal(responseLine(cacheBreak(pair, strict), strict), "🔴 59.9% ｜ 📥 120,000 ｜ ✍️ 80,000 ｜ ⏳ 1h ｜ ⏱ 1m ｜ Group/Opus-5-5 ｜ cache broke: cause unknown");
 });
 
 test("kept responses and responses with nothing to compare also get a line", () => {
   const stats = lastStats([entry("msg_a", T0, { read: 0, write: 200_000 }), entry("msg_b", T0 + MINUTE, { read: 198_000, write: 1_400 })]);
   assert.equal(stats.status, "kept");
   assert.equal(stats.cause, null);
-  assert.equal(responseLine(stats, DEFAULTS), "🟢 99.2% ｜ 📥 198,000 ｜ ✍️ 1,400 ｜ ⏱ 1m ｜ opus-5-5");
+  assert.equal(responseLine(stats, DEFAULTS), "🟢 99.2% ｜ 📥 198,000 ｜ ✍️ 1,400 ｜ ⏳ 1h ｜ ⏱ 1m ｜ opus-5-5");
   assert.equal(responseLine(stats, { ...DEFAULTS, format: "compact" }), "🟢 99.2% ｜ ✍️ 1.4K");
   const first = lastStats([entry("msg_a", T0, { read: 0, write: 200_000 })]);
   assert.equal(first.status, "low");
-  assert.equal(responseLine(first, DEFAULTS), "🟡 0% ｜ 📥 0 ｜ ✍️ 200,000 ｜ opus-5-5 ｜ low hit: no earlier cache");
-  assert.equal(responseLine(first, KO), "🟡 0% ｜ 📥 0 ｜ ✍️ 200,000 ｜ opus-5-5 ｜ 적중 낮음: 이전 캐시 없음");
+  assert.equal(responseLine(first, DEFAULTS), "🟡 0% ｜ 📥 0 ｜ ✍️ 200,000 ｜ ⏳ 1h ｜ opus-5-5 ｜ low hit: no earlier cache");
+  assert.equal(responseLine(first, KO), "🟡 0% ｜ 📥 0 ｜ ✍️ 200,000 ｜ ⏳ 1시간 ｜ opus-5-5 ｜ 적중 낮음: 이전 캐시 없음");
+});
+
+test("the line names the lifetime of the cache the response wrote, and leaves it out when the response wrote no cache", () => {
+  const line = (cache) => responseLine(lastStats([entry("msg_a", T0, { read: 0, write: 200_000 }), entry("msg_b", T0 + MINUTE, cache)]), DEFAULTS);
+  assert.equal(line({ read: 199_000, write: 1_000, oneHour: false }), "🟢 99.4% ｜ 📥 199,000 ｜ ✍️ 1,000 ｜ ⏳ 5m ｜ ⏱ 1m ｜ opus-5-5");
+  assert.equal(line({ read: 200_000, write: 0 }), "🟢 99.9% ｜ 📥 200,000 ｜ ✍️ 0 ｜ ⏱ 1m ｜ opus-5-5");
 });
 
 test("a turn summary pairs the responses of one promptId with the response before the turn", () => {
@@ -184,8 +190,8 @@ const CAUSE_FACTS = {
   tools: () => {
     const observed = lastStats([entry("msg_a", T0, { read: 247_000, write: 1_200 }), toolsRecord(T0 + 20_000, ["SendMessage"]), entry("msg_b", T0 + 30_000, { read: 24_785, write: 192_635 })]);
     assert.deepEqual(observed.cause, { kind: "tools", added: ["SendMessage"], removed: [] });
-    assert.equal(responseLine(observed, DEFAULTS), "🔴 11.3% ｜ 📥 24,785 ｜ ✍️ 192,635 ｜ ⏱ 30s ｜ opus-5-5 ｜ cache broke: tools +SendMessage");
-    assert.equal(responseLine(observed, KO), "🔴 11.3% ｜ 📥 24,785 ｜ ✍️ 192,635 ｜ ⏱ 30초 ｜ opus-5-5 ｜ 캐시 깨짐: 도구 +SendMessage");
+    assert.equal(responseLine(observed, DEFAULTS), "🔴 11.3% ｜ 📥 24,785 ｜ ✍️ 192,635 ｜ ⏳ 1h ｜ ⏱ 30s ｜ opus-5-5 ｜ cache broke: tools +SendMessage");
+    assert.equal(responseLine(observed, KO), "🔴 11.3% ｜ 📥 24,785 ｜ ✍️ 192,635 ｜ ⏳ 1시간 ｜ ⏱ 30초 ｜ opus-5-5 ｜ 캐시 깨짐: 도구 +SendMessage");
 
     const mcp = causeOf([
       prior,
@@ -240,20 +246,20 @@ test("responses that Claude Code wrote itself are not judged and are not used as
 });
 
 test("lines use the chosen language, while emoji and numbers stay the same in every language", () => {
-  const kept = { model: "anthropic/claude-opus-5-5", read: 751_960, write: 560, hit: 99.9, since: 8_000, status: "kept", cause: null };
-  const low = { model: "group/auto-claude-opus-5-5", read: 22_634, write: 78_515, hit: 22.3, since: 256 * MINUTE, status: "low", cause: { kind: "expired", gapMs: 256 * MINUTE, lifetimeMs: 60 * MINUTE } };
-  const brokeStats = { model: "claude-opus-5-5", read: 4_000, write: 200_000, hit: 1.9, since: 95_000, status: "broke", cause: { kind: "model", from: "claude-haiku-5-5", to: "claude-opus-5-5" } };
+  const kept = { model: "anthropic/claude-opus-5-5", read: 751_960, write: 560, ttl: 60 * MINUTE, hit: 99.9, since: 8_000, status: "kept", cause: null };
+  const low = { model: "group/auto-claude-opus-5-5", read: 22_634, write: 78_515, ttl: 5 * MINUTE, hit: 22.3, since: 256 * MINUTE, status: "low", cause: { kind: "expired", gapMs: 256 * MINUTE, lifetimeMs: 60 * MINUTE } };
+  const brokeStats = { model: "claude-opus-5-5", read: 4_000, write: 200_000, ttl: null, hit: 1.9, since: 95_000, status: "broke", cause: { kind: "model", from: "claude-haiku-5-5", to: "claude-opus-5-5" } };
   const turn = { responses: 1, read: 6_300_000, write: 245_000, hit: 96.3, status: "kept", broke: 0, duration: 0 };
   const lines = (settings) => [responseLine(kept, settings), responseLine(low, settings), responseLine(brokeStats, settings), summaryLine(turn, settings)];
   assert.deepEqual(lines(DEFAULTS), [
-    "🟢 99.9% ｜ 📥 751,960 ｜ ✍️ 560 ｜ ⏱ 8s ｜ opus-5-5",
-    "🟡 22.3% ｜ 📥 22,634 ｜ ✍️ 78,515 ｜ ⏱ 4h 16m ｜ group/auto-opus-5-5 ｜ low hit: expired 4h 16m > 1h",
+    "🟢 99.9% ｜ 📥 751,960 ｜ ✍️ 560 ｜ ⏳ 1h ｜ ⏱ 8s ｜ opus-5-5",
+    "🟡 22.3% ｜ 📥 22,634 ｜ ✍️ 78,515 ｜ ⏳ 5m ｜ ⏱ 4h 16m ｜ group/auto-opus-5-5 ｜ low hit: expired 4h 16m > 1h",
     "🔴 1.9% ｜ 📥 4,000 ｜ ✍️ 200,000 ｜ ⏱ 1m 35s ｜ opus-5-5 ｜ cache broke: model haiku-5-5→opus-5-5",
     "📊 1 response ｜ 🟢 96.3% ｜ 📥 6,300,000 ｜ ✍️ 245,000 ｜ ⏱ 0s",
   ]);
   assert.deepEqual(lines(KO), [
-    "🟢 99.9% ｜ 📥 751,960 ｜ ✍️ 560 ｜ ⏱ 8초 ｜ opus-5-5",
-    "🟡 22.3% ｜ 📥 22,634 ｜ ✍️ 78,515 ｜ ⏱ 4시간 16분 ｜ group/auto-opus-5-5 ｜ 적중 낮음: 만료 4시간 16분 > 1시간",
+    "🟢 99.9% ｜ 📥 751,960 ｜ ✍️ 560 ｜ ⏳ 1시간 ｜ ⏱ 8초 ｜ opus-5-5",
+    "🟡 22.3% ｜ 📥 22,634 ｜ ✍️ 78,515 ｜ ⏳ 5분 ｜ ⏱ 4시간 16분 ｜ group/auto-opus-5-5 ｜ 적중 낮음: 만료 4시간 16분 > 1시간",
     "🔴 1.9% ｜ 📥 4,000 ｜ ✍️ 200,000 ｜ ⏱ 1분 35초 ｜ opus-5-5 ｜ 캐시 깨짐: 모델 haiku-5-5→opus-5-5",
     "📊 응답 1 ｜ 🟢 96.3% ｜ 📥 6,300,000 ｜ ✍️ 245,000 ｜ ⏱ 0초",
   ]);

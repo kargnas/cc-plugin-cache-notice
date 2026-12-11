@@ -3,9 +3,9 @@
 A Claude Code plugin that tells you, right after each response, whether the prompt cache was reused or broke, and why.
 
 ```text
-🟢 99.9% ｜ 📥 751,960 ｜ ✍️ 560 ｜ ⏱ 8s ｜ opus-5-5
-🟡 22.3% ｜ 📥 22,634 ｜ ✍️ 78,515 ｜ ⏱ 12m 30s ｜ opus-5-5 ｜ low hit: expired 12m 30s > 5m
-🔴 1.9% ｜ 📥 4,000 ｜ ✍️ 200,000 ｜ ⏱ 1m 35s ｜ opus-5-5 ｜ cache broke: effort xhigh→high
+🟢 99.9% ｜ 📥 751,960 ｜ ✍️ 560 ｜ ⏳ 1h ｜ ⏱ 8s ｜ opus-5-5
+🟡 22.3% ｜ 📥 22,634 ｜ ✍️ 78,515 ｜ ⏳ 5m ｜ ⏱ 12m 30s ｜ opus-5-5 ｜ low hit: expired 12m 30s > 5m
+🔴 1.9% ｜ 📥 4,000 ｜ ✍️ 200,000 ｜ ⏳ 1h ｜ ⏱ 1m 35s ｜ opus-5-5 ｜ cache broke: effort xhigh→high
 📈 3 responses ｜ 🟢 91.2% ｜ 📥 2,200,000 ｜ ✍️ 210,000 ｜ 🔴 1 ｜ ⏱ 1m 35s
 📊 7 responses ｜ 🟢 96.3% ｜ 📥 6,300,000 ｜ ✍️ 245,000 ｜ 🔴 1 ｜ ⏱ 4m 12s
 ```
@@ -29,6 +29,7 @@ Start a new session. Notices appear from the first response, and the dashboard s
 |---|---|
 | 🟢 🟡 🔴 and `%` | Status and hit rate. The hit rate is the share of the whole prompt (`input + cache read + cache write`) read from the cache, rounded down to one decimal |
 | 📥 / ✍️ | Tokens read from the cache / written to the cache |
+| ⏳ | Lifetime of the cache this response wrote: 1 hour or 5 minutes, from `usage.cache_creation`. Left out when the response wrote nothing to the cache, because the response then does not say which lifetime the cache has |
 | ⏱ | Time since the previous main response. In a turn summary, the time from your prompt to the last response |
 | Model | The model ID without a leading `anthropic/` and without `claude-` |
 | Cause | Only on 🟡 and 🔴 lines. See "Causes" |
@@ -103,10 +104,10 @@ Open the dashboard with `/cache-notice:dashboard`. A change is saved as soon as 
 
 The push title, body, ntfy tags, and priority (1 to 5) are configurable. The body has two modes:
 
-- **chips**: pick and order the parts of the chat line: `status`, `hit`, `read`, `write`, `since`, `model`, `cause`, `project`, `host`. The default is the detailed chat line.
+- **chips**: pick and order the parts of the chat line: `status`, `hit`, `read`, `write`, `ttl`, `since`, `model`, `cause`, `project`, `host`. The default is the detailed chat line.
 - **template**: write the body yourself with placeholders.
 
-Placeholders, in the title and in a template body: `{status}` (emoji), `{statusText}` (word in your language), `{hit}`, `{read}`, `{write}`, `{since}`, `{model}`, `{cause}`, `{project}`, `{host}`, `{line}` (the whole chat line). A title or body with an unknown placeholder is not saved, and the field says why. An empty title uses `Prompt cache broke · {project}` in your language. Pushes use ntfy's JSON publishing, so titles can use any language.
+Placeholders, in the title and in a template body: `{status}` (emoji), `{statusText}` (word in your language), `{hit}`, `{read}`, `{write}`, `{ttl}` (`—` when the response wrote no cache), `{since}`, `{model}`, `{cause}`, `{project}`, `{host}`, `{line}` (the whole chat line). A title or body with an unknown placeholder is not saved, and the field says why. An empty title uses `Prompt cache broke · {project}` in your language. Pushes use ntfy's JSON publishing, so titles can use any language.
 
 ## Dashboard
 

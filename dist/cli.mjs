@@ -2930,6 +2930,7 @@ var de_default = {
         hit: "Trefferquote",
         read: "Gelesene Tokens",
         write: "Geschriebene Tokens",
+        ttl: "Cache-Lebensdauer",
         since: "Zeit seit letzter Antwort",
         model: "Modell",
         cause: "Ursache",
@@ -2942,6 +2943,7 @@ var de_default = {
         hit: "Trefferquote",
         read: "Aus dem Cache gelesene Tokens",
         write: "In den Cache geschriebene Tokens",
+        ttl: "Lebensdauer des Caches, den diese Antwort geschrieben hat",
         since: "Zeit seit der vorherigen Antwort",
         model: "Modell",
         cause: "Ursache",
@@ -3638,6 +3640,7 @@ var en_default = {
         hit: "Hit rate",
         read: "Tokens read",
         write: "Tokens written",
+        ttl: "Cache lifetime",
         since: "Time since last",
         model: "Model",
         cause: "Cause",
@@ -3650,6 +3653,7 @@ var en_default = {
         hit: "Hit rate",
         read: "Tokens read from the cache",
         write: "Tokens written to the cache",
+        ttl: "Lifetime of the cache this response wrote",
         since: "Time since the previous response",
         model: "Model",
         cause: "Cause",
@@ -4346,6 +4350,7 @@ var es_default = {
         hit: "Tasa de aciertos",
         read: "Tokens leídos",
         write: "Tokens escritos",
+        ttl: "Duración de la caché",
         since: "Tiempo desde la anterior",
         model: "Modelo",
         cause: "Causa",
@@ -4358,6 +4363,7 @@ var es_default = {
         hit: "Tasa de aciertos",
         read: "Tokens leídos de la caché",
         write: "Tokens escritos en la caché",
+        ttl: "Duración de la caché que escribió esta respuesta",
         since: "Tiempo desde la respuesta anterior",
         model: "Modelo",
         cause: "Causa",
@@ -5054,6 +5060,7 @@ var fr_default = {
         hit: "Taux de succès",
         read: "Tokens lus",
         write: "Tokens écrits",
+        ttl: "Durée de vie du cache",
         since: "Temps depuis la précédente",
         model: "Modèle",
         cause: "Cause",
@@ -5066,6 +5073,7 @@ var fr_default = {
         hit: "Taux de succès",
         read: "Tokens lus dans le cache",
         write: "Tokens écrits dans le cache",
+        ttl: "Durée de vie du cache écrit par cette réponse",
         since: "Temps depuis la réponse précédente",
         model: "Modèle",
         cause: "Cause",
@@ -5759,6 +5767,7 @@ var ja_default = {
         hit: "ヒット率",
         read: "読み込んだトークン",
         write: "書き込んだトークン",
+        ttl: "キャッシュの有効期間",
         since: "前回からの時間",
         model: "モデル",
         cause: "原因",
@@ -5771,6 +5780,7 @@ var ja_default = {
         hit: "ヒット率",
         read: "キャッシュから読み込んだトークン",
         write: "キャッシュに書き込んだトークン",
+        ttl: "この応答が書き込んだキャッシュの有効期間",
         since: "前の応答からの時間",
         model: "モデル",
         cause: "原因",
@@ -6458,6 +6468,7 @@ var ko_default = {
         hit: "적중률",
         read: "읽은 토큰",
         write: "쓴 토큰",
+        ttl: "캐시 수명",
         since: "이전 응답 후 시간",
         model: "모델",
         cause: "원인",
@@ -6470,6 +6481,7 @@ var ko_default = {
         hit: "적중률",
         read: "캐시에서 읽은 토큰",
         write: "캐시에 쓴 토큰",
+        ttl: "이 응답이 쓴 캐시의 수명",
         since: "이전 응답 후 시간",
         model: "모델",
         cause: "원인",
@@ -7157,6 +7169,7 @@ var zh_CN_default = {
         hit: "命中率",
         read: "读取的 token",
         write: "写入的 token",
+        ttl: "缓存有效期",
         since: "距上次的时间",
         model: "模型",
         cause: "原因",
@@ -7169,6 +7182,7 @@ var zh_CN_default = {
         hit: "命中率",
         read: "从缓存读取的 token",
         write: "写入缓存的 token",
+        ttl: "本次响应写入的缓存有效期",
         since: "距上一次响应的时间",
         model: "模型",
         cause: "原因",
@@ -7813,9 +7827,13 @@ function cachedPromptTokens(usage) {
   if (cached === 0) return 0;
   return write == null ? promptTokens(usage.input_tokens, usage.cache_read_input_tokens, write) : cached;
 }
-function cacheLifetimeMs(usage) {
-  return (usage.cache_creation?.ephemeral_1h_input_tokens ?? 0) > 0 ? ONE_HOUR_MS : FIVE_MINUTES_MS;
+function writtenCacheTtlMs(usage) {
+  const written = usage.cache_creation;
+  if ((written?.ephemeral_1h_input_tokens ?? 0) > 0) return ONE_HOUR_MS;
+  if ((written?.ephemeral_5m_input_tokens ?? 0) > 0) return FIVE_MINUTES_MS;
+  return null;
 }
+var cacheLifetimeMs = (usage) => writtenCacheTtlMs(usage) ?? FIVE_MINUTES_MS;
 
 // src/causes.mjs
 var SHOWN_TOOL_NAMES = 3;
@@ -7869,16 +7887,16 @@ var TURN_MARKS = Object.freeze({ final: "📊", running: "📈" });
 var LINE_PREFIXES = Object.freeze([...Object.values(STATUS_MARKS), ...Object.values(TURN_MARKS)]);
 
 // src/lines.mjs
-var CHIP_IDS = Object.freeze(["status", "hit", "read", "write", "since", "model", "cause", "project", "host"]);
+var CHIP_IDS = Object.freeze(["status", "hit", "read", "write", "ttl", "since", "model", "cause", "project", "host"]);
 var CHAT_CHIPS = Object.freeze({
-  detailed: Object.freeze(["status", "hit", "read", "write", "since", "model", "cause"]),
+  detailed: Object.freeze(["status", "hit", "read", "write", "ttl", "since", "model", "cause"]),
   compact: Object.freeze(["status", "hit", "write", "cause"])
 });
 var count = new Intl.NumberFormat("en-US");
 var compactCount = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
 
 // src/template.mjs
-var PLACEHOLDERS = Object.freeze(["status", "statusText", "hit", "read", "write", "since", "model", "cause", "project", "host", "line"]);
+var PLACEHOLDERS = Object.freeze(["status", "statusText", "hit", "read", "write", "ttl", "since", "model", "cause", "project", "host", "line"]);
 var PLACEHOLDER = /\{([A-Za-z]+)\}/g;
 var placeholderNames = (template2) => [...template2.matchAll(PLACEHOLDER)].map((match) => match[1]);
 var unknownPlaceholders = (template2) => [...new Set(placeholderNames(template2).filter((name) => !PLACEHOLDERS.includes(name)))];

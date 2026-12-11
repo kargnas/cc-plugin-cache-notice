@@ -6631,6 +6631,7 @@ var de_default = {
         hit: "Trefferquote",
         read: "Gelesene Tokens",
         write: "Geschriebene Tokens",
+        ttl: "Cache-Lebensdauer",
         since: "Zeit seit letzter Antwort",
         model: "Modell",
         cause: "Ursache",
@@ -6643,6 +6644,7 @@ var de_default = {
         hit: "Trefferquote",
         read: "Aus dem Cache gelesene Tokens",
         write: "In den Cache geschriebene Tokens",
+        ttl: "Lebensdauer des Caches, den diese Antwort geschrieben hat",
         since: "Zeit seit der vorherigen Antwort",
         model: "Modell",
         cause: "Ursache",
@@ -7339,6 +7341,7 @@ var en_default = {
         hit: "Hit rate",
         read: "Tokens read",
         write: "Tokens written",
+        ttl: "Cache lifetime",
         since: "Time since last",
         model: "Model",
         cause: "Cause",
@@ -7351,6 +7354,7 @@ var en_default = {
         hit: "Hit rate",
         read: "Tokens read from the cache",
         write: "Tokens written to the cache",
+        ttl: "Lifetime of the cache this response wrote",
         since: "Time since the previous response",
         model: "Model",
         cause: "Cause",
@@ -8047,6 +8051,7 @@ var es_default = {
         hit: "Tasa de aciertos",
         read: "Tokens leídos",
         write: "Tokens escritos",
+        ttl: "Duración de la caché",
         since: "Tiempo desde la anterior",
         model: "Modelo",
         cause: "Causa",
@@ -8059,6 +8064,7 @@ var es_default = {
         hit: "Tasa de aciertos",
         read: "Tokens leídos de la caché",
         write: "Tokens escritos en la caché",
+        ttl: "Duración de la caché que escribió esta respuesta",
         since: "Tiempo desde la respuesta anterior",
         model: "Modelo",
         cause: "Causa",
@@ -8755,6 +8761,7 @@ var fr_default = {
         hit: "Taux de succès",
         read: "Tokens lus",
         write: "Tokens écrits",
+        ttl: "Durée de vie du cache",
         since: "Temps depuis la précédente",
         model: "Modèle",
         cause: "Cause",
@@ -8767,6 +8774,7 @@ var fr_default = {
         hit: "Taux de succès",
         read: "Tokens lus dans le cache",
         write: "Tokens écrits dans le cache",
+        ttl: "Durée de vie du cache écrit par cette réponse",
         since: "Temps depuis la réponse précédente",
         model: "Modèle",
         cause: "Cause",
@@ -9460,6 +9468,7 @@ var ja_default = {
         hit: "ヒット率",
         read: "読み込んだトークン",
         write: "書き込んだトークン",
+        ttl: "キャッシュの有効期間",
         since: "前回からの時間",
         model: "モデル",
         cause: "原因",
@@ -9472,6 +9481,7 @@ var ja_default = {
         hit: "ヒット率",
         read: "キャッシュから読み込んだトークン",
         write: "キャッシュに書き込んだトークン",
+        ttl: "この応答が書き込んだキャッシュの有効期間",
         since: "前の応答からの時間",
         model: "モデル",
         cause: "原因",
@@ -10159,6 +10169,7 @@ var ko_default = {
         hit: "적중률",
         read: "읽은 토큰",
         write: "쓴 토큰",
+        ttl: "캐시 수명",
         since: "이전 응답 후 시간",
         model: "모델",
         cause: "원인",
@@ -10171,6 +10182,7 @@ var ko_default = {
         hit: "적중률",
         read: "캐시에서 읽은 토큰",
         write: "캐시에 쓴 토큰",
+        ttl: "이 응답이 쓴 캐시의 수명",
         since: "이전 응답 후 시간",
         model: "모델",
         cause: "원인",
@@ -10858,6 +10870,7 @@ var zh_CN_default = {
         hit: "命中率",
         read: "读取的 token",
         write: "写入的 token",
+        ttl: "缓存有效期",
         since: "距上次的时间",
         model: "模型",
         cause: "原因",
@@ -10870,6 +10883,7 @@ var zh_CN_default = {
         hit: "命中率",
         read: "从缓存读取的 token",
         write: "写入缓存的 token",
+        ttl: "本次响应写入的缓存有效期",
         since: "距上一次响应的时间",
         model: "模型",
         cause: "原因",
@@ -11271,9 +11285,13 @@ function cachedPromptTokens(usage) {
   if (cached === 0) return 0;
   return write == null ? promptTokens(usage.input_tokens, usage.cache_read_input_tokens, write) : cached;
 }
-function cacheLifetimeMs(usage) {
-  return (usage.cache_creation?.ephemeral_1h_input_tokens ?? 0) > 0 ? ONE_HOUR_MS : FIVE_MINUTES_MS;
+function writtenCacheTtlMs(usage) {
+  const written = usage.cache_creation;
+  if ((written?.ephemeral_1h_input_tokens ?? 0) > 0) return ONE_HOUR_MS;
+  if ((written?.ephemeral_5m_input_tokens ?? 0) > 0) return FIVE_MINUTES_MS;
+  return null;
 }
+var cacheLifetimeMs = (usage) => writtenCacheTtlMs(usage) ?? FIVE_MINUTES_MS;
 
 // src/causes.mjs
 var SHOWN_TOOL_NAMES = 3;
@@ -11329,9 +11347,9 @@ var LINE_PREFIXES = Object.freeze([...Object.values(STATUS_MARKS), ...Object.val
 
 // src/lines.mjs
 var SEPARATOR = " ｜ ";
-var CHIP_IDS = Object.freeze(["status", "hit", "read", "write", "since", "model", "cause", "project", "host"]);
+var CHIP_IDS = Object.freeze(["status", "hit", "read", "write", "ttl", "since", "model", "cause", "project", "host"]);
 var CHAT_CHIPS = Object.freeze({
-  detailed: Object.freeze(["status", "hit", "read", "write", "since", "model", "cause"]),
+  detailed: Object.freeze(["status", "hit", "read", "write", "ttl", "since", "model", "cause"]),
   compact: Object.freeze(["status", "hit", "write", "cause"])
 });
 var count = new Intl.NumberFormat("en-US");
@@ -11362,6 +11380,7 @@ var CHIPS = {
   hit: (stats) => `${stats.hit}%`,
   read: (stats, context, { tokens }) => `📥 ${tokens.format(stats.read)}`,
   write: (stats, context, { tokens }) => `✍️ ${tokens.format(stats.write)}`,
+  ttl: (stats, context, { t: t2 }) => stats.ttl === null ? null : `⏳ ${durationText(stats.ttl, t2)}`,
   since: (stats, context, { t: t2 }) => stats.since === null ? null : `⏱ ${durationText(stats.since, t2)}`,
   model: (stats) => shortModel(stats.model),
   cause: (stats, context, { detailed, language, t: t2 }) => {
@@ -11388,7 +11407,7 @@ function renderChips(ids, stats, context, settings) {
 var responseLine = (stats, settings) => renderChips(CHAT_CHIPS[settings.format], stats, {}, settings);
 
 // src/template.mjs
-var PLACEHOLDERS = Object.freeze(["status", "statusText", "hit", "read", "write", "since", "model", "cause", "project", "host", "line"]);
+var PLACEHOLDERS = Object.freeze(["status", "statusText", "hit", "read", "write", "ttl", "since", "model", "cause", "project", "host", "line"]);
 var PLACEHOLDER = /\{([A-Za-z]+)\}/g;
 var placeholderNames = (template2) => [...template2.matchAll(PLACEHOLDER)].map((match) => match[1]);
 var unknownPlaceholders = (template2) => [...new Set(placeholderNames(template2).filter((name) => !PLACEHOLDERS.includes(name)))];
@@ -11900,6 +11919,7 @@ function placeholderValues(stats, context, settings) {
     hit: `${stats.hit}%`,
     read: tokens.format(stats.read),
     write: tokens.format(stats.write),
+    ttl: stats.ttl === null ? MISSING : durationText(stats.ttl, t2),
     since: stats.since === null ? MISSING : durationText(stats.since, t2),
     model: shortModel(stats.model),
     cause: stats.cause ? causeText(stats.cause, settings.language) : MISSING,
@@ -12123,9 +12143,9 @@ function createPeerApi({ identity, paths, pairing, ownUrls, save, now = Date.now
 }
 
 // src/server/samples.mjs
-var SAMPLE_KEPT = Object.freeze({ model: "claude-opus-5-5", read: 751960, write: 560, hit: 99.9, since: 8e3, status: "kept", cause: null });
-var SAMPLE_LOW = Object.freeze({ model: "claude-opus-5-5", read: 22634, write: 78515, hit: 22.3, since: 75e4, status: "low", cause: { kind: "expired", gapMs: 75e4, lifetimeMs: 3e5 } });
-var SAMPLE_BROKE = Object.freeze({ model: "claude-opus-5-5", read: 4e3, write: 2e5, hit: 1.9, since: 95e3, status: "broke", cause: { kind: "effort", from: "xhigh", to: "high" } });
+var SAMPLE_KEPT = Object.freeze({ model: "claude-opus-5-5", read: 751960, write: 560, ttl: 36e5, hit: 99.9, since: 8e3, status: "kept", cause: null });
+var SAMPLE_LOW = Object.freeze({ model: "claude-opus-5-5", read: 22634, write: 78515, ttl: 3e5, hit: 22.3, since: 75e4, status: "low", cause: { kind: "expired", gapMs: 75e4, lifetimeMs: 3e5 } });
+var SAMPLE_BROKE = Object.freeze({ model: "claude-opus-5-5", read: 4e3, write: 2e5, ttl: 36e5, hit: 1.9, since: 95e3, status: "broke", cause: { kind: "effort", from: "xhigh", to: "high" } });
 var SAMPLE_RUNNING = Object.freeze({ responses: 3, read: 22e5, write: 21e4, hit: 91.2, status: "kept", broke: 1, duration: 95e3 });
 var SAMPLE_TURN = Object.freeze({ responses: 7, read: 63e5, write: 245e3, hit: 96.3, status: "kept", broke: 1, duration: 252e3 });
 
