@@ -3,6 +3,7 @@
     "name": "한국어"
   },
   "line": {
+    "advisor": "검토자",
     "broke": "캐시 깨짐: {{cause}}",
     "low": "적중 낮음: {{cause}}",
     "responses_other": "응답 {{count}}"
@@ -315,6 +316,7 @@
         "write": "쓴 토큰",
         "since": "이전 응답 후 시간",
         "model": "모델",
+        "advisor": "검토자 호출",
         "cause": "원인",
         "project": "프로젝트",
         "host": "기기"
@@ -327,6 +329,7 @@
         "write": "캐시에 쓴 토큰",
         "since": "이전 응답 후 시간",
         "model": "모델",
+        "advisor": "응답이 검토자를 불렀으면 \"검토자\"",
         "cause": "원인",
         "project": "프로젝트 폴더 이름",
         "host": "기기 이름",
@@ -393,6 +396,7 @@
       "emptyRange": "이 범위에는 깨짐이 없어요.",
       "tokensWritten": "{{value}} 토큰 씀",
       "fromGateway": "게이트웨이",
+      "advisor": "검토자",
       "gateway": {
         "connected": "ZGAP: 연결됨 · 대화 기록과 게이트웨이로 원인 판단",
         "off": "ZGAP: 꺼짐 · 대화 기록만으로 원인 판단",
@@ -433,6 +437,7 @@
         "tokens": "토큰",
         "tokensValue": "{{read}} 읽음 · {{write}} 씀",
         "hit": "적중률",
+        "advisor": "검토자 호출",
         "project": "프로젝트",
         "cause": "원인",
         "sourceLocal": "대화 기록 기준",

@@ -3,6 +3,7 @@
     "name": "简体中文"
   },
   "line": {
+    "advisor": "顾问",
     "broke": "缓存失效：{{cause}}",
     "low": "命中率低：{{cause}}",
     "responses_other": "{{count}} 次响应"
@@ -315,6 +316,7 @@
         "write": "写入的 token",
         "since": "距上次的时间",
         "model": "模型",
+        "advisor": "顾问调用",
         "cause": "原因",
         "project": "项目",
         "host": "设备"
@@ -327,6 +329,7 @@
         "write": "写入缓存的 token",
         "since": "距上一次响应的时间",
         "model": "模型",
+        "advisor": "响应调用了顾问时为“顾问”",
         "cause": "原因",
         "project": "项目文件夹名称",
         "host": "设备名称",
@@ -393,6 +396,7 @@
       "emptyRange": "此范围内没有失效。",
       "tokensWritten": "写入 {{value}} token",
       "fromGateway": "网关",
+      "advisor": "顾问",
       "gateway": {
         "connected": "ZGAP：已连接 · 原因来自对话记录和网关",
         "off": "ZGAP：关闭 · 原因只来自对话记录",
@@ -433,6 +437,7 @@
         "tokens": "Token",
         "tokensValue": "读取 {{read}} · 写入 {{write}}",
         "hit": "命中率",
+        "advisor": "调用顾问",
         "project": "项目",
         "cause": "原因",
         "sourceLocal": "来自对话记录",

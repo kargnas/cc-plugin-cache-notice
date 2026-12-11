@@ -46,7 +46,7 @@ A hook runs inside every Claude Code turn. A slow hook delays every user, and a 
 
 ### Read the minimum, send nothing by default
 
-- The hook reads `usage`, `model`, `effort`, response IDs, stop reasons, content block types, tool call IDs, timestamps, prompt IDs, compaction markers, and the tool names in `deferred_tools_record` and `deferred_tools_delta` attachments. It never reads or stores prompt text, response text, or tool output. A test feeds a transcript with secret marker text and asserts that the marker appears in no output and no file.
+- The hook reads `usage`, `model`, `effort`, response IDs, stop reasons, content block types, the name of a server tool call, tool call IDs, timestamps, prompt IDs, compaction markers, and the tool names in `deferred_tools_record` and `deferred_tools_delta` attachments. It never reads or stores prompt text, response text, or tool output. A test feeds a transcript with secret marker text and asserts that the marker appears in no output and no file.
 - Nothing leaves the machine unless the user turns it on: ntfy push, network exposure of the dashboard server, or a ZGAP login. A ZGAP lookup sends response IDs and a time, never content.
 - The hook never calls the network except the ntfy push. Gateway lookups run in the dashboard server.
 - The ntfy token, the ZGAP tokens, and peer tokens are returned by no API and are sent to no peer.

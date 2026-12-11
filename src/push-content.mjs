@@ -15,6 +15,7 @@ export function placeholderValues(stats, context, settings) {
     write: tokens.format(stats.write),
     since: stats.since === null ? MISSING : durationText(stats.since, t),
     model: shortModel(stats.model),
+    advisor: stats.advisor ? t("line.advisor") : MISSING,
     cause: stats.cause ? causeText(stats.cause, settings.language) : MISSING,
     project: context.project ?? MISSING,
     host: context.host ?? MISSING,

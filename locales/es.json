@@ -3,6 +3,7 @@
     "name": "Español"
   },
   "line": {
+    "advisor": "asesor",
     "broke": "caché perdida: {{cause}}",
     "low": "pocos aciertos: {{cause}}",
     "responses_one": "{{count}} respuesta",
@@ -318,6 +319,7 @@
         "write": "Tokens escritos",
         "since": "Tiempo desde la anterior",
         "model": "Modelo",
+        "advisor": "Llamada al asesor",
         "cause": "Causa",
         "project": "Proyecto",
         "host": "Dispositivo"
@@ -330,6 +332,7 @@
         "write": "Tokens escritos en la caché",
         "since": "Tiempo desde la respuesta anterior",
         "model": "Modelo",
+        "advisor": "«asesor» cuando la respuesta llamó al asesor",
         "cause": "Causa",
         "project": "Nombre de la carpeta del proyecto",
         "host": "Nombre del dispositivo",
@@ -398,6 +401,7 @@
       "emptyRange": "No hay pérdidas en este intervalo.",
       "tokensWritten": "{{value}} tokens escritos",
       "fromGateway": "Pasarela",
+      "advisor": "Asesor",
       "gateway": {
         "connected": "ZGAP: conectado · causas de las transcripciones y la pasarela",
         "off": "ZGAP: desactivado · causas solo de las transcripciones",
@@ -441,6 +445,7 @@
         "tokens": "Tokens",
         "tokensValue": "{{read}} leídos · {{write}} escritos",
         "hit": "Tasa de aciertos",
+        "advisor": "Llamó al asesor",
         "project": "Proyecto",
         "cause": "Causa",
         "sourceLocal": "según la transcripción",

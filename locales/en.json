@@ -3,6 +3,7 @@
     "name": "English"
   },
   "line": {
+    "advisor": "advisor",
     "broke": "cache broke: {{cause}}",
     "low": "low hit: {{cause}}",
     "responses_one": "{{count}} response",
@@ -318,6 +319,7 @@
         "write": "Tokens written",
         "since": "Time since last",
         "model": "Model",
+        "advisor": "Advisor call",
         "cause": "Cause",
         "project": "Project",
         "host": "Device"
@@ -330,6 +332,7 @@
         "write": "Tokens written to the cache",
         "since": "Time since the previous response",
         "model": "Model",
+        "advisor": "\"advisor\" when the response called the advisor",
         "cause": "Cause",
         "project": "Project folder name",
         "host": "Device name",
@@ -398,6 +401,7 @@
       "emptyRange": "No breaks in this range.",
       "tokensWritten": "{{value}} tokens written",
       "fromGateway": "Gateway",
+      "advisor": "Advisor",
       "gateway": {
         "connected": "ZGAP: connected · causes from the transcripts and the gateway",
         "off": "ZGAP: off · causes from the transcripts only",
@@ -441,6 +445,7 @@
         "tokens": "Tokens",
         "tokensValue": "{{read}} read · {{write}} written",
         "hit": "Hit rate",
+        "advisor": "Advisor called",
         "project": "Project",
         "cause": "Cause",
         "sourceLocal": "from the transcript",

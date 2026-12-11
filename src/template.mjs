@@ -1,4 +1,4 @@
-export const PLACEHOLDERS = Object.freeze(["status", "statusText", "hit", "read", "write", "since", "model", "cause", "project", "host", "line"]);
+export const PLACEHOLDERS = Object.freeze(["status", "statusText", "hit", "read", "write", "since", "model", "advisor", "cause", "project", "host", "line"]);
 
 const PLACEHOLDER = /\{([A-Za-z]+)\}/g;
 

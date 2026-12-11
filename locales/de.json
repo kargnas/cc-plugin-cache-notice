@@ -3,6 +3,7 @@
     "name": "Deutsch"
   },
   "line": {
+    "advisor": "Advisor",
     "broke": "Cache verloren: {{cause}}",
     "low": "wenig Treffer: {{cause}}",
     "responses_one": "{{count}} Antwort",
@@ -318,6 +319,7 @@
         "write": "Geschriebene Tokens",
         "since": "Zeit seit letzter Antwort",
         "model": "Modell",
+        "advisor": "Advisor-Aufruf",
         "cause": "Ursache",
         "project": "Projekt",
         "host": "Gerät"
@@ -330,6 +332,7 @@
         "write": "In den Cache geschriebene Tokens",
         "since": "Zeit seit der vorherigen Antwort",
         "model": "Modell",
+        "advisor": "„Advisor“, wenn die Antwort den Advisor aufgerufen hat",
         "cause": "Ursache",
         "project": "Name des Projektordners",
         "host": "Gerätename",
@@ -398,6 +401,7 @@
       "emptyRange": "In diesem Bereich gibt es keine verlorenen Caches.",
       "tokensWritten": "{{value}} Tokens geschrieben",
       "fromGateway": "Gateway",
+      "advisor": "Advisor",
       "gateway": {
         "connected": "ZGAP: verbunden · Ursachen aus den Transkripten und vom Gateway",
         "off": "ZGAP: aus · Ursachen nur aus den Transkripten",
@@ -441,6 +445,7 @@
         "tokens": "Tokens",
         "tokensValue": "{{read}} gelesen · {{write}} geschrieben",
         "hit": "Trefferquote",
+        "advisor": "Advisor aufgerufen",
         "project": "Projekt",
         "cause": "Ursache",
         "sourceLocal": "aus dem Transkript",

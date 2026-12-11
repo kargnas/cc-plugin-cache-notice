@@ -17,6 +17,7 @@ export function historyEntry({ pair, stats, input, device, push }) {
     write: stats.write,
     input: stats.input,
     hit: stats.hit,
+    advisor: stats.advisor,
     cause: stats.cause,
     project: input.cwd ? path.basename(input.cwd) : null,
     push,
