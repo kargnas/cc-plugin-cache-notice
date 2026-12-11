@@ -133,6 +133,8 @@ Report each command with its exit code. If you could not run a check, say which 
 
 `version` in `.claude-plugin/plugin.json` pins every install to that version. A change to `dist/`, `hooks/`, or `commands/` that ships without a version bump never reaches users. Bump `version` in the same pull request.
 
+A change that the maintainer asks for is already approved for merge and deploy. When its pull request passes `npm run check`, squash-merge it and deploy it in the same task, without asking again. Say in the pull request and in your reply which checks from "Done means proven on the real thing" you could not run, and why.
+
 After every merge into `main`, deploy to the maintainer's devices with `npm run deploy -- <ssh-host>...`. The maintainer names the hosts. Ask when you do not know them.
 
 - The script reads how each device installed the plugin. A local-path marketplace checkout fast-forwards `main`. A GitHub marketplace runs `claude plugin marketplace update` and `claude plugin update`. Then it runs SessionStart and waits for the dashboard server to report the new version.
