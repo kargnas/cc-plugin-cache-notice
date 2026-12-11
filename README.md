@@ -2,6 +2,11 @@
 
 A Claude Code plugin that tells you, right after each response, whether the prompt cache was reused or broke, and why.
 
+<p align="center">
+  <img src="docs/screenshots/claude-code.webp" alt="Cache notices under each response in Claude Code, with a turn summary after the last response">
+</p>
+<p align="center"><sub>Claude Code with <b>Chat line per response</b> set to every response and <b>Turn summary</b> at the end of the turn</sub></p>
+
 ```text
 🟢 99.9% ｜ 📥 751,960 ｜ ✍️ 560 ｜ ⏳ 1h ｜ ⏱ 8s ｜ opus-5-5
 🟡 22.3% ｜ 📥 22,634 ｜ ✍️ 78,515 ｜ ⏳ 5m ｜ ⏱ 12m 30s ｜ opus-5-5 ｜ low hit: expired 12m 30s > 5m
@@ -11,6 +16,25 @@ A Claude Code plugin that tells you, right after each response, whether the prom
 ```
 
 By default only responses that broke the cache get a line. You can also show every response, a summary per turn, keep a history of breaks, and get a push notification on your phone through [ntfy](https://ntfy.sh). A local dashboard edits all of it.
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="#t3-code"><picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/t3-code-dark.webp">
+        <img src="docs/screenshots/t3-code-light.webp" alt="The same notices in a T3 Code thread, one notice per line">
+      </picture></a>
+      <br><b><a href="#t3-code">T3 Code</a></b>: the same lines, one notice per line
+    </td>
+    <td width="50%" valign="top">
+      <a href="#dashboard"><picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dashboard-report-dark.webp">
+        <img src="docs/screenshots/dashboard-report-light.webp" alt="Dashboard report: breaks of the last 24 hours on a chart, one shape and color per cause">
+      </picture></a>
+      <br><b><a href="#dashboard">Dashboard</a></b>: breaks from all your devices, by cause
+    </td>
+  </tr>
+</table>
 
 ## Install
 
@@ -84,6 +108,11 @@ What goes over the network: nothing, unless you turn on or use one of these.
 
 Open the dashboard with `/cache-notice:dashboard`. A change is saved as soon as you make it and applies from the next response (see "Dashboard").
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dashboard-settings-dark.webp">
+  <img src="docs/screenshots/dashboard-settings-light.webp" alt="Settings screen of the dashboard: a chat preview above the chat notice settings">
+</picture>
+
 | Setting | Default | Meaning |
 |---|---|---|
 | Show notices | on | Turns every notice on or off |
@@ -108,6 +137,11 @@ Open the dashboard with `/cache-notice:dashboard`. A change is saved as soon as 
 
 ### Push format
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dashboard-push-dark.webp">
+  <img src="docs/screenshots/dashboard-push-light.webp" alt="Push notifications screen: ntfy delivery settings, the parts of the message, and a notification preview">
+</picture>
+
 The push title, body, ntfy tags, and priority (1 to 5) are configurable. The body has two modes:
 
 - **chips**: pick and order the parts of the chat line: `status`, `hit`, `read`, `write`, `ttl`, `since`, `model`, `advisor`, `cause`, `project`, `host`. The default is the detailed chat line.
@@ -128,6 +162,11 @@ Each Claude Code session start makes sure the dashboard server is registered wit
 
 The server listens on `127.0.0.1:47830`. Every page sits under a random key in the address (`http://127.0.0.1:47830/<key>/`), requests with another `Host` are refused, and changes must come from the dashboard's own page. If another program uses port 47830, the server logs the reason and the service manager retries. The log is `server.log` in the plugin's data directory.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dashboard-report-dark.webp">
+  <img src="docs/screenshots/dashboard-report-light.webp" alt="Report screen: breaks of the last 24 hours from two devices on a chart, one shape and color per cause, and the cause table">
+</picture>
+
 | Screen | Shows |
 |---|---|
 | Settings | The settings above for the devices chosen at the top: this device, one paired device, or all devices. Search finds a setting by name or by a word people use for it, and a preview shows the chat lines with your changes |
@@ -140,6 +179,11 @@ On Settings and Push notifications, a change is saved as soon as you make it, an
 ## Devices
 
 One dashboard can change the settings of your other devices that run cache-notice, one device or all of them at once, and the break history can include every paired device.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dashboard-devices-dark.webp">
+  <img src="docs/screenshots/dashboard-devices-light.webp" alt="Devices screen: this device, a paired device, and a device found in the tailnet">
+</picture>
 
 ### Let other devices find this one
 
@@ -199,6 +243,11 @@ The history covers paired devices too, so the dashboard asks about their breaks 
 ## T3 Code
 
 T3 Code hides the notices of the `Stop` hook and shows a multi-line notice as one row. A small wrapper fixes both.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/t3-code-dark.webp">
+  <img src="docs/screenshots/t3-code-light.webp" alt="Cache notices in a T3 Code thread with the wrapper, one notice per line">
+</picture>
 
 ```text
 /cache-notice:t3 install

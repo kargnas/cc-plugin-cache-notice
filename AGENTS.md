@@ -16,6 +16,7 @@ Rules for coding agents working in this repository. `README.md` owns the user co
 | `locales/` | One JSON file per language. Hook, server, and dashboard share them |
 | `dist/` | Built output. Committed, because a plugin install runs no build step |
 | `test/` | `node --test` suites |
+| `docs/` | Platform facts (`docs/facts/`) and the README screenshots (`docs/screenshots/`) |
 
 ## Commands
 
@@ -102,7 +103,7 @@ Runtime dependencies are bundled into `dist/` without minification, so a reviewe
 
 ### Public repository hygiene
 
-`npm run check` scans tracked files for tailnet host names, MagicDNS suffixes, private server URLs, email addresses, and absolute home paths. Use `example.ts.net`, `ntfy.example.com`, and `~/` in examples. Test fixtures are built in the test, never copied from a real transcript.
+`npm run check` scans tracked files for tailnet host names, MagicDNS suffixes, private server URLs, email addresses, and absolute home paths. Use `example.ts.net`, `ntfy.example.com`, and `~/` in examples. Test fixtures are built in the test, never copied from a real transcript. Screenshots in `docs/screenshots/` come from isolated instances with made-up device, project, and topic names, never from your own dashboard, terminal, or T3 Code window, because the scan cannot read text in an image.
 
 ### Platform facts
 

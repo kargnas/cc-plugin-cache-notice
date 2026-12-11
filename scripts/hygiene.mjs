@@ -53,10 +53,12 @@ export function scanText(text) {
   return findings;
 }
 
+const IMAGE_FILE = /\.(?:png|jpe?g|gif|webp)$/i;
+
 function trackedFiles() {
   return execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard", "-z"], { cwd: ROOT, encoding: "utf8" })
     .split("\0")
-    .filter((file) => file && fs.existsSync(path.join(ROOT, file)));
+    .filter((file) => file && !IMAGE_FILE.test(file) && fs.existsSync(path.join(ROOT, file)));
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
