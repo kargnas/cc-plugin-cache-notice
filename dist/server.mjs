@@ -41,6 +41,7 @@ function dataPaths(data2) {
     t3State: path2.join(data2, "t3.json")
   });
 }
+var errorText = (error) => error instanceof Error ? error.stack ?? error.message : String(error);
 function ensureDevice(paths) {
   const existing = readJsonFile(paths.device);
   if (existing) return existing;
@@ -4826,8 +4827,9 @@ function listen(server, port2) {
     });
   });
 }
+var logLine = (message) => console.error(`${(/* @__PURE__ */ new Date()).toISOString()} ${message}`);
 async function startServer({ paths, root: root2, port: port2, system = systemContext(), pollMs = DATA_POLL_MS, onGone = () => {
-} }) {
+}, log = logLine }) {
   const device = ensureDevice(paths);
   const version = pluginVersion(root2);
   const server = createLocalServer({
@@ -4848,8 +4850,12 @@ async function startServer({ paths, root: root2, port: port2, system = systemCon
   });
   watcher = setInterval(async () => {
     if (fs9.existsSync(paths.currentRoot)) return;
-    clearInterval(watcher);
-    createService({ ...system, paths })?.unregister({ self: true });
+    try {
+      createService({ ...system, paths })?.unregister({ self: true });
+    } catch (error) {
+      log(`cache-notice self-cleanup failed, trying again in ${pollMs / 1e3} s: ${errorText(error)}`);
+      return;
+    }
     await stop();
     onGone();
   }, pollMs);

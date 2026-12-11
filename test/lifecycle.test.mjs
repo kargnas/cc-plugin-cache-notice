@@ -3,6 +3,7 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
+import { setTimeout as sleep } from "node:timers/promises";
 import { readCurrentRoot, writeCurrentRoot, writeLaunchers } from "../src/launchers.mjs";
 import { createService, launchAgentPlist, systemdUnit } from "../src/service.mjs";
 import { startServer } from "../src/server/run.mjs";
@@ -20,12 +21,17 @@ function fakeLaunchd({ loaded = false } = {}) {
   return { ...runner, state };
 }
 
-function fakeSystemd({ enabled = false, active = false } = {}) {
+function fakeSystemd({ enabled = false, active = false, failing = {} } = {}) {
   const state = { enabled, active };
+  const failures = { ...failing };
   const runner = fakeRunner((command, args) => {
     const [, verb, flag] = args;
     if (verb === "is-enabled") return { status: state.enabled ? 0 : 1 };
     if (verb === "is-active") return { status: state.active ? 0 : 3 };
+    if (failures[verb] > 0) {
+      failures[verb] -= 1;
+      return { status: 1, stderr: "Failed to connect to bus" };
+    }
     if (verb === "enable" && flag === "--now") Object.assign(state, { enabled: true, active: true });
     if (verb === "disable") state.enabled = false;
     if (verb === "stop") state.active = false;
@@ -177,6 +183,31 @@ test("the server removes its own launchd job and exits when the data directory i
   assert.equal(fs.existsSync(createService({ ...sys, paths }).file), false);
   assert.deepEqual(launchd.calls, ["launchctl print gui/501/as.kargn.cache-notice", "launchctl bootout gui/501/as.kargn.cache-notice (detached)"]);
   await assert.rejects(fetch(`http://127.0.0.1:${running.port}/`), /fetch failed/);
+});
+
+test("a self-cleanup step that fails is logged and tried again on the next check", async () => {
+  const paths = tempData();
+  const systemd = fakeSystemd({ failing: { disable: 1 } });
+  const sys = system("linux", systemd);
+  sessionStart({ paths, root: ROOT, system: sys });
+  const logged = [];
+  let gone;
+  const exited = new Promise((resolve) => {
+    gone = resolve;
+  });
+  const running = await startServer({ paths, root: ROOT, port: 0, system: sys, pollMs: 30, onGone: gone, log: (line) => logged.push(line) });
+  try {
+    systemd.calls.length = 0;
+    fs.rmSync(paths.data, { recursive: true });
+    await Promise.race([exited, sleep(2_000, null, { ref: false }).then(() => assert.fail("the server did not finish its cleanup"))]);
+    assert.equal(logged.length, 1);
+    assert.match(logged[0], /systemctl disable failed \(exit 1\): Failed to connect to bus/);
+    assert.equal(systemd.calls.filter((call) => call === "systemctl --user disable cache-notice.service").length, 2);
+    assert.equal(fs.existsSync(createService({ ...sys, paths }).file), false);
+    await assert.rejects(fetch(`http://127.0.0.1:${running.port}/`), /fetch failed/);
+  } finally {
+    await running.stop();
+  }
 });
 
 test("self-cleanup removes only what is still there, so a second run changes nothing", () => {

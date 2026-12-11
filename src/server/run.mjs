@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { ensureDevice } from "../data.mjs";
+import { ensureDevice, errorText } from "../data.mjs";
 import { writeFileAtomic } from "../files.mjs";
 import { pluginVersion } from "../plugin.mjs";
 import { createService } from "../service.mjs";
@@ -20,7 +20,9 @@ function listen(server, port) {
   });
 }
 
-export async function startServer({ paths, root, port, system = systemContext(), pollMs = DATA_POLL_MS, onGone = () => {} }) {
+const logLine = (message) => console.error(`${new Date().toISOString()} ${message}`);
+
+export async function startServer({ paths, root, port, system = systemContext(), pollMs = DATA_POLL_MS, onGone = () => {}, log = logLine }) {
   const device = ensureDevice(paths);
   const version = pluginVersion(root);
   const server = createLocalServer({
@@ -42,8 +44,12 @@ export async function startServer({ paths, root, port, system = systemContext(),
     });
   watcher = setInterval(async () => {
     if (fs.existsSync(paths.currentRoot)) return;
-    clearInterval(watcher);
-    createService({ ...system, paths })?.unregister({ self: true });
+    try {
+      createService({ ...system, paths })?.unregister({ self: true });
+    } catch (error) {
+      log(`cache-notice self-cleanup failed, trying again in ${pollMs / 1000} s: ${errorText(error)}`);
+      return;
+    }
     await stop();
     onGone();
   }, pollMs);
