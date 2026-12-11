@@ -22,19 +22,16 @@ const BUTTON_SIZES = {
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: keyof typeof BUTTON_VARIANTS; size?: keyof typeof BUTTON_SIZES; loading?: boolean };
 
+export const buttonClass = (variant: keyof typeof BUTTON_VARIANTS = "secondary", size: keyof typeof BUTTON_SIZES = "md", className?: string) =>
+  cn("relative touch-hit inline-flex shrink-0 touch-manipulation items-center justify-center gap-1.5 rounded-md text-body font-medium whitespace-nowrap transition disabled:opacity-50 motion-safe:enabled:active:scale-[0.938] [&_svg]:size-4 [&_svg]:shrink-0", FOCUS, BUTTON_VARIANTS[variant], BUTTON_SIZES[size], className);
+
 export function Button({ variant = "secondary", size = "md", loading = false, disabled, className, children, type = "button", ...rest }: ButtonProps) {
   return (
     <button
       type={type}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
-      className={cn(
-        "relative touch-hit inline-flex shrink-0 touch-manipulation items-center justify-center gap-1.5 rounded-md text-body font-medium whitespace-nowrap transition disabled:opacity-50 motion-safe:enabled:active:scale-[0.938] [&_svg]:size-4 [&_svg]:shrink-0",
-        FOCUS,
-        BUTTON_VARIANTS[variant],
-        BUTTON_SIZES[size],
-        className,
-      )}
+      className={buttonClass(variant, size, className)}
       {...rest}
     >
       {loading && <Spinner />}
@@ -42,6 +39,18 @@ export function Button({ variant = "secondary", size = "md", loading = false, di
     </button>
   );
 }
+
+export function useNow(active: boolean) {
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    if (!active) return;
+    const timer = window.setInterval(() => setTick((tick) => tick + 1), 1_000);
+    return () => window.clearInterval(timer);
+  }, [active]);
+  return Date.now();
+}
+
+export const clockText = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 
 export function Spinner({ label, className }: { label?: string; className?: string }) {
   return (

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { translator } from "../src/i18n.mjs";
-import { causeTable, countTotals, describeBreak, gatewayFacts, gatewayNotice } from "../web/src/report.mjs";
+import { causeTable, countTotals, describeBreak, gatewayFacts, gatewayLine } from "../web/src/report.mjs";
 
 const t = translator("en");
 const entry = (cause, gateway) => ({ at: "2026-12-11T04:27:26.000Z", device: "d", responseId: "msg_1", write: 192_635, cause, ...(gateway ? { gateway } : {}) });
@@ -28,12 +28,13 @@ test("a cause kind this version does not know reads as unknown", () => {
   assert.equal(describeBreak(entry({ kind: "unknown" }, gateway([{ kind: "from-a-newer-gateway" }])), t).kind, "unknown");
 });
 
-test("the gateway mode becomes a notice, and connected or absent shows none", () => {
-  assert.equal(gatewayNotice(undefined, t), null);
-  assert.equal(gatewayNotice({ mode: "connected" }, t), null);
-  assert.equal(gatewayNotice({ mode: "off" }, t).tone, "info");
-  assert.deepEqual(gatewayNotice({ mode: "unreachable", reason: "no answer in 5 s" }, t), { tone: "warning", text: "Couldn't reach the gateway (no answer in 5 s). Causes come from the transcripts only." });
-  assert.match(gatewayNotice({ mode: "error", reason: "source_migration_pending" }, t).text, /source_migration_pending/);
+test("every gateway mode becomes one line, off and error link to the ZGAP panel, and an unknown mode shows none", () => {
+  assert.deepEqual(gatewayLine({ mode: "connected" }, t), { tone: "live", action: null, text: "ZGAP: connected · causes from the transcripts and the gateway" });
+  assert.deepEqual(gatewayLine({ mode: "off" }, t), { tone: "neutral", action: "connect", text: "ZGAP: off · causes from the transcripts only" });
+  assert.deepEqual(gatewayLine({ mode: "unreachable", reason: "no answer in 5 s" }, t), { tone: "warning", action: null, text: "ZGAP: unreachable · causes from the transcripts only · no answer in 5 s" });
+  assert.deepEqual(gatewayLine({ mode: "error", reason: "the ZGAP sign-in has expired. Connect again." }, t), { tone: "warning", action: "settings", text: "ZGAP: error · causes from the transcripts only · the ZGAP sign-in has expired. Connect again." });
+  assert.equal(gatewayLine(undefined, t), null);
+  assert.equal(gatewayLine({ mode: "from-a-newer-server" }, t), null);
 });
 
 test("gateway facts list the model, the cache lifetime, and the account change", () => {

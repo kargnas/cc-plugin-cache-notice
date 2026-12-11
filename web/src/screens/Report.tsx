@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { api, errorText } from "../api";
 import { CauseMark, Scatter, type Point } from "../components/Scatter";
 import { Badge, Button, Card, CardHeader, cn, Notice, Segmented, Spinner } from "../components/ui";
-import { causeTable, countTotals, DEFAULT_WINDOW, describeBreak, gatewayFacts, gatewayNotice, WINDOWS } from "../report.mjs";
+import { causeTable, countTotals, DEFAULT_WINDOW, describeBreak, gatewayFacts, gatewayLine, WINDOWS } from "../report.mjs";
 import { href, navigate, type Route } from "../router";
 
 type Gateway = { accountChanged: boolean | null; account?: string | null; prevAccount?: string | null; causes: { kind: string; from?: string; to?: string }[]; responseModel: string | null; cacheTtl: string | null };
@@ -32,6 +32,8 @@ type History = { entries: Entry[]; unreachable: Unreachable[]; gateway?: { mode:
 type Counts = { total: Record<string, { responses: number; breaks: number }>; unreachable: Unreachable[] };
 type Loaded = { history: History; counts: Counts; since: number; until: number };
 type WindowKey = keyof typeof WINDOWS;
+
+const GATEWAY_DOTS: Record<string, string> = { live: "bg-live", neutral: "bg-muted-foreground", warning: "bg-warning" };
 
 const rowId = (entry: Entry) => `${entry.device}:${entry.responseId ?? entry.at}`;
 
@@ -113,7 +115,7 @@ export function Report({ route }: { route: Route }) {
   const percent = new Intl.NumberFormat(language, { style: "percent", maximumFractionDigits: 2 });
   const timeFormat = new Intl.DateTimeFormat(language, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
   const unreachable = [...new Map([...history.unreachable, ...counts.unreachable].map((device) => [device.id, device])).values()];
-  const gateway = gatewayNotice(history.gateway, t);
+  const gateway = gatewayLine(history.gateway, t);
   const devices = new Set(rows.map((row) => row.entry.device));
   const points: Point[] = rows
     .filter((row) => Number.isFinite(row.entry.write))
@@ -142,6 +144,17 @@ export function Report({ route }: { route: Route }) {
         {" · "}
         <span className="font-mono text-foreground tabular-nums">{totals.rate === null ? "—" : percent.format(totals.rate)}</span> {t("dash.report.breakRate")}
       </p>
+      {gateway && (
+        <p className="-mt-2 text-caption text-muted-foreground">
+          <span aria-hidden className={cn("mr-2 inline-block size-1.5 translate-y-[-1px] rounded-full align-middle forced-colors:bg-[CanvasText]", GATEWAY_DOTS[gateway.tone])} />
+          {gateway.text}
+          {gateway.action && (
+            <a href={href(["settings", "gateway"])} className="ml-2 text-primary underline-offset-2 outline-hidden hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50">
+              {t(`dash.report.gateway.${gateway.action}`)}
+            </a>
+          )}
+        </p>
+      )}
       {unreachable.length > 0 && (
         <Notice tone="warning">
           <ul className="flex flex-col gap-0.5">
@@ -151,7 +164,6 @@ export function Report({ route }: { route: Route }) {
           </ul>
         </Notice>
       )}
-      {gateway && <Notice tone={gateway.tone as "info" | "warning"}>{gateway.text}</Notice>}
       {totals.breaks > rows.length && <p className="text-caption text-muted-foreground">{t("dash.report.partial", { shown: number.format(rows.length), total: number.format(totals.breaks) })}</p>}
 
       <Card aria-labelledby="chart-title">

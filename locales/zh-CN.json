@@ -97,7 +97,8 @@
     },
     "field": {
       "integer": "请输入 {{min}} 到 {{max}} 之间的整数。",
-      "lines": "最多 {{lines}} 行，每行不超过 {{length}} 个字符。"
+      "lines": "最多 {{lines}} 行，每行不超过 {{length}} 个字符。",
+      "url": "请输入以 https:// 开头的网址。"
     },
     "save": {
       "unsaved_other": "{{count}} 项更改未保存",
@@ -130,7 +131,8 @@
         "notices": "聊天提醒",
         "appearance": "外观",
         "rule": "失效判定规则",
-        "dashboard": "仪表板和记录"
+        "dashboard": "仪表板和记录",
+        "gateway": "ZGAP 网关"
       },
       "changedCount_other": "已更改 {{count}} 项",
       "showChanged": "显示已更改的设置",
@@ -242,6 +244,11 @@
           "label": "自动启动仪表板",
           "help": "每次 Claude Code 会话开始时注册仪表板服务器。",
           "keywords": "服务器 启动 服务 后台 server start launch service background"
+        },
+        "zgapUrl": {
+          "label": "网关地址",
+          "help": "用于说明失效原因的 ZGAP 网关地址。更改后，该设备会断开 ZGAP 连接。",
+          "keywords": "zgap 网关 地址 url 代理 账号 登录"
         }
       }
     },
@@ -390,9 +397,12 @@
       "tokensWritten": "写入 {{value}} token",
       "fromGateway": "网关",
       "gateway": {
-        "off": "原因只根据对话记录判断。对话记录无法解释的失效会显示为“原因不明”。",
-        "unreachable": "无法连接网关（{{reason}}）。原因只根据对话记录判断。",
-        "error": "网关无法应答（{{reason}}）。原因只根据对话记录判断。"
+        "connected": "ZGAP：已连接 · 原因来自对话记录和网关",
+        "off": "ZGAP：关闭 · 原因只来自对话记录",
+        "unreachable": "ZGAP：无法连接 · 原因只来自对话记录 · {{reason}}",
+        "error": "ZGAP：出错 · 原因只来自对话记录 · {{reason}}",
+        "connect": "连接 ZGAP",
+        "settings": "打开 ZGAP 设置"
       },
       "chart": {
         "title": "失效随时间分布",
@@ -559,6 +569,34 @@
       "plugin": "插件 {{version}}",
       "t3Missing": "未找到 T3 Code 设置。",
       "failed": "无法读取安装状态：{{error}}"
+    },
+    "zgap": {
+      "title": "ZGAP 连接",
+      "gateway": "网关",
+      "loading": "正在检查 ZGAP 连接…",
+      "readFailed": "无法检查 ZGAP 连接：{{error}}",
+      "pollFailed": "无法检查登录状态，正在重试。（{{error}}）",
+      "help": "连接 ZGAP 后，失效记录可以显示只有网关知道的原因，例如账号切换。仪表板只发送消息 ID 和时间，不发送对话内容。",
+      "connect": "连接 ZGAP",
+      "connectAgain": "重新连接",
+      "saveUrlFirst": "请先保存新的网关地址。连接时使用已保存的地址。",
+      "pendingHelp": "打开登录页面，用 Claude Code 请求所用的账号批准。页面上会显示相同的代码。",
+      "codeLabel": "登录代码 {{code}}",
+      "expiresIn": "{{time}} 后过期",
+      "open": "打开登录页面",
+      "waiting": "正在等待批准",
+      "connectedHelp": "此设备已登录。失效记录会加入网关提供的原因。",
+      "disconnect": "断开连接",
+      "disconnectedToast": "已断开 ZGAP",
+      "connectedToast": "已连接 ZGAP",
+      "expired": "ZGAP 登录已过期。要查看网关提供的原因，请重新连接。",
+      "peer": "每台设备都在自己的仪表板上连接 ZGAP。请打开该设备的仪表板进行连接。",
+      "state": {
+        "off": "未连接",
+        "pending": "等待批准",
+        "connected": "已连接",
+        "expired": "已过期"
+      }
     }
   },
   "cli": {

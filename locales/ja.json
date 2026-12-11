@@ -97,7 +97,8 @@
     },
     "field": {
       "integer": "{{min}}〜{{max}} の整数を入力してください。",
-      "lines": "1 行 {{length}} 文字以内で、{{lines}} 行まで入力できます。"
+      "lines": "1 行 {{length}} 文字以内で、{{lines}} 行まで入力できます。",
+      "url": "https:// で始まる Web アドレスを入力してください。"
     },
     "save": {
       "unsaved_other": "未保存の変更 {{count}} 件",
@@ -130,7 +131,8 @@
         "notices": "チャットの通知",
         "appearance": "外観",
         "rule": "キャッシュ切れの判定基準",
-        "dashboard": "ダッシュボードと履歴"
+        "dashboard": "ダッシュボードと履歴",
+        "gateway": "ZGAP ゲートウェイ"
       },
       "changedCount_other": "{{count}} 件変更",
       "showChanged": "変更した設定を表示",
@@ -242,6 +244,11 @@
           "label": "ダッシュボードを自動で起動",
           "help": "Claude Code のセッションを開始するたびに、ダッシュボードサーバーを登録します。",
           "keywords": "サーバー 起動 サービス バックグラウンド server start launch service background"
+        },
+        "zgapUrl": {
+          "label": "ゲートウェイのアドレス",
+          "help": "キャッシュ切れの原因を教えてくれる ZGAP ゲートウェイのアドレスです。変更すると、そのデバイスの ZGAP 接続は切断されます。",
+          "keywords": "zgap ゲートウェイ アドレス url プロキシ アカウント ログイン サインイン"
         }
       }
     },
@@ -390,9 +397,12 @@
       "tokensWritten": "{{value}} トークン書き込み",
       "fromGateway": "ゲートウェイ",
       "gateway": {
-        "off": "原因は会話記録だけで判断します。会話記録で説明できないキャッシュ切れは「原因不明」のままになります。",
-        "unreachable": "ゲートウェイに接続できませんでした（{{reason}}）。原因は会話記録だけで判断します。",
-        "error": "ゲートウェイが応答できませんでした（{{reason}}）。原因は会話記録だけで判断します。"
+        "connected": "ZGAP: 接続済み · 会話記録とゲートウェイで原因を判断",
+        "off": "ZGAP: オフ · 原因は会話記録だけで判断",
+        "unreachable": "ZGAP: 接続できません · 原因は会話記録だけで判断 · {{reason}}",
+        "error": "ZGAP: エラー · 原因は会話記録だけで判断 · {{reason}}",
+        "connect": "ZGAP を接続",
+        "settings": "ZGAP 設定を開く"
       },
       "chart": {
         "title": "キャッシュ切れの推移",
@@ -559,6 +569,34 @@
       "plugin": "プラグイン {{version}}",
       "t3Missing": "T3 Code の設定が見つかりませんでした。",
       "failed": "インストール状態を読み取れませんでした: {{error}}"
+    },
+    "zgap": {
+      "title": "ZGAP 接続",
+      "gateway": "ゲートウェイ",
+      "loading": "ZGAP 接続を確認しています…",
+      "readFailed": "ZGAP 接続を確認できませんでした: {{error}}",
+      "pollFailed": "サインイン状態を確認できませんでした。再試行しています。（{{error}}）",
+      "help": "ZGAP を接続すると、アカウントの切り替えなど、ゲートウェイだけが知っている原因を履歴で確認できます。ダッシュボードが送るのはメッセージ ID と時刻だけで、会話の内容は送りません。",
+      "connect": "ZGAP を接続",
+      "connectAgain": "もう一度接続",
+      "saveUrlFirst": "先に新しいゲートウェイのアドレスを保存してください。接続には保存済みのアドレスを使います。",
+      "pendingHelp": "サインインページを開き、Claude Code のリクエストに使うアカウントで承認してください。ページにも同じコードが表示されます。",
+      "codeLabel": "サインインコード {{code}}",
+      "expiresIn": "あと {{time}} で期限切れ",
+      "open": "サインインページを開く",
+      "waiting": "承認を待っています",
+      "connectedHelp": "このデバイスはサインイン済みです。履歴にゲートウェイからの原因が加わります。",
+      "disconnect": "切断",
+      "disconnectedToast": "ZGAP を切断しました",
+      "connectedToast": "ZGAP を接続しました",
+      "expired": "ZGAP のサインインが期限切れです。ゲートウェイからの原因を見るには、もう一度接続してください。",
+      "peer": "ZGAP はデバイスごとに、そのデバイスのダッシュボードで接続します。そのデバイスのダッシュボードを開いて接続してください。",
+      "state": {
+        "off": "未接続",
+        "pending": "承認待ち",
+        "connected": "接続済み",
+        "expired": "期限切れ"
+      }
     }
   },
   "cli": {

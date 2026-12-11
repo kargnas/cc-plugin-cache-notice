@@ -71,7 +71,7 @@ What goes over the network: nothing, unless you turn on or use one of these.
   - While the break history is open: the message IDs of the breaks in the shown time window, and one time: the start of that window minus one hour, because the gateway records when a request started and the transcript records when its response arrived. Never prompt text, response text, or anything else from the transcript. One request covers at most 200 IDs, and answers are kept in memory for 10 minutes, so reopening the history does not ask again.
   - To stay signed in: the refresh token, when the access token is about to expire or is refused.
 
-  Disconnect ZGAP on the dashboard to stop all of it. Disconnecting deletes the tokens on this device. The gateway has no sign-out call for this client, so the device session stays on the gateway's connected-devices page until it expires or you remove it there.
+  Click **Disconnect** under **Settings › ZGAP gateway** on the dashboard to stop all of it. Disconnecting deletes the tokens on this device. The gateway has no sign-out call for this client, so the device session stays on the gateway's connected-devices page until it expires or you remove it there.
 
 ## Settings
 
@@ -97,7 +97,7 @@ Open the dashboard with `/cache-notice:dashboard`. Saved changes apply from the 
 | Start the dashboard automatically | on | Register the dashboard server at each session start. When off, the next session removes it |
 | Let other devices find this one: Tailnet / LAN | off / off | See "Devices" |
 | Theme | System | System, Light, or Dark. Kept in the browser, not in the settings file |
-| ZGAP gateway | `https://ai-proxy.zz.gg` | Gateway that "Causes from the gateway" asks. Must be https (http only on this machine). Changing it disconnects ZGAP |
+| Gateway address | `https://ai-proxy.zz.gg` | ZGAP gateway that "Causes from the gateway" asks. Must be https (http only on this machine). Changing it disconnects ZGAP on that device |
 
 ### Push format
 
@@ -166,8 +166,12 @@ When you apply a change to several devices, each device answers on its own: appl
 
 Some breaks leave no trace in the transcript. The most common one: a gateway that spreads requests over several upstream accounts moved your session to another account, which has none of your cache. If your Claude Code requests go through a ZGAP gateway, the gateway knows such facts, and the break history can show them.
 
-1. Open the dashboard and click **Connect ZGAP**.
-2. Approve the sign-in in the browser page that opens, with the account that your Claude Code requests use. The dashboard shows the code that the page should also show. The code expires after 5 minutes.
+1. Open the dashboard, go to **Settings › ZGAP gateway**, and click **Connect ZGAP**.
+2. Click **Open sign-in page** and approve the sign-in there, with the account that your Claude Code requests use. The panel shows the code that the page should also show, and how long the code stays valid (5 minutes). The panel turns to Connected by itself once you approve.
+
+The panel shows one of four states: not connected, waiting for approval, connected (with **Disconnect**), or expired (with **Connect again**). When a sign-in fails, it shows the reason. Each device connects on its own dashboard, so the panel appears only for this device, not for a paired device. Save a new gateway address before you connect: changing the address disconnects ZGAP.
+
+The report shows the gateway mode in one line under the totals: connected, off, unreachable, or error with the reason. When ZGAP is off or in error, the line links to the panel.
 
 The connection is read-only: it can read your own request records on the gateway and cannot send model requests. It stays signed in until about 30 days after you last opened the break history. After that, the dashboard asks you to connect again.
 

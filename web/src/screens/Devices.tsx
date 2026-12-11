@@ -2,21 +2,11 @@ import { RefreshCw } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api, errorText, type Device, type Fleet, type PairingCode, type Settings, type SettingsMeta, type Source } from "../api";
-import { Badge, Button, Card, CardHeader, cn, Dialog, FIELD, Notice, Spinner, Switch, useToast } from "../components/ui";
+import { Badge, Button, Card, CardHeader, clockText, cn, Dialog, FIELD, Notice, Spinner, Switch, useNow, useToast } from "../components/ui";
 import { useApp } from "../state";
 
 const POLL_MS = 1_000;
 const POLL_TRIES = 15;
-
-function useNow(active: boolean) {
-  const [, setTick] = useState(0);
-  useEffect(() => {
-    if (!active) return;
-    const timer = window.setInterval(() => setTick((tick) => tick + 1), 1_000);
-    return () => window.clearInterval(timer);
-  }, [active]);
-  return Date.now();
-}
 
 function relativeTime(iso: string | null, now: number, language: string, never: string) {
   if (!iso) return never;
@@ -62,7 +52,7 @@ function PairingPanel({ fleet }: { fleet: Fleet | null }) {
               {code.code}
             </span>
             <span aria-live="off" className="font-mono text-body text-muted-foreground tabular-nums">
-              {t("dash.devices.pairing.expiresIn", { time: `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}` })}
+              {t("dash.devices.pairing.expiresIn", { time: clockText(left) })}
             </span>
           </div>
         )}

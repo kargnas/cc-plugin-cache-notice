@@ -109,3 +109,12 @@ export type ApplyResult = {
 };
 
 export type PairingCode = { code: string; expiresAt: string; name: string; exposed: boolean };
+
+export type ZgapStatus = {
+  state: "off" | "pending" | "connected" | "expired";
+  url: string;
+  verificationUri?: string;
+  userCode?: string;
+  pendingExpiresAt?: string;
+  reason?: string;
+};

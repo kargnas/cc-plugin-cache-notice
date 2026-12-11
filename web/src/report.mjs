@@ -63,17 +63,17 @@ export function gatewayFacts(gateway, t) {
   return facts;
 }
 
-export function gatewayNotice(gateway, t) {
-  switch (gateway?.mode) {
-    case "off":
-      return { tone: "info", text: t("dash.report.gateway.off") };
-    case "unreachable":
-      return { tone: "warning", text: t("dash.report.gateway.unreachable", { reason: gateway.reason ?? "" }) };
-    case "error":
-      return { tone: "warning", text: t("dash.report.gateway.error", { reason: gateway.reason ?? "" }) };
-    default:
-      return null;
-  }
+const GATEWAY_LINES = Object.freeze({
+  connected: { tone: "live", action: null },
+  off: { tone: "neutral", action: "connect" },
+  unreachable: { tone: "warning", action: null },
+  error: { tone: "warning", action: "settings" },
+});
+
+export function gatewayLine(gateway, t) {
+  const mode = gateway?.mode;
+  if (typeof mode !== "string" || !Object.hasOwn(GATEWAY_LINES, mode)) return null;
+  return { ...GATEWAY_LINES[mode], text: t(`dash.report.gateway.${mode}`, { reason: gateway.reason ?? "" }) };
 }
 
 export function countTotals(total) {

@@ -2914,7 +2914,8 @@ var de_default = {
     },
     field: {
       integer: "Gib eine ganze Zahl von {{min}} bis {{max}} ein.",
-      lines: "Verwende bis zu {{lines}} Zeilen mit je höchstens {{length}} Zeichen."
+      lines: "Verwende bis zu {{lines}} Zeilen mit je höchstens {{length}} Zeichen.",
+      url: "Gib eine Webadresse ein, die mit https:// beginnt."
     },
     save: {
       unsaved_one: "{{count}} ungespeicherte Änderung",
@@ -2952,7 +2953,8 @@ var de_default = {
         notices: "Hinweise im Chat",
         appearance: "Darstellung",
         rule: "Regel für verlorenen Cache",
-        dashboard: "Dashboard und Verlauf"
+        dashboard: "Dashboard und Verlauf",
+        gateway: "ZGAP-Gateway"
       },
       changedCount_one: "{{count}} geändert",
       changedCount_other: "{{count}} geändert",
@@ -3065,6 +3067,11 @@ var de_default = {
           label: "Dashboard automatisch starten",
           help: "Registriert den Dashboard-Server beim Start jeder Sitzung von Claude Code.",
           keywords: "Server starten Dienst Hintergrund server start launch service background"
+        },
+        zgapUrl: {
+          label: "Gateway-Adresse",
+          help: "Adresse des ZGAP-Gateways, das Verluste erklärt. Wenn du sie änderst, wird ZGAP auf diesem Gerät getrennt.",
+          keywords: "zgap gateway url adresse proxy konto anmelden"
         }
       }
     },
@@ -3215,9 +3222,12 @@ var de_default = {
       tokensWritten: "{{value}} Tokens geschrieben",
       fromGateway: "Gateway",
       gateway: {
-        off: "Ursachen stammen nur aus den Transkripten. Verluste, die das Transkript nicht erklärt, bleiben „Ursache unbekannt“.",
-        unreachable: "Das Gateway war nicht erreichbar ({{reason}}). Ursachen stammen nur aus den Transkripten.",
-        error: "Das Gateway konnte nicht antworten ({{reason}}). Ursachen stammen nur aus den Transkripten."
+        connected: "ZGAP: verbunden · Ursachen aus den Transkripten und vom Gateway",
+        off: "ZGAP: aus · Ursachen nur aus den Transkripten",
+        unreachable: "ZGAP: nicht erreichbar · Ursachen nur aus den Transkripten · {{reason}}",
+        error: "ZGAP: Fehler · Ursachen nur aus den Transkripten · {{reason}}",
+        connect: "ZGAP verbinden",
+        settings: "ZGAP-Einstellungen öffnen"
       },
       chart: {
         title: "Verlorene Caches im Zeitverlauf",
@@ -3387,6 +3397,34 @@ var de_default = {
       plugin: "Plugin {{version}}",
       t3Missing: "Die Einstellungen von T3 Code wurden nicht gefunden.",
       failed: "Installationsstatus konnte nicht gelesen werden: {{error}}"
+    },
+    zgap: {
+      title: "ZGAP-Verbindung",
+      gateway: "Gateway",
+      loading: "ZGAP-Verbindung wird geprüft…",
+      readFailed: "Die ZGAP-Verbindung konnte nicht geprüft werden: {{error}}",
+      pollFailed: "Die Anmeldung konnte nicht geprüft werden. Neuer Versuch läuft. ({{error}})",
+      help: "Verbinde ZGAP, damit der Verlauf Ursachen zeigt, die nur das Gateway kennt, zum Beispiel einen Kontowechsel. Das Dashboard sendet Nachrichten-IDs und eine Uhrzeit, nie deine Unterhaltung.",
+      connect: "ZGAP verbinden",
+      connectAgain: "Erneut verbinden",
+      saveUrlFirst: "Speichere zuerst die neue Gateway-Adresse. Verbinden nutzt die gespeicherte Adresse.",
+      pendingHelp: "Öffne die Anmeldeseite und bestätige mit dem Konto, das deine Claude-Code-Anfragen nutzen. Die Seite zeigt denselben Code.",
+      codeLabel: "Anmeldecode {{code}}",
+      expiresIn: "Läuft in {{time}} ab",
+      open: "Anmeldeseite öffnen",
+      waiting: "Warte auf Bestätigung",
+      connectedHelp: "Dieses Gerät ist angemeldet. Der Verlauf ergänzt Ursachen vom Gateway.",
+      disconnect: "Trennen",
+      disconnectedToast: "ZGAP getrennt",
+      connectedToast: "ZGAP verbunden",
+      expired: "Die ZGAP-Anmeldung ist abgelaufen. Verbinde erneut, um Ursachen vom Gateway zu erhalten.",
+      peer: "Jedes Gerät verbindet ZGAP in seinem eigenen Dashboard. Öffne das Dashboard dieses Geräts, um es zu verbinden.",
+      state: {
+        off: "Nicht verbunden",
+        pending: "Wartet",
+        connected: "Verbunden",
+        expired: "Abgelaufen"
+      }
     }
   },
   cli: {
@@ -3589,7 +3627,8 @@ var en_default = {
     },
     field: {
       integer: "Enter a whole number from {{min}} to {{max}}.",
-      lines: "Use up to {{lines}} lines of up to {{length}} characters each."
+      lines: "Use up to {{lines}} lines of up to {{length}} characters each.",
+      url: "Enter a web address that starts with https://."
     },
     save: {
       unsaved_one: "{{count}} unsaved change",
@@ -3627,7 +3666,8 @@ var en_default = {
         notices: "Chat notices",
         appearance: "Appearance",
         rule: "Break rule",
-        dashboard: "Dashboard and history"
+        dashboard: "Dashboard and history",
+        gateway: "ZGAP gateway"
       },
       changedCount_one: "{{count}} changed",
       changedCount_other: "{{count}} changed",
@@ -3740,6 +3780,11 @@ var en_default = {
           label: "Start the dashboard automatically",
           help: "Register the dashboard server at each Claude Code session start.",
           keywords: "server start launch service background"
+        },
+        zgapUrl: {
+          label: "Gateway address",
+          help: "Address of the ZGAP gateway that explains breaks. Changing it disconnects ZGAP on that device.",
+          keywords: "zgap gateway url address proxy account sign in"
         }
       }
     },
@@ -3890,9 +3935,12 @@ var en_default = {
       tokensWritten: "{{value}} tokens written",
       fromGateway: "Gateway",
       gateway: {
-        off: "Causes come from the transcripts only. Breaks the transcript can't explain stay “cause unknown”.",
-        unreachable: "Couldn't reach the gateway ({{reason}}). Causes come from the transcripts only.",
-        error: "The gateway couldn't answer ({{reason}}). Causes come from the transcripts only."
+        connected: "ZGAP: connected · causes from the transcripts and the gateway",
+        off: "ZGAP: off · causes from the transcripts only",
+        unreachable: "ZGAP: unreachable · causes from the transcripts only · {{reason}}",
+        error: "ZGAP: error · causes from the transcripts only · {{reason}}",
+        connect: "Connect ZGAP",
+        settings: "Open ZGAP settings"
       },
       chart: {
         title: "Breaks over time",
@@ -4062,6 +4110,34 @@ var en_default = {
       plugin: "Plugin {{version}}",
       t3Missing: "T3 Code settings were not found.",
       failed: "Could not read the install status: {{error}}"
+    },
+    zgap: {
+      title: "ZGAP connection",
+      gateway: "Gateway",
+      loading: "Checking the ZGAP connection…",
+      readFailed: "Couldn't check the ZGAP connection: {{error}}",
+      pollFailed: "Couldn't check the sign-in. Trying again. ({{error}})",
+      help: "Connect ZGAP so the break history can show causes that only the gateway knows, such as an account change. The dashboard sends message IDs and a time, never your conversation.",
+      connect: "Connect ZGAP",
+      connectAgain: "Connect again",
+      saveUrlFirst: "Save the new gateway address first. Connect uses the saved address.",
+      pendingHelp: "Open the sign-in page and approve with the account that your Claude Code requests use. The page shows the same code.",
+      codeLabel: "Sign-in code {{code}}",
+      expiresIn: "Expires in {{time}}",
+      open: "Open sign-in page",
+      waiting: "Waiting for approval",
+      connectedHelp: "This device is signed in. The break history adds causes from the gateway.",
+      disconnect: "Disconnect",
+      disconnectedToast: "ZGAP disconnected",
+      connectedToast: "ZGAP connected",
+      expired: "The ZGAP sign-in expired. Connect again to get causes from the gateway.",
+      peer: "Each device connects to ZGAP on its own dashboard. Open that device's dashboard to connect it.",
+      state: {
+        off: "Not connected",
+        pending: "Waiting",
+        connected: "Connected",
+        expired: "Expired"
+      }
     }
   },
   cli: {
@@ -4264,7 +4340,8 @@ var es_default = {
     },
     field: {
       integer: "Introduce un número entero entre {{min}} y {{max}}.",
-      lines: "Usa hasta {{lines}} líneas de {{length}} caracteres como máximo."
+      lines: "Usa hasta {{lines}} líneas de {{length}} caracteres como máximo.",
+      url: "Introduce una dirección web que empiece por https://."
     },
     save: {
       unsaved_one: "{{count}} cambio sin guardar",
@@ -4302,7 +4379,8 @@ var es_default = {
         notices: "Avisos en el chat",
         appearance: "Apariencia",
         rule: "Criterio de pérdida",
-        dashboard: "Panel e historial"
+        dashboard: "Panel e historial",
+        gateway: "Pasarela ZGAP"
       },
       changedCount_one: "{{count}} cambiado",
       changedCount_other: "{{count}} cambiados",
@@ -4415,6 +4493,11 @@ var es_default = {
           label: "Iniciar el panel automáticamente",
           help: "Registra el servidor del panel al inicio de cada sesión de Claude Code.",
           keywords: "servidor iniciar servicio segundo plano server start launch service background"
+        },
+        zgapUrl: {
+          label: "Dirección de la pasarela",
+          help: "Dirección de la pasarela ZGAP que explica las pérdidas. Si la cambias, ZGAP se desconecta en ese dispositivo.",
+          keywords: "zgap pasarela gateway url dirección proxy cuenta iniciar sesión"
         }
       }
     },
@@ -4565,9 +4648,12 @@ var es_default = {
       tokensWritten: "{{value}} tokens escritos",
       fromGateway: "Pasarela",
       gateway: {
-        off: "Las causas solo se obtienen de las transcripciones. Las pérdidas que la transcripción no explica quedan como «causa desconocida».",
-        unreachable: "No se pudo llegar a la pasarela ({{reason}}). Las causas solo se obtienen de las transcripciones.",
-        error: "La pasarela no pudo responder ({{reason}}). Las causas solo se obtienen de las transcripciones."
+        connected: "ZGAP: conectado · causas de las transcripciones y la pasarela",
+        off: "ZGAP: desactivado · causas solo de las transcripciones",
+        unreachable: "ZGAP: inaccesible · causas solo de las transcripciones · {{reason}}",
+        error: "ZGAP: error · causas solo de las transcripciones · {{reason}}",
+        connect: "Conectar ZGAP",
+        settings: "Abrir ajustes de ZGAP"
       },
       chart: {
         title: "Pérdidas a lo largo del tiempo",
@@ -4737,6 +4823,34 @@ var es_default = {
       plugin: "Plugin {{version}}",
       t3Missing: "No se encontraron los ajustes de T3 Code.",
       failed: "No se pudo leer el estado de la instalación: {{error}}"
+    },
+    zgap: {
+      title: "Conexión con ZGAP",
+      gateway: "Pasarela",
+      loading: "Comprobando la conexión con ZGAP…",
+      readFailed: "No se pudo comprobar la conexión con ZGAP: {{error}}",
+      pollFailed: "No se pudo comprobar el inicio de sesión. Se vuelve a intentar. ({{error}})",
+      help: "Conecta ZGAP para que el historial muestre causas que solo conoce la pasarela, como un cambio de cuenta. El panel envía ID de mensaje y una hora, nunca tu conversación.",
+      connect: "Conectar ZGAP",
+      connectAgain: "Volver a conectar",
+      saveUrlFirst: "Guarda primero la nueva dirección de la pasarela. Al conectar se usa la dirección guardada.",
+      pendingHelp: "Abre la página de inicio de sesión y aprueba con la cuenta que usan tus solicitudes de Claude Code. La página muestra el mismo código.",
+      codeLabel: "Código de inicio de sesión {{code}}",
+      expiresIn: "Caduca en {{time}}",
+      open: "Abrir página de inicio de sesión",
+      waiting: "Esperando la aprobación",
+      connectedHelp: "Este dispositivo ha iniciado sesión. El historial añade causas de la pasarela.",
+      disconnect: "Desconectar",
+      disconnectedToast: "ZGAP desconectado",
+      connectedToast: "ZGAP conectado",
+      expired: "La sesión de ZGAP caducó. Vuelve a conectar para obtener causas de la pasarela.",
+      peer: "Cada dispositivo se conecta a ZGAP desde su propio panel. Abre el panel de ese dispositivo para conectarlo.",
+      state: {
+        off: "Sin conectar",
+        pending: "En espera",
+        connected: "Conectado",
+        expired: "Caducado"
+      }
     }
   },
   cli: {
@@ -4939,7 +5053,8 @@ var fr_default = {
     },
     field: {
       integer: "Saisissez un nombre entier de {{min}} à {{max}}.",
-      lines: "Utilisez jusqu’à {{lines}} lignes de {{length}} caractères au plus."
+      lines: "Utilisez jusqu’à {{lines}} lignes de {{length}} caractères au plus.",
+      url: "Saisissez une adresse web qui commence par https://."
     },
     save: {
       unsaved_one: "{{count}} modification non enregistrée",
@@ -4977,7 +5092,8 @@ var fr_default = {
         notices: "Alertes dans le chat",
         appearance: "Apparence",
         rule: "Règle de perte",
-        dashboard: "Tableau de bord et historique"
+        dashboard: "Tableau de bord et historique",
+        gateway: "Passerelle ZGAP"
       },
       changedCount_one: "{{count}} modifié",
       changedCount_other: "{{count}} modifiés",
@@ -5090,6 +5206,11 @@ var fr_default = {
           label: "Démarrer le tableau de bord automatiquement",
           help: "Enregistre le serveur du tableau de bord au début de chaque session Claude Code.",
           keywords: "serveur démarrer service arrière-plan server start launch background"
+        },
+        zgapUrl: {
+          label: "Adresse de la passerelle",
+          help: "Adresse de la passerelle ZGAP qui explique les pertes. La modifier déconnecte ZGAP sur cet appareil.",
+          keywords: "zgap passerelle gateway url adresse proxy compte connexion"
         }
       }
     },
@@ -5240,9 +5361,12 @@ var fr_default = {
       tokensWritten: "{{value}} tokens écrits",
       fromGateway: "Passerelle",
       gateway: {
-        off: "Les causes viennent uniquement des transcriptions. Les pertes que la transcription n’explique pas restent « cause inconnue ».",
-        unreachable: "Impossible de joindre la passerelle ({{reason}}). Les causes viennent uniquement des transcriptions.",
-        error: "La passerelle n’a pas pu répondre ({{reason}}). Les causes viennent uniquement des transcriptions."
+        connected: "ZGAP : connecté · causes des transcriptions et de la passerelle",
+        off: "ZGAP : désactivé · causes des transcriptions uniquement",
+        unreachable: "ZGAP : injoignable · causes des transcriptions uniquement · {{reason}}",
+        error: "ZGAP : erreur · causes des transcriptions uniquement · {{reason}}",
+        connect: "Connecter ZGAP",
+        settings: "Ouvrir les réglages ZGAP"
       },
       chart: {
         title: "Caches perdus au fil du temps",
@@ -5412,6 +5536,34 @@ var fr_default = {
       plugin: "Plugin {{version}}",
       t3Missing: "Les réglages de T3 Code sont introuvables.",
       failed: "Impossible de lire l’état de l’installation : {{error}}"
+    },
+    zgap: {
+      title: "Connexion ZGAP",
+      gateway: "Passerelle",
+      loading: "Vérification de la connexion ZGAP…",
+      readFailed: "Impossible de vérifier la connexion ZGAP : {{error}}",
+      pollFailed: "Impossible de vérifier la connexion. Nouvel essai en cours. ({{error}})",
+      help: "Connectez ZGAP pour que l’historique affiche les causes que seule la passerelle connaît, comme un changement de compte. Le tableau de bord envoie des ID de message et une heure, jamais votre conversation.",
+      connect: "Connecter ZGAP",
+      connectAgain: "Reconnecter",
+      saveUrlFirst: "Enregistrez d’abord la nouvelle adresse de la passerelle. La connexion utilise l’adresse enregistrée.",
+      pendingHelp: "Ouvrez la page de connexion et approuvez avec le compte qu’utilisent vos requêtes Claude Code. La page affiche le même code.",
+      codeLabel: "Code de connexion {{code}}",
+      expiresIn: "Expire dans {{time}}",
+      open: "Ouvrir la page de connexion",
+      waiting: "En attente d’approbation",
+      connectedHelp: "Cet appareil est connecté. L’historique ajoute les causes de la passerelle.",
+      disconnect: "Déconnecter",
+      disconnectedToast: "ZGAP déconnecté",
+      connectedToast: "ZGAP connecté",
+      expired: "La connexion ZGAP a expiré. Reconnectez-vous pour obtenir les causes de la passerelle.",
+      peer: "Chaque appareil se connecte à ZGAP depuis son propre tableau de bord. Ouvrez le tableau de bord de cet appareil pour le connecter.",
+      state: {
+        off: "Non connecté",
+        pending: "En attente",
+        connected: "Connecté",
+        expired: "Expiré"
+      }
     }
   },
   cli: {
@@ -5613,7 +5765,8 @@ var ja_default = {
     },
     field: {
       integer: "{{min}}〜{{max}} の整数を入力してください。",
-      lines: "1 行 {{length}} 文字以内で、{{lines}} 行まで入力できます。"
+      lines: "1 行 {{length}} 文字以内で、{{lines}} 行まで入力できます。",
+      url: "https:// で始まる Web アドレスを入力してください。"
     },
     save: {
       unsaved_other: "未保存の変更 {{count}} 件",
@@ -5646,7 +5799,8 @@ var ja_default = {
         notices: "チャットの通知",
         appearance: "外観",
         rule: "キャッシュ切れの判定基準",
-        dashboard: "ダッシュボードと履歴"
+        dashboard: "ダッシュボードと履歴",
+        gateway: "ZGAP ゲートウェイ"
       },
       changedCount_other: "{{count}} 件変更",
       showChanged: "変更した設定を表示",
@@ -5758,6 +5912,11 @@ var ja_default = {
           label: "ダッシュボードを自動で起動",
           help: "Claude Code のセッションを開始するたびに、ダッシュボードサーバーを登録します。",
           keywords: "サーバー 起動 サービス バックグラウンド server start launch service background"
+        },
+        zgapUrl: {
+          label: "ゲートウェイのアドレス",
+          help: "キャッシュ切れの原因を教えてくれる ZGAP ゲートウェイのアドレスです。変更すると、そのデバイスの ZGAP 接続は切断されます。",
+          keywords: "zgap ゲートウェイ アドレス url プロキシ アカウント ログイン サインイン"
         }
       }
     },
@@ -5906,9 +6065,12 @@ var ja_default = {
       tokensWritten: "{{value}} トークン書き込み",
       fromGateway: "ゲートウェイ",
       gateway: {
-        off: "原因は会話記録だけで判断します。会話記録で説明できないキャッシュ切れは「原因不明」のままになります。",
-        unreachable: "ゲートウェイに接続できませんでした（{{reason}}）。原因は会話記録だけで判断します。",
-        error: "ゲートウェイが応答できませんでした（{{reason}}）。原因は会話記録だけで判断します。"
+        connected: "ZGAP: 接続済み · 会話記録とゲートウェイで原因を判断",
+        off: "ZGAP: オフ · 原因は会話記録だけで判断",
+        unreachable: "ZGAP: 接続できません · 原因は会話記録だけで判断 · {{reason}}",
+        error: "ZGAP: エラー · 原因は会話記録だけで判断 · {{reason}}",
+        connect: "ZGAP を接続",
+        settings: "ZGAP 設定を開く"
       },
       chart: {
         title: "キャッシュ切れの推移",
@@ -6075,6 +6237,34 @@ var ja_default = {
       plugin: "プラグイン {{version}}",
       t3Missing: "T3 Code の設定が見つかりませんでした。",
       failed: "インストール状態を読み取れませんでした: {{error}}"
+    },
+    zgap: {
+      title: "ZGAP 接続",
+      gateway: "ゲートウェイ",
+      loading: "ZGAP 接続を確認しています…",
+      readFailed: "ZGAP 接続を確認できませんでした: {{error}}",
+      pollFailed: "サインイン状態を確認できませんでした。再試行しています。（{{error}}）",
+      help: "ZGAP を接続すると、アカウントの切り替えなど、ゲートウェイだけが知っている原因を履歴で確認できます。ダッシュボードが送るのはメッセージ ID と時刻だけで、会話の内容は送りません。",
+      connect: "ZGAP を接続",
+      connectAgain: "もう一度接続",
+      saveUrlFirst: "先に新しいゲートウェイのアドレスを保存してください。接続には保存済みのアドレスを使います。",
+      pendingHelp: "サインインページを開き、Claude Code のリクエストに使うアカウントで承認してください。ページにも同じコードが表示されます。",
+      codeLabel: "サインインコード {{code}}",
+      expiresIn: "あと {{time}} で期限切れ",
+      open: "サインインページを開く",
+      waiting: "承認を待っています",
+      connectedHelp: "このデバイスはサインイン済みです。履歴にゲートウェイからの原因が加わります。",
+      disconnect: "切断",
+      disconnectedToast: "ZGAP を切断しました",
+      connectedToast: "ZGAP を接続しました",
+      expired: "ZGAP のサインインが期限切れです。ゲートウェイからの原因を見るには、もう一度接続してください。",
+      peer: "ZGAP はデバイスごとに、そのデバイスのダッシュボードで接続します。そのデバイスのダッシュボードを開いて接続してください。",
+      state: {
+        off: "未接続",
+        pending: "承認待ち",
+        connected: "接続済み",
+        expired: "期限切れ"
+      }
     }
   },
   cli: {
@@ -6275,7 +6465,8 @@ var ko_default = {
     },
     field: {
       integer: "{{min}}~{{max}} 사이의 정수를 입력하세요.",
-      lines: "한 줄에 {{length}}자 이하로, {{lines}}줄까지 쓸 수 있어요."
+      lines: "한 줄에 {{length}}자 이하로, {{lines}}줄까지 쓸 수 있어요.",
+      url: "https://로 시작하는 웹 주소를 입력하세요."
     },
     save: {
       unsaved_other: "저장하지 않은 변경 {{count}}개",
@@ -6308,7 +6499,8 @@ var ko_default = {
         notices: "채팅 알림",
         appearance: "화면",
         rule: "깨짐 판정 기준",
-        dashboard: "대시보드와 기록"
+        dashboard: "대시보드와 기록",
+        gateway: "ZGAP 게이트웨이"
       },
       changedCount_other: "{{count}}개 변경됨",
       showChanged: "바꾼 설정 보기",
@@ -6420,6 +6612,11 @@ var ko_default = {
           label: "대시보드 자동 시작",
           help: "Claude Code 세션을 시작할 때마다 대시보드 서버를 등록해요.",
           keywords: "서버 시작 실행 서비스 백그라운드"
+        },
+        zgapUrl: {
+          label: "게이트웨이 주소",
+          help: "깨짐 원인을 알려 주는 ZGAP 게이트웨이 주소예요. 바꾸면 그 기기의 ZGAP 연결이 끊겨요.",
+          keywords: "zgap 게이트웨이 주소 url 프록시 계정 로그인"
         }
       }
     },
@@ -6568,9 +6765,12 @@ var ko_default = {
       tokensWritten: "{{value}} 토큰 씀",
       fromGateway: "게이트웨이",
       gateway: {
-        off: "원인은 대화 기록만으로 판단해요. 대화 기록으로 설명할 수 없는 깨짐은 “원인 불명”으로 남아요.",
-        unreachable: "게이트웨이에 연결하지 못했어요({{reason}}). 원인은 대화 기록만으로 판단해요.",
-        error: "게이트웨이가 답하지 못했어요({{reason}}). 원인은 대화 기록만으로 판단해요."
+        connected: "ZGAP: 연결됨 · 대화 기록과 게이트웨이로 원인 판단",
+        off: "ZGAP: 꺼짐 · 대화 기록만으로 원인 판단",
+        unreachable: "ZGAP: 연결 불가 · 대화 기록만으로 원인 판단 · {{reason}}",
+        error: "ZGAP: 오류 · 대화 기록만으로 원인 판단 · {{reason}}",
+        connect: "ZGAP 연결",
+        settings: "ZGAP 설정 열기"
       },
       chart: {
         title: "시간별 깨짐",
@@ -6737,6 +6937,34 @@ var ko_default = {
       plugin: "플러그인 {{version}}",
       t3Missing: "T3 Code 설정을 찾지 못했어요.",
       failed: "설치 상태를 읽지 못했어요: {{error}}"
+    },
+    zgap: {
+      title: "ZGAP 연결",
+      gateway: "게이트웨이",
+      loading: "ZGAP 연결을 확인하는 중…",
+      readFailed: "ZGAP 연결을 확인하지 못했어요: {{error}}",
+      pollFailed: "로그인 상태를 확인하지 못해 다시 시도하고 있어요. ({{error}})",
+      help: "ZGAP을 연결하면 계정 변경처럼 게이트웨이만 아는 원인을 깨짐 기록에서 볼 수 있어요. 대시보드는 메시지 ID와 시각만 보내고, 대화 내용은 보내지 않아요.",
+      connect: "ZGAP 연결",
+      connectAgain: "다시 연결",
+      saveUrlFirst: "새 게이트웨이 주소를 먼저 저장하세요. 연결은 저장된 주소로 해요.",
+      pendingHelp: "로그인 페이지를 열고 Claude Code 요청에 쓰는 계정으로 승인하세요. 페이지에도 같은 코드가 보여요.",
+      codeLabel: "로그인 코드 {{code}}",
+      expiresIn: "{{time}} 후 만료",
+      open: "로그인 페이지 열기",
+      waiting: "승인을 기다리는 중",
+      connectedHelp: "이 기기는 로그인되어 있어요. 깨짐 기록에 게이트웨이가 알려 준 원인이 더해져요.",
+      disconnect: "연결 끊기",
+      disconnectedToast: "ZGAP 연결을 끊었어요",
+      connectedToast: "ZGAP을 연결했어요",
+      expired: "ZGAP 로그인이 만료됐어요. 게이트웨이가 알려 주는 원인을 보려면 다시 연결하세요.",
+      peer: "ZGAP은 기기마다 자기 대시보드에서 연결해요. 그 기기의 대시보드를 열어 연결하세요.",
+      state: {
+        off: "연결 안 됨",
+        pending: "승인 대기",
+        connected: "연결됨",
+        expired: "만료됨"
+      }
     }
   },
   cli: {
@@ -6937,7 +7165,8 @@ var zh_CN_default = {
     },
     field: {
       integer: "请输入 {{min}} 到 {{max}} 之间的整数。",
-      lines: "最多 {{lines}} 行，每行不超过 {{length}} 个字符。"
+      lines: "最多 {{lines}} 行，每行不超过 {{length}} 个字符。",
+      url: "请输入以 https:// 开头的网址。"
     },
     save: {
       unsaved_other: "{{count}} 项更改未保存",
@@ -6970,7 +7199,8 @@ var zh_CN_default = {
         notices: "聊天提醒",
         appearance: "外观",
         rule: "失效判定规则",
-        dashboard: "仪表板和记录"
+        dashboard: "仪表板和记录",
+        gateway: "ZGAP 网关"
       },
       changedCount_other: "已更改 {{count}} 项",
       showChanged: "显示已更改的设置",
@@ -7082,6 +7312,11 @@ var zh_CN_default = {
           label: "自动启动仪表板",
           help: "每次 Claude Code 会话开始时注册仪表板服务器。",
           keywords: "服务器 启动 服务 后台 server start launch service background"
+        },
+        zgapUrl: {
+          label: "网关地址",
+          help: "用于说明失效原因的 ZGAP 网关地址。更改后，该设备会断开 ZGAP 连接。",
+          keywords: "zgap 网关 地址 url 代理 账号 登录"
         }
       }
     },
@@ -7230,9 +7465,12 @@ var zh_CN_default = {
       tokensWritten: "写入 {{value}} token",
       fromGateway: "网关",
       gateway: {
-        off: "原因只根据对话记录判断。对话记录无法解释的失效会显示为“原因不明”。",
-        unreachable: "无法连接网关（{{reason}}）。原因只根据对话记录判断。",
-        error: "网关无法应答（{{reason}}）。原因只根据对话记录判断。"
+        connected: "ZGAP：已连接 · 原因来自对话记录和网关",
+        off: "ZGAP：关闭 · 原因只来自对话记录",
+        unreachable: "ZGAP：无法连接 · 原因只来自对话记录 · {{reason}}",
+        error: "ZGAP：出错 · 原因只来自对话记录 · {{reason}}",
+        connect: "连接 ZGAP",
+        settings: "打开 ZGAP 设置"
       },
       chart: {
         title: "失效随时间分布",
@@ -7399,6 +7637,34 @@ var zh_CN_default = {
       plugin: "插件 {{version}}",
       t3Missing: "未找到 T3 Code 设置。",
       failed: "无法读取安装状态：{{error}}"
+    },
+    zgap: {
+      title: "ZGAP 连接",
+      gateway: "网关",
+      loading: "正在检查 ZGAP 连接…",
+      readFailed: "无法检查 ZGAP 连接：{{error}}",
+      pollFailed: "无法检查登录状态，正在重试。（{{error}}）",
+      help: "连接 ZGAP 后，失效记录可以显示只有网关知道的原因，例如账号切换。仪表板只发送消息 ID 和时间，不发送对话内容。",
+      connect: "连接 ZGAP",
+      connectAgain: "重新连接",
+      saveUrlFirst: "请先保存新的网关地址。连接时使用已保存的地址。",
+      pendingHelp: "打开登录页面，用 Claude Code 请求所用的账号批准。页面上会显示相同的代码。",
+      codeLabel: "登录代码 {{code}}",
+      expiresIn: "{{time}} 后过期",
+      open: "打开登录页面",
+      waiting: "正在等待批准",
+      connectedHelp: "此设备已登录。失效记录会加入网关提供的原因。",
+      disconnect: "断开连接",
+      disconnectedToast: "已断开 ZGAP",
+      connectedToast: "已连接 ZGAP",
+      expired: "ZGAP 登录已过期。要查看网关提供的原因，请重新连接。",
+      peer: "每台设备都在自己的仪表板上连接 ZGAP。请打开该设备的仪表板进行连接。",
+      state: {
+        off: "未连接",
+        pending: "等待批准",
+        connected: "已连接",
+        expired: "已过期"
+      }
     }
   },
   cli: {

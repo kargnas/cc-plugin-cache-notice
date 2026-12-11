@@ -98,7 +98,8 @@
     },
     "field": {
       "integer": "Saisissez un nombre entier de {{min}} à {{max}}.",
-      "lines": "Utilisez jusqu’à {{lines}} lignes de {{length}} caractères au plus."
+      "lines": "Utilisez jusqu’à {{lines}} lignes de {{length}} caractères au plus.",
+      "url": "Saisissez une adresse web qui commence par https://."
     },
     "save": {
       "unsaved_one": "{{count}} modification non enregistrée",
@@ -136,7 +137,8 @@
         "notices": "Alertes dans le chat",
         "appearance": "Apparence",
         "rule": "Règle de perte",
-        "dashboard": "Tableau de bord et historique"
+        "dashboard": "Tableau de bord et historique",
+        "gateway": "Passerelle ZGAP"
       },
       "changedCount_one": "{{count}} modifié",
       "changedCount_other": "{{count}} modifiés",
@@ -249,6 +251,11 @@
           "label": "Démarrer le tableau de bord automatiquement",
           "help": "Enregistre le serveur du tableau de bord au début de chaque session Claude Code.",
           "keywords": "serveur démarrer service arrière-plan server start launch background"
+        },
+        "zgapUrl": {
+          "label": "Adresse de la passerelle",
+          "help": "Adresse de la passerelle ZGAP qui explique les pertes. La modifier déconnecte ZGAP sur cet appareil.",
+          "keywords": "zgap passerelle gateway url adresse proxy compte connexion"
         }
       }
     },
@@ -399,9 +406,12 @@
       "tokensWritten": "{{value}} tokens écrits",
       "fromGateway": "Passerelle",
       "gateway": {
-        "off": "Les causes viennent uniquement des transcriptions. Les pertes que la transcription n’explique pas restent « cause inconnue ».",
-        "unreachable": "Impossible de joindre la passerelle ({{reason}}). Les causes viennent uniquement des transcriptions.",
-        "error": "La passerelle n’a pas pu répondre ({{reason}}). Les causes viennent uniquement des transcriptions."
+        "connected": "ZGAP : connecté · causes des transcriptions et de la passerelle",
+        "off": "ZGAP : désactivé · causes des transcriptions uniquement",
+        "unreachable": "ZGAP : injoignable · causes des transcriptions uniquement · {{reason}}",
+        "error": "ZGAP : erreur · causes des transcriptions uniquement · {{reason}}",
+        "connect": "Connecter ZGAP",
+        "settings": "Ouvrir les réglages ZGAP"
       },
       "chart": {
         "title": "Caches perdus au fil du temps",
@@ -571,6 +581,34 @@
       "plugin": "Plugin {{version}}",
       "t3Missing": "Les réglages de T3 Code sont introuvables.",
       "failed": "Impossible de lire l’état de l’installation : {{error}}"
+    },
+    "zgap": {
+      "title": "Connexion ZGAP",
+      "gateway": "Passerelle",
+      "loading": "Vérification de la connexion ZGAP…",
+      "readFailed": "Impossible de vérifier la connexion ZGAP : {{error}}",
+      "pollFailed": "Impossible de vérifier la connexion. Nouvel essai en cours. ({{error}})",
+      "help": "Connectez ZGAP pour que l’historique affiche les causes que seule la passerelle connaît, comme un changement de compte. Le tableau de bord envoie des ID de message et une heure, jamais votre conversation.",
+      "connect": "Connecter ZGAP",
+      "connectAgain": "Reconnecter",
+      "saveUrlFirst": "Enregistrez d’abord la nouvelle adresse de la passerelle. La connexion utilise l’adresse enregistrée.",
+      "pendingHelp": "Ouvrez la page de connexion et approuvez avec le compte qu’utilisent vos requêtes Claude Code. La page affiche le même code.",
+      "codeLabel": "Code de connexion {{code}}",
+      "expiresIn": "Expire dans {{time}}",
+      "open": "Ouvrir la page de connexion",
+      "waiting": "En attente d’approbation",
+      "connectedHelp": "Cet appareil est connecté. L’historique ajoute les causes de la passerelle.",
+      "disconnect": "Déconnecter",
+      "disconnectedToast": "ZGAP déconnecté",
+      "connectedToast": "ZGAP connecté",
+      "expired": "La connexion ZGAP a expiré. Reconnectez-vous pour obtenir les causes de la passerelle.",
+      "peer": "Chaque appareil se connecte à ZGAP depuis son propre tableau de bord. Ouvrez le tableau de bord de cet appareil pour le connecter.",
+      "state": {
+        "off": "Non connecté",
+        "pending": "En attente",
+        "connected": "Connecté",
+        "expired": "Expiré"
+      }
     }
   },
   "cli": {

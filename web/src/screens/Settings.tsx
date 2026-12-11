@@ -3,18 +3,27 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { previewLines } from "../../../src/server/samples.mjs";
 import { api, errorText, type Settings } from "../api";
-import { LinesField, NumberField } from "../components/fields";
-import { Badge, Card, cn, FIELD, Segmented, Spinner } from "../components/ui";
+import { LinesField, NumberField, TextField } from "../components/fields";
+import { Badge, Card, cn, FIELD, Notice, Segmented, Spinner } from "../components/ui";
 import { DeviceSwitcher, RowGroup, SaveBar, SettingRow, WorkspaceGate } from "../components/workspace-ui";
 import { href, navigate, type Route } from "../router";
 import { readPath, writePath } from "../settings-draft";
 import { useApp } from "../state";
 import { THEMES, useTheme } from "../theme";
 import { CATEGORIES, DEFS, type Category, type Def } from "./settings-defs";
+import { ZgapPanel } from "./ZgapPanel";
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 const PREVIEW_CATEGORIES: Category[] = ["notices", "appearance"];
+
+function webAddress(text: string) {
+  try {
+    return ["http:", "https:"].includes(new URL(text).protocol);
+  } catch {
+    return false;
+  }
+}
 
 function useDefState() {
   const { meta, workspace } = useApp();
@@ -49,6 +58,8 @@ function useLabels() {
         return (value as string[]).length ? (value as string[]).join(", ") : t("dash.common.none");
       case "theme":
         return t(`dash.settings.field.theme.option.${value}`);
+      case "url":
+        return String(value);
     }
   };
   const defaultValue = (def: Def) => (def.control.kind === "theme" ? "system" : readPath(meta.defaults, def.path));
@@ -115,6 +126,9 @@ function DefRow({ def, showPath = false }: { def: Def; showPath?: boolean }) {
     case "lines":
       control = <LinesField id={controlId} value={value as string[]} maxLines={def.control.maxLines} maxLength={def.control.maxLength} disabled={disabled} onCommit={set} onValidity={validity} placeholder={t("dash.settings.field.ignoreModels.placeholder")} />;
       break;
+    case "url":
+      control = <TextField id={controlId} value={String(value)} disabled={disabled} onCommit={set} onValidity={validity} validate={(text) => (webAddress(text) ? null : t("dash.field.url"))} />;
+      break;
   }
 
   return (
@@ -130,7 +144,7 @@ function DefRow({ def, showPath = false }: { def: Def; showPath?: boolean }) {
       blocked={blocked}
       control={control}
       controlId={controlId}
-      stacked={def.control.kind === "lines"}
+      stacked={def.control.kind === "lines" || def.control.kind === "url"}
       inline={def.control.kind === "checkbox"}
       rowClick={def.control.kind === "checkbox" && !disabled ? () => set(!value) : undefined}
     />
@@ -345,6 +359,7 @@ function SettingsBody({ route, device }: { route: Route; device: string | null }
           </a>
         </div>
         {PREVIEW_CATEGORIES.includes(view) && <ChatPreview draft={workspace.state.draft} />}
+        {view === "gateway" && (workspace.target.self ? <ZgapPanel /> : <Notice>{t("dash.zgap.peer")}</Notice>)}
         <RowGroup>
           {DEFS.filter((def) => def.category === view).map((def) => (
             <DefRow key={def.id} def={def} />

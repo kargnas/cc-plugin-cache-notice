@@ -1,6 +1,6 @@
 import type { Settings } from "../api";
 
-export const CATEGORIES = ["notices", "appearance", "rule", "dashboard"] as const;
+export const CATEGORIES = ["notices", "appearance", "rule", "dashboard", "gateway"] as const;
 export type Category = (typeof CATEGORIES)[number];
 
 export type Control =
@@ -10,7 +10,8 @@ export type Control =
   | { kind: "segmented"; options: string[] }
   | { kind: "number"; min: number; max: number; suffix?: string }
   | { kind: "lines"; maxLines: number; maxLength: number }
-  | { kind: "theme" };
+  | { kind: "theme" }
+  | { kind: "url" };
 
 export type Def = { id: string; path: string[]; category: Category; control: Control; blockedBy?: (draft: Settings) => "enabled" | "responseLines" | null };
 
@@ -34,4 +35,5 @@ export const DEFS: Def[] = [
   { id: "ignoreModels", path: ["ignoreModels"], category: "rule", control: { kind: "lines", maxLines: 50, maxLength: 200 } },
   { id: "history", path: ["history"], category: "dashboard", control: { kind: "checkbox" } },
   { id: "autoStart", path: ["server", "autoStart"], category: "dashboard", control: { kind: "checkbox" } },
+  { id: "zgapUrl", path: ["zgap", "url"], category: "gateway", control: { kind: "url" } },
 ];

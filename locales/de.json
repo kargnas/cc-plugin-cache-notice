@@ -98,7 +98,8 @@
     },
     "field": {
       "integer": "Gib eine ganze Zahl von {{min}} bis {{max}} ein.",
-      "lines": "Verwende bis zu {{lines}} Zeilen mit je höchstens {{length}} Zeichen."
+      "lines": "Verwende bis zu {{lines}} Zeilen mit je höchstens {{length}} Zeichen.",
+      "url": "Gib eine Webadresse ein, die mit https:// beginnt."
     },
     "save": {
       "unsaved_one": "{{count}} ungespeicherte Änderung",
@@ -136,7 +137,8 @@
         "notices": "Hinweise im Chat",
         "appearance": "Darstellung",
         "rule": "Regel für verlorenen Cache",
-        "dashboard": "Dashboard und Verlauf"
+        "dashboard": "Dashboard und Verlauf",
+        "gateway": "ZGAP-Gateway"
       },
       "changedCount_one": "{{count}} geändert",
       "changedCount_other": "{{count}} geändert",
@@ -249,6 +251,11 @@
           "label": "Dashboard automatisch starten",
           "help": "Registriert den Dashboard-Server beim Start jeder Sitzung von Claude Code.",
           "keywords": "Server starten Dienst Hintergrund server start launch service background"
+        },
+        "zgapUrl": {
+          "label": "Gateway-Adresse",
+          "help": "Adresse des ZGAP-Gateways, das Verluste erklärt. Wenn du sie änderst, wird ZGAP auf diesem Gerät getrennt.",
+          "keywords": "zgap gateway url adresse proxy konto anmelden"
         }
       }
     },
@@ -399,9 +406,12 @@
       "tokensWritten": "{{value}} Tokens geschrieben",
       "fromGateway": "Gateway",
       "gateway": {
-        "off": "Ursachen stammen nur aus den Transkripten. Verluste, die das Transkript nicht erklärt, bleiben „Ursache unbekannt“.",
-        "unreachable": "Das Gateway war nicht erreichbar ({{reason}}). Ursachen stammen nur aus den Transkripten.",
-        "error": "Das Gateway konnte nicht antworten ({{reason}}). Ursachen stammen nur aus den Transkripten."
+        "connected": "ZGAP: verbunden · Ursachen aus den Transkripten und vom Gateway",
+        "off": "ZGAP: aus · Ursachen nur aus den Transkripten",
+        "unreachable": "ZGAP: nicht erreichbar · Ursachen nur aus den Transkripten · {{reason}}",
+        "error": "ZGAP: Fehler · Ursachen nur aus den Transkripten · {{reason}}",
+        "connect": "ZGAP verbinden",
+        "settings": "ZGAP-Einstellungen öffnen"
       },
       "chart": {
         "title": "Verlorene Caches im Zeitverlauf",
@@ -571,6 +581,34 @@
       "plugin": "Plugin {{version}}",
       "t3Missing": "Die Einstellungen von T3 Code wurden nicht gefunden.",
       "failed": "Installationsstatus konnte nicht gelesen werden: {{error}}"
+    },
+    "zgap": {
+      "title": "ZGAP-Verbindung",
+      "gateway": "Gateway",
+      "loading": "ZGAP-Verbindung wird geprüft…",
+      "readFailed": "Die ZGAP-Verbindung konnte nicht geprüft werden: {{error}}",
+      "pollFailed": "Die Anmeldung konnte nicht geprüft werden. Neuer Versuch läuft. ({{error}})",
+      "help": "Verbinde ZGAP, damit der Verlauf Ursachen zeigt, die nur das Gateway kennt, zum Beispiel einen Kontowechsel. Das Dashboard sendet Nachrichten-IDs und eine Uhrzeit, nie deine Unterhaltung.",
+      "connect": "ZGAP verbinden",
+      "connectAgain": "Erneut verbinden",
+      "saveUrlFirst": "Speichere zuerst die neue Gateway-Adresse. Verbinden nutzt die gespeicherte Adresse.",
+      "pendingHelp": "Öffne die Anmeldeseite und bestätige mit dem Konto, das deine Claude-Code-Anfragen nutzen. Die Seite zeigt denselben Code.",
+      "codeLabel": "Anmeldecode {{code}}",
+      "expiresIn": "Läuft in {{time}} ab",
+      "open": "Anmeldeseite öffnen",
+      "waiting": "Warte auf Bestätigung",
+      "connectedHelp": "Dieses Gerät ist angemeldet. Der Verlauf ergänzt Ursachen vom Gateway.",
+      "disconnect": "Trennen",
+      "disconnectedToast": "ZGAP getrennt",
+      "connectedToast": "ZGAP verbunden",
+      "expired": "Die ZGAP-Anmeldung ist abgelaufen. Verbinde erneut, um Ursachen vom Gateway zu erhalten.",
+      "peer": "Jedes Gerät verbindet ZGAP in seinem eigenen Dashboard. Öffne das Dashboard dieses Geräts, um es zu verbinden.",
+      "state": {
+        "off": "Nicht verbunden",
+        "pending": "Wartet",
+        "connected": "Verbunden",
+        "expired": "Abgelaufen"
+      }
     }
   },
   "cli": {

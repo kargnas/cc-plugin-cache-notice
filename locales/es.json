@@ -98,7 +98,8 @@
     },
     "field": {
       "integer": "Introduce un número entero entre {{min}} y {{max}}.",
-      "lines": "Usa hasta {{lines}} líneas de {{length}} caracteres como máximo."
+      "lines": "Usa hasta {{lines}} líneas de {{length}} caracteres como máximo.",
+      "url": "Introduce una dirección web que empiece por https://."
     },
     "save": {
       "unsaved_one": "{{count}} cambio sin guardar",
@@ -136,7 +137,8 @@
         "notices": "Avisos en el chat",
         "appearance": "Apariencia",
         "rule": "Criterio de pérdida",
-        "dashboard": "Panel e historial"
+        "dashboard": "Panel e historial",
+        "gateway": "Pasarela ZGAP"
       },
       "changedCount_one": "{{count}} cambiado",
       "changedCount_other": "{{count}} cambiados",
@@ -249,6 +251,11 @@
           "label": "Iniciar el panel automáticamente",
           "help": "Registra el servidor del panel al inicio de cada sesión de Claude Code.",
           "keywords": "servidor iniciar servicio segundo plano server start launch service background"
+        },
+        "zgapUrl": {
+          "label": "Dirección de la pasarela",
+          "help": "Dirección de la pasarela ZGAP que explica las pérdidas. Si la cambias, ZGAP se desconecta en ese dispositivo.",
+          "keywords": "zgap pasarela gateway url dirección proxy cuenta iniciar sesión"
         }
       }
     },
@@ -399,9 +406,12 @@
       "tokensWritten": "{{value}} tokens escritos",
       "fromGateway": "Pasarela",
       "gateway": {
-        "off": "Las causas solo se obtienen de las transcripciones. Las pérdidas que la transcripción no explica quedan como «causa desconocida».",
-        "unreachable": "No se pudo llegar a la pasarela ({{reason}}). Las causas solo se obtienen de las transcripciones.",
-        "error": "La pasarela no pudo responder ({{reason}}). Las causas solo se obtienen de las transcripciones."
+        "connected": "ZGAP: conectado · causas de las transcripciones y la pasarela",
+        "off": "ZGAP: desactivado · causas solo de las transcripciones",
+        "unreachable": "ZGAP: inaccesible · causas solo de las transcripciones · {{reason}}",
+        "error": "ZGAP: error · causas solo de las transcripciones · {{reason}}",
+        "connect": "Conectar ZGAP",
+        "settings": "Abrir ajustes de ZGAP"
       },
       "chart": {
         "title": "Pérdidas a lo largo del tiempo",
@@ -571,6 +581,34 @@
       "plugin": "Plugin {{version}}",
       "t3Missing": "No se encontraron los ajustes de T3 Code.",
       "failed": "No se pudo leer el estado de la instalación: {{error}}"
+    },
+    "zgap": {
+      "title": "Conexión con ZGAP",
+      "gateway": "Pasarela",
+      "loading": "Comprobando la conexión con ZGAP…",
+      "readFailed": "No se pudo comprobar la conexión con ZGAP: {{error}}",
+      "pollFailed": "No se pudo comprobar el inicio de sesión. Se vuelve a intentar. ({{error}})",
+      "help": "Conecta ZGAP para que el historial muestre causas que solo conoce la pasarela, como un cambio de cuenta. El panel envía ID de mensaje y una hora, nunca tu conversación.",
+      "connect": "Conectar ZGAP",
+      "connectAgain": "Volver a conectar",
+      "saveUrlFirst": "Guarda primero la nueva dirección de la pasarela. Al conectar se usa la dirección guardada.",
+      "pendingHelp": "Abre la página de inicio de sesión y aprueba con la cuenta que usan tus solicitudes de Claude Code. La página muestra el mismo código.",
+      "codeLabel": "Código de inicio de sesión {{code}}",
+      "expiresIn": "Caduca en {{time}}",
+      "open": "Abrir página de inicio de sesión",
+      "waiting": "Esperando la aprobación",
+      "connectedHelp": "Este dispositivo ha iniciado sesión. El historial añade causas de la pasarela.",
+      "disconnect": "Desconectar",
+      "disconnectedToast": "ZGAP desconectado",
+      "connectedToast": "ZGAP conectado",
+      "expired": "La sesión de ZGAP caducó. Vuelve a conectar para obtener causas de la pasarela.",
+      "peer": "Cada dispositivo se conecta a ZGAP desde su propio panel. Abre el panel de ese dispositivo para conectarlo.",
+      "state": {
+        "off": "Sin conectar",
+        "pending": "En espera",
+        "connected": "Conectado",
+        "expired": "Caducado"
+      }
     }
   },
   "cli": {

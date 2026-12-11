@@ -98,7 +98,8 @@
     },
     "field": {
       "integer": "Enter a whole number from {{min}} to {{max}}.",
-      "lines": "Use up to {{lines}} lines of up to {{length}} characters each."
+      "lines": "Use up to {{lines}} lines of up to {{length}} characters each.",
+      "url": "Enter a web address that starts with https://."
     },
     "save": {
       "unsaved_one": "{{count}} unsaved change",
@@ -136,7 +137,8 @@
         "notices": "Chat notices",
         "appearance": "Appearance",
         "rule": "Break rule",
-        "dashboard": "Dashboard and history"
+        "dashboard": "Dashboard and history",
+        "gateway": "ZGAP gateway"
       },
       "changedCount_one": "{{count}} changed",
       "changedCount_other": "{{count}} changed",
@@ -249,6 +251,11 @@
           "label": "Start the dashboard automatically",
           "help": "Register the dashboard server at each Claude Code session start.",
           "keywords": "server start launch service background"
+        },
+        "zgapUrl": {
+          "label": "Gateway address",
+          "help": "Address of the ZGAP gateway that explains breaks. Changing it disconnects ZGAP on that device.",
+          "keywords": "zgap gateway url address proxy account sign in"
         }
       }
     },
@@ -399,9 +406,12 @@
       "tokensWritten": "{{value}} tokens written",
       "fromGateway": "Gateway",
       "gateway": {
-        "off": "Causes come from the transcripts only. Breaks the transcript can't explain stay “cause unknown”.",
-        "unreachable": "Couldn't reach the gateway ({{reason}}). Causes come from the transcripts only.",
-        "error": "The gateway couldn't answer ({{reason}}). Causes come from the transcripts only."
+        "connected": "ZGAP: connected · causes from the transcripts and the gateway",
+        "off": "ZGAP: off · causes from the transcripts only",
+        "unreachable": "ZGAP: unreachable · causes from the transcripts only · {{reason}}",
+        "error": "ZGAP: error · causes from the transcripts only · {{reason}}",
+        "connect": "Connect ZGAP",
+        "settings": "Open ZGAP settings"
       },
       "chart": {
         "title": "Breaks over time",
@@ -571,6 +581,34 @@
       "plugin": "Plugin {{version}}",
       "t3Missing": "T3 Code settings were not found.",
       "failed": "Could not read the install status: {{error}}"
+    },
+    "zgap": {
+      "title": "ZGAP connection",
+      "gateway": "Gateway",
+      "loading": "Checking the ZGAP connection…",
+      "readFailed": "Couldn't check the ZGAP connection: {{error}}",
+      "pollFailed": "Couldn't check the sign-in. Trying again. ({{error}})",
+      "help": "Connect ZGAP so the break history can show causes that only the gateway knows, such as an account change. The dashboard sends message IDs and a time, never your conversation.",
+      "connect": "Connect ZGAP",
+      "connectAgain": "Connect again",
+      "saveUrlFirst": "Save the new gateway address first. Connect uses the saved address.",
+      "pendingHelp": "Open the sign-in page and approve with the account that your Claude Code requests use. The page shows the same code.",
+      "codeLabel": "Sign-in code {{code}}",
+      "expiresIn": "Expires in {{time}}",
+      "open": "Open sign-in page",
+      "waiting": "Waiting for approval",
+      "connectedHelp": "This device is signed in. The break history adds causes from the gateway.",
+      "disconnect": "Disconnect",
+      "disconnectedToast": "ZGAP disconnected",
+      "connectedToast": "ZGAP connected",
+      "expired": "The ZGAP sign-in expired. Connect again to get causes from the gateway.",
+      "peer": "Each device connects to ZGAP on its own dashboard. Open that device's dashboard to connect it.",
+      "state": {
+        "off": "Not connected",
+        "pending": "Waiting",
+        "connected": "Connected",
+        "expired": "Expired"
+      }
     }
   },
   "cli": {
