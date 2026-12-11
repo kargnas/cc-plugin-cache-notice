@@ -855,6 +855,10 @@
     flex-direction: row;
   }
 
+  .flex-row-reverse {
+    flex-direction: row-reverse;
+  }
+
   .flex-wrap {
     flex-wrap: wrap;
   }
@@ -1696,6 +1700,10 @@
 
     .\@md\:flex-row {
       flex-direction: row;
+    }
+
+    .\@md\:flex-row-reverse {
+      flex-direction: row-reverse;
     }
 
     .\@md\:items-center {

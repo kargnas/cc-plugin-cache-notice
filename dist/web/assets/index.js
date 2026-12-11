@@ -17613,8 +17613,8 @@ function SettingRow({ label, description, defaultText, modified = false, unsaved
 			className: "flex min-w-0 items-start gap-2",
 			children: [text, reset]
 		}), control] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [text, /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "flex shrink-0 items-center gap-2",
-			children: [reset, control]
+			className: cn("flex shrink-0 items-center gap-2", inline ? "flex-row-reverse" : "@md:flex-row-reverse"),
+			children: [control, reset]
 		})] })
 	});
 }

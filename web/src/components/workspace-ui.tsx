@@ -157,9 +157,9 @@ export function SettingRow({
       ) : (
         <>
           {text}
-          <div className="flex shrink-0 items-center gap-2">
-            {reset}
+          <div className={cn("flex shrink-0 items-center gap-2", inline ? "flex-row-reverse" : "@md:flex-row-reverse")}>
             {control}
+            {reset}
           </div>
         </>
       )}

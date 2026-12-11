@@ -85,13 +85,13 @@ The chat-line preview, the push preview, and the report import `src/lines.mjs`, 
 
 ### The dashboard acts like a native Mac app
 
-The dashboard follows the interaction rules of the `design-native-mac-magpie` skill (R1–R33), not web conventions.
+The dashboard follows these interaction rules of the `design-native-mac-magpie` skill: R1, R2, R3, R4, R7, R10, and R17. The touch target sizes, the phone layout, and the Save bar stay, because the same page opens in a phone browser and one save can apply to several devices.
 
 - Controls and navigation show the arrow cursor. Only links that open a URL keep the pointing hand. `test/web-rules.test.mjs` fails on `cursor-pointer`.
 - A choice of one value is a `PopUpButton`, never a `<select>`. The same test fails on `<select>`.
 - Content (values, messages, errors, help, paths, codes) can be selected and copied, and chrome cannot. The base layer in `web/src/styles.css` sets this. Add `select-text` to content that sits in a `div` or `span`.
 - A row that reacts to a click ignores a click that ends a text selection (`endsTextSelection`).
-- A click never scrolls the page. Opening a row adds content only below it, and programmatic focus uses `preventScroll`.
+- A click never moves what is under the pointer. Opening a row adds content only below it, the chat preview keeps the height of five lines, a reset button never pushes its control aside, and programmatic focus uses `preventScroll`.
 - A list that is reordered by dragging also moves with Option+↑ and Option+↓.
 - Failure this prevents: a design skill for websites adds `cursor-pointer` and a native `<select>`, and the dashboard stops feeling like the rest of the Mac.
 
