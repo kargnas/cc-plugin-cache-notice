@@ -8340,7 +8340,8 @@ function applyPatch(current, patch) {
   if (!isPlainObject(patch)) throw new SettingsError("error.notObject");
   const unknown = Object.keys(patch).filter((key) => !(key in VALIDATORS));
   if (unknown.length) throw new SettingsError("error.unknownKeys", { keys: unknown.join(", ") }, { unknownKeys: unknown });
-  return normalizeSettings({ ...current, ...patch });
+  const merged = Object.entries(patch).map(([key, value]) => [key, isPlainObject(current[key]) && isPlainObject(value) ? { ...current[key], ...value } : value]);
+  return normalizeSettings({ ...current, ...Object.fromEntries(merged) });
 }
 var SETTINGS_KEYS = Object.freeze(Object.keys(VALIDATORS));
 var saveSettings = (file, patch) => writeSettings(applyPatch(readSettings(file), patch), file);

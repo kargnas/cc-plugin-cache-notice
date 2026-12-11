@@ -64,6 +64,14 @@ test("a patch changes only its keys, and unknown keys are listed by name", () =>
   assert.throws(() => applyPatch(current, null), { code: "error.notObject" });
 });
 
+test("a patch to a group changes only the sub-keys it names", () => {
+  const current = normalizeSettings({ server: { tailnet: true, lan: true }, pushFormat: { mode: "template", body: "{project}" } });
+  assert.deepEqual(applyPatch(current, { server: { autoStart: false } }).server, { autoStart: false, tailnet: true, lan: true });
+  assert.deepEqual(applyPatch(current, { pushFormat: { priority: 5 } }).pushFormat, { ...current.pushFormat, priority: 5 });
+  assert.throws(() => applyPatch(current, { pushFormat: { body: "" } }), { code: "error.required" });
+  assert.throws(() => applyPatch(current, { server: true }), { code: "error.group" });
+});
+
 test("settings and the ntfy token are written as 0600 files", () => {
   const dir = tempDir();
   const file = path.join(dir, "settings.json");
