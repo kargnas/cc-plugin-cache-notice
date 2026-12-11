@@ -616,7 +616,7 @@
   },
   "cli": {
     "usage": "使い方: /cache-notice:dashboard [stop | status | url]、/cache-notice:pair、または /cache-notice:t3 install | uninstall | status",
-    "unsupported": "ダッシュボードサーバーは macOS と Linux でのみ動作します。チャットの通知はこのシステムでも使えます。",
+    "unsupported": "ダッシュボードサーバーは macOS、Linux、Windows でのみ動作します。チャットの通知はこのシステムでも使えます。",
     "on": "オン",
     "off": "オフ",
     "dashboard": {

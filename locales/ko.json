@@ -616,7 +616,7 @@
   },
   "cli": {
     "usage": "사용법: /cache-notice:dashboard [stop | status | url], /cache-notice:pair 또는 /cache-notice:t3 install | uninstall | status",
-    "unsupported": "대시보드 서버는 macOS와 Linux에서만 실행됩니다. 채팅 알림은 이 시스템에서도 동작합니다.",
+    "unsupported": "대시보드 서버는 macOS, Linux, Windows에서만 실행됩니다. 채팅 알림은 이 시스템에서도 동작합니다.",
     "on": "켜짐",
     "off": "꺼짐",
     "dashboard": {

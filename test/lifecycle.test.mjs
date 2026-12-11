@@ -7,7 +7,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { dataPaths } from "../src/data.mjs";
 import { readCurrentRoot, shQuote, writeCurrentRoot, writeLaunchers } from "../src/launchers.mjs";
 import { compareVersions, pluginVersion } from "../src/plugin.mjs";
-import { createService, launchAgentPlist, SERVER_PORT, systemdUnit } from "../src/service.mjs";
+import { createService, launchAgentPlist, SERVER_PORT, systemdUnit, windowsTask } from "../src/service.mjs";
 import { startServer } from "../src/server/run.mjs";
 import { sessionStart } from "../src/session.mjs";
 import { ROOT, fakeRunner, tempData, tempDir } from "./helpers.mjs";
@@ -122,7 +122,7 @@ const serveStatus = (port) => ({ TCP: { [port]: { HTTPS: true } }, Web: { [`exam
 function fakeServiceCommands() {
   const bin = tempDir("cache-notice-bin-");
   const calls = path.join(bin, "calls");
-  for (const name of ["launchctl", "systemctl"]) fs.writeFileSync(path.join(bin, name), `#!/bin/sh\nprintf '%s\\n' "${name} $*" >> ${shQuote(calls)}\n`, { mode: 0o755 });
+  for (const name of ["launchctl", "systemctl", "schtasks"]) fs.writeFileSync(path.join(bin, name), `#!/bin/sh\nprintf '%s\\n' "${name} $*" >> ${shQuote(calls)}\n`, { mode: 0o755 });
   const status = JSON.stringify(serveStatus(SERVER_PORT), null, 2);
   fs.writeFileSync(path.join(bin, "tailscale"), `#!/bin/sh\nprintf '%s\\n' "tailscale $* (TAILSCALE_BE_CLI=$TAILSCALE_BE_CLI)" >> ${shQuote(calls)}\nif [ "$*" = "serve status --json" ]; then printf '%s\\n' ${shQuote(status)}; fi\n`, { mode: 0o755 });
   const env = { ...process.env, PATH: `${bin}:${process.env.PATH}` };
@@ -158,6 +158,126 @@ test("the service runs the stable launcher into server.log, restarts it only aft
     assert.equal(fs.existsSync(file), false, platform);
     assert.equal(fs.existsSync(paths.data), false, `${platform}: nothing recreates the data directory`);
   }
+});
+
+const SID = "S-1-5-21-1000-2000-3000-1001";
+
+function fakeTaskScheduler() {
+  const state = { xml: null, encodings: [], scripts: [] };
+  const runner = fakeRunner((command, args) => {
+    if (command === "whoami") return { stdout: `"host\\user","${SID}"\r\n` };
+    if (command === "powershell.exe") {
+      state.scripts.push(Buffer.from(args.at(-1), "base64").toString("utf16le"));
+      return { status: 0 };
+    }
+    if (args[0] === "/Query") return state.xml === null ? { status: 1 } : { stdout: state.xml };
+    if (args[0] === "/Create") {
+      const bytes = fs.readFileSync(args[args.indexOf("/XML") + 1]);
+      state.encodings.push(bytes.subarray(0, 2).toString("hex"));
+      state.xml = bytes.subarray(2).toString("utf16le");
+    }
+    if (args[0] === "/Delete") state.xml = null;
+    return { status: 0 };
+  });
+  return { ...runner, state, verbs: () => runner.calls.map((call) => call.split(" ").slice(0, 2).join(" ")) };
+}
+
+function taskAction(xml) {
+  const text = /<Arguments>(.*)<\/Arguments>/.exec(xml)[1].replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&amp;", "&");
+  return [...text.matchAll(/"([^"]*)"|(\S+)/g)].map(([, quoted, plain]) => quoted ?? plain);
+}
+
+test("on Windows SessionStart registers a logon task in UTF-16, starts it when no server runs, restarts old code, and converges", () => {
+  const paths = tempData();
+  const scheduler = fakeTaskScheduler();
+  const sys = system("win32", scheduler);
+  const start = (overrides = {}) => {
+    scheduler.calls.length = 0;
+    return sessionStart({ paths, root: ROOT, system: { ...sys, ...overrides } });
+  };
+  assert.equal(start(), "registered");
+  assert.deepEqual(scheduler.verbs(), ["whoami /user", "schtasks /Query", "schtasks /Create", "schtasks /Run"]);
+  assert.deepEqual(scheduler.state.encodings, ["fffe"], "schtasks reads the task file only in UTF-16");
+  assert.equal(scheduler.state.xml, windowsTask({ paths, sid: SID, node: process.execPath }).xml);
+  assert.match(scheduler.state.xml, new RegExp(`<LogonTrigger>\\s*<UserId>${SID}</UserId>`));
+  assert.ok(scheduler.state.xml.includes(`(A;;FA;;;${SID})</SecurityDescriptor>`), "the unelevated server may delete a task that an elevated session registered");
+  assert.deepEqual(fs.readdirSync(paths.data).filter((name) => name.includes("task.xml")), [], "the task file is removed after registering");
+  assert.equal(fs.existsSync(paths.bin), false, "Windows needs no shell launchers");
+
+  assert.equal(start(), "started", "registered, but no server runs");
+  assert.deepEqual(scheduler.verbs(), ["whoami /user", "schtasks /Query", "schtasks /Run"]);
+  fs.writeFileSync(paths.serverState, JSON.stringify({ pid: process.pid, root: ROOT, version: pluginVersion(ROOT) }));
+  assert.equal(start(), "unchanged");
+  assert.deepEqual(scheduler.verbs(), ["whoami /user", "schtasks /Query"]);
+  assert.equal(start({ node: "C:\\Program Files\\nodejs\\node.exe" }), "updated", "another node rewrites the task and leaves the running server alone");
+  assert.deepEqual(scheduler.verbs(), ["whoami /user", "schtasks /Query", "schtasks /Create"]);
+  scheduler.state.xml = null;
+  assert.equal(start(), "registered", "task deleted while the server runs");
+  assert.deepEqual(scheduler.verbs(), ["whoami /user", "schtasks /Query", "schtasks /Create"]);
+
+  fs.writeFileSync(paths.serverState, JSON.stringify({ pid: process.pid, root: "C:\\an\\older\\root" }));
+  assert.equal(start(), "restarted");
+  assert.deepEqual(scheduler.verbs(), ["whoami /user", "schtasks /Query", "powershell.exe -NoProfile", "schtasks /Run"]);
+  const [stop] = scheduler.state.scripts;
+  assert.ok(stop.includes(`ProcessId = ${process.pid}'`) && stop.includes(`.Contains('${paths.data}')`), stop);
+  assert.equal(fs.existsSync(paths.serverState), false, "a stopped server cannot remove server.json, and its process ID may be reused");
+
+  fs.writeFileSync(paths.serverState, JSON.stringify({ pid: process.pid, root: ROOT, version: pluginVersion(ROOT) }));
+  fs.writeFileSync(paths.settings, JSON.stringify({ server: { autoStart: false } }));
+  assert.equal(start(), "unregistered");
+  assert.deepEqual(scheduler.verbs(), ["schtasks /Query", "schtasks /Delete", "powershell.exe -NoProfile"]);
+  assert.equal(scheduler.state.xml, null);
+  assert.equal(fs.existsSync(paths.serverState), false);
+  assert.equal(start(), "unregistered");
+  assert.deepEqual(scheduler.verbs(), ["schtasks /Query"], "nothing left to remove");
+});
+
+test("the Windows task runs the current root's server with --log, logs why it cannot, and removes its tailscale serve entry and itself once the data directory is gone", () => {
+  const paths = dataPaths(path.join(tempDir(), "data 100% it's a&b"));
+  const [headless, node, flag, code, data] = taskAction(windowsTask({ paths, sid: SID, node: process.execPath }).xml);
+  assert.deepEqual([headless, node, flag, data], ["--headless", process.execPath, "-e", paths.data]);
+  const commands = fakeServiceCommands();
+  const run = () => spawnSync(process.execPath, ["-e", code, data], { env: commands.env, encoding: "utf8" });
+
+  const root = fakeRoot("0.1.0");
+  writeCurrentRoot(paths, root);
+  assert.equal(run().status, 78, "no dist/server.mjs in the root");
+  assert.match(fs.readFileSync(paths.log, "utf8"), /^cache-notice: no usable plugin root in .*current-root\n$/);
+  fs.mkdirSync(path.join(root, "dist"));
+  fs.writeFileSync(path.join(root, "dist", "server.mjs"), 'throw new Error("broken build");\n');
+  assert.equal(run().status, 1);
+  assert.match(fs.readFileSync(paths.log, "utf8"), /Error: broken build/);
+  const argvFile = path.join(root, "argv.json");
+  fs.writeFileSync(path.join(root, "dist", "server.mjs"), `import fs from "node:fs";\nfs.writeFileSync(${JSON.stringify(argvFile)}, JSON.stringify(process.argv.slice(2)));\n`);
+  assert.equal(run().status, 0);
+  assert.deepEqual(JSON.parse(fs.readFileSync(argvFile, "utf8")), ["--data", paths.data, "--log", paths.log]);
+  assert.deepEqual(commands.calls(), []);
+
+  fs.rmSync(paths.data, { recursive: true });
+  const removed = run();
+  assert.equal(removed.status, 0, removed.stderr);
+  assert.deepEqual(commands.calls(), ["tailscale serve status --json (TAILSCALE_BE_CLI=)", `tailscale serve --https=${SERVER_PORT} off (TAILSCALE_BE_CLI=)`, "schtasks /Delete /TN as.kargn.cache-notice /F"]);
+  assert.equal(fs.existsSync(paths.data), false, "nothing recreates the data directory");
+});
+
+test("on Windows the task belongs to the data directory named in its description, and self-cleanup only deletes the task", () => {
+  const mine = tempData();
+  const other = tempData();
+  const scheduler = fakeTaskScheduler();
+  const sys = system("win32", scheduler);
+  scheduler.state.xml = windowsTask({ paths: other, sid: SID, node: process.execPath }).xml;
+  assert.equal(createService({ ...sys, paths: mine }).owned(), false);
+  const service = createService({ ...sys, paths: other });
+  assert.equal(service.owned(), true);
+  fs.mkdirSync(other.data, { recursive: true });
+  fs.writeFileSync(other.serverState, JSON.stringify({ pid: process.pid, root: ROOT }));
+  scheduler.calls.length = 0;
+  service.unregister({ self: true });
+  assert.deepEqual(scheduler.verbs(), ["schtasks /Query", "schtasks /Delete"], "the exiting server is not stopped from outside");
+  assert.equal(service.owned(), false);
+  scheduler.calls.length = 0;
+  service.unregister({ self: true });
+  assert.deepEqual(scheduler.verbs(), ["schtasks /Query"]);
 });
 
 test("SessionStart registers the launchd job once, repairs a half-finished registration, and changes nothing when run again", () => {
@@ -259,7 +379,7 @@ test("SessionStart with a broken settings file logs the reason to server.log and
 test("on other platforms SessionStart records the root and runs no command", () => {
   const paths = tempData();
   const runner = fakeRunner();
-  assert.equal(sessionStart({ paths, root: ROOT, system: system("win32", runner) }), "unsupported");
+  assert.equal(sessionStart({ paths, root: ROOT, system: system("freebsd", runner) }), "unsupported");
   assert.equal(readCurrentRoot(paths), ROOT);
   assert.equal(fs.existsSync(paths.bin), false);
   assert.deepEqual(runner.calls, []);

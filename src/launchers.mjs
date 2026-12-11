@@ -2,6 +2,8 @@ import fs from "node:fs";
 import { writeFileAtomic, writeFileIfChanged } from "./files.mjs";
 import { compareVersions, pluginVersion } from "./plugin.mjs";
 
+export const SHELL_LAUNCHER_PLATFORMS = Object.freeze(["darwin", "linux"]);
+
 export const shQuote = (value) => `'${String(value).replaceAll("'", `'\\''`)}'`;
 
 export function serverLauncher({ paths, node }) {

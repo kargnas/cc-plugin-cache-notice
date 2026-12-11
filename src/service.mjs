@@ -1,7 +1,9 @@
 import { execFile, spawn, spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { writeFileAtomic } from "./files.mjs";
+import { readServerState, runningServer } from "./data.mjs";
+import { stageFile, writeFileAtomic } from "./files.mjs";
 import { shQuote } from "./launchers.mjs";
 import { serveCleanupScript } from "./tailscale.mjs";
 
@@ -9,23 +11,23 @@ export const SERVICE_LABEL = "as.kargn.cache-notice";
 export const SYSTEMD_UNIT = "cache-notice.service";
 export const SERVER_PORT = 47830;
 export const LAN_PORT = 47831;
-export const SERVICE_PLATFORMS = Object.freeze(["darwin", "linux"]);
+export const SERVICE_PLATFORMS = Object.freeze(["darwin", "linux", "win32"]);
 
 export function runCommand(command, args, { detached = false } = {}) {
   if (detached) {
-    const child = spawn(command, args, { detached: true, stdio: "ignore" });
+    const child = spawn(command, args, { detached: true, stdio: "ignore", windowsHide: true });
     child.on("error", () => {});
     child.unref();
     return { status: 0, stdout: "", stderr: "" };
   }
-  const result = spawnSync(command, args, { encoding: "utf8" });
+  const result = spawnSync(command, args, { encoding: "utf8", windowsHide: true });
   if (result.error) return { status: null, stdout: "", stderr: result.error.message };
   return { status: result.status, stdout: result.stdout, stderr: result.stderr };
 }
 
 export function runCommandAsync(command, args, { timeoutMs, env } = {}) {
   return new Promise((resolve) => {
-    execFile(command, args, { encoding: "utf8", timeout: timeoutMs, maxBuffer: 16 * 1024 * 1024, env: { ...process.env, ...env } }, (error, stdout, stderr) => {
+    execFile(command, args, { encoding: "utf8", timeout: timeoutMs, maxBuffer: 16 * 1024 * 1024, env: { ...process.env, ...env }, windowsHide: true }, (error, stdout, stderr) => {
       if (error?.code === "ENOENT") resolve({ status: null, stdout: "", stderr: error.message, missing: true });
       else if (error && typeof error.code !== "number") resolve({ status: null, stdout, stderr: stderr || error.message });
       else resolve({ status: error ? error.code : 0, stdout, stderr });
@@ -42,7 +44,9 @@ function must(result, step) {
 
 const readText = (file) => (fs.existsSync(file) ? fs.readFileSync(file, "utf8") : null);
 
-const xmlString = (value) => `<string>${value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")}</string>`;
+const xmlText = (value) => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+
+const xmlString = (value) => `<string>${xmlText(value)}</string>`;
 
 const launchdTarget = (uid) => `gui/${uid}/${SERVICE_LABEL}`;
 
@@ -161,8 +165,124 @@ function systemdService({ home, env, paths, run }) {
   };
 }
 
-export function createService({ platform, home, env, uid, paths, run = runCommand, wait = sleepSync }) {
+// conhost.exe passes its arguments on only as separate quoted words, so this code holds no double quote, and it reads the data directory from its argument.
+export const WINDOWS_BOOTSTRAP = [
+  "const fs=require('fs'),path=require('path'),data=process.argv[1],rootFile=path.join(data,'current-root'),log=path.join(data,'server.log');",
+  "if(fs.existsSync(rootFile)){",
+  "const root=fs.readFileSync(rootFile,'utf8').trim(),server=path.join(root,'dist','server.mjs');",
+  "if(!root||!fs.existsSync(server)){fs.appendFileSync(log,'cache-notice: no usable plugin root in '+rootFile+'\\n');process.exit(78)}",
+  "process.argv=[process.execPath,server,'--data',data,'--log',log];",
+  "import(require('url').pathToFileURL(server).href).catch((error)=>{fs.appendFileSync(log,String(error&&error.stack||error)+'\\n');process.exit(1)})",
+  "}else{",
+  "const run=(command,args)=>require('child_process').spawnSync(command,args,{encoding:'utf8',windowsHide:true});",
+  "const serve=run('tailscale',['serve','status','--json']);",
+  `if(serve.status===0&&/\\x22Proxy\\x22: *\\x22http:\\/\\/127\\.0\\.0\\.1:${SERVER_PORT}\\x22/.test(serve.stdout))run('tailscale',['serve','--https=${SERVER_PORT}','off']);`,
+  `run('schtasks',['/Delete','/TN','${SERVICE_LABEL}','/F'])`,
+  "}",
+].join("");
+
+const marker = (kind, value) => `${kind} ${createHash("sha256").update(value).digest("hex").slice(0, 16)}`;
+
+const windowsDataMarker = (paths) => marker("data", paths.data);
+
+export function windowsTask({ paths, sid, node }) {
+  const action = `--headless "${node}" -e "${WINDOWS_BOOTSTRAP}" "${paths.data}"`;
+  const body = `  <Principals>
+    <Principal id="Author">
+      <UserId>${sid}</UserId>
+      <LogonType>InteractiveToken</LogonType>
+      <RunLevel>LeastPrivilege</RunLevel>
+    </Principal>
+  </Principals>
+  <Settings>
+    <DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>
+    <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>
+    <ExecutionTimeLimit>PT0S</ExecutionTimeLimit>
+    <MultipleInstancesPolicy>Parallel</MultipleInstancesPolicy>
+  </Settings>
+  <Triggers>
+    <LogonTrigger>
+      <UserId>${sid}</UserId>
+    </LogonTrigger>
+  </Triggers>
+  <Actions Context="Author">
+    <Exec>
+      <Command>%SystemRoot%\\System32\\conhost.exe</Command>
+      <Arguments>${xmlText(action)}</Arguments>
+    </Exec>
+  </Actions>
+`;
+  // A task that an elevated process registers can be deleted only by elevated processes unless its descriptor grants the user, and the server runs without elevation.
+  const access = `    <SecurityDescriptor>D:(A;;FA;;;BA)(A;;FA;;;SY)(A;;FA;;;${sid})</SecurityDescriptor>
+  </RegistrationInfo>
+${body}`;
+  const definition = marker("definition", access);
+  // schtasks prints a task in the console code page, so the task is recognized by these ASCII markers rather than by its paths.
+  const xml = `<?xml version="1.0" encoding="UTF-16"?>
+<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
+  <RegistrationInfo>
+    <Description>cache-notice dashboard for Claude Code, ${windowsDataMarker(paths)}, ${definition}</Description>
+${access}</Task>
+`;
+  return { xml, definition };
+}
+
+const psQuote = (value) => `'${String(value).replaceAll("'", "''")}'`;
+
+function taskSchedulerService({ paths, node, run }) {
+  const query = () => {
+    const result = run("schtasks", ["/Query", "/TN", SERVICE_LABEL, "/XML", "ONE"]);
+    return result.status === 0 ? result.stdout : null;
+  };
+  const sid = () => {
+    const found = /S-1-[0-9-]+/.exec(must(run("whoami", ["/user", "/fo", "csv", "/nh"]), "whoami").stdout)?.[0];
+    if (!found) throw new Error("whoami printed no security identifier");
+    return found;
+  };
+  const register = (xml) => {
+    // schtasks rejects a task file in UTF-8 with "The task XML is malformed".
+    const file = stageFile(path.join(paths.data, "task.xml"), Buffer.from(`\ufeff${xml}`, "utf16le"), 0o600);
+    try {
+      must(run("schtasks", ["/Create", "/TN", SERVICE_LABEL, "/XML", file, "/F"]), "schtasks /Create");
+    } finally {
+      fs.rmSync(file, { force: true });
+    }
+  };
+  const start = () => must(run("schtasks", ["/Run", "/TN", SERVICE_LABEL]), "schtasks /Run");
+  // Ending the task stops conhost.exe and leaves node running, and Windows reuses process IDs, so only a process whose command line names this data directory is stopped.
+  const stopServer = () => {
+    const running = runningServer(paths);
+    if (!running) return;
+    const script = `$p = Get-CimInstance Win32_Process -Filter 'ProcessId = ${running.pid}'; if (-not $p -or -not $p.CommandLine -or -not $p.CommandLine.Contains(${psQuote(paths.data)})) { exit 0 }; Stop-Process -Id ${running.pid} -Force; Wait-Process -Id ${running.pid} -Timeout 10 -ErrorAction SilentlyContinue`;
+    must(run("powershell.exe", ["-NoProfile", "-NonInteractive", "-EncodedCommand", Buffer.from(script, "utf16le").toString("base64")]), "stopping the dashboard server");
+    if (readServerState(paths)?.pid === running.pid) fs.rmSync(paths.serverState, { force: true });
+  };
+  return {
+    registered: () => query() !== null,
+    owned: () => (query() ?? "").includes(windowsDataMarker(paths)),
+    ensure() {
+      const { xml, definition } = windowsTask({ paths, sid: sid(), node });
+      const current = query();
+      const state = current === null ? "registered" : current.includes(definition) ? "unchanged" : "updated";
+      if (state !== "unchanged") register(xml);
+      if (runningServer(paths)) return state;
+      start();
+      return state === "unchanged" ? "started" : state;
+    },
+    restart() {
+      stopServer();
+      start();
+    },
+    unregister({ self = false } = {}) {
+      if (query() !== null) must(run("schtasks", ["/Delete", "/TN", SERVICE_LABEL, "/F"]), "schtasks /Delete");
+      if (!self) stopServer();
+    },
+  };
+}
+
+export function createService({ platform, home, env, uid, paths, node = process.execPath, run = runCommand, wait = sleepSync }) {
   if (platform === "darwin") return launchdService({ home, uid, paths, run, wait });
   if (platform === "linux") return systemdService({ home, env, paths, run });
+  if (platform === "win32") return taskSchedulerService({ paths, node, run });
   return null;
 }

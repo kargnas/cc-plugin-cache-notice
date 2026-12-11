@@ -34,6 +34,22 @@ export function dataPaths(data) {
 
 export const errorText = (error) => (error instanceof Error ? error.stack ?? error.message : String(error));
 
+function isAlive(pid) {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (error) {
+    return error.code === "EPERM";
+  }
+}
+
+export const readServerState = (paths) => readJsonFile(paths.serverState);
+
+export function runningServer(paths) {
+  const state = readServerState(paths);
+  return state && Number.isInteger(state.pid) && isAlive(state.pid) ? state : null;
+}
+
 export function appendLog(paths, message) {
   fs.mkdirSync(paths.data, { recursive: true });
   fs.appendFileSync(paths.log, `${new Date().toISOString()} ${message}\n`, { mode: 0o600 });

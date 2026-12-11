@@ -3312,6 +3312,9 @@ var require_dist = __commonJS({
   }
 });
 
+// src/server/main.mjs
+import fs12 from "node:fs";
+
 // src/args.mjs
 function optionValue(argv, name) {
   const index = argv.indexOf(name);
@@ -3433,6 +3436,19 @@ function dataPaths(data2) {
   });
 }
 var errorText = (error) => error instanceof Error ? error.stack ?? error.message : String(error);
+function isAlive(pid) {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (error) {
+    return error.code === "EPERM";
+  }
+}
+var readServerState = (paths) => readJsonFile(paths.serverState);
+function runningServer(paths) {
+  const state = readServerState(paths);
+  return state && Number.isInteger(state.pid) && isAlive(state.pid) ? state : null;
+}
 function appendLog(paths, message) {
   fs2.mkdirSync(paths.data, { recursive: true });
   fs2.appendFileSync(paths.log, `${(/* @__PURE__ */ new Date()).toISOString()} ${message}
@@ -3486,10 +3502,12 @@ function pluginVersion(root2) {
 
 // src/service.mjs
 import { execFile, spawn, spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import fs4 from "node:fs";
 import path4 from "node:path";
 
 // src/launchers.mjs
+var SHELL_LAUNCHER_PLATFORMS = Object.freeze(["darwin", "linux"]);
 var shQuote = (value) => `'${String(value).replaceAll("'", `'\\''`)}'`;
 
 // src/tailscale.mjs
@@ -3560,22 +3578,22 @@ var SERVICE_LABEL = "as.kargn.cache-notice";
 var SYSTEMD_UNIT = "cache-notice.service";
 var SERVER_PORT = 47830;
 var LAN_PORT = 47831;
-var SERVICE_PLATFORMS = Object.freeze(["darwin", "linux"]);
+var SERVICE_PLATFORMS = Object.freeze(["darwin", "linux", "win32"]);
 function runCommand(command, args, { detached = false } = {}) {
   if (detached) {
-    const child = spawn(command, args, { detached: true, stdio: "ignore" });
+    const child = spawn(command, args, { detached: true, stdio: "ignore", windowsHide: true });
     child.on("error", () => {
     });
     child.unref();
     return { status: 0, stdout: "", stderr: "" };
   }
-  const result = spawnSync(command, args, { encoding: "utf8" });
+  const result = spawnSync(command, args, { encoding: "utf8", windowsHide: true });
   if (result.error) return { status: null, stdout: "", stderr: result.error.message };
   return { status: result.status, stdout: result.stdout, stderr: result.stderr };
 }
 function runCommandAsync(command, args, { timeoutMs, env } = {}) {
   return new Promise((resolve) => {
-    execFile(command, args, { encoding: "utf8", timeout: timeoutMs, maxBuffer: 16 * 1024 * 1024, env: { ...process.env, ...env } }, (error, stdout, stderr) => {
+    execFile(command, args, { encoding: "utf8", timeout: timeoutMs, maxBuffer: 16 * 1024 * 1024, env: { ...process.env, ...env }, windowsHide: true }, (error, stdout, stderr) => {
       if (error?.code === "ENOENT") resolve({ status: null, stdout: "", stderr: error.message, missing: true });
       else if (error && typeof error.code !== "number") resolve({ status: null, stdout, stderr: stderr || error.message });
       else resolve({ status: error ? error.code : 0, stdout, stderr });
@@ -3588,7 +3606,8 @@ function must2(result, step) {
   throw new Error(`${step} failed (exit ${result.status}): ${(result.stderr || result.stdout).trim()}`);
 }
 var readText = (file) => fs4.existsSync(file) ? fs4.readFileSync(file, "utf8") : null;
-var xmlString = (value) => `<string>${value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")}</string>`;
+var xmlText = (value) => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+var xmlString = (value) => `<string>${xmlText(value)}</string>`;
 var launchdTarget = (uid) => `gui/${uid}/${SERVICE_LABEL}`;
 var serviceProgram = (paths, removeService) => `if [ -x ${shQuote(paths.serverLauncher)} ]; then exec ${shQuote(paths.serverLauncher)} >>${shQuote(paths.log)} 2>&1; fi; ${serveCleanupScript(SERVER_PORT)}; ${removeService}; exit 0`;
 function launchAgentPlist({ paths, file, uid }) {
@@ -3696,9 +3715,114 @@ function systemdService({ home, env, paths, run }) {
     }
   };
 }
-function createService({ platform, home, env, uid, paths, run = runCommand, wait: wait2 = sleepSync }) {
+var WINDOWS_BOOTSTRAP = [
+  "const fs=require('fs'),path=require('path'),data=process.argv[1],rootFile=path.join(data,'current-root'),log=path.join(data,'server.log');",
+  "if(fs.existsSync(rootFile)){",
+  "const root=fs.readFileSync(rootFile,'utf8').trim(),server=path.join(root,'dist','server.mjs');",
+  "if(!root||!fs.existsSync(server)){fs.appendFileSync(log,'cache-notice: no usable plugin root in '+rootFile+'\\n');process.exit(78)}",
+  "process.argv=[process.execPath,server,'--data',data,'--log',log];",
+  "import(require('url').pathToFileURL(server).href).catch((error)=>{fs.appendFileSync(log,String(error&&error.stack||error)+'\\n');process.exit(1)})",
+  "}else{",
+  "const run=(command,args)=>require('child_process').spawnSync(command,args,{encoding:'utf8',windowsHide:true});",
+  "const serve=run('tailscale',['serve','status','--json']);",
+  `if(serve.status===0&&/\\x22Proxy\\x22: *\\x22http:\\/\\/127\\.0\\.0\\.1:${SERVER_PORT}\\x22/.test(serve.stdout))run('tailscale',['serve','--https=${SERVER_PORT}','off']);`,
+  `run('schtasks',['/Delete','/TN','${SERVICE_LABEL}','/F'])`,
+  "}"
+].join("");
+var marker = (kind, value) => `${kind} ${createHash("sha256").update(value).digest("hex").slice(0, 16)}`;
+var windowsDataMarker = (paths) => marker("data", paths.data);
+function windowsTask({ paths, sid, node }) {
+  const action = `--headless "${node}" -e "${WINDOWS_BOOTSTRAP}" "${paths.data}"`;
+  const body = `  <Principals>
+    <Principal id="Author">
+      <UserId>${sid}</UserId>
+      <LogonType>InteractiveToken</LogonType>
+      <RunLevel>LeastPrivilege</RunLevel>
+    </Principal>
+  </Principals>
+  <Settings>
+    <DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>
+    <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>
+    <ExecutionTimeLimit>PT0S</ExecutionTimeLimit>
+    <MultipleInstancesPolicy>Parallel</MultipleInstancesPolicy>
+  </Settings>
+  <Triggers>
+    <LogonTrigger>
+      <UserId>${sid}</UserId>
+    </LogonTrigger>
+  </Triggers>
+  <Actions Context="Author">
+    <Exec>
+      <Command>%SystemRoot%\\System32\\conhost.exe</Command>
+      <Arguments>${xmlText(action)}</Arguments>
+    </Exec>
+  </Actions>
+`;
+  const access = `    <SecurityDescriptor>D:(A;;FA;;;BA)(A;;FA;;;SY)(A;;FA;;;${sid})</SecurityDescriptor>
+  </RegistrationInfo>
+${body}`;
+  const definition = marker("definition", access);
+  const xml = `<?xml version="1.0" encoding="UTF-16"?>
+<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
+  <RegistrationInfo>
+    <Description>cache-notice dashboard for Claude Code, ${windowsDataMarker(paths)}, ${definition}</Description>
+${access}</Task>
+`;
+  return { xml, definition };
+}
+var psQuote = (value) => `'${String(value).replaceAll("'", "''")}'`;
+function taskSchedulerService({ paths, node, run }) {
+  const query = () => {
+    const result = run("schtasks", ["/Query", "/TN", SERVICE_LABEL, "/XML", "ONE"]);
+    return result.status === 0 ? result.stdout : null;
+  };
+  const sid = () => {
+    const found = /S-1-[0-9-]+/.exec(must2(run("whoami", ["/user", "/fo", "csv", "/nh"]), "whoami").stdout)?.[0];
+    if (!found) throw new Error("whoami printed no security identifier");
+    return found;
+  };
+  const register = (xml) => {
+    const file = stageFile(path4.join(paths.data, "task.xml"), Buffer.from(`\uFEFF${xml}`, "utf16le"), 384);
+    try {
+      must2(run("schtasks", ["/Create", "/TN", SERVICE_LABEL, "/XML", file, "/F"]), "schtasks /Create");
+    } finally {
+      fs4.rmSync(file, { force: true });
+    }
+  };
+  const start = () => must2(run("schtasks", ["/Run", "/TN", SERVICE_LABEL]), "schtasks /Run");
+  const stopServer = () => {
+    const running = runningServer(paths);
+    if (!running) return;
+    const script = `$p = Get-CimInstance Win32_Process -Filter 'ProcessId = ${running.pid}'; if (-not $p -or -not $p.CommandLine -or -not $p.CommandLine.Contains(${psQuote(paths.data)})) { exit 0 }; Stop-Process -Id ${running.pid} -Force; Wait-Process -Id ${running.pid} -Timeout 10 -ErrorAction SilentlyContinue`;
+    must2(run("powershell.exe", ["-NoProfile", "-NonInteractive", "-EncodedCommand", Buffer.from(script, "utf16le").toString("base64")]), "stopping the dashboard server");
+    if (readServerState(paths)?.pid === running.pid) fs4.rmSync(paths.serverState, { force: true });
+  };
+  return {
+    registered: () => query() !== null,
+    owned: () => (query() ?? "").includes(windowsDataMarker(paths)),
+    ensure() {
+      const { xml, definition } = windowsTask({ paths, sid: sid(), node });
+      const current = query();
+      const state = current === null ? "registered" : current.includes(definition) ? "unchanged" : "updated";
+      if (state !== "unchanged") register(xml);
+      if (runningServer(paths)) return state;
+      start();
+      return state === "unchanged" ? "started" : state;
+    },
+    restart() {
+      stopServer();
+      start();
+    },
+    unregister({ self = false } = {}) {
+      if (query() !== null) must2(run("schtasks", ["/Delete", "/TN", SERVICE_LABEL, "/F"]), "schtasks /Delete");
+      if (!self) stopServer();
+    }
+  };
+}
+function createService({ platform, home, env, uid, paths, node = process.execPath, run = runCommand, wait: wait2 = sleepSync }) {
   if (platform === "darwin") return launchdService({ home, uid, paths, run, wait: wait2 });
   if (platform === "linux") return systemdService({ home, env, paths, run });
+  if (platform === "win32") return taskSchedulerService({ paths, node, run });
   return null;
 }
 
@@ -3711,7 +3835,7 @@ import path9 from "node:path";
 import { randomInt } from "node:crypto";
 
 // src/peers.mjs
-import { createHash, randomBytes as randomBytes3, timingSafeEqual } from "node:crypto";
+import { createHash as createHash2, randomBytes as randomBytes3, timingSafeEqual } from "node:crypto";
 var APP = "cache-notice";
 var PROTOCOL = 1;
 var ROUTE_KINDS = Object.freeze(["tailnet", "lan"]);
@@ -3720,7 +3844,7 @@ var DEVICE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 var NAME_MAX = 64;
 var TOKEN = /^[A-Za-z0-9_-]{43}$/;
 var newToken = () => randomBytes3(32).toString("base64url");
-var digest = (value) => createHash("sha256").update(String(value)).digest();
+var digest = (value) => createHash2("sha256").update(String(value)).digest();
 var sameSecret = (given, expected) => typeof given === "string" && timingSafeEqual(digest(given), digest(expected));
 var isDeviceId = (value) => typeof value === "string" && DEVICE_ID.test(value);
 var isToken = (value) => typeof value === "string" && TOKEN.test(value);
@@ -6939,7 +7063,7 @@ var de_default = {
   },
   cli: {
     usage: "Aufruf: /cache-notice:dashboard [stop | status | url], /cache-notice:pair oder /cache-notice:t3 install | uninstall | status",
-    unsupported: "Der Dashboard-Server läuft nur unter macOS und Linux. Die Hinweise im Chat funktionieren auf diesem System trotzdem.",
+    unsupported: "Der Dashboard-Server läuft nur unter macOS, Linux und Windows. Die Hinweise im Chat funktionieren auf diesem System trotzdem.",
     on: "an",
     off: "aus",
     dashboard: {
@@ -7664,7 +7788,7 @@ var en_default = {
   },
   cli: {
     usage: "Usage: /cache-notice:dashboard [stop | status | url], /cache-notice:pair, or /cache-notice:t3 install | uninstall | status",
-    unsupported: "The dashboard server runs only on macOS and Linux. Chat notices still work on this system.",
+    unsupported: "The dashboard server runs only on macOS, Linux, and Windows. Chat notices still work on this system.",
     on: "on",
     off: "off",
     dashboard: {
@@ -8389,7 +8513,7 @@ var es_default = {
   },
   cli: {
     usage: "Uso: /cache-notice:dashboard [stop | status | url], /cache-notice:pair, o /cache-notice:t3 install | uninstall | status",
-    unsupported: "El servidor del panel solo funciona en macOS y Linux. Los avisos en el chat siguen funcionando en este sistema.",
+    unsupported: "El servidor del panel solo funciona en macOS, Linux y Windows. Los avisos en el chat siguen funcionando en este sistema.",
     on: "activado",
     off: "desactivado",
     dashboard: {
@@ -9114,7 +9238,7 @@ var fr_default = {
   },
   cli: {
     usage: "Utilisation : /cache-notice:dashboard [stop | status | url], /cache-notice:pair, ou /cache-notice:t3 install | uninstall | status",
-    unsupported: "Le serveur du tableau de bord ne fonctionne que sous macOS et Linux. Les alertes dans le chat fonctionnent quand même sur ce système.",
+    unsupported: "Le serveur du tableau de bord ne fonctionne que sous macOS, Linux et Windows. Les alertes dans le chat fonctionnent quand même sur ce système.",
     on: "activé",
     off: "désactivé",
     dashboard: {
@@ -9831,7 +9955,7 @@ var ja_default = {
   },
   cli: {
     usage: "使い方: /cache-notice:dashboard [stop | status | url]、/cache-notice:pair、または /cache-notice:t3 install | uninstall | status",
-    unsupported: "ダッシュボードサーバーは macOS と Linux でのみ動作します。チャットの通知はこのシステムでも使えます。",
+    unsupported: "ダッシュボードサーバーは macOS、Linux、Windows でのみ動作します。チャットの通知はこのシステムでも使えます。",
     on: "オン",
     off: "オフ",
     dashboard: {
@@ -10547,7 +10671,7 @@ var ko_default = {
   },
   cli: {
     usage: "사용법: /cache-notice:dashboard [stop | status | url], /cache-notice:pair 또는 /cache-notice:t3 install | uninstall | status",
-    unsupported: "대시보드 서버는 macOS와 Linux에서만 실행됩니다. 채팅 알림은 이 시스템에서도 동작합니다.",
+    unsupported: "대시보드 서버는 macOS, Linux, Windows에서만 실행됩니다. 채팅 알림은 이 시스템에서도 동작합니다.",
     on: "켜짐",
     off: "꺼짐",
     dashboard: {
@@ -11263,7 +11387,7 @@ var zh_CN_default = {
   },
   cli: {
     usage: "用法：/cache-notice:dashboard [stop | status | url]、/cache-notice:pair，或 /cache-notice:t3 install | uninstall | status",
-    unsupported: "仪表板服务器只能在 macOS 和 Linux 上运行。在这个系统上，聊天提醒仍然可用。",
+    unsupported: "仪表板服务器只能在 macOS、Linux 和 Windows 上运行。在这个系统上，聊天提醒仍然可用。",
     on: "开",
     off: "关",
     dashboard: {
@@ -11714,7 +11838,6 @@ function writeNtfyToken(token, file) {
 }
 
 // src/session.mjs
-var readServerState = (paths) => readJsonFile(paths.serverState);
 function systemContext({ platform = process.platform, home = os.homedir(), env = process.env, uid = process.getuid?.(), run, wait: wait2, node } = {}) {
   return { platform, home, env, uid, run, wait: wait2, node };
 }
@@ -11723,13 +11846,13 @@ function systemContext({ platform = process.platform, home = os.homedir(), env =
 import fs6 from "node:fs";
 import path5 from "node:path";
 var T3_WRAPPER_NAME = "cache-notice-t3";
-var t3Paths = (home) => ({
+var t3Paths = (home, platform) => ({
   settings: path5.join(home, ".t3", "userdata", "settings.json"),
-  wrapper: path5.join(home, ".local", "bin", T3_WRAPPER_NAME)
+  wrapper: path5.join(home, ".local", "bin", platform === "win32" ? `${T3_WRAPPER_NAME}.mjs` : T3_WRAPPER_NAME)
 });
 var claudeInstances = (t3Settings) => Object.entries(t3Settings.providerInstances ?? {}).filter(([, instance2]) => instance2.driver === "claudeAgent");
-function t3Status({ home }) {
-  const files = t3Paths(home);
+function t3Status({ home, platform }) {
+  const files = t3Paths(home, platform);
   const t3Settings = readJsonFile(files.settings);
   return {
     settingsPath: files.settings,
@@ -11746,7 +11869,7 @@ function t3Status({ home }) {
 }
 
 // src/zgap.mjs
-import { createHash as createHash2, randomBytes as randomBytes4 } from "node:crypto";
+import { createHash as createHash3, randomBytes as randomBytes4 } from "node:crypto";
 import fs7 from "node:fs";
 import os2 from "node:os";
 var ZGAP_CLIENT = "cache-notice";
@@ -11895,7 +12018,7 @@ function createZgap({ paths, fetch: fetch2 = globalThis.fetch, now = Date.now, l
     const verifier = randomBytes4(32).toString("base64url");
     const answer = await post(url, "/cli/oauth/device_authorization", {
       client_id: ZGAP_CLIENT,
-      code_challenge: createHash2("sha256").update(verifier).digest("base64url"),
+      code_challenge: createHash3("sha256").update(verifier).digest("base64url"),
       code_challenge_method: "S256",
       device_id: ensureDevice(paths).zgapDeviceId,
       system_info: systemInfo()
@@ -12925,7 +13048,7 @@ async function startServer({
     device,
     paths,
     webRoot: path9.join(root2, "dist", "web"),
-    status: () => ({ version, root: root2, data: paths.data, t3: t3Status({ home: system.home }) }),
+    status: () => ({ version, root: root2, data: paths.data, t3: t3Status({ home: system.home, platform: system.platform }) }),
     handlePeer,
     fleet,
     zgap,
@@ -12969,19 +13092,37 @@ async function startServer({
 var data = optionValue(process.argv, "--data");
 var port = Number(optionValue(process.argv, "--port") ?? SERVER_PORT);
 var lanPort = Number(optionValue(process.argv, "--lan-port") ?? LAN_PORT);
+var logFile = optionValue(process.argv, "--log");
 var validPort = (value) => Number.isInteger(value) && value >= 0 && value <= 65535;
 if (data === null || !validPort(port) || !validPort(lanPort)) {
-  console.error("usage: server.mjs --data <dir> [--port <port>] [--lan-port <port>]");
+  console.error("usage: server.mjs --data <dir> [--port <port>] [--lan-port <port>] [--log <file>]");
   process.exit(2);
 }
+var appendLine = (line) => {
+  try {
+    fs12.appendFileSync(logFile, `${line}
+`, { mode: 384 });
+    return true;
+  } catch (error) {
+    if (error.code === "ENOENT") return false;
+    throw error;
+  }
+};
+var output2 = (print) => (message) => {
+  const line = `${(/* @__PURE__ */ new Date()).toISOString()} ${message}`;
+  if (logFile === null || !appendLine(line)) print(line);
+};
+var info = output2(console.log);
+var fail = output2(console.error);
+if (logFile !== null) process.on("uncaughtExceptionMonitor", (error) => fail(errorText(error)));
 var root = findPluginRoot(moduleDir(import.meta.url));
 try {
-  const running = await startServer({ paths: dataPaths(data), root, port, lanPort, onGone: () => process.exit(0) });
-  console.log(`${(/* @__PURE__ */ new Date()).toISOString()} cache-notice ${running.version} listening on 127.0.0.1:${running.port}`);
+  const running = await startServer({ paths: dataPaths(data), root, port, lanPort, log: fail, onGone: () => process.exit(0) });
+  info(`cache-notice ${running.version} listening on 127.0.0.1:${running.port}`);
   const shutdown = () => running.stop().then(() => process.exit(0));
   process.on("SIGTERM", shutdown);
   process.on("SIGINT", shutdown);
 } catch (error) {
-  console.error(`${(/* @__PURE__ */ new Date()).toISOString()} cache-notice could not start on 127.0.0.1:${port}: ${error.message}`);
+  fail(`cache-notice could not start on 127.0.0.1:${port}: ${error.message}`);
   process.exit(1);
 }

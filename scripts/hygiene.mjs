@@ -35,7 +35,7 @@ export const RULES = Object.freeze([
   },
   {
     name: "absolute home path",
-    pattern: /(?:^|[^\w.~])\/(?:Users|home)\/[A-Za-z0-9._-]+/g,
+    pattern: /(?:^|[^\w.~])\/(?:Users|home)\/[A-Za-z0-9._-]+|\b[A-Za-z]:\\{1,2}Users\\{1,2}[A-Za-z0-9._-]+/g,
     allowed: () => false,
   },
 ]);

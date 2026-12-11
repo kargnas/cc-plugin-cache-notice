@@ -1,25 +1,9 @@
 import os from "node:os";
-import { readJsonFile } from "./files.mjs";
-import { readCurrentRoot, writeCurrentRoot, writeLaunchers } from "./launchers.mjs";
+import { runningServer } from "./data.mjs";
+import { readCurrentRoot, SHELL_LAUNCHER_PLATFORMS, writeCurrentRoot, writeLaunchers } from "./launchers.mjs";
 import { pluginVersion } from "./plugin.mjs";
-import { createService, SERVICE_PLATFORMS } from "./service.mjs";
+import { createService } from "./service.mjs";
 import { readSettings } from "./settings.mjs";
-
-function isAlive(pid) {
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch (error) {
-    return error.code === "EPERM";
-  }
-}
-
-export const readServerState = (paths) => readJsonFile(paths.serverState);
-
-export function runningServer(paths) {
-  const state = readServerState(paths);
-  return state && Number.isInteger(state.pid) && isAlive(state.pid) ? state : null;
-}
 
 export function runsOldCode(paths, running) {
   const root = readCurrentRoot(paths);
@@ -28,7 +12,7 @@ export function runsOldCode(paths, running) {
 
 export function refreshInstall({ paths, root, platform, node = process.execPath }) {
   const current = writeCurrentRoot(paths, root);
-  if (SERVICE_PLATFORMS.includes(platform)) writeLaunchers({ paths, node });
+  if (SHELL_LAUNCHER_PLATFORMS.includes(platform)) writeLaunchers({ paths, node });
   return current.root;
 }
 

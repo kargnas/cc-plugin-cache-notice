@@ -1,13 +1,13 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { ensureDevice, errorText } from "../data.mjs";
+import { ensureDevice, errorText, readServerState } from "../data.mjs";
 import { writeFileAtomic } from "../files.mjs";
 import { createPairing } from "../pairing.mjs";
 import { deviceName } from "../peers.mjs";
 import { pluginVersion } from "../plugin.mjs";
 import { createService, LAN_PORT, runCommandAsync } from "../service.mjs";
-import { readServerState, systemContext } from "../session.mjs";
+import { systemContext } from "../session.mjs";
 import { saveSettings } from "../settings.mjs";
 import { t3Status } from "../t3.mjs";
 import { createZgap } from "../zgap.mjs";
@@ -58,7 +58,7 @@ export async function startServer({
     device,
     paths,
     webRoot: path.join(root, "dist", "web"),
-    status: () => ({ version, root, data: paths.data, t3: t3Status({ home: system.home }) }),
+    status: () => ({ version, root, data: paths.data, t3: t3Status({ home: system.home, platform: system.platform }) }),
     handlePeer,
     fleet,
     zgap,
