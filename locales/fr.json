@@ -419,11 +419,11 @@
       },
       "chart": {
         "title": "Caches perdus au fil du temps",
-        "reset": "Réinitialiser le zoom",
+        "reset": "Tout afficher",
         "label_one": "Nuage de points de {{count}} cache perdu entre {{from}} et {{to}}, selon les tokens écrits",
         "label_other": "Nuage de points de {{count}} caches perdus entre {{from}} et {{to}}, selon les tokens écrits",
-        "helpMouse": "Faites glisser sur le graphique pour zoomer. Cliquez sur un espace vide pour agrandir.",
-        "helpTouch": "Faites glisser latéralement pour zoomer. Touchez un espace vide pour agrandir."
+        "helpMouse": "Faites glisser sur le graphique pour zoomer. Cliquez sur un espace vide pour agrandir. Cliquez sur une cause pour n’afficher que cette cause.",
+        "helpTouch": "Faites glisser latéralement pour zoomer. Touchez un espace vide pour agrandir. Touchez une cause pour n’afficher que cette cause."
       },
       "causes": {
         "title": "Causes",

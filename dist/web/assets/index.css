@@ -481,6 +481,10 @@
     margin: auto;
   }
 
+  .-mx-1\.5 {
+    margin-inline: calc(var(--spacing) * -1.5);
+  }
+
   .-mx-4 {
     margin-inline: calc(var(--spacing) * -4);
   }
@@ -543,6 +547,10 @@
 
   .-ml-1 {
     margin-left: calc(var(--spacing) * -1);
+  }
+
+  .-ml-1\.5 {
+    margin-left: calc(var(--spacing) * -1.5);
   }
 
   .ml-1\.5 {
@@ -1039,6 +1047,10 @@
 
   .border-input {
     border-color: var(--input);
+  }
+
+  .bg-accent {
+    background-color: var(--accent);
   }
 
   .bg-background {
@@ -1920,6 +1932,10 @@
 
   .\[\&_svg\]\:shrink-0 svg {
     flex-shrink: 0;
+  }
+
+  .\[\&_svg\]\:opacity-40 svg {
+    opacity: .4;
   }
 }
 
