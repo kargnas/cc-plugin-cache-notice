@@ -26,12 +26,21 @@ import { randomBytes } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 var ensureParent = (file) => fs.mkdirSync(path.dirname(file), { recursive: true });
+function stageFile(file, content, mode) {
+  const temporary = `${file}.${process.pid}.${randomBytes(4).toString("hex")}.tmp`;
+  const fd = fs.openSync(temporary, "w", mode);
+  try {
+    fs.writeFileSync(fd, content);
+    fs.fsyncSync(fd);
+  } finally {
+    fs.closeSync(fd);
+  }
+  fs.chmodSync(temporary, mode);
+  return temporary;
+}
 function writeFileAtomic(file, content, mode = 384) {
   ensureParent(file);
-  const temporary = `${file}.${process.pid}.${randomBytes(4).toString("hex")}.tmp`;
-  fs.writeFileSync(temporary, content, { mode });
-  fs.chmodSync(temporary, mode);
-  fs.renameSync(temporary, file);
+  fs.renameSync(stageFile(file, content, mode), file);
 }
 var readJsonFile = (file) => fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : null;
 var LOCK_STALE_MS = 5e3;
@@ -119,13 +128,21 @@ function appendLog(paths, message) {
   fs2.appendFileSync(paths.log, `${(/* @__PURE__ */ new Date()).toISOString()} ${message}
 `, { mode: 384 });
 }
+function readDevice(paths) {
+  try {
+    return readJsonFile(paths.device);
+  } catch (error) {
+    appendLog(paths, `device.json could not be read, so this device gets a new identity: ${error.message}`);
+    fs2.rmSync(paths.device, { force: true });
+    return null;
+  }
+}
 function ensureDevice(paths) {
-  const existing = readJsonFile(paths.device);
+  const existing = readDevice(paths);
   if (existing) return existing;
   fs2.mkdirSync(paths.data, { recursive: true });
-  const temporary = `${paths.device}.${process.pid}.tmp`;
-  fs2.writeFileSync(temporary, `${JSON.stringify({ id: randomUUID(), urlKey: randomBytes2(32).toString("base64url") }, null, 2)}
-`, { mode: 384 });
+  const temporary = stageFile(paths.device, `${JSON.stringify({ id: randomUUID(), urlKey: randomBytes2(32).toString("base64url") }, null, 2)}
+`, 384);
   try {
     fs2.linkSync(temporary, paths.device);
   } catch (error) {

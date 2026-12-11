@@ -14,12 +14,21 @@ import { randomBytes } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 var ensureParent = (file) => fs.mkdirSync(path.dirname(file), { recursive: true });
+function stageFile(file, content, mode) {
+  const temporary = `${file}.${process.pid}.${randomBytes(4).toString("hex")}.tmp`;
+  const fd = fs.openSync(temporary, "w", mode);
+  try {
+    fs.writeFileSync(fd, content);
+    fs.fsyncSync(fd);
+  } finally {
+    fs.closeSync(fd);
+  }
+  fs.chmodSync(temporary, mode);
+  return temporary;
+}
 function writeFileAtomic(file, content, mode = 384) {
   ensureParent(file);
-  const temporary = `${file}.${process.pid}.${randomBytes(4).toString("hex")}.tmp`;
-  fs.writeFileSync(temporary, content, { mode });
-  fs.chmodSync(temporary, mode);
-  fs.renameSync(temporary, file);
+  fs.renameSync(stageFile(file, content, mode), file);
 }
 var readJsonFile = (file) => fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : null;
 
@@ -42,13 +51,27 @@ function dataPaths(data2) {
     t3State: path2.join(data2, "t3.json")
   });
 }
+var errorText = (error) => error instanceof Error ? error.stack ?? error.message : String(error);
+function appendLog(paths, message) {
+  fs2.mkdirSync(paths.data, { recursive: true });
+  fs2.appendFileSync(paths.log, `${(/* @__PURE__ */ new Date()).toISOString()} ${message}
+`, { mode: 384 });
+}
+function readDevice(paths) {
+  try {
+    return readJsonFile(paths.device);
+  } catch (error) {
+    appendLog(paths, `device.json could not be read, so this device gets a new identity: ${error.message}`);
+    fs2.rmSync(paths.device, { force: true });
+    return null;
+  }
+}
 function ensureDevice(paths) {
-  const existing = readJsonFile(paths.device);
+  const existing = readDevice(paths);
   if (existing) return existing;
   fs2.mkdirSync(paths.data, { recursive: true });
-  const temporary = `${paths.device}.${process.pid}.tmp`;
-  fs2.writeFileSync(temporary, `${JSON.stringify({ id: randomUUID(), urlKey: randomBytes2(32).toString("base64url") }, null, 2)}
-`, { mode: 384 });
+  const temporary = stageFile(paths.device, `${JSON.stringify({ id: randomUUID(), urlKey: randomBytes2(32).toString("base64url") }, null, 2)}
+`, 384);
   try {
     fs2.linkSync(temporary, paths.device);
   } catch (error) {
@@ -80,6 +103,11 @@ function pluginVersion(root2) {
 import { spawn, spawnSync } from "node:child_process";
 import fs4 from "node:fs";
 import path4 from "node:path";
+
+// src/launchers.mjs
+var shQuote = (value) => `'${String(value).replaceAll("'", `'\\''`)}'`;
+
+// src/service.mjs
 var SERVICE_LABEL = "as.kargn.cache-notice";
 var SYSTEMD_UNIT = "cache-notice.service";
 var SERVER_PORT = 47830;
@@ -103,34 +131,36 @@ function must(result, step) {
 }
 var readText = (file) => fs4.existsSync(file) ? fs4.readFileSync(file, "utf8") : null;
 var xmlString = (value) => `<string>${value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")}</string>`;
-function launchAgentPlist(paths) {
+var launchdTarget = (uid) => `gui/${uid}/${SERVICE_LABEL}`;
+var serviceProgram = (paths, removeService) => `if [ -x ${shQuote(paths.serverLauncher)} ]; then exec ${shQuote(paths.serverLauncher)} >>${shQuote(paths.log)} 2>&1; fi; ${removeService}; exit 0`;
+function launchAgentPlist({ paths, file, uid }) {
+  const program = serviceProgram(paths, `rm -f ${shQuote(file)}; launchctl bootout ${shQuote(launchdTarget(uid))}`);
   return `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
   <key>Label</key>${xmlString(SERVICE_LABEL)}
   <key>ProgramArguments</key>
-  <array>${xmlString(paths.serverLauncher)}</array>
+  <array>${xmlString("/bin/sh")}${xmlString("-c")}${xmlString(program)}</array>
   <key>RunAtLoad</key><true/>
-  <key>KeepAlive</key><true/>
-  <key>StandardOutPath</key>${xmlString(paths.log)}
-  <key>StandardErrorPath</key>${xmlString(paths.log)}
+  <key>KeepAlive</key>
+  <dict>
+    <key>SuccessfulExit</key><false/>
+  </dict>
 </dict>
 </plist>
 `;
 }
-var systemdQuote = (value) => `"${value.replaceAll("\\", "\\\\").replaceAll('"', '\\"').replaceAll("%", "%%")}"`;
-function systemdUnit(paths) {
-  const log = paths.log.replaceAll("%", "%%");
+var systemdQuote = (value) => `"${value.replaceAll("\\", "\\\\").replaceAll('"', '\\"').replaceAll("%", "%%").replaceAll("$", () => "$$")}"`;
+function systemdUnit({ paths, file }) {
+  const program = serviceProgram(paths, `systemctl --user disable ${SYSTEMD_UNIT}; rm -f ${shQuote(file)}; systemctl --user daemon-reload`);
   return `[Unit]
 Description=cache-notice dashboard for Claude Code
 
 [Service]
-ExecStart=${systemdQuote(paths.serverLauncher)}
-Restart=always
+ExecStart=/bin/sh -c ${systemdQuote(program)}
+Restart=on-failure
 RestartSec=10
-StandardOutput=append:${log}
-StandardError=append:${log}
 
 [Install]
 WantedBy=default.target
@@ -139,13 +169,13 @@ WantedBy=default.target
 function launchdService({ home, uid, paths, run, wait }) {
   const file = path4.join(home, "Library", "LaunchAgents", `${SERVICE_LABEL}.plist`);
   const domain = `gui/${uid}`;
-  const target = `${domain}/${SERVICE_LABEL}`;
+  const target = launchdTarget(uid);
   const loaded = () => run("launchctl", ["print", target]).status === 0;
   return {
     file,
     registered: loaded,
     ensure() {
-      const want = launchAgentPlist(paths);
+      const want = launchAgentPlist({ paths, file, uid });
       const same = readText(file) === want;
       const wasLoaded = loaded();
       if (same && wasLoaded) return "unchanged";
@@ -177,9 +207,10 @@ function systemdService({ home, env, paths, run }) {
     file,
     registered: enabled,
     ensure() {
-      const changed = readText(file) !== systemdUnit(paths);
+      const want = systemdUnit({ paths, file });
+      const changed = readText(file) !== want;
       if (changed) {
-        writeFileAtomic(file, systemdUnit(paths), 420);
+        writeFileAtomic(file, want, 420);
         must(systemctl("daemon-reload"), "systemctl daemon-reload");
       }
       if (!enabled() || !active()) {
@@ -4737,6 +4768,13 @@ async function readJson(request) {
   if (typeof body !== "object" || body === null || Array.isArray(body)) throw new SettingsError("error.notObject");
   return body;
 }
+function requestUrl(request) {
+  try {
+    return new URL(request.url, "http://localhost");
+  } catch {
+    return null;
+  }
+}
 function decodeSegment(segment) {
   try {
     return decodeURIComponent(segment);
@@ -4792,7 +4830,8 @@ function createLocalServer({ device, paths, webRoot, status, push = sendPush, ho
   return http.createServer(async (request, response) => {
     const host = request.headers.host;
     if (!allowedHost(host)) return send(response, 403, { error: "host not allowed" });
-    const url = new URL(request.url, "http://localhost");
+    const url = requestUrl(request);
+    if (!url) return send(response, 400, { error: "bad request" });
     const [, given = "", ...rest] = url.pathname.split("/");
     if (!keyMatches(given, device.urlKey)) return send(response, 404, { error: "not found" });
     if (rest.length === 0) {
@@ -4837,8 +4876,9 @@ function listen(server, port2) {
     });
   });
 }
+var logLine = (message) => console.error(`${(/* @__PURE__ */ new Date()).toISOString()} ${message}`);
 async function startServer({ paths, root: root2, port: port2, system = systemContext(), pollMs = DATA_POLL_MS, onGone = () => {
-} }) {
+}, log = logLine }) {
   const device = ensureDevice(paths);
   const version = pluginVersion(root2);
   const server = createLocalServer({
@@ -4859,8 +4899,12 @@ async function startServer({ paths, root: root2, port: port2, system = systemCon
   });
   watcher = setInterval(async () => {
     if (fs9.existsSync(paths.currentRoot)) return;
-    clearInterval(watcher);
-    createService({ ...system, paths })?.unregister({ self: true });
+    try {
+      createService({ ...system, paths })?.unregister({ self: true });
+    } catch (error) {
+      log(`cache-notice self-cleanup failed, trying again in ${pollMs / 1e3} s: ${errorText(error)}`);
+      return;
+    }
     await stop();
     onGone();
   }, pollMs);

@@ -72,11 +72,30 @@ test("dashboard reports a server that does not answer, other platforms, and wron
   const silent = await cli(["dashboard"], { paths, system, port, waitMs: 300, open: () => assert.fail("nothing to open") });
   assert.deepEqual(silent, { code: 1, lines: [`The dashboard server did not answer within 0.3 seconds. See ${paths.log}.`] });
   assert.deepEqual(await cli(["dashboard", "url"], { paths: tempData(), system, port }), { code: 1, lines: ["The dashboard has no address yet. Run /cache-notice:dashboard to start it."] });
+  const emptied = tempData();
+  fs.mkdirSync(emptied.data, { recursive: true });
+  fs.writeFileSync(emptied.device, "");
+  assert.deepEqual(await cli(["dashboard", "url"], { paths: emptied, system, port }), { code: 1, lines: ["The dashboard has no address yet. Run /cache-notice:dashboard to start it."] }, "an unreadable device.json is replaced when the server starts");
   const windows = await cli(["dashboard"], { paths, system: { ...system, platform: "win32" }, port });
   assert.deepEqual(windows, { code: 1, lines: ["The dashboard server runs only on macOS and Linux. Chat notices still work on this system."] });
   for (const args of [[], ["dashboard", "start"], ["t3"], ["pair"], ["t3", "status", "extra"]]) assert.equal((await cli(args, { paths, system, port })).code, 2, args.join(" "));
   fs.writeFileSync(paths.settings, JSON.stringify({ server: { autoStart: false }, language: "ko" }));
   assert.deepEqual((await cli(["dashboard", "stop"], { paths, system, port })).lines, ["대시보드 서버를 멈췄습니다. 자동 시작이 꺼져 있으므로 계속 멈춰 있습니다."]);
+});
+
+test("t3 uninstall works when the settings file is broken or has stale keys", async () => {
+  for (const broken of ["{", JSON.stringify({ staleKey: true, language: "ko" })]) {
+    const paths = tempData();
+    const { system } = darwin();
+    const settingsFile = t3Paths(system.home).settings;
+    fs.mkdirSync(path.dirname(settingsFile), { recursive: true });
+    fs.writeFileSync(settingsFile, JSON.stringify({ providerInstances: { claude: { driver: "claudeAgent", config: {} } } }));
+    assert.equal((await cli(["t3", "install"], { paths, system })).code, 0);
+    fs.writeFileSync(paths.settings, broken);
+    assert.deepEqual(await cli(["t3", "uninstall"], { paths, system }), { code: 0, lines: ["Restored the Claude binary path for: claude."] }, broken);
+    assert.deepEqual(JSON.parse(fs.readFileSync(settingsFile, "utf8")).providerInstances.claude.config, {});
+    assert.equal(fs.existsSync(t3Paths(system.home).wrapper), false);
+  }
 });
 
 test("t3 install, status, and uninstall report what changed", async () => {

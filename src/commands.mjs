@@ -1,6 +1,5 @@
-import { ensureDevice } from "./data.mjs";
-import { readJsonFile } from "./files.mjs";
-import { translator } from "./i18n.mjs";
+import { ensureDevice, readDevice } from "./data.mjs";
+import { DEFAULT_LANGUAGE, translator } from "./i18n.mjs";
 import { readCurrentRoot } from "./launchers.mjs";
 import { createService, runCommand, SERVER_PORT, SERVICE_PLATFORMS } from "./service.mjs";
 import { refreshInstall, runningServer, startService } from "./session.mjs";
@@ -12,7 +11,7 @@ const SERVER_POLL_MS = 200;
 const OPENERS = Object.freeze({ darwin: "open", linux: "xdg-open" });
 
 const dashboardUrl = (paths, port) => {
-  const device = readJsonFile(paths.device);
+  const device = readDevice(paths);
   return device ? `http://127.0.0.1:${port}/${device.urlKey}/` : null;
 };
 
@@ -106,15 +105,22 @@ function t3(sub, { paths, system, t, out }) {
 
 const COMMANDS = Object.freeze({ dashboard: [undefined, "stop", "status", "url"], t3: ["install", "uninstall", "status"] });
 
+function messageLanguage(file) {
+  try {
+    return readSettings(file).language;
+  } catch {
+    return DEFAULT_LANGUAGE;
+  }
+}
+
 export async function runCli(args, { paths, root, system, out = (line) => console.log(line), port = SERVER_PORT, waitMs = SERVER_WAIT_MS, open }) {
-  const settings = readSettings(paths.settings);
-  const t = translator(settings.language);
+  const t = translator(messageLanguage(paths.settings));
   const [command, sub, ...extra] = args;
   if (!COMMANDS[command]?.includes(sub) || extra.length) {
     out(t("cli.usage"));
     return 2;
   }
   const opener = open ?? ((url) => runCommand(OPENERS[system.platform], [url]).status === 0);
-  const context = { paths, root, system, settings, t, out, port, waitMs, open: opener };
-  return command === "dashboard" ? dashboard(sub, context) : t3(sub, context);
+  const context = { paths, root, system, t, out, port, waitMs, open: opener };
+  return command === "dashboard" ? dashboard(sub, { ...context, settings: readSettings(paths.settings) }) : t3(sub, context);
 }

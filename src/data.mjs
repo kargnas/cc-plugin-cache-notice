@@ -1,7 +1,7 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { readJsonFile } from "./files.mjs";
+import { readJsonFile, stageFile } from "./files.mjs";
 
 export function dataPaths(data) {
   const bin = path.join(data, "bin");
@@ -29,12 +29,21 @@ export function appendLog(paths, message) {
   fs.appendFileSync(paths.log, `${new Date().toISOString()} ${message}\n`, { mode: 0o600 });
 }
 
+export function readDevice(paths) {
+  try {
+    return readJsonFile(paths.device);
+  } catch (error) {
+    appendLog(paths, `device.json could not be read, so this device gets a new identity: ${error.message}`);
+    fs.rmSync(paths.device, { force: true });
+    return null;
+  }
+}
+
 export function ensureDevice(paths) {
-  const existing = readJsonFile(paths.device);
+  const existing = readDevice(paths);
   if (existing) return existing;
   fs.mkdirSync(paths.data, { recursive: true });
-  const temporary = `${paths.device}.${process.pid}.tmp`;
-  fs.writeFileSync(temporary, `${JSON.stringify({ id: randomUUID(), urlKey: randomBytes(32).toString("base64url") }, null, 2)}\n`, { mode: 0o600 });
+  const temporary = stageFile(paths.device, `${JSON.stringify({ id: randomUUID(), urlKey: randomBytes(32).toString("base64url") }, null, 2)}\n`, 0o600);
   try {
     fs.linkSync(temporary, paths.device);
   } catch (error) {

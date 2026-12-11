@@ -13,12 +13,21 @@ import { randomBytes } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 var ensureParent = (file) => fs.mkdirSync(path.dirname(file), { recursive: true });
+function stageFile(file, content, mode) {
+  const temporary = `${file}.${process.pid}.${randomBytes(4).toString("hex")}.tmp`;
+  const fd = fs.openSync(temporary, "w", mode);
+  try {
+    fs.writeFileSync(fd, content);
+    fs.fsyncSync(fd);
+  } finally {
+    fs.closeSync(fd);
+  }
+  fs.chmodSync(temporary, mode);
+  return temporary;
+}
 function writeFileAtomic(file, content, mode = 384) {
   ensureParent(file);
-  const temporary = `${file}.${process.pid}.${randomBytes(4).toString("hex")}.tmp`;
-  fs.writeFileSync(temporary, content, { mode });
-  fs.chmodSync(temporary, mode);
-  fs.renameSync(temporary, file);
+  fs.renameSync(stageFile(file, content, mode), file);
 }
 function writeFileIfChanged(file, content, mode) {
   const current = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : null;
@@ -71,16 +80,30 @@ function pluginVersion(root) {
   const file = manifestPath(root);
   return fs3.existsSync(file) ? JSON.parse(fs3.readFileSync(file, "utf8")).version ?? null : null;
 }
-var versionParts = (version) => String(version ?? "").split(/[.-]/).map((part) => /^\d+$/.test(part) ? Number(part) : part);
+var identifier = (part) => /^\d+$/.test(part) ? Number(part) : part;
+function parseVersion(version) {
+  const [core, ...preRelease] = String(version ?? "").split("+")[0].split("-");
+  return { core: core.split(".").map(Number), preRelease: preRelease.length ? preRelease.join("-").split(".").map(identifier) : [] };
+}
+function compareIdentifiers(x, y) {
+  if (typeof x === "number" && typeof y === "number") return x - y;
+  if (typeof x === "number") return -1;
+  if (typeof y === "number") return 1;
+  return x < y ? -1 : x > y ? 1 : 0;
+}
 function compareVersions(a, b) {
-  const left = versionParts(a);
-  const right = versionParts(b);
-  for (let index = 0; index < Math.max(left.length, right.length); index += 1) {
-    const x = left[index] ?? 0;
-    const y = right[index] ?? 0;
-    if (x === y) continue;
-    if (typeof x === "number" && typeof y === "number") return x - y;
-    return String(x) < String(y) ? -1 : 1;
+  const left = parseVersion(a);
+  const right = parseVersion(b);
+  for (let index = 0; index < Math.max(left.core.length, right.core.length); index += 1) {
+    const difference = (left.core[index] || 0) - (right.core[index] || 0);
+    if (difference) return difference;
+  }
+  if (!left.preRelease.length || !right.preRelease.length) return right.preRelease.length - left.preRelease.length;
+  for (let index = 0; index < Math.max(left.preRelease.length, right.preRelease.length); index += 1) {
+    if (left.preRelease[index] === void 0) return -1;
+    if (right.preRelease[index] === void 0) return 1;
+    const difference = compareIdentifiers(left.preRelease[index], right.preRelease[index]);
+    if (difference) return difference;
   }
   return 0;
 }
@@ -153,34 +176,36 @@ function must(result, step) {
 }
 var readText = (file) => fs5.existsSync(file) ? fs5.readFileSync(file, "utf8") : null;
 var xmlString = (value) => `<string>${value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")}</string>`;
-function launchAgentPlist(paths) {
+var launchdTarget = (uid) => `gui/${uid}/${SERVICE_LABEL}`;
+var serviceProgram = (paths, removeService) => `if [ -x ${shQuote(paths.serverLauncher)} ]; then exec ${shQuote(paths.serverLauncher)} >>${shQuote(paths.log)} 2>&1; fi; ${removeService}; exit 0`;
+function launchAgentPlist({ paths, file, uid }) {
+  const program = serviceProgram(paths, `rm -f ${shQuote(file)}; launchctl bootout ${shQuote(launchdTarget(uid))}`);
   return `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
   <key>Label</key>${xmlString(SERVICE_LABEL)}
   <key>ProgramArguments</key>
-  <array>${xmlString(paths.serverLauncher)}</array>
+  <array>${xmlString("/bin/sh")}${xmlString("-c")}${xmlString(program)}</array>
   <key>RunAtLoad</key><true/>
-  <key>KeepAlive</key><true/>
-  <key>StandardOutPath</key>${xmlString(paths.log)}
-  <key>StandardErrorPath</key>${xmlString(paths.log)}
+  <key>KeepAlive</key>
+  <dict>
+    <key>SuccessfulExit</key><false/>
+  </dict>
 </dict>
 </plist>
 `;
 }
-var systemdQuote = (value) => `"${value.replaceAll("\\", "\\\\").replaceAll('"', '\\"').replaceAll("%", "%%")}"`;
-function systemdUnit(paths) {
-  const log = paths.log.replaceAll("%", "%%");
+var systemdQuote = (value) => `"${value.replaceAll("\\", "\\\\").replaceAll('"', '\\"').replaceAll("%", "%%").replaceAll("$", () => "$$")}"`;
+function systemdUnit({ paths, file }) {
+  const program = serviceProgram(paths, `systemctl --user disable ${SYSTEMD_UNIT}; rm -f ${shQuote(file)}; systemctl --user daemon-reload`);
   return `[Unit]
 Description=cache-notice dashboard for Claude Code
 
 [Service]
-ExecStart=${systemdQuote(paths.serverLauncher)}
-Restart=always
+ExecStart=/bin/sh -c ${systemdQuote(program)}
+Restart=on-failure
 RestartSec=10
-StandardOutput=append:${log}
-StandardError=append:${log}
 
 [Install]
 WantedBy=default.target
@@ -189,13 +214,13 @@ WantedBy=default.target
 function launchdService({ home, uid, paths, run, wait }) {
   const file = path4.join(home, "Library", "LaunchAgents", `${SERVICE_LABEL}.plist`);
   const domain = `gui/${uid}`;
-  const target = `${domain}/${SERVICE_LABEL}`;
+  const target = launchdTarget(uid);
   const loaded = () => run("launchctl", ["print", target]).status === 0;
   return {
     file,
     registered: loaded,
     ensure() {
-      const want = launchAgentPlist(paths);
+      const want = launchAgentPlist({ paths, file, uid });
       const same = readText(file) === want;
       const wasLoaded = loaded();
       if (same && wasLoaded) return "unchanged";
@@ -227,9 +252,10 @@ function systemdService({ home, env, paths, run }) {
     file,
     registered: enabled,
     ensure() {
-      const changed = readText(file) !== systemdUnit(paths);
+      const want = systemdUnit({ paths, file });
+      const changed = readText(file) !== want;
       if (changed) {
-        writeFileAtomic(file, systemdUnit(paths), 420);
+        writeFileAtomic(file, want, 420);
         must(systemctl("daemon-reload"), "systemctl daemon-reload");
       }
       if (!enabled() || !active()) {
@@ -4530,13 +4556,12 @@ function refreshInstall({ paths, root, platform, node = process.execPath }) {
 }
 function startService({ paths, service }) {
   const result = service.ensure();
-  if (result !== "unchanged") return result;
   const running = runningServer(paths);
   if (running && running.root !== readCurrentRoot(paths)) {
     service.restart();
     return "restarted";
   }
-  return "unchanged";
+  return result;
 }
 function systemContext({ platform = process.platform, home = os.homedir(), env = process.env, uid = process.getuid?.(), run, wait, node } = {}) {
   return { platform, home, env, uid, run, wait, node };

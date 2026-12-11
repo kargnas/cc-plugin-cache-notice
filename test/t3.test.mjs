@@ -79,6 +79,54 @@ test("T3 install and uninstall repair a run that stopped halfway", () => {
   assert.match(missing.settingsPath, /\.t3\/userdata\/settings\.json$/);
 });
 
+test("T3 install and uninstall write through a symlinked settings file and keep the link", () => {
+  const paths = tempData();
+  const home = tempDir("cache-notice-home-");
+  const real = path.join(tempDir("cache-notice-dotfiles-"), "t3-settings.json");
+  fs.writeFileSync(real, JSON.stringify(T3_SETTINGS), { mode: 0o640 });
+  const { settings: link, wrapper } = t3Paths(home);
+  fs.mkdirSync(path.dirname(link), { recursive: true });
+  fs.symlinkSync(real, link);
+  assert.deepEqual(installT3({ home, paths }).changed, ["plain", "empty", "named"]);
+  assert.ok(fs.lstatSync(link).isSymbolicLink());
+  assert.equal(JSON.parse(fs.readFileSync(real, "utf8")).providerInstances.plain.config.binaryPath, wrapper);
+  assert.equal(fs.statSync(real).mode & 0o777, 0o640);
+  assert.deepEqual(uninstallT3({ home, paths }).restored, ["plain", "empty", "named"]);
+  assert.ok(fs.lstatSync(link).isSymbolicLink());
+  assert.deepEqual(JSON.parse(fs.readFileSync(real, "utf8")), T3_SETTINGS);
+});
+
+test("a change T3 writes while the wrapper is being installed is kept, and the install is applied on top of it", () => {
+  const paths = tempData();
+  const home = t3Home();
+  const { settings: file, wrapper } = t3Paths(home);
+  const real = fs.realpathSync(file);
+  const t3Edit = { ...T3_SETTINGS, theme: "light", providerInstances: { ...T3_SETTINGS.providerInstances, added: { driver: "claudeAgent", config: {} } } };
+  const read = fs.readFileSync;
+  let t3Wrote = false;
+  fs.readFileSync = function readThenLetT3Write(target, ...rest) {
+    const text = read.call(this, target, ...rest);
+    if (!t3Wrote && (target === file || target === real)) {
+      t3Wrote = true;
+      fs.writeFileSync(file, JSON.stringify(t3Edit));
+    }
+    return text;
+  };
+  let installed;
+  try {
+    installed = installT3({ home, paths });
+  } finally {
+    fs.readFileSync = read;
+  }
+  assert.ok(t3Wrote);
+  assert.deepEqual(installed.changed, ["plain", "empty", "named", "added"]);
+  const saved = readT3(home);
+  assert.equal(saved.theme, "light");
+  assert.equal(saved.providerInstances.added.config.binaryPath, wrapper);
+  uninstallT3({ home, paths });
+  assert.deepEqual(readT3(home), t3Edit);
+});
+
 function fakeClaude() {
   const bin = tempDir("cache-notice-bin-");
   const notice = JSON.stringify({ type: "system", subtype: "informational", level: "notice", content: "Stop says: 🔴 1.9%\nStop says: 📊 2 responses", uuid: "u" });

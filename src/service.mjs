@@ -2,6 +2,7 @@ import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { writeFileAtomic } from "./files.mjs";
+import { shQuote } from "./launchers.mjs";
 
 export const SERVICE_LABEL = "as.kargn.cache-notice";
 export const SYSTEMD_UNIT = "cache-notice.service";
@@ -31,36 +32,43 @@ const readText = (file) => (fs.existsSync(file) ? fs.readFileSync(file, "utf8") 
 
 const xmlString = (value) => `<string>${value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")}</string>`;
 
-export function launchAgentPlist(paths) {
+const launchdTarget = (uid) => `gui/${uid}/${SERVICE_LABEL}`;
+
+// The script opens server.log itself: systemd refuses to start a unit whose output file's directory is gone (status 209/STDOUT), so the removal branch would never run.
+const serviceProgram = (paths, removeService) =>
+  `if [ -x ${shQuote(paths.serverLauncher)} ]; then exec ${shQuote(paths.serverLauncher)} >>${shQuote(paths.log)} 2>&1; fi; ${removeService}; exit 0`;
+
+export function launchAgentPlist({ paths, file, uid }) {
+  // bootout stops this shell, so the plist is removed first.
+  const program = serviceProgram(paths, `rm -f ${shQuote(file)}; launchctl bootout ${shQuote(launchdTarget(uid))}`);
   return `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
   <key>Label</key>${xmlString(SERVICE_LABEL)}
   <key>ProgramArguments</key>
-  <array>${xmlString(paths.serverLauncher)}</array>
+  <array>${xmlString("/bin/sh")}${xmlString("-c")}${xmlString(program)}</array>
   <key>RunAtLoad</key><true/>
-  <key>KeepAlive</key><true/>
-  <key>StandardOutPath</key>${xmlString(paths.log)}
-  <key>StandardErrorPath</key>${xmlString(paths.log)}
+  <key>KeepAlive</key>
+  <dict>
+    <key>SuccessfulExit</key><false/>
+  </dict>
 </dict>
 </plist>
 `;
 }
 
-const systemdQuote = (value) => `"${value.replaceAll("\\", "\\\\").replaceAll('"', '\\"').replaceAll("%", "%%")}"`;
+const systemdQuote = (value) => `"${value.replaceAll("\\", "\\\\").replaceAll('"', '\\"').replaceAll("%", "%%").replaceAll("$", () => "$$")}"`;
 
-export function systemdUnit(paths) {
-  const log = paths.log.replaceAll("%", "%%");
+export function systemdUnit({ paths, file }) {
+  const program = serviceProgram(paths, `systemctl --user disable ${SYSTEMD_UNIT}; rm -f ${shQuote(file)}; systemctl --user daemon-reload`);
   return `[Unit]
 Description=cache-notice dashboard for Claude Code
 
 [Service]
-ExecStart=${systemdQuote(paths.serverLauncher)}
-Restart=always
+ExecStart=/bin/sh -c ${systemdQuote(program)}
+Restart=on-failure
 RestartSec=10
-StandardOutput=append:${log}
-StandardError=append:${log}
 
 [Install]
 WantedBy=default.target
@@ -70,13 +78,13 @@ WantedBy=default.target
 function launchdService({ home, uid, paths, run, wait }) {
   const file = path.join(home, "Library", "LaunchAgents", `${SERVICE_LABEL}.plist`);
   const domain = `gui/${uid}`;
-  const target = `${domain}/${SERVICE_LABEL}`;
+  const target = launchdTarget(uid);
   const loaded = () => run("launchctl", ["print", target]).status === 0;
   return {
     file,
     registered: loaded,
     ensure() {
-      const want = launchAgentPlist(paths);
+      const want = launchAgentPlist({ paths, file, uid });
       const same = readText(file) === want;
       const wasLoaded = loaded();
       if (same && wasLoaded) return "unchanged";
@@ -109,9 +117,10 @@ function systemdService({ home, env, paths, run }) {
     file,
     registered: enabled,
     ensure() {
-      const changed = readText(file) !== systemdUnit(paths);
+      const want = systemdUnit({ paths, file });
+      const changed = readText(file) !== want;
       if (changed) {
-        writeFileAtomic(file, systemdUnit(paths), 0o644);
+        writeFileAtomic(file, want, 0o644);
         must(systemctl("daemon-reload"), "systemctl daemon-reload");
       }
       if (!enabled() || !active()) {

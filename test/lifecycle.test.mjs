@@ -3,7 +3,10 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
-import { readCurrentRoot, writeCurrentRoot, writeLaunchers } from "../src/launchers.mjs";
+import { setTimeout as sleep } from "node:timers/promises";
+import { dataPaths } from "../src/data.mjs";
+import { readCurrentRoot, shQuote, writeCurrentRoot, writeLaunchers } from "../src/launchers.mjs";
+import { compareVersions } from "../src/plugin.mjs";
 import { createService, launchAgentPlist, systemdUnit } from "../src/service.mjs";
 import { startServer } from "../src/server/run.mjs";
 import { sessionStart } from "../src/session.mjs";
@@ -20,12 +23,17 @@ function fakeLaunchd({ loaded = false } = {}) {
   return { ...runner, state };
 }
 
-function fakeSystemd({ enabled = false, active = false } = {}) {
+function fakeSystemd({ enabled = false, active = false, failing = {} } = {}) {
   const state = { enabled, active };
+  const failures = { ...failing };
   const runner = fakeRunner((command, args) => {
     const [, verb, flag] = args;
     if (verb === "is-enabled") return { status: state.enabled ? 0 : 1 };
     if (verb === "is-active") return { status: state.active ? 0 : 3 };
+    if (failures[verb] > 0) {
+      failures[verb] -= 1;
+      return { status: 1, stderr: "Failed to connect to bus" };
+    }
     if (verb === "enable" && flag === "--now") Object.assign(state, { enabled: true, active: true });
     if (verb === "disable") state.enabled = false;
     if (verb === "stop") state.active = false;
@@ -33,6 +41,19 @@ function fakeSystemd({ enabled = false, active = false } = {}) {
     return { status: 0 };
   });
   return { ...runner, state };
+}
+
+function systemdExecStart(unit, env) {
+  const line = /^ExecStart=(.*)$/m.exec(unit)[1].replace(/%(.)/g, (match, next) => (next === "%" ? "%" : assert.fail(`systemd expands the specifier ${match}`)));
+  const words = [];
+  for (let index = 0; index < line.length; index += 1) {
+    if (line[index] === " ") continue;
+    const quote = `"'`.includes(line[index]) ? line[index++] : " ";
+    let word = "";
+    for (; index < line.length && line[index] !== quote; index += 1) word += line[line[index] === "\\" ? ++index : index];
+    words.push(word.replace(/\$\$|\$\{(\w+)\}/g, (match, name) => (match === "$$" ? "$" : env[name] ?? "")));
+  }
+  return words;
 }
 
 const system = (platform, runner, home = tempDir("cache-notice-home-")) => ({ platform, home, env: {}, uid: 501, run: runner.run, wait: () => {}, node: process.execPath });
@@ -57,6 +78,21 @@ test("current-root moves to the root that started the session unless the recorde
   assert.deepEqual(writeCurrentRoot(paths, older), { root: older, changed: true }, "a deleted root is replaced");
 });
 
+test("versions compare by semver precedence, so a pre-release root never replaces its release", () => {
+  const ordered = ["0.1.0", "0.2.0-1", "0.2.0-alpha", "0.2.0-alpha.1", "0.2.0-alpha.beta", "0.2.0-beta", "0.2.0-beta.2", "0.2.0-beta.11", "0.2.0-rc.1", "0.2.0", "0.10.0", "1.0.0"];
+  for (const [index, lower] of ordered.entries()) {
+    for (const higher of ordered.slice(index + 1)) {
+      assert.ok(compareVersions(lower, higher) < 0, `${lower} < ${higher}`);
+      assert.ok(compareVersions(higher, lower) > 0, `${higher} > ${lower}`);
+    }
+  }
+  assert.equal(compareVersions("0.2.0+build.5", "0.2.0"), 0);
+  const paths = tempData();
+  const [release, beta] = [fakeRoot("0.2.0"), fakeRoot("0.2.0-beta")];
+  writeCurrentRoot(paths, release);
+  assert.deepEqual(writeCurrentRoot(paths, beta), { root: release, changed: false });
+});
+
 test("launchers start the current root's code and are rewritten only when they change", () => {
   const paths = tempData();
   assert.deepEqual(writeLaunchers({ paths, node: process.execPath }), [paths.serverLauncher, paths.t3Launcher]);
@@ -73,18 +109,47 @@ test("launchers start the current root's code and are rewritten only when they c
   assert.deepEqual(JSON.parse(started.stdout.toString()), ["--data", paths.data, "--port", "1"]);
 });
 
-test("the launchd job and the systemd unit run the stable launcher and log to server.log", () => {
-  const paths = tempData();
-  const plist = launchAgentPlist({ ...paths, serverLauncher: "/data/a&b/bin/server" });
-  assert.match(plist, /<key>Label<\/key><string>as\.kargn\.cache-notice<\/string>/);
-  assert.match(plist, /<array><string>\/data\/a&amp;b\/bin\/server<\/string><\/array>/);
-  assert.match(plist, /<key>RunAtLoad<\/key><true\/>\n  <key>KeepAlive<\/key><true\/>/);
-  assert.ok(plist.includes(`<key>StandardErrorPath</key><string>${paths.log}</string>`));
-  const unit = systemdUnit({ ...paths, serverLauncher: "/data/my dir/100%/bin/server", log: "/data/my dir/server.log" });
-  assert.match(unit, /^ExecStart="\/data\/my dir\/100%%\/bin\/server"$/m);
-  assert.match(unit, /^Restart=always$/m);
-  assert.match(unit, /^StandardOutput=append:\/data\/my dir\/server\.log$/m);
-  assert.match(unit, /^WantedBy=default\.target$/m);
+function definedProgram(platform, file) {
+  const text = fs.readFileSync(file, "utf8");
+  if (platform === "linux") return systemdExecStart(text, { HOME: "/var/empty" });
+  const array = /<key>ProgramArguments<\/key>\s*<array>([\s\S]*?)<\/array>/.exec(text)[1];
+  return [...array.matchAll(/<string>([\s\S]*?)<\/string>/g)].map(([, value]) => value.replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&amp;", "&"));
+}
+
+function fakeServiceCommands() {
+  const bin = tempDir("cache-notice-bin-");
+  const calls = path.join(bin, "calls");
+  for (const name of ["launchctl", "systemctl"]) fs.writeFileSync(path.join(bin, name), `#!/bin/sh\nprintf '%s\\n' "${name} $*" >> ${shQuote(calls)}\n`, { mode: 0o755 });
+  return { env: { ...process.env, PATH: `${bin}:${process.env.PATH}` }, calls: () => (fs.existsSync(calls) ? fs.readFileSync(calls, "utf8").trim().split("\n") : []) };
+}
+
+test("the service runs the stable launcher into server.log, restarts it only after a failure, and removes itself once the data directory is gone", () => {
+  for (const [platform, runner, removal] of [
+    ["darwin", fakeLaunchd(), ["launchctl bootout gui/501/as.kargn.cache-notice"]],
+    ["linux", fakeSystemd(), ["systemctl --user disable cache-notice.service", "systemctl --user daemon-reload"]],
+  ]) {
+    const paths = dataPaths(path.join(tempDir(), `data \${HOME} 100% it's "a&b"`));
+    const sys = system(platform, runner);
+    sessionStart({ paths, root: ROOT, system: sys });
+    const { file } = createService({ ...sys, paths });
+    const definition = fs.readFileSync(file, "utf8");
+    if (platform === "darwin") assert.match(definition, /<key>KeepAlive<\/key>\s*<dict>\s*<key>SuccessfulExit<\/key><false\/>\s*<\/dict>/);
+    else assert.match(definition, /^Restart=on-failure$/m);
+    const [command, ...args] = definedProgram(platform, file);
+    const commands = fakeServiceCommands();
+    const run = () => spawnSync(command, args, { env: commands.env, encoding: "utf8" });
+
+    fs.writeFileSync(paths.serverLauncher, "#!/bin/sh\necho listening\necho 'the port is taken' >&2\nexit 1\n");
+    assert.equal(run().status, 1, `${platform}: a server that cannot start exits non-zero, so it is retried`);
+    assert.equal(fs.readFileSync(paths.log, "utf8"), "listening\nthe port is taken\n", platform);
+
+    fs.rmSync(paths.data, { recursive: true });
+    const removed = run();
+    assert.equal(removed.status, 0, `${platform}: ${removed.stderr}`);
+    assert.deepEqual(commands.calls(), removal, platform);
+    assert.equal(fs.existsSync(file), false, platform);
+    assert.equal(fs.existsSync(paths.data), false, `${platform}: nothing recreates the data directory`);
+  }
 });
 
 test("SessionStart registers the launchd job once, repairs a half-finished registration, and changes nothing when run again", () => {
@@ -94,7 +159,7 @@ test("SessionStart registers the launchd job once, repairs a half-finished regis
   const service = createService({ ...sys, paths });
   assert.equal(sessionStart({ paths, root: ROOT, system: sys }), "registered");
   assert.equal(readCurrentRoot(paths), ROOT);
-  assert.equal(fs.readFileSync(service.file, "utf8"), launchAgentPlist(paths));
+  assert.equal(fs.readFileSync(service.file, "utf8"), launchAgentPlist({ paths, file: service.file, uid: 501 }));
   assert.ok(launchd.calls.includes(`launchctl bootstrap gui/501 ${service.file}`));
   launchd.calls.length = 0;
   assert.equal(sessionStart({ paths, root: ROOT, system: sys }), "unchanged");
@@ -143,12 +208,40 @@ test("on Linux the systemd user unit converges the same way", () => {
   assert.equal(sessionStart({ paths, root: ROOT, system: sys }), "registered", "enabled but stopped");
   fs.writeFileSync(service.file, "stale");
   assert.equal(sessionStart({ paths, root: ROOT, system: sys }), "reloaded");
-  assert.equal(fs.readFileSync(service.file, "utf8"), systemdUnit(paths));
+  assert.equal(fs.readFileSync(service.file, "utf8"), systemdUnit({ paths, file: service.file }));
   fs.writeFileSync(paths.settings, JSON.stringify({ server: { autoStart: false } }));
   assert.equal(sessionStart({ paths, root: ROOT, system: sys }), "unregistered");
   assert.deepEqual(systemd.state, { enabled: false, active: false });
   assert.equal(fs.existsSync(service.file), false);
   assert.equal(sessionStart({ paths, root: ROOT, system: sys }), "unregistered");
+});
+
+test("SessionStart enables a systemd unit that runs but is disabled, and restarts its server when it runs an older root", () => {
+  const paths = tempData();
+  const systemd = fakeSystemd();
+  const sys = system("linux", systemd);
+  sessionStart({ paths, root: ROOT, system: sys });
+  systemd.state.enabled = false;
+  fs.writeFileSync(paths.serverState, JSON.stringify({ pid: process.pid, root: "/an/older/root" }));
+  systemd.calls.length = 0;
+  assert.equal(sessionStart({ paths, root: ROOT, system: sys }), "restarted");
+  assert.equal(systemd.state.enabled, true);
+  assert.ok(systemd.calls.includes("systemctl --user restart cache-notice.service"), systemd.calls.join(", "));
+});
+
+test("SessionStart with a broken settings file logs the reason to server.log and exits 0 without output", () => {
+  for (const broken of ["{", JSON.stringify({ staleKey: true })]) {
+    const paths = tempData();
+    fs.mkdirSync(paths.data, { recursive: true });
+    fs.writeFileSync(paths.settings, broken);
+    const commands = fakeServiceCommands();
+    const result = spawnSync(process.execPath, [path.join(ROOT, "src", "session-start.mjs"), "--data", paths.data], { env: { ...commands.env, HOME: tempDir("cache-notice-home-") }, encoding: "utf8" });
+    assert.equal(result.status, 0, broken);
+    assert.equal(result.stdout, "", broken);
+    assert.equal(result.stderr, "", broken);
+    assert.match(fs.readFileSync(paths.log, "utf8"), /SessionStart hook: (SyntaxError|SettingsError)/, broken);
+    assert.deepEqual(commands.calls(), [], broken);
+  }
 });
 
 test("on other platforms SessionStart records the root and runs no command", () => {
@@ -177,6 +270,31 @@ test("the server removes its own launchd job and exits when the data directory i
   assert.equal(fs.existsSync(createService({ ...sys, paths }).file), false);
   assert.deepEqual(launchd.calls, ["launchctl print gui/501/as.kargn.cache-notice", "launchctl bootout gui/501/as.kargn.cache-notice (detached)"]);
   await assert.rejects(fetch(`http://127.0.0.1:${running.port}/`), /fetch failed/);
+});
+
+test("a self-cleanup step that fails is logged and tried again on the next check", async () => {
+  const paths = tempData();
+  const systemd = fakeSystemd({ failing: { disable: 1 } });
+  const sys = system("linux", systemd);
+  sessionStart({ paths, root: ROOT, system: sys });
+  const logged = [];
+  let gone;
+  const exited = new Promise((resolve) => {
+    gone = resolve;
+  });
+  const running = await startServer({ paths, root: ROOT, port: 0, system: sys, pollMs: 30, onGone: gone, log: (line) => logged.push(line) });
+  try {
+    systemd.calls.length = 0;
+    fs.rmSync(paths.data, { recursive: true });
+    await Promise.race([exited, sleep(2_000, null, { ref: false }).then(() => assert.fail("the server did not finish its cleanup"))]);
+    assert.equal(logged.length, 1);
+    assert.match(logged[0], /systemctl disable failed \(exit 1\): Failed to connect to bus/);
+    assert.equal(systemd.calls.filter((call) => call === "systemctl --user disable cache-notice.service").length, 2);
+    assert.equal(fs.existsSync(createService({ ...sys, paths }).file), false);
+    await assert.rejects(fetch(`http://127.0.0.1:${running.port}/`), /fetch failed/);
+  } finally {
+    await running.stop();
+  }
 });
 
 test("self-cleanup removes only what is still there, so a second run changes nothing", () => {

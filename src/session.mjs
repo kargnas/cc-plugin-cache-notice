@@ -28,13 +28,12 @@ export function refreshInstall({ paths, root, platform, node = process.execPath 
 
 export function startService({ paths, service }) {
   const result = service.ensure();
-  if (result !== "unchanged") return result;
   const running = runningServer(paths);
   if (running && running.root !== readCurrentRoot(paths)) {
     service.restart();
     return "restarted";
   }
-  return "unchanged";
+  return result;
 }
 
 export function systemContext({ platform = process.platform, home = os.homedir(), env = process.env, uid = process.getuid?.(), run, wait, node } = {}) {

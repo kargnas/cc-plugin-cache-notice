@@ -18,12 +18,21 @@ import { randomBytes } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 var ensureParent = (file) => fs.mkdirSync(path.dirname(file), { recursive: true });
+function stageFile(file, content, mode) {
+  const temporary = `${file}.${process.pid}.${randomBytes(4).toString("hex")}.tmp`;
+  const fd = fs.openSync(temporary, "w", mode);
+  try {
+    fs.writeFileSync(fd, content);
+    fs.fsyncSync(fd);
+  } finally {
+    fs.closeSync(fd);
+  }
+  fs.chmodSync(temporary, mode);
+  return temporary;
+}
 function writeFileAtomic(file, content, mode = 384) {
   ensureParent(file);
-  const temporary = `${file}.${process.pid}.${randomBytes(4).toString("hex")}.tmp`;
-  fs.writeFileSync(temporary, content, { mode });
-  fs.chmodSync(temporary, mode);
-  fs.renameSync(temporary, file);
+  fs.renameSync(stageFile(file, content, mode), file);
 }
 function writeFileIfChanged(file, content, mode) {
   const current = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : null;
@@ -53,13 +62,26 @@ function dataPaths(data2) {
     t3State: path2.join(data2, "t3.json")
   });
 }
+function appendLog(paths, message) {
+  fs2.mkdirSync(paths.data, { recursive: true });
+  fs2.appendFileSync(paths.log, `${(/* @__PURE__ */ new Date()).toISOString()} ${message}
+`, { mode: 384 });
+}
+function readDevice(paths) {
+  try {
+    return readJsonFile(paths.device);
+  } catch (error) {
+    appendLog(paths, `device.json could not be read, so this device gets a new identity: ${error.message}`);
+    fs2.rmSync(paths.device, { force: true });
+    return null;
+  }
+}
 function ensureDevice(paths) {
-  const existing = readJsonFile(paths.device);
+  const existing = readDevice(paths);
   if (existing) return existing;
   fs2.mkdirSync(paths.data, { recursive: true });
-  const temporary = `${paths.device}.${process.pid}.tmp`;
-  fs2.writeFileSync(temporary, `${JSON.stringify({ id: randomUUID(), urlKey: randomBytes2(32).toString("base64url") }, null, 2)}
-`, { mode: 384 });
+  const temporary = stageFile(paths.device, `${JSON.stringify({ id: randomUUID(), urlKey: randomBytes2(32).toString("base64url") }, null, 2)}
+`, 384);
   try {
     fs2.linkSync(temporary, paths.device);
   } catch (error) {
@@ -4109,16 +4131,30 @@ function pluginVersion(root) {
   const file = manifestPath(root);
   return fs3.existsSync(file) ? JSON.parse(fs3.readFileSync(file, "utf8")).version ?? null : null;
 }
-var versionParts = (version) => String(version ?? "").split(/[.-]/).map((part) => /^\d+$/.test(part) ? Number(part) : part);
+var identifier = (part) => /^\d+$/.test(part) ? Number(part) : part;
+function parseVersion(version) {
+  const [core, ...preRelease] = String(version ?? "").split("+")[0].split("-");
+  return { core: core.split(".").map(Number), preRelease: preRelease.length ? preRelease.join("-").split(".").map(identifier) : [] };
+}
+function compareIdentifiers(x, y) {
+  if (typeof x === "number" && typeof y === "number") return x - y;
+  if (typeof x === "number") return -1;
+  if (typeof y === "number") return 1;
+  return x < y ? -1 : x > y ? 1 : 0;
+}
 function compareVersions(a, b) {
-  const left = versionParts(a);
-  const right = versionParts(b);
-  for (let index = 0; index < Math.max(left.length, right.length); index += 1) {
-    const x = left[index] ?? 0;
-    const y = right[index] ?? 0;
-    if (x === y) continue;
-    if (typeof x === "number" && typeof y === "number") return x - y;
-    return String(x) < String(y) ? -1 : 1;
+  const left = parseVersion(a);
+  const right = parseVersion(b);
+  for (let index = 0; index < Math.max(left.core.length, right.core.length); index += 1) {
+    const difference = (left.core[index] || 0) - (right.core[index] || 0);
+    if (difference) return difference;
+  }
+  if (!left.preRelease.length || !right.preRelease.length) return right.preRelease.length - left.preRelease.length;
+  for (let index = 0; index < Math.max(left.preRelease.length, right.preRelease.length); index += 1) {
+    if (left.preRelease[index] === void 0) return -1;
+    if (right.preRelease[index] === void 0) return 1;
+    const difference = compareIdentifiers(left.preRelease[index], right.preRelease[index]);
+    if (difference) return difference;
   }
   return 0;
 }
@@ -4188,34 +4224,36 @@ function must(result, step) {
 }
 var readText = (file) => fs5.existsSync(file) ? fs5.readFileSync(file, "utf8") : null;
 var xmlString = (value) => `<string>${value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")}</string>`;
-function launchAgentPlist(paths) {
+var launchdTarget = (uid) => `gui/${uid}/${SERVICE_LABEL}`;
+var serviceProgram = (paths, removeService) => `if [ -x ${shQuote(paths.serverLauncher)} ]; then exec ${shQuote(paths.serverLauncher)} >>${shQuote(paths.log)} 2>&1; fi; ${removeService}; exit 0`;
+function launchAgentPlist({ paths, file, uid }) {
+  const program = serviceProgram(paths, `rm -f ${shQuote(file)}; launchctl bootout ${shQuote(launchdTarget(uid))}`);
   return `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
   <key>Label</key>${xmlString(SERVICE_LABEL)}
   <key>ProgramArguments</key>
-  <array>${xmlString(paths.serverLauncher)}</array>
+  <array>${xmlString("/bin/sh")}${xmlString("-c")}${xmlString(program)}</array>
   <key>RunAtLoad</key><true/>
-  <key>KeepAlive</key><true/>
-  <key>StandardOutPath</key>${xmlString(paths.log)}
-  <key>StandardErrorPath</key>${xmlString(paths.log)}
+  <key>KeepAlive</key>
+  <dict>
+    <key>SuccessfulExit</key><false/>
+  </dict>
 </dict>
 </plist>
 `;
 }
-var systemdQuote = (value) => `"${value.replaceAll("\\", "\\\\").replaceAll('"', '\\"').replaceAll("%", "%%")}"`;
-function systemdUnit(paths) {
-  const log = paths.log.replaceAll("%", "%%");
+var systemdQuote = (value) => `"${value.replaceAll("\\", "\\\\").replaceAll('"', '\\"').replaceAll("%", "%%").replaceAll("$", () => "$$")}"`;
+function systemdUnit({ paths, file }) {
+  const program = serviceProgram(paths, `systemctl --user disable ${SYSTEMD_UNIT}; rm -f ${shQuote(file)}; systemctl --user daemon-reload`);
   return `[Unit]
 Description=cache-notice dashboard for Claude Code
 
 [Service]
-ExecStart=${systemdQuote(paths.serverLauncher)}
-Restart=always
+ExecStart=/bin/sh -c ${systemdQuote(program)}
+Restart=on-failure
 RestartSec=10
-StandardOutput=append:${log}
-StandardError=append:${log}
 
 [Install]
 WantedBy=default.target
@@ -4224,13 +4262,13 @@ WantedBy=default.target
 function launchdService({ home, uid, paths, run, wait }) {
   const file = path4.join(home, "Library", "LaunchAgents", `${SERVICE_LABEL}.plist`);
   const domain = `gui/${uid}`;
-  const target = `${domain}/${SERVICE_LABEL}`;
+  const target = launchdTarget(uid);
   const loaded = () => run("launchctl", ["print", target]).status === 0;
   return {
     file,
     registered: loaded,
     ensure() {
-      const want = launchAgentPlist(paths);
+      const want = launchAgentPlist({ paths, file, uid });
       const same = readText(file) === want;
       const wasLoaded = loaded();
       if (same && wasLoaded) return "unchanged";
@@ -4262,9 +4300,10 @@ function systemdService({ home, env, paths, run }) {
     file,
     registered: enabled,
     ensure() {
-      const changed = readText(file) !== systemdUnit(paths);
+      const want = systemdUnit({ paths, file });
+      const changed = readText(file) !== want;
       if (changed) {
-        writeFileAtomic(file, systemdUnit(paths), 420);
+        writeFileAtomic(file, want, 420);
         must(systemctl("daemon-reload"), "systemctl daemon-reload");
       }
       if (!enabled() || !active()) {
@@ -4548,13 +4587,12 @@ function refreshInstall({ paths, root, platform, node = process.execPath }) {
 }
 function startService({ paths, service }) {
   const result = service.ensure();
-  if (result !== "unchanged") return result;
   const running = runningServer(paths);
   if (running && running.root !== readCurrentRoot(paths)) {
     service.restart();
     return "restarted";
   }
-  return "unchanged";
+  return result;
 }
 function systemContext({ platform = process.platform, home = os.homedir(), env = process.env, uid = process.getuid?.(), run, wait, node } = {}) {
   return { platform, home, env, uid, run, wait, node };
@@ -4565,6 +4603,7 @@ import fs7 from "node:fs";
 import path5 from "node:path";
 var T3_WRAPPER_NAME = "cache-notice-t3";
 var DEFAULT_BINARIES = [void 0, "", "claude"];
+var T3_WRITE_ATTEMPTS = 5;
 var t3Paths = (home) => ({
   settings: path5.join(home, ".t3", "userdata", "settings.json"),
   wrapper: path5.join(home, ".local", "bin", T3_WRAPPER_NAME)
@@ -4605,37 +4644,50 @@ function withoutWrapper(t3Settings, wrapperPath, previous) {
   }));
   return { settings: { ...t3Settings, providerInstances: instances }, restored };
 }
-function writeT3Settings(file, settings) {
-  writeFileAtomic(file, `${JSON.stringify(settings, null, 2)}
-`, fs7.statSync(file).mode & 511);
+function updateT3Settings(file, change) {
+  const target = fs7.realpathSync(file);
+  const mode = fs7.statSync(target).mode & 511;
+  for (let attempt = 0; attempt < T3_WRITE_ATTEMPTS; attempt += 1) {
+    const before = fs7.readFileSync(target, "utf8");
+    const result = change(JSON.parse(before));
+    if (!result.write) return result;
+    const temporary = stageFile(target, `${JSON.stringify(result.settings, null, 2)}
+`, mode);
+    if (fs7.readFileSync(target, "utf8") === before) {
+      fs7.renameSync(temporary, target);
+      return result;
+    }
+    fs7.rmSync(temporary, { force: true });
+  }
+  throw new Error(`${file} kept changing while cache-notice tried to update it`);
+}
+function recordPrevious(paths, changed) {
+  const state = readJsonFile(paths.t3State) ?? { previous: {} };
+  for (const { id, previous } of changed) state.previous[id] = previous;
+  writeFileAtomic(paths.t3State, `${JSON.stringify(state, null, 2)}
+`);
 }
 function installT3({ home, paths }) {
   const files = t3Paths(home);
-  const t3Settings = readJsonFile(files.settings);
-  if (!t3Settings) return { found: false, settingsPath: files.settings };
+  if (!fs7.existsSync(files.settings)) return { found: false, settingsPath: files.settings };
   writeFileIfChanged(files.wrapper, t3WrapperScript(paths), 493);
-  const { settings, changed, skipped } = withWrapper(t3Settings, files.wrapper);
-  if (changed.length) {
-    const state = readJsonFile(paths.t3State) ?? { previous: {} };
-    for (const { id, previous } of changed) state.previous[id] = previous;
-    writeFileAtomic(paths.t3State, `${JSON.stringify(state, null, 2)}
-`);
-    writeT3Settings(files.settings, settings);
-  }
+  const { changed, skipped } = updateT3Settings(files.settings, (t3Settings) => {
+    const result = withWrapper(t3Settings, files.wrapper);
+    if (result.changed.length) recordPrevious(paths, result.changed);
+    return { ...result, write: result.changed.length > 0 };
+  });
   return { found: true, settingsPath: files.settings, wrapper: files.wrapper, changed: changed.map(({ id }) => id), skipped };
 }
 function uninstallT3({ home, paths }) {
   const files = t3Paths(home);
-  const t3Settings = readJsonFile(files.settings);
-  let restored = [];
-  if (t3Settings) {
+  const found = fs7.existsSync(files.settings);
+  const { restored } = found ? updateT3Settings(files.settings, (t3Settings) => {
     const result = withoutWrapper(t3Settings, files.wrapper, readJsonFile(paths.t3State)?.previous ?? {});
-    if (result.restored.length) writeT3Settings(files.settings, result.settings);
-    restored = result.restored;
-  }
+    return { ...result, write: result.restored.length > 0 };
+  }) : { restored: [] };
   fs7.rmSync(files.wrapper, { force: true });
   fs7.rmSync(paths.t3State, { force: true });
-  return { found: Boolean(t3Settings), settingsPath: files.settings, restored };
+  return { found, settingsPath: files.settings, restored };
 }
 function t3Status({ home }) {
   const files = t3Paths(home);
@@ -4659,7 +4711,7 @@ var SERVER_WAIT_MS = 1e4;
 var SERVER_POLL_MS = 200;
 var OPENERS = Object.freeze({ darwin: "open", linux: "xdg-open" });
 var dashboardUrl = (paths, port) => {
-  const device = readJsonFile(paths.device);
+  const device = readDevice(paths);
   return device ? `http://127.0.0.1:${port}/${device.urlKey}/` : null;
 };
 async function answers(url) {
@@ -4747,17 +4799,23 @@ function t3(sub, { paths, system, t: t2, out }) {
   return 0;
 }
 var COMMANDS = Object.freeze({ dashboard: [void 0, "stop", "status", "url"], t3: ["install", "uninstall", "status"] });
+function messageLanguage(file) {
+  try {
+    return readSettings(file).language;
+  } catch {
+    return DEFAULT_LANGUAGE;
+  }
+}
 async function runCli(args, { paths, root, system, out = (line) => console.log(line), port = SERVER_PORT, waitMs = SERVER_WAIT_MS, open }) {
-  const settings = readSettings(paths.settings);
-  const t2 = translator(settings.language);
+  const t2 = translator(messageLanguage(paths.settings));
   const [command, sub, ...extra] = args;
   if (!COMMANDS[command]?.includes(sub) || extra.length) {
     out(t2("cli.usage"));
     return 2;
   }
   const opener = open ?? ((url) => runCommand(OPENERS[system.platform], [url]).status === 0);
-  const context = { paths, root, system, settings, t: t2, out, port, waitMs, open: opener };
-  return command === "dashboard" ? dashboard(sub, context) : t3(sub, context);
+  const context = { paths, root, system, t: t2, out, port, waitMs, open: opener };
+  return command === "dashboard" ? dashboard(sub, { ...context, settings: readSettings(paths.settings) }) : t3(sub, context);
 }
 
 // src/cli.mjs
