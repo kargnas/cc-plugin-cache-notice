@@ -22,6 +22,7 @@ Rules for coding agents working in this repository. `README.md` owns the user co
 - `npm test` runs the test suites.
 - `npm run build` regenerates `dist/`.
 - `npm run check` is the gate. Run it before every commit. It rebuilds and fails when `dist/` differs from the fresh build, type-checks `web/`, runs the tests, and fails on the public-repository scan below.
+- `npm run deploy -- <ssh-host>...` updates the installed plugin on each device and restarts its dashboard server. See Releases.
 - `claude plugin validate .` checks the manifests. Run it after you change `.claude-plugin/`, `hooks/`, or `commands/`.
 
 ## Rules
@@ -131,6 +132,13 @@ Report each command with its exit code. If you could not run a check, say which 
 ## Releases
 
 `version` in `.claude-plugin/plugin.json` pins every install to that version. A change to `dist/`, `hooks/`, or `commands/` that ships without a version bump never reaches users. Bump `version` in the same pull request.
+
+After every merge into `main`, deploy to the maintainer's devices with `npm run deploy -- <ssh-host>...`. The maintainer names the hosts. Ask when you do not know them.
+
+- The script reads how each device installed the plugin. A local-path marketplace checkout fast-forwards `main`. A GitHub marketplace runs `claude plugin marketplace update` and `claude plugin update`. Then it runs SessionStart and waits for the dashboard server to report the new version.
+- It exits non-zero when a device is unreachable, when its checkout is not on `main` or has uncommitted changes, or when its server still runs the old version. Report every device's line. Never reset, stash, or switch the branch of a device's checkout to make it deploy.
+- Claude Code sessions that are already open keep the old hooks until they restart.
+- Deploy only what is merged. A pull request branch never goes to a device.
 
 ## Git
 
