@@ -125,7 +125,7 @@ The wrapper keeps working when the plugin is gone: it then runs `claude` unchang
 1. If you installed the T3 Code wrapper, run `/cache-notice:t3 uninstall` first.
 2. Run `/plugin uninstall cache-notice@cc-plugin-cache-notice`.
 
-Claude Code deletes the plugin's data directory. Within a minute, the dashboard server notices, removes its launchd job or systemd unit, and exits. If the server was not running at that moment, remove the job yourself: `launchctl bootout gui/$(id -u)/as.kargn.cache-notice; rm ~/Library/LaunchAgents/as.kargn.cache-notice.plist` on macOS, or `systemctl --user disable --now cache-notice.service; rm ~/.config/systemd/user/cache-notice.service` on Linux.
+Claude Code deletes the plugin's data directory. Within a minute, the dashboard server notices, removes its launchd job or systemd unit, and exits. If the server was not running at that moment, the job removes itself the next time launchd or systemd starts it, at the latest when you next log in.
 
 ## Development
 
