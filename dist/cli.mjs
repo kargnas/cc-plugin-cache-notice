@@ -4123,16 +4123,30 @@ function pluginVersion(root) {
   const file = manifestPath(root);
   return fs3.existsSync(file) ? JSON.parse(fs3.readFileSync(file, "utf8")).version ?? null : null;
 }
-var versionParts = (version) => String(version ?? "").split(/[.-]/).map((part) => /^\d+$/.test(part) ? Number(part) : part);
+var identifier = (part) => /^\d+$/.test(part) ? Number(part) : part;
+function parseVersion(version) {
+  const [core, ...preRelease] = String(version ?? "").split("+")[0].split("-");
+  return { core: core.split(".").map(Number), preRelease: preRelease.length ? preRelease.join("-").split(".").map(identifier) : [] };
+}
+function compareIdentifiers(x, y) {
+  if (typeof x === "number" && typeof y === "number") return x - y;
+  if (typeof x === "number") return -1;
+  if (typeof y === "number") return 1;
+  return x < y ? -1 : x > y ? 1 : 0;
+}
 function compareVersions(a, b) {
-  const left = versionParts(a);
-  const right = versionParts(b);
-  for (let index = 0; index < Math.max(left.length, right.length); index += 1) {
-    const x = left[index] ?? 0;
-    const y = right[index] ?? 0;
-    if (x === y) continue;
-    if (typeof x === "number" && typeof y === "number") return x - y;
-    return String(x) < String(y) ? -1 : 1;
+  const left = parseVersion(a);
+  const right = parseVersion(b);
+  for (let index = 0; index < Math.max(left.core.length, right.core.length); index += 1) {
+    const difference = (left.core[index] || 0) - (right.core[index] || 0);
+    if (difference) return difference;
+  }
+  if (!left.preRelease.length || !right.preRelease.length) return right.preRelease.length - left.preRelease.length;
+  for (let index = 0; index < Math.max(left.preRelease.length, right.preRelease.length); index += 1) {
+    if (left.preRelease[index] === void 0) return -1;
+    if (right.preRelease[index] === void 0) return 1;
+    const difference = compareIdentifiers(left.preRelease[index], right.preRelease[index]);
+    if (difference) return difference;
   }
   return 0;
 }

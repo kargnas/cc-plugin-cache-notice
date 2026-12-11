@@ -6,6 +6,7 @@ import test from "node:test";
 import { setTimeout as sleep } from "node:timers/promises";
 import { dataPaths } from "../src/data.mjs";
 import { readCurrentRoot, shQuote, writeCurrentRoot, writeLaunchers } from "../src/launchers.mjs";
+import { compareVersions } from "../src/plugin.mjs";
 import { createService, launchAgentPlist, systemdUnit } from "../src/service.mjs";
 import { startServer } from "../src/server/run.mjs";
 import { sessionStart } from "../src/session.mjs";
@@ -75,6 +76,21 @@ test("current-root moves to the root that started the session unless the recorde
   assert.deepEqual(writeCurrentRoot(paths, same), { root: same, changed: true }, "the same version from another root wins");
   fs.rmSync(same, { recursive: true });
   assert.deepEqual(writeCurrentRoot(paths, older), { root: older, changed: true }, "a deleted root is replaced");
+});
+
+test("versions compare by semver precedence, so a pre-release root never replaces its release", () => {
+  const ordered = ["0.1.0", "0.2.0-1", "0.2.0-alpha", "0.2.0-alpha.1", "0.2.0-alpha.beta", "0.2.0-beta", "0.2.0-beta.2", "0.2.0-beta.11", "0.2.0-rc.1", "0.2.0", "0.10.0", "1.0.0"];
+  for (const [index, lower] of ordered.entries()) {
+    for (const higher of ordered.slice(index + 1)) {
+      assert.ok(compareVersions(lower, higher) < 0, `${lower} < ${higher}`);
+      assert.ok(compareVersions(higher, lower) > 0, `${higher} > ${lower}`);
+    }
+  }
+  assert.equal(compareVersions("0.2.0+build.5", "0.2.0"), 0);
+  const paths = tempData();
+  const [release, beta] = [fakeRoot("0.2.0"), fakeRoot("0.2.0-beta")];
+  writeCurrentRoot(paths, release);
+  assert.deepEqual(writeCurrentRoot(paths, beta), { root: release, changed: false });
 });
 
 test("launchers start the current root's code and are rewritten only when they change", () => {
