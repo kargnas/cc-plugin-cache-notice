@@ -83,6 +83,18 @@ The local dashboard, the peer `PATCH`, and the settings file all go through the 
 
 The chat-line preview, the push preview, and the report import `src/lines.mjs`, `src/push-content.mjs`, `src/template.mjs`, `src/i18n.mjs`, and `src/server/samples.mjs` into the browser bundle, so a preview shows exactly what the hook sends. Keep those modules and their imports free of Node built-ins: network and `os` code for pushes lives in `src/push.mjs`. Failure this prevents: Vite only warns about a Node import, the build passes, and the dashboard fails in the browser.
 
+### The dashboard acts like a native Mac app
+
+The dashboard follows the interaction rules of the `design-native-mac-magpie` skill (R1–R33), not web conventions.
+
+- Controls and navigation show the arrow cursor. Only links that open a URL keep the pointing hand. `test/web-rules.test.mjs` fails on `cursor-pointer`.
+- A choice of one value is a `PopUpButton`, never a `<select>`. The same test fails on `<select>`.
+- Content (values, messages, errors, help, paths, codes) can be selected and copied, and chrome cannot. The base layer in `web/src/styles.css` sets this. Add `select-text` to content that sits in a `div` or `span`.
+- A row that reacts to a click ignores a click that ends a text selection (`endsTextSelection`).
+- A click never scrolls the page. Opening a row adds content only below it, and programmatic focus uses `preventScroll`.
+- A list that is reordered by dragging also moves with Option+↑ and Option+↓.
+- Failure this prevents: a design skill for websites adds `cursor-pointer` and a native `<select>`, and the dashboard stops feeling like the rest of the Mac.
+
 ### Dependencies are bundled
 
 Runtime dependencies are bundled into `dist/` without minification, so a reviewer can read them, and `package.json` lists every package under `devDependencies`. At install, Claude Code tries to install a plugin's `dependencies` into its cached copy, and it prints a warning on every install when the lockfile holds a package it refuses (`docs/facts/claude-code.md`). `test/dist.test.mjs` fails when `package.json` has `dependencies`. Before you add a dependency, check that its GitHub repository has at least 50 stars and recent releases, and say why a few lines of code could not replace it.

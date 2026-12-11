@@ -14199,7 +14199,7 @@ function createLucideIcon(iconDataOrName, iconNode = [], aliases = []) {
 	return Component;
 }
 // node_modules/lucide-react/dist/esm/icons/arrow-down.mjs
-var __iconData$19 = {
+var __iconData$21 = {
 	name: "arrow-down",
 	size: 24,
 	node: [["path", {
@@ -14210,10 +14210,10 @@ var __iconData$19 = {
 		key: "1idqje"
 	}]]
 };
-__iconData$19.node;
-var ArrowDown = createLucideIcon(__iconData$19);
+__iconData$21.node;
+var ArrowDown = createLucideIcon(__iconData$21);
 // node_modules/lucide-react/dist/esm/icons/arrow-up.mjs
-var __iconData$18 = {
+var __iconData$20 = {
 	name: "arrow-up",
 	size: 24,
 	node: [["path", {
@@ -14224,10 +14224,10 @@ var __iconData$18 = {
 		key: "x0mq9r"
 	}]]
 };
-__iconData$18.node;
-var ArrowUp = createLucideIcon(__iconData$18);
+__iconData$20.node;
+var ArrowUp = createLucideIcon(__iconData$20);
 // node_modules/lucide-react/dist/esm/icons/bell-ring.mjs
-var __iconData$17 = {
+var __iconData$19 = {
 	name: "bell-ring",
 	size: 24,
 	node: [
@@ -14249,10 +14249,10 @@ var __iconData$17 = {
 		}]
 	]
 };
-__iconData$17.node;
-var BellRing = createLucideIcon(__iconData$17);
+__iconData$19.node;
+var BellRing = createLucideIcon(__iconData$19);
 // node_modules/lucide-react/dist/esm/icons/chart-scatter.mjs
-var __iconData$16 = {
+var __iconData$18 = {
 	name: "chart-scatter",
 	size: 24,
 	node: [
@@ -14298,10 +14298,10 @@ var __iconData$16 = {
 	],
 	aliases: ["scatter-chart"]
 };
-__iconData$16.node;
-var ChartScatter = createLucideIcon(__iconData$16);
+__iconData$18.node;
+var ChartScatter = createLucideIcon(__iconData$18);
 // node_modules/lucide-react/dist/esm/icons/check.mjs
-var __iconData$15 = {
+var __iconData$17 = {
 	name: "check",
 	size: 24,
 	node: [["path", {
@@ -14309,10 +14309,10 @@ var __iconData$15 = {
 		key: "1gmf2c"
 	}]]
 };
-__iconData$15.node;
-var Check = createLucideIcon(__iconData$15);
+__iconData$17.node;
+var Check = createLucideIcon(__iconData$17);
 // node_modules/lucide-react/dist/esm/icons/chevron-down.mjs
-var __iconData$14 = {
+var __iconData$16 = {
 	name: "chevron-down",
 	size: 24,
 	node: [["path", {
@@ -14320,10 +14320,10 @@ var __iconData$14 = {
 		key: "qrunsl"
 	}]]
 };
-__iconData$14.node;
-var ChevronDown = createLucideIcon(__iconData$14);
+__iconData$16.node;
+var ChevronDown = createLucideIcon(__iconData$16);
 // node_modules/lucide-react/dist/esm/icons/chevron-left.mjs
-var __iconData$13 = {
+var __iconData$15 = {
 	name: "chevron-left",
 	size: 24,
 	node: [["path", {
@@ -14331,10 +14331,10 @@ var __iconData$13 = {
 		key: "1wnfg3"
 	}]]
 };
-__iconData$13.node;
-var ChevronLeft = createLucideIcon(__iconData$13);
+__iconData$15.node;
+var ChevronLeft = createLucideIcon(__iconData$15);
 // node_modules/lucide-react/dist/esm/icons/chevron-right.mjs
-var __iconData$12 = {
+var __iconData$14 = {
 	name: "chevron-right",
 	size: 24,
 	node: [["path", {
@@ -14342,10 +14342,24 @@ var __iconData$12 = {
 		key: "mthhwq"
 	}]]
 };
-__iconData$12.node;
-var ChevronRight = createLucideIcon(__iconData$12);
+__iconData$14.node;
+var ChevronRight = createLucideIcon(__iconData$14);
+// node_modules/lucide-react/dist/esm/icons/chevrons-up-down.mjs
+var __iconData$13 = {
+	name: "chevrons-up-down",
+	size: 24,
+	node: [["path", {
+		d: "m7 15 5 5 5-5",
+		key: "1hf1tw"
+	}], ["path", {
+		d: "m7 9 5-5 5 5",
+		key: "sgt6xg"
+	}]]
+};
+__iconData$13.node;
+var ChevronsUpDown = createLucideIcon(__iconData$13);
 // node_modules/lucide-react/dist/esm/icons/circle-exclamation-point.mjs
-var __iconData$11 = {
+var __iconData$12 = {
 	name: "circle-exclamation-point",
 	size: 24,
 	node: [
@@ -14372,10 +14386,10 @@ var __iconData$11 = {
 	],
 	aliases: ["alert-circle", "circle-alert"]
 };
-__iconData$11.node;
-var CircleExclamationPoint = createLucideIcon(__iconData$11);
+__iconData$12.node;
+var CircleExclamationPoint = createLucideIcon(__iconData$12);
 // node_modules/lucide-react/dist/esm/icons/external-link.mjs
-var __iconData$10 = {
+var __iconData$11 = {
 	name: "external-link",
 	size: 24,
 	node: [
@@ -14393,8 +14407,53 @@ var __iconData$10 = {
 		}]
 	]
 };
+__iconData$11.node;
+var ExternalLink = createLucideIcon(__iconData$11);
+// node_modules/lucide-react/dist/esm/icons/grip-vertical.mjs
+var __iconData$10 = {
+	name: "grip-vertical",
+	size: 24,
+	node: [
+		["circle", {
+			cx: "9",
+			cy: "12",
+			r: "1",
+			key: "1vctgf"
+		}],
+		["circle", {
+			cx: "9",
+			cy: "5",
+			r: "1",
+			key: "hp0tcf"
+		}],
+		["circle", {
+			cx: "9",
+			cy: "19",
+			r: "1",
+			key: "fkjjf6"
+		}],
+		["circle", {
+			cx: "15",
+			cy: "12",
+			r: "1",
+			key: "1tmaij"
+		}],
+		["circle", {
+			cx: "15",
+			cy: "5",
+			r: "1",
+			key: "19l28e"
+		}],
+		["circle", {
+			cx: "15",
+			cy: "19",
+			r: "1",
+			key: "f4zoj3"
+		}]
+	]
+};
 __iconData$10.node;
-var ExternalLink = createLucideIcon(__iconData$10);
+var GripVertical = createLucideIcon(__iconData$10);
 // node_modules/lucide-react/dist/esm/icons/info.mjs
 var __iconData$9 = {
 	name: "info",
@@ -14671,6 +14730,12 @@ var import_jsx_runtime = (/* @__PURE__ */ __commonJSMin(((exports, module) => {
 })))();
 var cn = (...classes) => classes.filter(Boolean).join(" ");
 var FOCUS = "outline-hidden focus-visible:ring-[3px] focus-visible:ring-ring/50";
+var selectionAtPress = "";
+document.addEventListener("pointerdown", () => selectionAtPress = window.getSelection()?.toString() ?? "", true);
+function endsTextSelection(element) {
+	const selection = window.getSelection();
+	return selection !== null && !selection.isCollapsed && selection.containsNode(element, true) && selection.toString() !== selectionAtPress;
+}
 var BUTTON_VARIANTS = {
 	primary: "bg-primary text-primary-foreground hover:bg-primary/90 active:bg-primary/90",
 	secondary: "bg-secondary text-secondary-foreground hover:bg-foreground/7 active:bg-foreground/7",
@@ -14775,7 +14840,7 @@ function Notice({ tone = "info", children, action, className }) {
 				className: cn("mt-0.5 size-4 shrink-0", iconClass)
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "min-w-0 flex-1",
+				className: "min-w-0 flex-1 select-text",
 				children
 			}),
 			action
@@ -14838,6 +14903,133 @@ function Segmented({ value, options, onChange, label, disabled }) {
 			}, option.value);
 		})
 	});
+}
+function PopUpButton({ id, value, options, onChange, label, disabled, className }) {
+	const menuId = (0, import_react.useId)();
+	const trigger = (0, import_react.useRef)(null);
+	const menu = (0, import_react.useRef)(null);
+	const typed = (0, import_react.useRef)({
+		text: "",
+		at: 0
+	});
+	const [open, setOpen] = (0, import_react.useState)(false);
+	const [active, setActive] = (0, import_react.useState)(0);
+	const chosen = options.findIndex((option) => option.value === value);
+	const place = () => {
+		const button = trigger.current;
+		const list = menu.current;
+		if (!button || !list) return;
+		const rect = button.getBoundingClientRect();
+		list.style.minWidth = `${rect.width}px`;
+		const below = rect.bottom + 4;
+		const fitsBelow = below + list.offsetHeight <= window.innerHeight - 8;
+		const top = fitsBelow ? below : Math.max(8, rect.top - 4 - list.offsetHeight);
+		list.style.top = `${top + window.scrollY}px`;
+		list.style.left = `${Math.max(8, Math.min(rect.left, window.innerWidth - list.offsetWidth - 8)) + window.scrollX}px`;
+		list.style.transformOrigin = fitsBelow ? "top" : "bottom";
+	};
+	(0, import_react.useEffect)(() => {
+		if (!open) return;
+		window.addEventListener("resize", place);
+		return () => window.removeEventListener("resize", place);
+	}, [open]);
+	const close = () => {
+		menu.current?.hidePopover();
+		trigger.current?.focus({ preventScroll: true });
+	};
+	const pick = (index) => {
+		close();
+		if (index !== chosen) onChange(options[index].value);
+	};
+	const menuKey = (event) => {
+		const last = options.length - 1;
+		const target = {
+			ArrowDown: Math.min(active + 1, last),
+			ArrowUp: Math.max(active - 1, 0),
+			Home: 0,
+			End: last
+		}[event.key];
+		if (target !== void 0) setActive(target);
+		else if (event.key === "Enter" || event.key === " ") pick(active);
+		else if (event.key === "Escape") close();
+		else if (event.key === "Tab") {
+			close();
+			return;
+		} else if (event.key.length === 1 && !event.metaKey && !event.ctrlKey && !event.altKey) {
+			const now = Date.now();
+			const text = (now - typed.current.at < 700 ? typed.current.text : "") + event.key.toLocaleLowerCase();
+			typed.current = {
+				text,
+				at: now
+			};
+			const match = options.findIndex((option) => option.label.toLocaleLowerCase().startsWith(text));
+			if (match !== -1) setActive(match);
+		} else return;
+		event.preventDefault();
+	};
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+		ref: trigger,
+		id,
+		type: "button",
+		role: "combobox",
+		"aria-haspopup": "listbox",
+		"aria-expanded": open,
+		"aria-controls": menuId,
+		"aria-label": label,
+		popoverTarget: menuId,
+		disabled,
+		onKeyDown: (event) => {
+			if ((event.key === "ArrowDown" || event.key === "ArrowUp") && !open) {
+				event.preventDefault();
+				menu.current?.showPopover();
+			}
+		},
+		className: cn("relative touch-hit inline-flex h-8 max-w-full min-w-0 items-center gap-1.5 rounded-md bg-secondary pr-1.5 pl-2.5 text-body font-medium tabular-nums transition-colors hover:bg-foreground/7 disabled:opacity-50 aria-expanded:bg-foreground/7 any-pointer-coarse:h-10", FOCUS, className),
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+			lang: options[chosen]?.lang,
+			className: "min-w-0 flex-1 truncate text-start",
+			children: options[chosen]?.label ?? value
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronsUpDown, {
+			"aria-hidden": true,
+			className: "size-3.5 shrink-0 text-muted-foreground"
+		})]
+	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
+		ref: menu,
+		id: menuId,
+		popover: "auto",
+		role: "listbox",
+		tabIndex: -1,
+		"aria-label": label,
+		"aria-activedescendant": open ? `${menuId}-${active}` : void 0,
+		onBeforeToggle: (event) => {
+			const opening = event.newState === "open";
+			setOpen(opening);
+			if (!opening) return;
+			setActive(Math.max(0, chosen));
+			requestAnimationFrame(() => {
+				place();
+				menu.current?.focus({ preventScroll: true });
+			});
+		},
+		onKeyDown: menuKey,
+		className: "absolute inset-auto m-0 max-h-[min(360px,70vh)] max-w-[min(20rem,calc(100vw-1rem))] overflow-y-auto rounded-xl border bg-popover p-1 text-popover-foreground shadow-menu outline-hidden motion-safe:animate-menu-in motion-reduce:animate-fade-in",
+		children: options.map((option, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
+			id: `${menuId}-${index}`,
+			role: "option",
+			"aria-selected": index === chosen,
+			lang: option.lang,
+			onPointerMove: () => setActive(index),
+			onClick: () => pick(index),
+			className: cn("flex h-7.5 items-center gap-6 rounded-md px-2 text-body any-pointer-coarse:h-11", index === active && "bg-primary/10 dark:bg-primary/14"),
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				className: "min-w-0 flex-1 truncate",
+				children: option.label
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, {
+				"aria-hidden": true,
+				className: cn("size-4 shrink-0 text-primary", index !== chosen && "invisible")
+			})]
+		}, option.value))
+	})] });
 }
 function Dialog({ open, onClose, title, description, children, footer, alert = false }) {
 	const ref = (0, import_react.useRef)(null);
@@ -14912,7 +15104,7 @@ function ToastProvider({ children }) {
 						className: "mt-0.5 size-4 shrink-0 text-destructive"
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						className: "min-w-0 flex-1",
+						className: "min-w-0 flex-1 select-text",
 						children: toast.text
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
@@ -16333,7 +16525,7 @@ function PairingPanel({ fleet }) {
 					className: "flex flex-wrap items-baseline gap-x-4 gap-y-1",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 						"aria-label": t("dash.devices.pairing.codeLabel", { code: code.code.split("").join(" ") }),
-						className: "font-mono text-kpi font-semibold tracking-[0.3em] tabular-nums",
+						className: "font-mono text-kpi font-semibold tracking-[0.3em] tabular-nums select-all",
 						children: code.code
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 						"aria-live": "off",
@@ -16423,7 +16615,7 @@ function SourceLine({ name, source }) {
 	const { t } = useTranslation();
 	if (!source) return null;
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
-		className: "flex min-w-0 items-baseline gap-2 text-caption",
+		className: "flex min-w-0 items-baseline gap-2 text-caption select-text",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 				"aria-hidden": true,
@@ -17312,24 +17504,25 @@ function DeviceSwitcher({ device }) {
 				className: "text-caption text-muted-foreground",
 				children: t("dash.device.label")
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PopUpButton, {
 				id,
+				label: t("dash.device.label"),
 				value,
-				onChange: (event) => choose(event.target.value),
-				className: cn(FIELD, "max-w-60"),
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+				onChange: choose,
+				className: "max-w-60",
+				options: [
+					{
 						value: "self",
-						children: selfName ? t("dash.device.thisNamed", { name: selfName }) : t("dash.device.thisDevice")
-					}),
-					peers.map((peer) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+						label: selfName ? t("dash.device.thisNamed", { name: selfName }) : t("dash.device.thisDevice")
+					},
+					...peers.map((peer) => ({
 						value: peer.id,
-						children: peer.reachable ? peer.name : t("dash.device.unreachableNamed", { name: peer.name })
-					}, peer.id)),
-					!known && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+						label: peer.reachable ? peer.name : t("dash.device.unreachableNamed", { name: peer.name })
+					})),
+					...known ? [] : [{
 						value,
-						children: t("dash.device.unknown")
-					})
+						label: t("dash.device.unknown")
+					}]
 				]
 			}),
 			fleet.loading && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Spinner, {}),
@@ -17370,7 +17563,7 @@ function SettingRow({ label, description, defaultText, modified = false, unsaved
 			event.stopPropagation();
 			event.preventDefault();
 			onReset();
-			if (controlId) requestAnimationFrame(() => document.getElementById(controlId)?.focus());
+			if (controlId) requestAnimationFrame(() => document.getElementById(controlId)?.focus({ preventScroll: true }));
 		},
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RotateCcw, {
 			"aria-hidden": true,
@@ -17381,7 +17574,7 @@ function SettingRow({ label, description, defaultText, modified = false, unsaved
 		className: "min-w-0 flex-1",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex flex-wrap items-center gap-x-2 gap-y-1",
+				className: "flex min-h-5 flex-wrap items-center gap-x-2 gap-y-1",
 				children: [
 					controlId && !rowClick ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 						htmlFor: controlId,
@@ -17414,8 +17607,8 @@ function SettingRow({ label, description, defaultText, modified = false, unsaved
 		]
 	});
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		onClick: rowClick,
-		className: cn("@container flex min-w-0 gap-x-3 gap-y-2 p-3", stacked ? "flex-col" : inline ? "flex-row items-center" : "flex-col @md:flex-row @md:items-center", rowClick && "cursor-pointer"),
+		onClick: rowClick && ((event) => !endsTextSelection(event.currentTarget) && rowClick()),
+		className: cn("@container flex min-w-0 gap-x-3 gap-y-2 p-3", stacked ? "flex-col" : inline ? "flex-row items-center" : "flex-col @md:flex-row @md:items-center"),
 		children: stacked ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 			className: "flex min-w-0 items-start gap-2",
 			children: [text, reset]
@@ -17498,7 +17691,7 @@ function SaveBar() {
 							children: t("dash.common.dismiss")
 						})]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
-						className: "flex flex-col gap-1",
+						className: "flex flex-col gap-1 select-text",
 						children: results.map((result) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
 							className: "flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5 text-body",
 							children: [
@@ -17627,20 +17820,20 @@ function DeliveryRows() {
 				}),
 				blocked: missingTopic ? t("dash.push.needsTopic") : null,
 				controlId: "push-mode",
-				control: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+				control: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PopUpButton, {
 					id: "push-mode",
+					label: t("dash.push.field.pushNotification.label"),
 					value: draft.pushNotification,
 					disabled: draft.ntfyTopic === "" && draft.pushNotification === "off",
-					onChange: (event) => push.set(event.target.value),
-					className: FIELD,
-					children: [
+					onChange: push.set,
+					options: [
 						"off",
 						"final",
 						"all"
-					].map((option) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+					].map((option) => ({
 						value: option,
-						children: t(`dash.push.field.pushNotification.option.${option}`)
-					}, option))
+						label: t(`dash.push.field.pushNotification.option.${option}`)
+					}))
 				})
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SettingRow, {
@@ -17765,6 +17958,8 @@ function TokenRow() {
 function ChipsEditor({ draft }) {
 	const { t } = useTranslation();
 	const { meta, workspace } = useApp();
+	const dragged = (0, import_react.useRef)(null);
+	const [dragging, setDragging] = (0, import_react.useState)(null);
 	const chips = draft.pushFormat.chips;
 	const order = [...chips, ...meta.chips.filter((id) => !chips.includes(id))];
 	const host = useSampleHost();
@@ -17773,10 +17968,10 @@ function ChipsEditor({ draft }) {
 		host
 	};
 	const setChips = (next) => workspace.setDraft((current) => writePath(current, ["pushFormat", "chips"], next));
-	const move = (index, step) => {
-		const next = [...chips];
-		[next[index], next[index + step]] = [next[index + step], next[index]];
-		setChips(next);
+	const place = (id, index) => {
+		const focused = document.activeElement;
+		setChips(chips.filter((chip) => chip !== id).toSpliced(index, 0, id));
+		if (focused instanceof HTMLElement) requestAnimationFrame(() => focused.focus({ preventScroll: true }));
 	};
 	const empty = chips.length === 0;
 	(0, import_react.useEffect)(() => {
@@ -17791,43 +17986,90 @@ function ChipsEditor({ draft }) {
 				const included = index !== -1;
 				const sample = renderChips([id], SAMPLE_BROKE, context, draft) || "—";
 				return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
-					className: "flex min-w-0 items-center gap-2 px-2.5 py-1.5",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-						className: "flex min-w-0 flex-1 items-center gap-2.5 py-1",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-								type: "checkbox",
-								checked: included,
-								onChange: (event) => setChips(event.target.checked ? [...chips, id] : chips.filter((chip) => chip !== id)),
-								className: "size-4 shrink-0 accent-primary"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: cn("shrink-0 text-body", !included && "text-muted-foreground"),
-								children: t(`dash.push.chip.${id}`)
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "min-w-0 truncate font-mono text-caption text-muted-foreground",
-								children: sample
-							})
-						]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex shrink-0 gap-1",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-							variant: "ghost",
-							size: "icon",
-							"aria-label": t("dash.push.moveUp", { name: t(`dash.push.chip.${id}`) }),
-							disabled: !included || index === 0,
-							onClick: () => move(index, -1),
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowUp, { "aria-hidden": true })
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-							variant: "ghost",
-							size: "icon",
-							"aria-label": t("dash.push.moveDown", { name: t(`dash.push.chip.${id}`) }),
-							disabled: !included || index === chips.length - 1,
-							onClick: () => move(index, 1),
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowDown, { "aria-hidden": true })
-						})]
-					})]
+					onDragOver: (event) => {
+						const drag = dragged.current;
+						if (!drag || !included) return;
+						event.preventDefault();
+						if (drag.id !== id) place(drag.id, index);
+					},
+					onDrop: (event) => {
+						event.preventDefault();
+						if (dragged.current) dragged.current.dropped = true;
+					},
+					onKeyDown: (event) => {
+						const step = event.altKey && included ? {
+							ArrowUp: -1,
+							ArrowDown: 1
+						}[event.key] : void 0;
+						if (!step || chips[index + step] === void 0) return;
+						event.preventDefault();
+						place(id, index + step);
+					},
+					className: cn("flex min-w-0 items-center gap-1.5 py-1.5 pr-2.5 pl-1", dragging === id && "opacity-50"),
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							"aria-hidden": true,
+							draggable: included,
+							onDragStart: (event) => {
+								const row = event.currentTarget.parentElement;
+								const box = row.getBoundingClientRect();
+								event.dataTransfer.effectAllowed = "move";
+								event.dataTransfer.setData("text/plain", t(`dash.push.chip.${id}`));
+								event.dataTransfer.setDragImage(row, event.clientX - box.left, event.clientY - box.top);
+								dragged.current = {
+									id,
+									before: chips,
+									dropped: false
+								};
+								setDragging(id);
+							},
+							onDragEnd: () => {
+								if (dragged.current && !dragged.current.dropped) setChips(dragged.current.before);
+								dragged.current = null;
+								setDragging(null);
+							},
+							className: cn("grid size-6 shrink-0 place-items-center text-muted-foreground", included ? "cursor-grab active:cursor-grabbing" : "invisible"),
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(GripVertical, { className: "size-4" })
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+							className: "flex min-w-0 flex-1 items-center gap-2.5 py-1",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									type: "checkbox",
+									checked: included,
+									"aria-keyshortcuts": included ? "Alt+ArrowUp Alt+ArrowDown" : void 0,
+									onChange: (event) => setChips(event.target.checked ? [...chips, id] : chips.filter((chip) => chip !== id)),
+									className: "size-4 shrink-0 accent-primary"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: cn("shrink-0 text-body", !included && "text-muted-foreground"),
+									children: t(`dash.push.chip.${id}`)
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "min-w-0 truncate font-mono text-caption text-muted-foreground",
+									children: sample
+								})
+							]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex shrink-0 gap-1",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+								variant: "ghost",
+								size: "icon",
+								"aria-label": t("dash.push.moveUp", { name: t(`dash.push.chip.${id}`) }),
+								disabled: !included || index === 0,
+								onClick: () => place(id, index - 1),
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowUp, { "aria-hidden": true })
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+								variant: "ghost",
+								size: "icon",
+								"aria-label": t("dash.push.moveDown", { name: t(`dash.push.chip.${id}`) }),
+								disabled: !included || index === chips.length - 1,
+								onClick: () => place(id, index + 1),
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowDown, { "aria-hidden": true })
+							})]
+						})
+					]
 				}, id);
 			})
 		}), empty && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
@@ -17869,7 +18111,7 @@ function FormatRows({ draft }) {
 		const token = `{${name}}`;
 		(isBody ? body : title).set(current.slice(0, start) + token + current.slice(end));
 		requestAnimationFrame(() => {
-			field.focus();
+			field.focus({ preventScroll: true });
 			field.setSelectionRange(start + token.length, start + token.length);
 		});
 	};
@@ -18029,15 +18271,15 @@ function FormatRows({ draft }) {
 					value: t("dash.push.priority.3")
 				}),
 				controlId: "push-priority",
-				control: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+				control: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PopUpButton, {
 					id: "push-priority",
-					value: draft.pushFormat.priority,
-					onChange: (event) => priority.set(Number(event.target.value)),
-					className: FIELD,
-					children: PRIORITIES.map((level) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-						value: level,
-						children: `${level} · ${t(`dash.push.priority.${level}`)}`
-					}, level))
+					label: t("dash.push.field.priority.label"),
+					value: String(draft.pushFormat.priority),
+					onChange: (level) => priority.set(Number(level)),
+					options: PRIORITIES.map((level) => ({
+						value: String(level),
+						label: `${level} · ${t(`dash.push.priority.${level}`)}`
+					}))
 				})
 			})
 		]
@@ -18654,7 +18896,12 @@ function Report({ route }) {
 	const [data, setData] = (0, import_react.useState)({ status: "loading" });
 	const [generation, setGeneration] = (0, import_react.useState)(0);
 	const [selected, setSelected] = (0, import_react.useState)(null);
-	const [open, setOpen] = (0, import_react.useState)(null);
+	const [open, setOpen] = (0, import_react.useState)(/* @__PURE__ */ new Set());
+	const toggle = (id) => setOpen((current) => {
+		const next = new Set(current);
+		if (!next.delete(id)) next.add(id);
+		return next;
+	});
 	(0, import_react.useEffect)(() => {
 		let current = true;
 		const until = Date.now();
@@ -18764,7 +19011,7 @@ function Report({ route }) {
 	const kinds = [...new Set(rows.map((row) => row.kind))];
 	const select = (id) => {
 		setSelected(id);
-		setOpen(id);
+		setOpen((current) => new Set(current).add(id));
 		requestAnimationFrame(() => document.getElementById(`break-${id}`)?.scrollIntoView({
 			block: "nearest",
 			behavior: "smooth"
@@ -18841,7 +19088,7 @@ function Report({ route }) {
 					id: "chart-title",
 					title: t("dash.report.chart.title"),
 					actions: zoomed && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						className: "font-mono text-caption text-muted-foreground tabular-nums",
+						className: "font-mono text-caption text-muted-foreground tabular-nums select-text",
 						children: `${timeFormat.format(domain[0])} – ${timeFormat.format(domain[1])}`
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
 						size: "sm",
@@ -19013,13 +19260,13 @@ function Report({ route }) {
 							className: "px-4 py-3 text-muted-foreground",
 							children: t("dash.report.emptyRange")
 						}) }), inRange.map((row) => {
-							const expanded = open === row.id;
+							const expanded = open.has(row.id);
 							const entry = row.entry;
 							const facts = gatewayFacts(entry.gateway, t);
 							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_react.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
 								id: `break-${row.id}`,
-								onClick: () => setOpen(expanded ? null : row.id),
-								className: cn("cursor-pointer border-b align-top transition-colors hover:bg-accent", selected === row.id && "bg-primary/10 dark:bg-primary/14"),
+								onClick: (event) => !endsTextSelection(event.currentTarget) && toggle(row.id),
+								className: cn("border-b align-top transition-colors hover:bg-accent", selected === row.id && "bg-primary/10 dark:bg-primary/14"),
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
 										className: "px-2 py-2",
@@ -19029,7 +19276,7 @@ function Report({ route }) {
 											"aria-label": t("dash.report.list.toggle", { time: timeFormat.format(row.time) }),
 											onClick: (event) => {
 												event.stopPropagation();
-												setOpen(expanded ? null : row.id);
+												toggle(row.id);
 											},
 											className: "relative touch-hit grid size-6 place-items-center rounded-md text-muted-foreground outline-hidden hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50",
 											children: expanded ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, {
@@ -19230,9 +19477,9 @@ var DEFS = [
 		control: {
 			kind: "select",
 			options: [
+				"off",
 				"breaks",
-				"all",
-				"off"
+				"all"
 			]
 		},
 		blockedBy: needsNotices
@@ -19456,7 +19703,7 @@ function ZgapPanel() {
 				className: "flex flex-wrap items-baseline gap-x-4 gap-y-1",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 					"aria-label": t("dash.zgap.codeLabel", { code: (status.userCode ?? "").split("").join(" ") }),
-					className: "font-mono text-kpi font-semibold tracking-[0.2em] tabular-nums",
+					className: "font-mono text-kpi font-semibold tracking-[0.2em] tabular-nums select-all",
 					children: status.userCode
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 					"aria-live": "off",
@@ -19596,7 +19843,7 @@ function useLabels() {
 }
 function DefRow({ def, showPath = false }) {
 	const { t } = useTranslation();
-	const { workspace } = useApp();
+	const { meta, workspace } = useApp();
 	const [, setTheme] = useTheme();
 	const state = useDefState();
 	const labels = useLabels();
@@ -19634,24 +19881,30 @@ function DefRow({ def, showPath = false }) {
 			});
 			break;
 		case "select":
-			control = /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+			control = /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PopUpButton, {
 				id: controlId,
+				label,
 				value: String(value),
 				disabled,
-				onChange: (event) => set(event.target.value),
-				className: cn(FIELD, "max-w-full"),
-				children: def.control.options.map((option) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+				onChange: set,
+				options: def.control.options.map((option) => ({
 					value: option,
-					children: labels.optionLabel(def, option)
-				}, option))
+					label: labels.optionLabel(def, option)
+				}))
 			});
 			break;
 		case "language":
-			control = /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LanguageSelect, {
+			control = /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PopUpButton, {
 				id: controlId,
+				label,
 				value: String(value),
 				disabled,
-				onChange: set
+				onChange: set,
+				options: meta.languages.map(({ code, name }) => ({
+					value: code,
+					label: name,
+					lang: code
+				}))
 			});
 			break;
 		case "segmented":
@@ -19730,21 +19983,6 @@ function DefRow({ def, showPath = false }) {
 		rowClick: def.control.kind === "checkbox" && !disabled ? () => set(!value) : void 0
 	});
 }
-function LanguageSelect({ id, value, disabled, onChange }) {
-	const { meta } = useApp();
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
-		id,
-		value,
-		disabled,
-		onChange: (event) => onChange(event.target.value),
-		className: FIELD,
-		children: meta.languages.map(({ code, name }) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-			value: code,
-			lang: code,
-			children: name
-		}, code))
-	});
-}
 function useTargetLabel() {
 	const { t } = useTranslation();
 	const { fleet, workspace } = useApp();
@@ -19779,9 +20017,9 @@ function ChatPreview({ draft }) {
 			})]
 		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 			"aria-live": "polite",
-			className: "p-3 font-mono text-caption whitespace-pre-wrap wrap-anywhere",
+			className: "min-h-[calc(5lh+1.5rem)] overflow-x-auto p-3 font-mono text-caption whitespace-pre select-text",
 			children: shown.length ? shown.join("\n") : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-				className: "font-sans text-muted-foreground",
+				className: "font-sans whitespace-normal text-muted-foreground",
 				children: t("dash.settings.preview.empty")
 			})
 		})]
@@ -19831,7 +20069,7 @@ function InstallStatus() {
 					children: t("dash.status.failed", { error: status.error })
 				}),
 				status.state === "ready" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("ul", {
-					className: "flex flex-col gap-1.5",
+					className: "flex flex-col gap-1.5 select-text",
 					children: [
 						line(true, t("dash.status.plugin", { version: status.data.version }), status.data.root),
 						status.data.t3.instances?.map((instance) => line(instance.wrapped, t(instance.enabled ? "cli.t3.instance" : "cli.t3.instanceOff", { name: instance.name }), instance.binaryPath)),
@@ -19906,7 +20144,7 @@ function CategoryList({ device, changedIn }) {
 				const count = changedIn(category);
 				return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
 					href: href(["settings", category], { device }),
-					className: "flex min-h-8 items-center gap-2 rounded-md px-2.5 py-1 text-body outline-hidden transition-colors hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 any-pointer-coarse:min-h-11",
+					className: "flex min-h-8 cursor-default items-center gap-2 rounded-md px-2.5 py-1 text-body outline-hidden transition-colors hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 any-pointer-coarse:min-h-11",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 							className: "min-w-0 flex-1",
@@ -19930,7 +20168,7 @@ function BackLink({ device }) {
 	const { t } = useTranslation();
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
 		href: href(["settings"], { device }),
-		className: "relative touch-hit -ml-1 inline-flex h-7 items-center gap-1 rounded-md px-1 text-body text-muted-foreground outline-hidden hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 md:hidden",
+		className: "relative touch-hit -ml-1 inline-flex h-7 cursor-default items-center gap-1 rounded-md px-1 text-body text-muted-foreground outline-hidden hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 md:hidden",
 		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronLeft, {
 			"aria-hidden": true,
 			className: "size-4"
@@ -20063,7 +20301,7 @@ function useLinks(device) {
 		Icon: ICONS[screen]
 	}));
 }
-var NAV_ITEM = "flex items-center gap-2 rounded-md px-2 text-body outline-hidden transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 any-pointer-coarse:h-11";
+var NAV_ITEM = "flex cursor-default items-center gap-2 rounded-md px-2 text-body outline-hidden transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 any-pointer-coarse:h-11";
 var NAV_CURRENT = "bg-primary/10 font-medium text-foreground dark:bg-primary/14";
 var NAV_OTHER = "text-muted-foreground hover:bg-sidebar-accent hover:text-foreground";
 function openCategory(route, rootOpensFirst) {
@@ -20141,7 +20379,7 @@ function Brand({ version }) {
 			className: "text-title font-semibold",
 			children: "cache-notice"
 		}), version && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-			className: "font-mono text-micro text-muted-foreground",
+			className: "font-mono text-micro text-muted-foreground select-text",
 			children: version
 		})]
 	});
@@ -20232,7 +20470,7 @@ function Shell({ screen, device }) {
 							children: "cache-notice"
 						}),
 						version && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: "font-mono text-micro text-muted-foreground",
+							className: "font-mono text-micro text-muted-foreground select-text",
 							children: version
 						})
 					]
@@ -20262,7 +20500,7 @@ function Shell({ screen, device }) {
 				children: links.map(({ screen: target, href: link, Icon }) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
 					href: link,
 					"aria-current": target === screen ? "page" : void 0,
-					className: cn("flex h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-micro outline-hidden focus-visible:ring-[3px] focus-visible:ring-ring/50", target === screen ? "font-medium text-primary" : "text-muted-foreground"),
+					className: cn("flex h-14 min-w-0 flex-1 cursor-default flex-col items-center justify-center gap-0.5 text-micro outline-hidden focus-visible:ring-[3px] focus-visible:ring-ring/50", target === screen ? "font-medium text-primary" : "text-muted-foreground"),
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, {
 						"aria-hidden": true,
 						className: "size-5"

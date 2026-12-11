@@ -3,7 +3,7 @@ import { Fragment, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api, errorText } from "../api";
 import { CauseMark, Scatter, type Point } from "../components/Scatter";
-import { Badge, Button, Card, CardHeader, cn, Notice, Segmented, Spinner } from "../components/ui";
+import { Badge, Button, Card, CardHeader, cn, endsTextSelection, Notice, Segmented, Spinner } from "../components/ui";
 import { causeTable, DEFAULT_WINDOW, describeBreak, gatewayFacts, gatewayLine, reportTotals, uncoveredText, WINDOWS } from "../report.mjs";
 import { href, navigate, type Route } from "../router";
 
@@ -45,7 +45,13 @@ export function Report({ route }: { route: Route }) {
   const [data, setData] = useState<{ status: "loading" } | { status: "error"; error: string } | ({ status: "ready" } & Loaded)>({ status: "loading" });
   const [generation, setGeneration] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
-  const [open, setOpen] = useState<string | null>(null);
+  const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
+  const toggle = (id: string) =>
+    setOpen((current) => {
+      const next = new Set(current);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
 
   useEffect(() => {
     let current = true;
@@ -131,7 +137,7 @@ export function Report({ route }: { route: Route }) {
   const kinds = [...new Set(rows.map((row) => row.kind))];
   const select = (id: string) => {
     setSelected(id);
-    setOpen(id);
+    setOpen((current) => new Set(current).add(id));
     requestAnimationFrame(() => document.getElementById(`break-${id}`)?.scrollIntoView({ block: "nearest", behavior: "smooth" }));
   };
 
@@ -175,7 +181,7 @@ export function Report({ route }: { route: Route }) {
           actions={
             zoomed && (
               <>
-                <span className="font-mono text-caption text-muted-foreground tabular-nums">{`${timeFormat.format(domain[0])} – ${timeFormat.format(domain[1])}`}</span>
+                <span className="font-mono text-caption text-muted-foreground tabular-nums select-text">{`${timeFormat.format(domain[0])} – ${timeFormat.format(domain[1])}`}</span>
                 <Button size="sm" variant="outline" onClick={() => setParams({ from: null, to: null })}>
                   {t("dash.report.chart.reset")}
                 </Button>
@@ -298,12 +304,12 @@ export function Report({ route }: { route: Route }) {
                   </tr>
                 )}
                 {inRange.map((row) => {
-                  const expanded = open === row.id;
+                  const expanded = open.has(row.id);
                   const entry = row.entry;
                   const facts = gatewayFacts(entry.gateway, t);
                   return (
                     <Fragment key={row.id}>
-                      <tr id={`break-${row.id}`} onClick={() => setOpen(expanded ? null : row.id)} className={cn("cursor-pointer border-b align-top transition-colors hover:bg-accent", selected === row.id && "bg-primary/10 dark:bg-primary/14")}>
+                      <tr id={`break-${row.id}`} onClick={(event) => !endsTextSelection(event.currentTarget) && toggle(row.id)} className={cn("border-b align-top transition-colors hover:bg-accent", selected === row.id && "bg-primary/10 dark:bg-primary/14")}>
                         <td className="px-2 py-2">
                           <button
                             type="button"
@@ -311,7 +317,7 @@ export function Report({ route }: { route: Route }) {
                             aria-label={t("dash.report.list.toggle", { time: timeFormat.format(row.time) })}
                             onClick={(event) => {
                               event.stopPropagation();
-                              setOpen(expanded ? null : row.id);
+                              toggle(row.id);
                             }}
                             className="relative touch-hit grid size-6 place-items-center rounded-md text-muted-foreground outline-hidden hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50"
                           >
