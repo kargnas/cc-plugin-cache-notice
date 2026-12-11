@@ -3,6 +3,7 @@
     "name": "日本語"
   },
   "line": {
+    "advisor": "アドバイザー",
     "broke": "キャッシュ切れ: {{cause}}",
     "low": "ヒット率低め: {{cause}}",
     "responses_other": "応答 {{count}} 件"
@@ -315,6 +316,7 @@
         "write": "書き込んだトークン",
         "since": "前回からの時間",
         "model": "モデル",
+        "advisor": "アドバイザー呼び出し",
         "cause": "原因",
         "project": "プロジェクト",
         "host": "デバイス"
@@ -327,6 +329,7 @@
         "write": "キャッシュに書き込んだトークン",
         "since": "前の応答からの時間",
         "model": "モデル",
+        "advisor": "応答がアドバイザーを呼んだときは「アドバイザー」",
         "cause": "原因",
         "project": "プロジェクトのフォルダ名",
         "host": "デバイス名",
@@ -393,6 +396,7 @@
       "emptyRange": "この範囲にキャッシュ切れはありません。",
       "tokensWritten": "{{value}} トークン書き込み",
       "fromGateway": "ゲートウェイ",
+      "advisor": "アドバイザー",
       "gateway": {
         "connected": "ZGAP: 接続済み · 会話記録とゲートウェイで原因を判断",
         "off": "ZGAP: オフ · 原因は会話記録だけで判断",
@@ -433,6 +437,7 @@
         "tokens": "トークン",
         "tokensValue": "読み込み {{read}} · 書き込み {{write}}",
         "hit": "ヒット率",
+        "advisor": "アドバイザー呼び出し",
         "project": "プロジェクト",
         "cause": "原因",
         "sourceLocal": "会話記録から",

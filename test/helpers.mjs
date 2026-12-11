@@ -30,6 +30,15 @@ export function entry(id, at, cache, { model = "claude-opus-5-5", content = [{ t
   return JSON.stringify({ type: "assistant", isSidechain: sidechain, timestamp: new Date(at).toISOString(), perTurnEffort: effort, message: { id, model, usage: usage(cache), content, stop_reason: stopReason } });
 }
 
+export function advisorEntries(id, at, requests, { result = { type: "advisor_redacted_result", encrypted_content: "opaque" }, text = "ok", model = "claude-opus-5-5" } = {}) {
+  const parts = requests.map((cache) => ({ type: "message", ...usage(cache) }));
+  const sum = (key) => parts.reduce((total, part) => total + part[key], 0);
+  const advisor = { type: "advisor_message", model: "claude-fable-5-2", input_tokens: 116_345, output_tokens: 8_039, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 };
+  const total = { ...usage({ read: sum("cache_read_input_tokens"), write: sum("cache_creation_input_tokens") }), input_tokens: sum("input_tokens"), iterations: [parts[0], advisor, ...parts.slice(1)] };
+  const line = (content, stop) => JSON.stringify({ type: "assistant", isSidechain: false, timestamp: new Date(at).toISOString(), message: { id, model, usage: total, content, stop_reason: stop } });
+  return [line([{ type: "server_tool_use", id: "srvtoolu_1", name: "advisor", input: {} }], null), line([{ type: "advisor_tool_result", tool_use_id: "srvtoolu_1", content: result }, { type: "text", text }], "end_turn")];
+}
+
 export const compaction = (at) => JSON.stringify({ type: "system", subtype: "compact_boundary", isSidechain: false, timestamp: new Date(at).toISOString(), compactMetadata: { trigger: "auto" } });
 
 export const synthetic = (id, at) =>

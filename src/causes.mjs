@@ -41,7 +41,7 @@ export const CAUSES = Object.freeze([
   },
   {
     kind: "first",
-    fact: ({ previous }) => (!previous || cachedPromptTokens(previous.usage) === 0 ? {} : null),
+    fact: ({ previous }) => (!previous || cachedPromptTokens(previous.lastRequest) === 0 ? {} : null),
     params: () => ({}),
   },
 ]);

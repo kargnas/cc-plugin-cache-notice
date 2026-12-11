@@ -3,10 +3,10 @@ import { translator } from "./i18n.mjs";
 import { STATUS_MARKS, TURN_MARKS } from "./marks.mjs";
 
 const SEPARATOR = " ｜ ";
-export const CHIP_IDS = Object.freeze(["status", "hit", "read", "write", "since", "model", "cause", "project", "host"]);
+export const CHIP_IDS = Object.freeze(["status", "hit", "read", "write", "since", "model", "advisor", "cause", "project", "host"]);
 export const CHAT_CHIPS = Object.freeze({
-  detailed: Object.freeze(["status", "hit", "read", "write", "since", "model", "cause"]),
-  compact: Object.freeze(["status", "hit", "write", "cause"]),
+  detailed: Object.freeze(["status", "hit", "read", "write", "since", "model", "advisor", "cause"]),
+  compact: Object.freeze(["status", "hit", "write", "advisor", "cause"]),
 });
 
 const count = new Intl.NumberFormat("en-US");
@@ -44,6 +44,7 @@ const CHIPS = {
   write: (stats, context, { tokens }) => `✍️ ${tokens.format(stats.write)}`,
   since: (stats, context, { t }) => (stats.since === null ? null : `⏱ ${durationText(stats.since, t)}`),
   model: (stats) => shortModel(stats.model),
+  advisor: (stats, context, { t }) => (stats.advisor ? `🔍 ${t("line.advisor")}` : null),
   cause: (stats, context, { detailed, language, t }) => {
     if (!stats.cause) return null;
     const cause = causeText(stats.cause, language);

@@ -3,6 +3,7 @@
     "name": "Français"
   },
   "line": {
+    "advisor": "conseiller",
     "broke": "cache perdu : {{cause}}",
     "low": "peu de succès : {{cause}}",
     "responses_one": "{{count}} réponse",
@@ -318,6 +319,7 @@
         "write": "Tokens écrits",
         "since": "Temps depuis la précédente",
         "model": "Modèle",
+        "advisor": "Appel au conseiller",
         "cause": "Cause",
         "project": "Projet",
         "host": "Appareil"
@@ -330,6 +332,7 @@
         "write": "Tokens écrits dans le cache",
         "since": "Temps depuis la réponse précédente",
         "model": "Modèle",
+        "advisor": "« conseiller » quand la réponse a appelé le conseiller",
         "cause": "Cause",
         "project": "Nom du dossier du projet",
         "host": "Nom de l’appareil",
@@ -398,6 +401,7 @@
       "emptyRange": "Aucun cache perdu dans cette plage.",
       "tokensWritten": "{{value}} tokens écrits",
       "fromGateway": "Passerelle",
+      "advisor": "Conseiller",
       "gateway": {
         "connected": "ZGAP : connecté · causes des transcriptions et de la passerelle",
         "off": "ZGAP : désactivé · causes des transcriptions uniquement",
@@ -441,6 +445,7 @@
         "tokens": "Tokens",
         "tokensValue": "{{read}} lus · {{write}} écrits",
         "hit": "Taux de succès",
+        "advisor": "Conseiller appelé",
         "project": "Projet",
         "cause": "Cause",
         "sourceLocal": "d’après la transcription",

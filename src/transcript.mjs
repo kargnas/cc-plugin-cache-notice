@@ -20,15 +20,21 @@ function parseLine(line) {
   }
 }
 
+const callsAdvisor = (block) => block.type === "advisor_tool_result" || (block.type === "server_tool_use" && block.name === "advisor");
+
 function responseFrom(entry) {
   const message = entry.message;
   if (!message?.id || !message.usage) return null;
   const blocks = Array.isArray(message.content) ? message.content : [];
+  const requests = Array.isArray(message.usage.iterations) ? message.usage.iterations.filter((step) => step?.type === "message") : [];
   return {
     id: message.id,
     model: message.model,
     at: Date.parse(entry.timestamp),
     usage: message.usage,
+    firstRequest: requests[0] ?? message.usage,
+    lastRequest: requests.at(-1) ?? message.usage,
+    advisor: blocks.some(callsAdvisor),
     blockTypes: new Set(blocks.map((block) => block.type)),
     toolUseIds: new Set(blocks.filter((block) => block.type === "tool_use").map((block) => block.id)),
     stopReasons: new Set(message.stop_reason ? [message.stop_reason] : []),
@@ -53,6 +59,7 @@ function mergeTools(changes) {
 }
 
 function mergeLine(response, line) {
+  response.advisor ||= line.advisor;
   for (const type of line.blockTypes) response.blockTypes.add(type);
   for (const id of line.toolUseIds) response.toolUseIds.add(id);
   for (const reason of line.stopReasons) response.stopReasons.add(reason);
