@@ -204,7 +204,7 @@ function PairDialog({ device, onClose, onPaired }: { device: Device | null; onCl
 
 export function Devices() {
   const { t, i18n } = useTranslation();
-  const { fleet, meta, setMeta, workspace } = useApp();
+  const { fleet, meta, updateSelf } = useApp();
   const notify = useToast();
   const [pairing, setPairing] = useState<Device | null>(null);
   const [unpairing, setUnpairing] = useState<Device | null>(null);
@@ -217,8 +217,7 @@ export function Devices() {
     setExposureError(null);
     try {
       const { settings } = await api.patch<{ settings: Settings }>("api/settings", { patch: { server: { [kind]: value } } });
-      setMeta({ ...meta, settings });
-      if (workspace.target.self) workspace.syncSaved(settings);
+      updateSelf({ settings });
       for (let attempt = 0; attempt < POLL_TRIES; attempt += 1) {
         await new Promise((resolve) => window.setTimeout(resolve, POLL_MS));
         const next = await fleet.reload();
@@ -228,7 +227,7 @@ export function Devices() {
     } catch (failure) {
       setExposureError(errorText(failure));
       const fresh = await api.get<SettingsMeta>("api/settings").catch(() => null);
-      if (fresh) setMeta(fresh);
+      if (fresh) updateSelf({ settings: fresh.settings });
     }
   };
 
@@ -241,7 +240,7 @@ export function Devices() {
       setUnpairing(null);
       await fleet.reload();
     } catch (failure) {
-      notify(errorText(failure), "critical");
+      notify(errorText(failure), { tone: "critical" });
     } finally {
       setUnpairPending(false);
     }

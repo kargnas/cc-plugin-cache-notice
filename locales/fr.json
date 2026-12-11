@@ -71,7 +71,8 @@
       "off": "Désactivé",
       "none": "Aucun",
       "yes": "Oui",
-      "no": "Non"
+      "no": "Non",
+      "undo": "Annuler"
     },
     "nav": {
       "label": "Menu principal",
@@ -88,41 +89,23 @@
       "devices": "Appareils"
     },
     "device": {
-      "label": "Appareil",
       "thisDevice": "Cet appareil",
       "thisNamed": "Cet appareil ({{name}})",
       "unreachableNamed": "{{name}} (injoignable)",
       "unknown": "Appareil inconnu",
       "loadingSettings": "Chargement des réglages…",
-      "loadFailed": "Impossible de charger les réglages : {{error}}"
+      "loadFailed": "Impossible de charger les réglages de {{name}} : {{error}}"
+    },
+    "scope": {
+      "label": "Appliquer les réglages à",
+      "all": "Tous les appareils ({{count}})",
+      "loadFailed": "Les modifications faites ici n’atteignent pas {{name}}. Impossible de charger ses réglages : {{error}}",
+      "previewUses": "L’aperçu utilise les réglages de {{name}}."
     },
     "field": {
       "integer": "Saisissez un nombre entier de {{min}} à {{max}}.",
       "lines": "Utilisez jusqu’à {{lines}} lignes de {{length}} caractères au plus.",
       "url": "Saisissez une adresse web qui commence par https://."
-    },
-    "save": {
-      "unsaved_one": "{{count}} modification non enregistrée",
-      "unsaved_other": "{{count}} modifications non enregistrées",
-      "invalid_one": "Corrigez {{count}} champ avant d’enregistrer.",
-      "invalid_other": "Corrigez {{count}} champs avant d’enregistrer.",
-      "unsavedMark": "Modifications non enregistrées",
-      "alsoApply": "Appliquer aussi à",
-      "discard": "Ignorer",
-      "save": "Enregistrer",
-      "saveMany_one": "Enregistrer sur {{count}} appareil",
-      "saveMany_other": "Enregistrer sur {{count}} appareils",
-      "resultsTitle": "Résultats",
-      "result": {
-        "ok": "Appliqué",
-        "rejected": "Refusé",
-        "unreachable": "Injoignable"
-      },
-      "switchTitle": "Ignorer les modifications non enregistrées ?",
-      "switchBody_one": "Vous avez {{count}} modification non enregistrée. Passer à {{name}} la supprime.",
-      "switchBody_other": "Vous avez {{count}} modifications non enregistrées. Passer à {{name}} les supprime.",
-      "keepEditing": "Continuer à modifier",
-      "discardAndSwitch": "Ignorer et changer"
     },
     "settings": {
       "title": "Réglages",
@@ -146,7 +129,16 @@
       "changedTitle": "Réglages modifiés",
       "changedEmpty": "Tous les réglages utilisent leur valeur par défaut. Les réglages que vous modifiez apparaissent ici.",
       "modified": "Modifié",
-      "unsaved": "Non enregistré",
+      "mixed": "Mixte",
+      "eachDevice": "Par appareil : {{list}}",
+      "named": "{{name}} : {{text}}",
+      "saving": "Enregistrement…",
+      "saved": "Enregistré",
+      "resetDone": "{{label}} rétabli à la valeur par défaut",
+      "result": {
+        "rejected": "Refusé",
+        "unreachable": "Injoignable"
+      },
       "default": "Par défaut : {{value}}",
       "reset": "Rétablir {{label}} à la valeur par défaut ({{value}})",
       "thisBrowser": "Ce navigateur",
@@ -263,7 +255,6 @@
       "title": "Notifications push",
       "delivery": "Envoi",
       "message": "Message",
-      "needsTopic": "Définissez un sujet ntfy ou désactivez les notifications push.",
       "chipsHelp": "Cochez les parties de la ligne de chat à envoyer, puis mettez-les dans l’ordre.",
       "placeholders": "Espaces réservés : cliquez sur l’un d’eux pour l’insérer",
       "moveUp": "Monter {{name}}",
@@ -348,7 +339,6 @@
         "required": "Rédigez un corps, ou passez à Parties.",
         "length": "Utilisez {{max}} caractères au plus.",
         "placeholder": "{{name}} n’est pas un espace réservé. Choisissez-en un dans la liste.",
-        "noChips": "Cochez au moins une partie.",
         "server": "Saisissez une adresse http:// ou https://.",
         "topic": "Utilisez de 1 à 64 lettres, chiffres, - ou _.",
         "tags": "Utilisez jusqu’à 10 étiquettes de 64 caractères au plus, sans espace."
@@ -374,8 +364,7 @@
         "button": "Envoyer un push de test",
         "sent": "Push de test envoyé à {{url}}",
         "peer": "Les push de test partent uniquement de cet appareil. Ouvrez le tableau de bord de {{name}} pour tester là-bas.",
-        "unsaved": "Enregistrez d’abord vos modifications. Le test utilise les réglages enregistrés.",
-        "noTopic": "Enregistrez d’abord un sujet ntfy."
+        "noTopic": "Définissez d’abord un sujet ntfy."
       }
     },
     "report": {
@@ -597,7 +586,6 @@
       "help": "Connectez ZGAP pour que l’historique affiche les causes que seule la passerelle connaît, comme un changement de compte. Le tableau de bord envoie des ID de message et une heure, jamais votre conversation.",
       "connect": "Connecter ZGAP",
       "connectAgain": "Reconnecter",
-      "saveUrlFirst": "Enregistrez d’abord la nouvelle adresse de la passerelle. La connexion utilise l’adresse enregistrée.",
       "pendingHelp": "Ouvrez la page de connexion et approuvez avec le compte qu’utilisent vos requêtes Claude Code. La page affiche le même code.",
       "codeLabel": "Code de connexion {{code}}",
       "expiresIn": "Expire dans {{time}}",

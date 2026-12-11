@@ -71,7 +71,8 @@
       "off": "Desactivado",
       "none": "Ninguno",
       "yes": "Sí",
-      "no": "No"
+      "no": "No",
+      "undo": "Deshacer"
     },
     "nav": {
       "label": "Menú principal",
@@ -88,41 +89,23 @@
       "devices": "Equipos"
     },
     "device": {
-      "label": "Dispositivo",
       "thisDevice": "Este dispositivo",
       "thisNamed": "Este dispositivo ({{name}})",
       "unreachableNamed": "{{name}} (no accesible)",
       "unknown": "Dispositivo desconocido",
       "loadingSettings": "Cargando los ajustes…",
-      "loadFailed": "No se pudieron cargar los ajustes: {{error}}"
+      "loadFailed": "No se pudieron cargar los ajustes de {{name}}: {{error}}"
+    },
+    "scope": {
+      "label": "Aplicar ajustes a",
+      "all": "Todos los dispositivos ({{count}})",
+      "loadFailed": "Los cambios de aquí no llegan a {{name}}. No se pudieron cargar sus ajustes: {{error}}",
+      "previewUses": "La vista previa usa los ajustes de {{name}}."
     },
     "field": {
       "integer": "Introduce un número entero entre {{min}} y {{max}}.",
       "lines": "Usa hasta {{lines}} líneas de {{length}} caracteres como máximo.",
       "url": "Introduce una dirección web que empiece por https://."
-    },
-    "save": {
-      "unsaved_one": "{{count}} cambio sin guardar",
-      "unsaved_other": "{{count}} cambios sin guardar",
-      "invalid_one": "Corrige {{count}} campo antes de guardar.",
-      "invalid_other": "Corrige {{count}} campos antes de guardar.",
-      "unsavedMark": "Cambios sin guardar",
-      "alsoApply": "Aplicar también a",
-      "discard": "Descartar",
-      "save": "Guardar",
-      "saveMany_one": "Guardar en {{count}} dispositivo",
-      "saveMany_other": "Guardar en {{count}} dispositivos",
-      "resultsTitle": "Resultados",
-      "result": {
-        "ok": "Aplicado",
-        "rejected": "Rechazado",
-        "unreachable": "No accesible"
-      },
-      "switchTitle": "¿Descartar los cambios sin guardar?",
-      "switchBody_one": "Tienes {{count}} cambio sin guardar. Si cambias a {{name}}, se descartará.",
-      "switchBody_other": "Tienes {{count}} cambios sin guardar. Si cambias a {{name}}, se descartarán.",
-      "keepEditing": "Seguir editando",
-      "discardAndSwitch": "Descartar y cambiar"
     },
     "settings": {
       "title": "Ajustes",
@@ -146,7 +129,16 @@
       "changedTitle": "Ajustes cambiados",
       "changedEmpty": "Todos los ajustes usan su valor predeterminado. Los ajustes que cambies aparecerán aquí.",
       "modified": "Modificado",
-      "unsaved": "Sin guardar",
+      "mixed": "Mixto",
+      "eachDevice": "Cada dispositivo: {{list}}",
+      "named": "{{name}}: {{text}}",
+      "saving": "Guardando…",
+      "saved": "Guardado",
+      "resetDone": "{{label}} restablecido al valor predeterminado",
+      "result": {
+        "rejected": "Rechazado",
+        "unreachable": "No accesible"
+      },
       "default": "Predeterminado: {{value}}",
       "reset": "Restablecer {{label}} al valor predeterminado ({{value}})",
       "thisBrowser": "Este navegador",
@@ -263,7 +255,6 @@
       "title": "Notificaciones push",
       "delivery": "Envío",
       "message": "Mensaje",
-      "needsTopic": "Define un tema de ntfy o desactiva las notificaciones push.",
       "chipsHelp": "Marca las partes de la línea del chat que quieres enviar y ordénalas.",
       "placeholders": "Marcadores: haz clic en uno para insertarlo",
       "moveUp": "Subir {{name}}",
@@ -348,7 +339,6 @@
         "required": "Escribe un cuerpo o cambia a Partes.",
         "length": "Usa como máximo {{max}} caracteres.",
         "placeholder": "{{name}} no es un marcador. Elige uno de la lista.",
-        "noChips": "Marca al menos una parte.",
         "server": "Introduce una dirección http:// o https://.",
         "topic": "Usa de 1 a 64 letras, dígitos, - o _.",
         "tags": "Usa hasta 10 etiquetas de 64 caracteres como máximo, sin espacios."
@@ -374,8 +364,7 @@
         "button": "Enviar un push de prueba",
         "sent": "Se envió un push de prueba a {{url}}",
         "peer": "Los push de prueba solo salen de este dispositivo. Abre el panel de {{name}} para probar allí.",
-        "unsaved": "Guarda primero los cambios. La prueba usa los ajustes guardados.",
-        "noTopic": "Guarda primero un tema de ntfy."
+        "noTopic": "Define primero un tema de ntfy."
       }
     },
     "report": {
@@ -597,7 +586,6 @@
       "help": "Conecta ZGAP para que el historial muestre causas que solo conoce la pasarela, como un cambio de cuenta. El panel envía ID de mensaje y una hora, nunca tu conversación.",
       "connect": "Conectar ZGAP",
       "connectAgain": "Volver a conectar",
-      "saveUrlFirst": "Guarda primero la nueva dirección de la pasarela. Al conectar se usa la dirección guardada.",
       "pendingHelp": "Abre la página de inicio de sesión y aprueba con la cuenta que usan tus solicitudes de Claude Code. La página muestra el mismo código.",
       "codeLabel": "Código de inicio de sesión {{code}}",
       "expiresIn": "Caduca en {{time}}",

@@ -71,7 +71,8 @@
       "off": "Aus",
       "none": "Keine",
       "yes": "Ja",
-      "no": "Nein"
+      "no": "Nein",
+      "undo": "Rückgängig"
     },
     "nav": {
       "label": "Hauptmenü",
@@ -88,41 +89,23 @@
       "devices": "Geräte"
     },
     "device": {
-      "label": "Gerät",
       "thisDevice": "Dieses Gerät",
       "thisNamed": "Dieses Gerät ({{name}})",
       "unreachableNamed": "{{name}} (nicht erreichbar)",
       "unknown": "Unbekanntes Gerät",
       "loadingSettings": "Einstellungen werden geladen…",
-      "loadFailed": "Die Einstellungen konnten nicht geladen werden: {{error}}"
+      "loadFailed": "Die Einstellungen von {{name}} konnten nicht geladen werden: {{error}}"
+    },
+    "scope": {
+      "label": "Einstellungen anwenden auf",
+      "all": "Alle Geräte ({{count}})",
+      "loadFailed": "Änderungen hier erreichen {{name}} nicht. Die Einstellungen konnten nicht geladen werden: {{error}}",
+      "previewUses": "Die Vorschau verwendet die Einstellungen von {{name}}."
     },
     "field": {
       "integer": "Gib eine ganze Zahl von {{min}} bis {{max}} ein.",
       "lines": "Verwende bis zu {{lines}} Zeilen mit je höchstens {{length}} Zeichen.",
       "url": "Gib eine Webadresse ein, die mit https:// beginnt."
-    },
-    "save": {
-      "unsaved_one": "{{count}} ungespeicherte Änderung",
-      "unsaved_other": "{{count}} ungespeicherte Änderungen",
-      "invalid_one": "Korrigiere vor dem Speichern {{count}} Feld.",
-      "invalid_other": "Korrigiere vor dem Speichern {{count}} Felder.",
-      "unsavedMark": "Ungespeicherte Änderungen",
-      "alsoApply": "Auch anwenden auf",
-      "discard": "Verwerfen",
-      "save": "Speichern",
-      "saveMany_one": "Auf {{count}} Gerät speichern",
-      "saveMany_other": "Auf {{count}} Geräten speichern",
-      "resultsTitle": "Ergebnisse",
-      "result": {
-        "ok": "Übernommen",
-        "rejected": "Abgelehnt",
-        "unreachable": "Nicht erreichbar"
-      },
-      "switchTitle": "Ungespeicherte Änderungen verwerfen?",
-      "switchBody_one": "Es gibt {{count}} ungespeicherte Änderung. Beim Wechsel zu {{name}} geht sie verloren.",
-      "switchBody_other": "Es gibt {{count}} ungespeicherte Änderungen. Beim Wechsel zu {{name}} gehen sie verloren.",
-      "keepEditing": "Weiter bearbeiten",
-      "discardAndSwitch": "Verwerfen und wechseln"
     },
     "settings": {
       "title": "Einstellungen",
@@ -146,7 +129,16 @@
       "changedTitle": "Geänderte Einstellungen",
       "changedEmpty": "Alle Einstellungen haben ihren Standardwert. Geänderte Einstellungen erscheinen hier.",
       "modified": "Geändert",
-      "unsaved": "Nicht gespeichert",
+      "mixed": "Gemischt",
+      "eachDevice": "Je Gerät: {{list}}",
+      "named": "{{name}}: {{text}}",
+      "saving": "Wird gespeichert…",
+      "saved": "Gespeichert",
+      "resetDone": "{{label}} auf Standard zurückgesetzt",
+      "result": {
+        "rejected": "Abgelehnt",
+        "unreachable": "Nicht erreichbar"
+      },
       "default": "Standard: {{value}}",
       "reset": "{{label}} auf Standard ({{value}}) zurücksetzen",
       "thisBrowser": "Dieser Browser",
@@ -263,7 +255,6 @@
       "title": "Push-Benachrichtigungen",
       "delivery": "Zustellung",
       "message": "Nachricht",
-      "needsTopic": "Lege ein ntfy-Thema fest oder schalte Push aus.",
       "chipsHelp": "Kreuze die Teile der Chatzeile an, die gesendet werden sollen, und bring sie in die gewünschte Reihenfolge.",
       "placeholders": "Platzhalter: zum Einfügen anklicken",
       "moveUp": "{{name}} nach oben verschieben",
@@ -348,7 +339,6 @@
         "required": "Schreib einen Text oder wechsle zu „Teile“.",
         "length": "Verwende höchstens {{max}} Zeichen.",
         "placeholder": "{{name}} ist kein Platzhalter. Wähle einen aus der Liste.",
-        "noChips": "Kreuze mindestens einen Teil an.",
         "server": "Gib eine http://- oder https://-Adresse ein.",
         "topic": "Verwende 1 bis 64 Buchstaben, Ziffern, - oder _.",
         "tags": "Verwende bis zu 10 Tags mit je höchstens 64 Zeichen, ohne Leerzeichen."
@@ -374,8 +364,7 @@
         "button": "Test-Push senden",
         "sent": "Test-Push an {{url}} gesendet",
         "peer": "Test-Pushes gehen nur von diesem Gerät aus. Öffne das Dashboard von {{name}}, um dort zu testen.",
-        "unsaved": "Speichere zuerst deine Änderungen. Der Test verwendet die gespeicherten Einstellungen.",
-        "noTopic": "Speichere zuerst ein ntfy-Thema."
+        "noTopic": "Lege zuerst ein ntfy-Thema fest."
       }
     },
     "report": {
@@ -597,7 +586,6 @@
       "help": "Verbinde ZGAP, damit der Verlauf Ursachen zeigt, die nur das Gateway kennt, zum Beispiel einen Kontowechsel. Das Dashboard sendet Nachrichten-IDs und eine Uhrzeit, nie deine Unterhaltung.",
       "connect": "ZGAP verbinden",
       "connectAgain": "Erneut verbinden",
-      "saveUrlFirst": "Speichere zuerst die neue Gateway-Adresse. Verbinden nutzt die gespeicherte Adresse.",
       "pendingHelp": "Öffne die Anmeldeseite und bestätige mit dem Konto, das deine Claude-Code-Anfragen nutzen. Die Seite zeigt denselben Code.",
       "codeLabel": "Anmeldecode {{code}}",
       "expiresIn": "Läuft in {{time}} ab",

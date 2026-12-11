@@ -119,26 +119,28 @@ export function Notice({ tone = "info", children, action, className }: { tone?: 
 
 export const FIELD = cn("h-8 min-w-0 rounded-md border border-input bg-transparent px-2 text-body any-pointer-coarse:h-10 any-pointer-coarse:text-field aria-invalid:border-destructive aria-invalid:ring-destructive/20 disabled:opacity-50", FOCUS);
 
-export function Switch({ checked, onChange, label, disabled }: { checked: boolean; onChange: (value: boolean) => void; label: string; disabled?: boolean }) {
+export function Switch({ id, checked, mixed = false, onChange, label, disabled }: { id?: string; checked: boolean; mixed?: boolean; onChange: (value: boolean) => void; label: string; disabled?: boolean }) {
+  const on = checked && !mixed;
   return (
     <button
+      id={id}
       type="button"
       role="switch"
-      aria-checked={checked}
+      aria-checked={on}
       aria-label={label}
       disabled={disabled}
       onClick={(event) => {
         event.stopPropagation();
-        onChange(!checked);
+        onChange(!on);
       }}
-      className={cn("relative touch-hit inline-flex h-5 w-9 shrink-0 touch-manipulation items-center rounded-full p-0.5 transition-colors disabled:opacity-50 forced-colors:border", checked ? "bg-primary" : "bg-input", FOCUS)}
+      className={cn("relative touch-hit inline-flex h-5 w-9 shrink-0 touch-manipulation items-center rounded-full p-0.5 transition-colors disabled:opacity-50 forced-colors:border", on ? "bg-primary" : "bg-input", FOCUS)}
     >
-      <span aria-hidden className={cn("size-4 rounded-full bg-white shadow-card transition-transform motion-reduce:transition-none forced-colors:bg-[CanvasText]", checked && "translate-x-4")} />
+      <span aria-hidden className={cn("size-4 rounded-full bg-white shadow-card transition-transform motion-reduce:transition-none forced-colors:bg-[CanvasText]", on && "translate-x-4", mixed && "translate-x-2")} />
     </button>
   );
 }
 
-export function Segmented<T extends string>({ value, options, onChange, label, disabled }: { value: T; options: { value: T; label: string }[]; onChange: (value: T) => void; label: string; disabled?: boolean }) {
+export function Segmented<T extends string>({ value, options, onChange, label, disabled }: { value: T | null; options: { value: T; label: string }[]; onChange: (value: T) => void; label: string; disabled?: boolean }) {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const move = (event: KeyboardEvent, index: number) => {
     const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
@@ -161,7 +163,7 @@ export function Segmented<T extends string>({ value, options, onChange, label, d
             type="button"
             role="radio"
             aria-checked={selected}
-            tabIndex={selected ? 0 : -1}
+            tabIndex={selected || (value === null && index === 0) ? 0 : -1}
             disabled={disabled}
             onClick={() => onChange(option.value)}
             onKeyDown={(event) => move(event, index)}
@@ -181,7 +183,7 @@ export function Segmented<T extends string>({ value, options, onChange, label, d
 
 export type PopUpOption<T extends string> = { value: T; label: string; lang?: string };
 
-export function PopUpButton<T extends string>({ id, value, options, onChange, label, disabled, className }: { id?: string; value: T; options: PopUpOption<T>[]; onChange: (value: T) => void; label: string; disabled?: boolean; className?: string }) {
+export function PopUpButton<T extends string>({ id, value, placeholder, options, onChange, label, disabled, className }: { id?: string; value: T | null; placeholder?: string; options: PopUpOption<T>[]; onChange: (value: T) => void; label: string; disabled?: boolean; className?: string }) {
   const menuId = useId();
   const trigger = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLUListElement>(null);
@@ -257,8 +259,8 @@ export function PopUpButton<T extends string>({ id, value, options, onChange, la
         }}
         className={cn("relative touch-hit inline-flex h-8 max-w-full min-w-0 items-center gap-1.5 rounded-md bg-secondary pr-1.5 pl-2.5 text-body font-medium tabular-nums transition-colors hover:bg-foreground/7 disabled:opacity-50 aria-expanded:bg-foreground/7 any-pointer-coarse:h-10", FOCUS, className)}
       >
-        <span lang={options[chosen]?.lang} className="min-w-0 flex-1 truncate text-start">
-          {options[chosen]?.label ?? value}
+        <span lang={options[chosen]?.lang} className={cn("min-w-0 flex-1 truncate text-start", chosen === -1 && "text-muted-foreground")}>
+          {options[chosen]?.label ?? value ?? placeholder}
         </span>
         <ChevronsUpDown aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
       </button>
@@ -339,18 +341,22 @@ export function Dialog({ open, onClose, title, description, children, footer, al
   );
 }
 
-type Toast = { id: number; text: string; tone: "info" | "critical" };
-const ToastContext = createContext<(text: string, tone?: Toast["tone"]) => void>(() => {});
+type ToastAction = { label: string; run: () => void };
+type ToastOptions = { tone?: "info" | "critical"; action?: ToastAction };
+type Toast = { id: number; text: string; tone: "info" | "critical"; action?: ToastAction };
+const ToastContext = createContext<(text: string, options?: ToastOptions) => void>(() => {});
+
+const TOAST_LINK = cn("relative touch-hit -my-0.5 rounded px-1 text-caption underline-offset-2 hover:underline", FOCUS);
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
   const [toasts, setToasts] = useState<Toast[]>([]);
   const dismiss = useCallback((id: number) => setToasts((list) => list.filter((toast) => toast.id !== id)), []);
   const notify = useCallback(
-    (text: string, tone: Toast["tone"] = "info") => {
+    (text: string, { tone = "info", action }: ToastOptions = {}) => {
       const id = Date.now() + Math.random();
-      setToasts((list) => [...list.slice(-2), { id, text, tone }]);
-      window.setTimeout(() => dismiss(id), tone === "critical" ? 8000 : 4000);
+      setToasts((list) => [...list.slice(-2), { id, text, tone, action }]);
+      window.setTimeout(() => dismiss(id), tone === "critical" || action ? 8000 : 4000);
     },
     [dismiss],
   );
@@ -362,7 +368,19 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <div key={toast.id} role={toast.tone === "critical" ? "alert" : "status"} className={cn("pointer-events-auto flex max-w-md items-start gap-2 rounded-lg border p-3 text-body shadow-card dark:shadow-none", toast.tone === "critical" ? "bg-card text-foreground" : "bg-foreground text-background")}>
             {toast.tone === "critical" && <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-destructive" />}
             <span className="min-w-0 flex-1 select-text">{toast.text}</span>
-            <button type="button" onClick={() => dismiss(toast.id)} className={cn("relative touch-hit -my-0.5 rounded px-1 text-caption underline-offset-2 hover:underline", FOCUS)}>
+            {toast.action && (
+              <button
+                type="button"
+                onClick={() => {
+                  toast.action?.run();
+                  dismiss(toast.id);
+                }}
+                className={cn(TOAST_LINK, "font-medium")}
+              >
+                {toast.action.label}
+              </button>
+            )}
+            <button type="button" onClick={() => dismiss(toast.id)} className={TOAST_LINK}>
               {t("dash.common.dismiss")}
             </button>
           </div>

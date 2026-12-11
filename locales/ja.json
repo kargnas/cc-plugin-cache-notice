@@ -70,7 +70,8 @@
       "off": "オフ",
       "none": "なし",
       "yes": "はい",
-      "no": "いいえ"
+      "no": "いいえ",
+      "undo": "元に戻す"
     },
     "nav": {
       "label": "メインメニュー",
@@ -87,37 +88,23 @@
       "devices": "デバイス"
     },
     "device": {
-      "label": "デバイス",
       "thisDevice": "このデバイス",
       "thisNamed": "このデバイス（{{name}}）",
       "unreachableNamed": "{{name}}（接続できません）",
       "unknown": "不明なデバイス",
       "loadingSettings": "設定を読み込んでいます…",
-      "loadFailed": "設定を読み込めませんでした: {{error}}"
+      "loadFailed": "{{name}} の設定を読み込めませんでした: {{error}}"
+    },
+    "scope": {
+      "label": "設定の適用先",
+      "all": "すべてのデバイス（{{count}} 台）",
+      "loadFailed": "ここでの変更は {{name}} に反映されません。設定を読み込めませんでした: {{error}}",
+      "previewUses": "プレビューは {{name}} の設定を使っています。"
     },
     "field": {
       "integer": "{{min}}〜{{max}} の整数を入力してください。",
       "lines": "1 行 {{length}} 文字以内で、{{lines}} 行まで入力できます。",
       "url": "https:// で始まる Web アドレスを入力してください。"
-    },
-    "save": {
-      "unsaved_other": "未保存の変更 {{count}} 件",
-      "invalid_other": "保存する前に {{count}} 件の項目を修正してください。",
-      "unsavedMark": "未保存の変更あり",
-      "alsoApply": "ほかのデバイスにも適用",
-      "discard": "変更を破棄",
-      "save": "保存",
-      "saveMany_other": "{{count}} 台のデバイスに保存",
-      "resultsTitle": "結果",
-      "result": {
-        "ok": "適用済み",
-        "rejected": "拒否",
-        "unreachable": "接続できません"
-      },
-      "switchTitle": "未保存の変更を破棄しますか？",
-      "switchBody_other": "未保存の変更が {{count}} 件あります。{{name}} に切り替えると、これらの変更は破棄されます。",
-      "keepEditing": "編集を続ける",
-      "discardAndSwitch": "破棄して切り替える"
     },
     "settings": {
       "title": "設定",
@@ -139,7 +126,16 @@
       "changedTitle": "変更した設定",
       "changedEmpty": "すべての設定が既定値です。変更した設定はここに表示されます。",
       "modified": "変更済み",
-      "unsaved": "未保存",
+      "mixed": "混在",
+      "eachDevice": "デバイスごとの値: {{list}}",
+      "named": "{{name}}: {{text}}",
+      "saving": "保存しています…",
+      "saved": "保存しました",
+      "resetDone": "{{label}}を既定値に戻しました",
+      "result": {
+        "rejected": "拒否",
+        "unreachable": "接続できません"
+      },
       "default": "既定値: {{value}}",
       "reset": "{{label}}を既定値（{{value}}）に戻す",
       "thisBrowser": "このブラウザ",
@@ -256,7 +252,6 @@
       "title": "プッシュ通知",
       "delivery": "送信",
       "message": "メッセージ",
-      "needsTopic": "ntfy のトピックを設定するか、プッシュをオフにしてください。",
       "chipsHelp": "送信するチャット行の項目にチェックを入れ、順番を並べ替えてください。",
       "placeholders": "プレースホルダー: クリックして挿入",
       "moveUp": "{{name}}を上へ移動",
@@ -341,7 +336,6 @@
         "required": "本文を書くか、「項目を選ぶ」に切り替えてください。",
         "length": "{{max}} 文字以内にしてください。",
         "placeholder": "{{name}} はプレースホルダーではありません。一覧から選んでください。",
-        "noChips": "項目を 1 つ以上選んでください。",
         "server": "http:// または https:// のアドレスを入力してください。",
         "topic": "英数字・-・_ で 1〜64 文字にしてください。",
         "tags": "空白を含まない 64 文字以内のタグを 10 個まで指定できます。"
@@ -367,8 +361,7 @@
         "button": "テストプッシュを送信",
         "sent": "{{url}} にテストプッシュを送りました",
         "peer": "テストプッシュはこのデバイスからしか送れません。{{name}} でテストするには、そのダッシュボードを開いてください。",
-        "unsaved": "先に変更を保存してください。テストには保存済みの設定を使います。",
-        "noTopic": "先に ntfy のトピックを保存してください。"
+        "noTopic": "先に ntfy のトピックを設定してください。"
       }
     },
     "report": {
@@ -585,7 +578,6 @@
       "help": "ZGAP を接続すると、アカウントの切り替えなど、ゲートウェイだけが知っている原因を履歴で確認できます。ダッシュボードが送るのはメッセージ ID と時刻だけで、会話の内容は送りません。",
       "connect": "ZGAP を接続",
       "connectAgain": "もう一度接続",
-      "saveUrlFirst": "先に新しいゲートウェイのアドレスを保存してください。接続には保存済みのアドレスを使います。",
       "pendingHelp": "サインインページを開き、Claude Code のリクエストに使うアカウントで承認してください。ページにも同じコードが表示されます。",
       "codeLabel": "サインインコード {{code}}",
       "expiresIn": "あと {{time}} で期限切れ",
