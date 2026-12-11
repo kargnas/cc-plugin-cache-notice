@@ -3346,7 +3346,7 @@ function writeFileAtomic(file, content, mode = 384) {
 }
 var readJsonFile = (file) => fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : null;
 var LOCK_STALE_MS = 5e3;
-var LOCK_WAIT_MS = 2e3;
+var LOCK_WAIT_MS = 3e3;
 var LOCK_POLL_MS = 10;
 function takeLock(lock) {
   try {

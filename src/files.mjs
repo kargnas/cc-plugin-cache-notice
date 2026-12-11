@@ -33,7 +33,7 @@ export function writeFileIfChanged(file, content, mode) {
 export const readJsonFile = (file) => (fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : null);
 
 const LOCK_STALE_MS = 5_000;
-const LOCK_WAIT_MS = 2_000;
+const LOCK_WAIT_MS = 3_000;
 const LOCK_POLL_MS = 10;
 
 function takeLock(lock) {
