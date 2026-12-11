@@ -1,18 +1,17 @@
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
-import { DEFAULT_LANGUAGE, LANGUAGES, LOCALES, translator } from "../i18n.mjs";
-import { readHistory } from "../history.mjs";
-import { causeText, CHIP_IDS } from "../lines.mjs";
+import { DEFAULT_LANGUAGE, LANGUAGES, translator } from "../i18n.mjs";
+import { CHIP_IDS } from "../lines.mjs";
 import { sameSecret } from "../peers.mjs";
-import { pushContent, pushContext, sendPush } from "../push.mjs";
+import { pushContext, sendPush } from "../push.mjs";
+import { pushContent } from "../push-content.mjs";
 import { DEFAULT_SETTINGS, readNtfyToken, readSettings, saveSettings, SettingsError, writeNtfyToken } from "../settings.mjs";
 import { PLACEHOLDERS } from "../template.mjs";
 import { decodeSegment, errorReply, HEADERS, readJson, requestUrl, router, send } from "./http.mjs";
 import { PEER_PREFIX } from "./peer-api.mjs";
-import { previewLines, SAMPLE_BROKE } from "./samples.mjs";
+import { SAMPLE_BROKE } from "./samples.mjs";
 
-const HISTORY_SHOWN = 50;
 const CONTENT_TYPES = Object.freeze({
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
@@ -58,16 +57,7 @@ export function createLocalServer({ device, paths, webRoot, status, push = sendP
       writeNtfyToken((await readJson(request)).token ?? null, paths.ntfyToken);
       return tokenState();
     },
-    "GET api/history": ({ settings }) => ({
-      entries: readHistory(paths.history, HISTORY_SHOWN, device.id).map((entry) => ({ ...entry, causeText: causeText(entry.cause, settings.language) })),
-      path: paths.history,
-    }),
     "GET api/status": () => status(),
-    "GET api/preview": ({ settings, t }) => ({
-      detailed: previewLines("detailed", settings.language),
-      compact: previewLines("compact", settings.language),
-      push: pushContent(SAMPLE_BROKE, { ...pushContext(null, hostname), project: t("push.testProject") }, settings),
-    }),
     "POST api/test-push": async ({ settings, t }) => {
       if (settings.ntfyTopic === "") throw new SettingsError("error.ntfyTopicRequired");
       const content = pushContent(SAMPLE_BROKE, { ...pushContext(null, hostname), project: t("push.testProject") }, settings);
@@ -99,9 +89,7 @@ export function createLocalServer({ device, paths, webRoot, status, push = sendP
     let language = DEFAULT_LANGUAGE;
     try {
       if (!route.startsWith("api/")) {
-        const locale = /^locales\/(.+)\.json$/.exec(route)?.[1];
         if (!reading) return send(response, 405, { error: "method not allowed" });
-        if (locale !== undefined) return LANGUAGES.includes(locale) ? send(response, 200, LOCALES[locale]) : send(response, 404, { error: "not found" });
         const file = staticFile(webRoot, route);
         if (!file) return send(response, 404, { error: "not found" });
         return send(response, 200, fs.readFileSync(file), CONTENT_TYPES[path.extname(file)] ?? "application/octet-stream");

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
-import { HISTORY_LIMIT, HISTORY_VERSION, appendHistory, readHistory } from "../src/history.mjs";
+import { HISTORY_LIMIT, HISTORY_VERSION, appendHistory, historySince } from "../src/history.mjs";
 import { tempDir } from "./helpers.mjs";
 
 const v1 = (index) => ({ v: HISTORY_VERSION, at: new Date(Date.UTC(2026, 11, 10, 9, 0, index)).toISOString(), device: "dev-1", session: "s", responseId: `msg_${index}`, model: "m", read: 1, write: 2, input: 3, hit: 0.5, cause: { kind: "unknown" }, project: "p", push: "off" });
@@ -12,8 +12,8 @@ test("history is a 0600 file read newest first, trimmed to the limit once it pas
   for (let index = 0; index <= HISTORY_LIMIT * 2; index += 1) appendHistory(file, v1(index), "dev-1");
   assert.equal(fs.statSync(file).mode & 0o777, 0o600);
   assert.equal(fs.readFileSync(file, "utf8").split("\n").filter(Boolean).length, HISTORY_LIMIT);
-  assert.deepEqual(readHistory(file, 2, "dev-1").map((entry) => entry.responseId), [`msg_${HISTORY_LIMIT * 2}`, `msg_${HISTORY_LIMIT * 2 - 1}`]);
-  assert.deepEqual(readHistory(path.join(tempDir(), "missing.jsonl"), 5, "dev-1"), []);
+  assert.deepEqual(historySince(file, null, "dev-1").slice(0, 2).map((entry) => entry.responseId), [`msg_${HISTORY_LIMIT * 2}`, `msg_${HISTORY_LIMIT * 2 - 1}`]);
+  assert.deepEqual(historySince(path.join(tempDir(), "missing.jsonl"), null, "dev-1"), []);
 });
 
 test("a seed history file is rewritten once into the v1 shape", () => {
@@ -25,7 +25,7 @@ test("a seed history file is rewritten once into the v1 shape", () => {
     { at: "2026-12-11T11:00:00.000Z", event: "Stop", responseId: "msg_z", cwd: "/tmp/p", model: "m", read: 1, write: 2, hit: 3, reason: { kind: "new" }, push: "off" },
   ];
   fs.writeFileSync(file, `${seed.map((entry) => JSON.stringify(entry)).join("\n")}\n${JSON.stringify(v1(9))}\n`);
-  const entries = readHistory(file, 10, "dev-1");
+  const entries = historySince(file, null, "dev-1");
   assert.deepEqual(entries.slice(1).reverse(), [
     { v: 1, at: "2026-12-10T09:00:00.000Z", device: "dev-1", session: null, responseId: null, model: "claude-opus-5-5", read: 10_000, write: 195_000, input: null, hit: null, cause: { kind: "unknown" }, project: null, push: "off" },
     { v: 1, at: "2026-12-11T09:00:00.000Z", device: "dev-1", session: null, responseId: "msg_x", model: "claude-opus-5-5", read: 4_000, write: 200_000, input: null, hit: 1.9, cause: { kind: "expired", gapMs: 720_000, lifetimeMs: 300_000 }, project: "project-x", push: "failed: ntfy answered HTTP 403 (forbidden)" },
@@ -36,6 +36,6 @@ test("a seed history file is rewritten once into the v1 shape", () => {
   const rewritten = fs.readFileSync(file, "utf8");
   assert.ok(rewritten.split("\n").filter(Boolean).every((line) => JSON.parse(line).v === 1));
   assert.equal(fs.statSync(file).mode & 0o777, 0o600);
-  readHistory(file, 10, "dev-2");
+  historySince(file, null, "dev-2");
   assert.equal(fs.readFileSync(file, "utf8"), rewritten, "a migrated file is not rewritten again");
 });

@@ -70,8 +70,6 @@ export function appendHistory(file, entry, device) {
   fs.appendFileSync(file, `${JSON.stringify(entry)}\n`, { mode: 0o600 });
 }
 
-export const readHistory = (file, limit, device) => loadEntries(file, device).slice(-limit).reverse();
-
 export const historySince = (file, since, device) =>
   loadEntries(file, device)
     .filter((entry) => since === null || Date.parse(entry.at) >= since)

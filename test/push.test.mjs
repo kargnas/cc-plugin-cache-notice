@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import http from "node:http";
 import test from "node:test";
 import { CHIP_IDS, renderChips, responseLine } from "../src/lines.mjs";
-import { placeholderValues, pushContent, sendPush } from "../src/push.mjs";
+import { placeholderValues, pushContent } from "../src/push-content.mjs";
+import { sendPush } from "../src/push.mjs";
 import { renderTemplate } from "../src/template.mjs";
 import { DEFAULTS, KO, listen, settingsWith } from "./helpers.mjs";
 
