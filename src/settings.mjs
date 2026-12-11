@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { CAUSE_KINDS } from "./causes.mjs";
 import { writeFileAtomic } from "./files.mjs";
 import { DEFAULT_LANGUAGE, LANGUAGES, translator } from "./i18n.mjs";
 import { CHAT_CHIPS, CHIP_IDS } from "./lines.mjs";
@@ -31,6 +32,7 @@ export const DEFAULT_SETTINGS = deepFreeze({
   minReusableTokens: CACHE_REUSE_RULE.minReusableTokens,
   minRewrittenTokens: 0,
   ignoreModels: [],
+  excludeCauses: [],
   format: "detailed",
   language: DEFAULT_LANGUAGE,
   pushNotification: "off",
@@ -129,6 +131,10 @@ const VALIDATORS = {
       throw new SettingsError("error.ignoreModels", { key });
     }
     return [...new Set(value.map((item) => item.trim()).filter(Boolean))];
+  },
+  excludeCauses: (value, key) => {
+    if (!Array.isArray(value) || !value.every((kind) => CAUSE_KINDS.includes(kind))) throw new SettingsError("error.causes", { key, allowed: CAUSE_KINDS.join(", ") });
+    return CAUSE_KINDS.filter((kind) => value.includes(kind));
   },
   format: oneOf(FORMATS),
   language: oneOf(LANGUAGES),

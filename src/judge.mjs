@@ -22,8 +22,9 @@ export function cacheReuse(pair, settings) {
   }
   const reused = stats.reusable !== null && reachesShare(read, stats.reusable, settings.breakBelowPercent);
   const kept = !stats.broken && (reused || reachesShare(read, prompt, settings.breakBelowPercent));
-  stats.status = stats.broken ? "broke" : kept ? "kept" : "low";
   stats.cause = kept ? null : findCause(pair);
+  if (stats.broken && settings.excludeCauses.includes(stats.cause.kind)) stats.broken = false;
+  stats.status = stats.broken ? "broke" : kept ? "kept" : "low";
   return stats;
 }
 

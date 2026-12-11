@@ -112,6 +112,8 @@ test("the threshold, the rewrite minimum, and ignored models from settings chang
   assert.equal(cacheBreak(pair, strict).hit, 59.9);
   assert.equal(cacheBreak(pair, settingsWith({ breakBelowPercent: 80, minRewrittenTokens: 100_000 })), null);
   assert.equal(cacheBreak(pair, settingsWith({ breakBelowPercent: 80, ignoreModels: ["claude-opus"] })), null);
+  assert.equal(cacheReuse(pair, settingsWith({ breakBelowPercent: 80, excludeCauses: ["unknown"] })).status, "low");
+  assert.equal(cacheReuse(pair, settingsWith({ breakBelowPercent: 80, excludeCauses: ["compaction"] })).status, "broke");
   assert.equal(responseLine(cacheBreak(pair, strict), { ...strict, format: "compact" }), "🔴 59.9% ｜ ✍️ 80K ｜ cause unknown");
   assert.equal(responseLine(cacheBreak(pair, strict), strict), "🔴 59.9% ｜ 📥 120,000 ｜ ✍️ 80,000 ｜ ⏳ 1h ｜ ⏱ 1m ｜ Group/Opus-5-5 ｜ cache broke: cause unknown");
 });

@@ -71,7 +71,7 @@ export function useSetting(path: string[], label: string, format: (value: unknow
       onReset: () => {
         const previous = field.values.filter((entry) => !same(entry.value, fallback));
         workspace.write(path, fallback);
-        undoToast(label, () => workspace.restore(path, previous));
+        undoToast(label, () => workspace.writeEach(path, previous));
       },
       eachDevice: field.mixed ? t("dash.settings.eachDevice", { list: listText(field.values.map((entry) => t("dash.settings.named", { name: entry.name, text: format(entry.value) }))) }) : null,
       warnings: field.unsupported.map((name) => t("dash.settings.unsupported", { name })),

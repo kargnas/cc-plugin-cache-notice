@@ -1,10 +1,11 @@
 import { Check, ChevronLeft, ChevronRight, Search, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { CAUSE_KINDS } from "../../../src/causes.mjs";
 import { previewLines } from "../../../src/server/samples.mjs";
 import { api, errorText, type Settings } from "../api";
 import { LinesField, NumberField, TextField } from "../components/fields";
-import { Badge, Card, cn, FIELD, Notice, PopUpButton, Segmented, Spinner, Switch } from "../components/ui";
+import { Badge, Card, Checkbox, cn, FIELD, Notice, PopUpButton, Segmented, Spinner, Switch } from "../components/ui";
 import { PreviewCaption, RowGroup, ScopePicker, SettingRow, useSetting, useUndoToast, WorkspaceGate } from "../components/workspace-ui";
 import { href, navigate, type Route } from "../router";
 import { isReady, supports, useApp } from "../state";
@@ -39,6 +40,7 @@ function useLabels() {
   const { t } = useTranslation();
   const { meta } = useApp();
   const optionLabel = (def: Def, option: string) => t(`dash.settings.field.${def.id}.option.${option}`);
+  const causeLabel = (kind: string) => t(`dash.report.cause.${kind}.label`);
   const valueText = (def: Def, value: unknown): string => {
     switch (def.control.kind) {
       case "switch":
@@ -52,13 +54,36 @@ function useLabels() {
         return `${Number(value).toLocaleString()}${def.control.suffix ?? ""}`;
       case "lines":
         return (value as string[]).length ? (value as string[]).join(", ") : t("dash.common.none");
+      case "causes":
+        return (value as string[]).length ? (value as string[]).map(causeLabel).join(", ") : t("dash.common.none");
       case "theme":
         return t(`dash.settings.field.theme.option.${value}`);
       case "url":
         return String(value);
     }
   };
-  return { optionLabel, valueText, label: (def: Def) => t(`dash.settings.field.${def.id}.label`) };
+  return { optionLabel, causeLabel, valueText, label: (def: Def) => t(`dash.settings.field.${def.id}.label`) };
+}
+
+type DeviceValue = { id: string; name: string; value: unknown };
+
+function CauseChecklist({ path, label, values, disabled }: { path: string[]; label: string; values: DeviceValue[]; disabled: boolean }) {
+  const { workspace } = useApp();
+  const { causeLabel } = useLabels();
+  const lists = values.map((entry) => ({ ...entry, value: entry.value as string[] }));
+  const toggle = (kind: string, on: boolean) =>
+    workspace.writeEach(
+      path,
+      lists.filter((entry) => entry.value.includes(kind) !== on).map((entry) => ({ ...entry, value: on ? CAUSE_KINDS.filter((item) => item === kind || entry.value.includes(item)) : entry.value.filter((item) => item !== kind) })),
+    );
+  return (
+    <div role="group" aria-label={label} className="grid gap-x-4 @md:grid-cols-2 @2xl:grid-cols-3">
+      {CAUSE_KINDS.map((kind) => {
+        const count = lists.filter((entry) => entry.value.includes(kind)).length;
+        return <Checkbox key={kind} label={causeLabel(kind)} checked={count > 0 && count === lists.length} mixed={count > 0 && count < lists.length} disabled={disabled} onChange={(on) => toggle(kind, on)} />;
+      })}
+    </div>
+  );
 }
 
 function Description({ def, showPath }: { def: Def; showPath: boolean }) {
@@ -131,6 +156,9 @@ function DefRow({ def, showPath }: { def: Def; showPath: boolean }) {
     case "lines":
       control = <LinesField id={controlId} value={field.mixed ? null : (field.value as string[])} maxLines={def.control.maxLines} maxLength={def.control.maxLength} disabled={disabled} onCommit={set} placeholder={t("dash.settings.field.ignoreModels.placeholder")} />;
       break;
+    case "causes":
+      control = <CauseChecklist path={def.path} label={label} values={field.values} disabled={disabled} />;
+      break;
     case "url":
       control = <TextField id={controlId} value={field.mixed ? null : String(field.value)} disabled={disabled} onCommit={set} validate={(text) => (webAddress(text) ? null : t("dash.field.url"))} />;
       break;
@@ -144,7 +172,7 @@ function DefRow({ def, showPath }: { def: Def; showPath: boolean }) {
       warnings={blockedKey ? [...row.warnings, t(`dash.settings.blocked.${blockedKey}`)] : row.warnings}
       control={control}
       controlId={controlId}
-      stacked={def.control.kind === "lines" || def.control.kind === "url"}
+      stacked={def.control.kind === "lines" || def.control.kind === "url" || def.control.kind === "causes"}
       inline={def.control.kind === "switch"}
       rowClick={def.control.kind === "switch" && !disabled ? () => set(field.mixed || !field.value) : undefined}
     />

@@ -45,6 +45,7 @@
     "httpUrl": "{{key}}: must be an http(s) server address",
     "ntfyTopic": "{{key}}: use 1 to 64 letters, digits, - or _",
     "ignoreModels": "{{key}}: up to 50 entries of at most 200 characters each",
+    "causes": "{{key}}: list only causes from {{allowed}}",
     "ntfyToken": "ntfyToken: must be a token of up to 200 characters without spaces",
     "bodyTooLarge": "The request body is too large",
     "bodyNotJson": "The request body is not JSON",
@@ -236,6 +237,11 @@
           "help": "One per line. No notice when the model ID contains the text.",
           "keywords": "ignore model skip exclude",
           "placeholder": "haiku"
+        },
+        "excludeCauses": {
+          "label": "Causes that are not breaks",
+          "help": "A response that broke the cache for a checked cause gets 🟡 instead of 🔴, with no push and no history entry.",
+          "keywords": "exclude ignore skip cause expected compaction compacted"
         },
         "history": {
           "label": "Keep history",

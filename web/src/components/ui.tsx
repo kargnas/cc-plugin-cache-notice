@@ -140,6 +140,19 @@ export function Switch({ id, checked, mixed = false, onChange, label, disabled }
   );
 }
 
+export function Checkbox({ checked, mixed = false, onChange, label, disabled }: { checked: boolean; mixed?: boolean; onChange: (value: boolean) => void; label: string; disabled?: boolean }) {
+  const ref = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (ref.current) ref.current.indeterminate = mixed;
+  }, [mixed]);
+  return (
+    <label className={cn("flex min-h-7 min-w-0 items-center gap-2 text-body any-pointer-coarse:min-h-11", disabled && "opacity-50")}>
+      <input ref={ref} type="checkbox" checked={checked && !mixed} disabled={disabled} onChange={(event) => onChange(event.target.checked)} className="size-4 shrink-0 accent-primary" />
+      <span className="min-w-0">{label}</span>
+    </label>
+  );
+}
+
 export function Segmented<T extends string>({ value, options, onChange, label, disabled }: { value: T | null; options: { value: T; label: string }[]; onChange: (value: T) => void; label: string; disabled?: boolean }) {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const move = (event: KeyboardEvent, index: number) => {

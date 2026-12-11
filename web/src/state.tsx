@@ -26,7 +26,7 @@ type Workspace = {
   field: (path: readonly string[]) => FieldView;
   outcome: (path: readonly string[]) => Outcome | null;
   write: (path: readonly string[], value: unknown) => void;
-  restore: (path: readonly string[], values: Target[]) => void;
+  writeEach: (path: readonly string[], values: Target[]) => void;
   retry: (path: readonly string[]) => void;
   reload: (id: string) => void;
 };
@@ -247,7 +247,7 @@ function useWorkspaceState(device: string | null, fleet: FleetState, meta: Setti
     field,
     outcome,
     write: (path, value) => enqueue(path, field(path).values.map((entry) => ({ ...entry, value }))),
-    restore: enqueue,
+    writeEach: enqueue,
     retry: (path) => {
       const last = outcome(path);
       if (last?.status === "failed") enqueue(path, last.failures.map(({ id, name, value }) => ({ id, name, value })));

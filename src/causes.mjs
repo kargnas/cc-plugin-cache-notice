@@ -61,6 +61,8 @@ export const CAUSES = Object.freeze([
 
 export const UNKNOWN_CAUSE = Object.freeze({ kind: "unknown", params: () => ({}) });
 
+export const CAUSE_KINDS = Object.freeze([...CAUSES.map(({ kind }) => kind), UNKNOWN_CAUSE.kind]);
+
 export function findCause(pair) {
   for (const { kind, fact } of CAUSES) {
     const found = fact(pair);

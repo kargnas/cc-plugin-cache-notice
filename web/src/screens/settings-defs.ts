@@ -10,6 +10,7 @@ export type Control =
   | { kind: "segmented"; options: string[] }
   | { kind: "number"; min: number; max: number; suffix?: string }
   | { kind: "lines"; maxLines: number; maxLength: number }
+  | { kind: "causes" }
   | { kind: "theme" }
   | { kind: "url" };
 
@@ -33,6 +34,7 @@ export const DEFS: Def[] = [
   { id: "minReusableTokens", path: ["minReusableTokens"], category: "rule", control: { kind: "number", min: 0, max: MAX_TOKENS } },
   { id: "minRewrittenTokens", path: ["minRewrittenTokens"], category: "rule", control: { kind: "number", min: 0, max: MAX_TOKENS } },
   { id: "ignoreModels", path: ["ignoreModels"], category: "rule", control: { kind: "lines", maxLines: 50, maxLength: 200 } },
+  { id: "excludeCauses", path: ["excludeCauses"], category: "rule", control: { kind: "causes" } },
   { id: "history", path: ["history"], category: "dashboard", control: { kind: "switch" } },
   { id: "autoStart", path: ["server", "autoStart"], category: "dashboard", control: { kind: "switch" } },
   { id: "zgapUrl", path: ["zgap", "url"], category: "gateway", control: { kind: "url" } },
