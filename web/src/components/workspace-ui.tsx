@@ -3,7 +3,7 @@ import { useEffect, useId, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { href, navigate, useRoute } from "../router";
 import { useApp, useSelfName } from "../state";
-import { Badge, Button, cn, Dialog, FIELD, Notice, Spinner } from "./ui";
+import { Badge, Button, cn, Dialog, endsTextSelection, Notice, PopUpButton, Spinner } from "./ui";
 
 export function DeviceSwitcher({ device }: { device: string | null }) {
   const { t } = useTranslation();
@@ -28,15 +28,18 @@ export function DeviceSwitcher({ device }: { device: string | null }) {
       <label htmlFor={id} className="text-caption text-muted-foreground">
         {t("dash.device.label")}
       </label>
-      <select id={id} value={value} onChange={(event) => choose(event.target.value)} className={cn(FIELD, "max-w-60")}>
-        <option value="self">{selfName ? t("dash.device.thisNamed", { name: selfName }) : t("dash.device.thisDevice")}</option>
-        {peers.map((peer) => (
-          <option key={peer.id} value={peer.id}>
-            {peer.reachable ? peer.name : t("dash.device.unreachableNamed", { name: peer.name })}
-          </option>
-        ))}
-        {!known && <option value={value}>{t("dash.device.unknown")}</option>}
-      </select>
+      <PopUpButton
+        id={id}
+        label={t("dash.device.label")}
+        value={value}
+        onChange={choose}
+        className="max-w-60"
+        options={[
+          { value: "self", label: selfName ? t("dash.device.thisNamed", { name: selfName }) : t("dash.device.thisDevice") },
+          ...peers.map((peer) => ({ value: peer.id, label: peer.reachable ? peer.name : t("dash.device.unreachableNamed", { name: peer.name }) })),
+          ...(known ? [] : [{ value, label: t("dash.device.unknown") }]),
+        ]}
+      />
       {fleet.loading && <Spinner />}
       <Dialog
         open={pending !== null}
@@ -108,7 +111,7 @@ export function SettingRow({
         event.stopPropagation();
         event.preventDefault();
         onReset();
-        if (controlId) requestAnimationFrame(() => document.getElementById(controlId)?.focus());
+        if (controlId) requestAnimationFrame(() => document.getElementById(controlId)?.focus({ preventScroll: true }));
       }}
     >
       <RotateCcw aria-hidden className="text-muted-foreground" />
@@ -116,7 +119,7 @@ export function SettingRow({
   );
   const text = (
     <div className="min-w-0 flex-1">
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+      <div className="flex min-h-5 flex-wrap items-center gap-x-2 gap-y-1">
         {controlId && !rowClick ? (
           <label htmlFor={controlId} className="text-body font-medium">
             {label}
@@ -140,8 +143,8 @@ export function SettingRow({
   );
   return (
     <div
-      onClick={rowClick}
-      className={cn("@container flex min-w-0 gap-x-3 gap-y-2 p-3", stacked ? "flex-col" : inline ? "flex-row items-center" : "flex-col @md:flex-row @md:items-center", rowClick && "cursor-pointer")}
+      onClick={rowClick && ((event) => !endsTextSelection(event.currentTarget) && rowClick())}
+      className={cn("@container flex min-w-0 gap-x-3 gap-y-2 p-3", stacked ? "flex-col" : inline ? "flex-row items-center" : "flex-col @md:flex-row @md:items-center")}
     >
       {stacked ? (
         <>
@@ -154,9 +157,9 @@ export function SettingRow({
       ) : (
         <>
           {text}
-          <div className="flex shrink-0 items-center gap-2">
-            {reset}
+          <div className={cn("flex shrink-0 items-center gap-2", inline ? "flex-row-reverse" : "@md:flex-row-reverse")}>
             {control}
+            {reset}
           </div>
         </>
       )}
@@ -231,7 +234,7 @@ export function SaveBar() {
                 </Button>
               )}
             </div>
-            <ul className="flex flex-col gap-1">
+            <ul className="flex flex-col gap-1 select-text">
               {results.map((result) => (
                 <li key={result.id} className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5 text-body">
                   <span className="font-medium">{nameOf(result.id, result.name)}</span>

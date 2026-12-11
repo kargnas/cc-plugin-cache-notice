@@ -55,6 +55,8 @@
     --default-transition-timing-function: cubic-bezier(.4, 0, .2, 1);
     --default-font-family: "Inter Variable", "Noto Sans KR", "Noto Sans SC", "Noto Sans JP", ui-sans-serif, system-ui, sans-serif;
     --default-mono-font-family: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --animate-menu-in: menu-in .24s cubic-bezier(.23, 1, .32, 1);
+    --animate-fade-in: fade-in .14s ease-out;
     --text-kpi: 24px;
     --text-title: 14px;
     --text-body: 13px;
@@ -330,15 +332,25 @@
     font-size: var(--text-body);
     overflow-wrap: break-word;
     color: var(--foreground);
+    cursor: default;
+    -webkit-user-select: none;
+    user-select: none;
     line-height: 1.5;
   }
 
-  button:not(:disabled), [role="button"]:not(:disabled), summary, select:not(:disabled), input[type="checkbox"]:not(:disabled), input[type="range"]:not(:disabled) {
-    cursor: pointer;
+  :where(p, pre, code, kbd, samp, dd, td) {
+    -webkit-user-select: text;
+    user-select: text;
   }
 
-  button:disabled, select:disabled, input:disabled, textarea:disabled {
-    cursor: not-allowed;
+  :where(button, label, summary, nav, menu, [role="tab"], [role="menu"], [role="menuitem"], [role="listbox"], [role="option"], [role="switch"], [draggable="true"]), :where(button, label, summary, nav, menu, [role="tab"], [role="menu"], [role="menuitem"], [role="listbox"], [role="option"], [role="switch"], [draggable="true"]) * {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  :where(input, textarea, [contenteditable]) {
+    -webkit-user-select: text;
+    user-select: text;
   }
 }
 
@@ -355,6 +367,10 @@
 
   .pointer-events-none {
     pointer-events: none;
+  }
+
+  .invisible {
+    visibility: hidden;
   }
 
   .visible {
@@ -399,6 +415,10 @@
 
   .sticky {
     position: sticky;
+  }
+
+  .inset-auto {
+    inset: auto;
   }
 
   .inset-x-0 {
@@ -459,6 +479,10 @@
 
   .m-auto {
     margin: auto;
+  }
+
+  .-mx-1\.5 {
+    margin-inline: calc(var(--spacing) * -1.5);
   }
 
   .-mx-4 {
@@ -525,6 +549,10 @@
     margin-left: calc(var(--spacing) * -1);
   }
 
+  .-ml-1\.5 {
+    margin-left: calc(var(--spacing) * -1.5);
+  }
+
   .ml-1\.5 {
     margin-left: calc(var(--spacing) * 1.5);
   }
@@ -570,6 +598,11 @@
     height: calc(var(--spacing) * 1.5);
   }
 
+  .size-3\.5 {
+    width: calc(var(--spacing) * 3.5);
+    height: calc(var(--spacing) * 3.5);
+  }
+
   .size-4 {
     width: calc(var(--spacing) * 4);
     height: calc(var(--spacing) * 4);
@@ -602,6 +635,10 @@
     height: calc(var(--spacing) * 7);
   }
 
+  .h-7\.5 {
+    height: calc(var(--spacing) * 7.5);
+  }
+
   .h-8 {
     height: calc(var(--spacing) * 8);
   }
@@ -630,12 +667,20 @@
     max-height: 80dvh;
   }
 
+  .max-h-\[min\(360px\,70vh\)\] {
+    max-height: min(360px, 70vh);
+  }
+
   .max-h-dvh {
     max-height: 100dvh;
   }
 
   .min-h-0 {
     min-height: 0;
+  }
+
+  .min-h-5 {
+    min-height: calc(var(--spacing) * 5);
   }
 
   .min-h-7 {
@@ -668,6 +713,10 @@
 
   .min-h-64 {
     min-height: calc(var(--spacing) * 64);
+  }
+
+  .min-h-\[calc\(5lh\+1\.5rem\)\] {
+    min-height: calc(5lh + 1.5rem);
   }
 
   .min-h-\[calc\(100dvh-4rem\)\] {
@@ -722,6 +771,10 @@
     max-width: 80%;
   }
 
+  .max-w-\[min\(20rem\,calc\(100vw-1rem\)\)\] {
+    max-width: min(20rem, 100vw - 1rem);
+  }
+
   .max-w-full {
     max-width: 100%;
   }
@@ -773,8 +826,12 @@
     cursor: crosshair;
   }
 
-  .cursor-pointer {
-    cursor: pointer;
+  .cursor-default {
+    cursor: default;
+  }
+
+  .cursor-grab {
+    cursor: grab;
   }
 
   .touch-pan-y {
@@ -784,6 +841,10 @@
 
   .touch-manipulation {
     touch-action: manipulation;
+  }
+
+  .resize {
+    resize: both;
   }
 
   .grid-cols-\[repeat\(auto-fit\,minmax\(min\(12rem\,100\%\)\,1fr\)\)\] {
@@ -800,6 +861,10 @@
 
   .flex-row {
     flex-direction: row;
+  }
+
+  .flex-row-reverse {
+    flex-direction: row-reverse;
   }
 
   .flex-wrap {
@@ -864,6 +929,10 @@
 
   .gap-4 {
     gap: calc(var(--spacing) * 4);
+  }
+
+  .gap-6 {
+    gap: calc(var(--spacing) * 6);
   }
 
   .gap-8 {
@@ -978,6 +1047,10 @@
 
   .border-input {
     border-color: var(--input);
+  }
+
+  .bg-accent {
+    background-color: var(--accent);
   }
 
   .bg-background {
@@ -1156,8 +1229,16 @@
     padding-top: calc(var(--spacing) * 4);
   }
 
+  .pr-1\.5 {
+    padding-right: calc(var(--spacing) * 1.5);
+  }
+
   .pr-2 {
     padding-right: calc(var(--spacing) * 2);
+  }
+
+  .pr-2\.5 {
+    padding-right: calc(var(--spacing) * 2.5);
   }
 
   .pr-9 {
@@ -1188,6 +1269,14 @@
     padding-bottom: max(1rem, env(safe-area-inset-bottom));
   }
 
+  .pl-1 {
+    padding-left: var(--spacing);
+  }
+
+  .pl-2\.5 {
+    padding-left: calc(var(--spacing) * 2.5);
+  }
+
   .pl-6 {
     padding-left: calc(var(--spacing) * 6);
   }
@@ -1202,6 +1291,10 @@
 
   .text-right {
     text-align: right;
+  }
+
+  .text-start {
+    text-align: start;
   }
 
   .align-\[1px\] {
@@ -1272,8 +1365,16 @@
     overflow-wrap: anywhere;
   }
 
+  .whitespace-normal {
+    white-space: normal;
+  }
+
   .whitespace-nowrap {
     white-space: nowrap;
+  }
+
+  .whitespace-pre {
+    white-space: pre;
   }
 
   .whitespace-pre-wrap {
@@ -1345,8 +1446,17 @@
     accent-color: var(--primary);
   }
 
+  .opacity-50 {
+    opacity: .5;
+  }
+
   .shadow-card {
     --tw-shadow: 0 1px 2px var(--tw-shadow-color, #0000000a);
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
+
+  .shadow-menu {
+    --tw-shadow: var(--menu-shadow);
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
 
@@ -1385,9 +1495,19 @@
     transition-duration: var(--tw-duration, var(--default-transition-duration));
   }
 
+  .select-all {
+    -webkit-user-select: all;
+    user-select: all;
+  }
+
   .select-none {
     -webkit-user-select: none;
     user-select: none;
+  }
+
+  .select-text {
+    -webkit-user-select: text;
+    user-select: text;
   }
 
   .backdrop\:bg-black\/40::backdrop {
@@ -1463,6 +1583,10 @@
     }
   }
 
+  .active\:cursor-grabbing:active {
+    cursor: grabbing;
+  }
+
   .active\:bg-accent:active {
     background-color: var(--accent);
   }
@@ -1501,6 +1625,16 @@
     opacity: .5;
   }
 
+  .aria-expanded\:bg-foreground\/7[aria-expanded="true"] {
+    background-color: var(--foreground);
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .aria-expanded\:bg-foreground\/7[aria-expanded="true"] {
+      background-color: color-mix(in oklab, var(--foreground) 7%, transparent);
+    }
+  }
+
   .aria-invalid\:border-destructive[aria-invalid="true"] {
     border-color: var(--destructive);
   }
@@ -1516,6 +1650,10 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
+    .motion-safe\:animate-menu-in {
+      animation: var(--animate-menu-in);
+    }
+
     .motion-safe\:active\:scale-\[0\.917\]:active {
       scale: .917;
     }
@@ -1528,6 +1666,10 @@
   @media (prefers-reduced-motion: reduce) {
     .motion-reduce\:animate-\[spin_3s_linear_infinite\] {
       animation: 3s linear infinite spin;
+    }
+
+    .motion-reduce\:animate-fade-in {
+      animation: var(--animate-fade-in);
     }
 
     .motion-reduce\:transition-none {
@@ -1570,6 +1712,10 @@
 
     .\@md\:flex-row {
       flex-direction: row;
+    }
+
+    .\@md\:flex-row-reverse {
+      flex-direction: row-reverse;
     }
 
     .\@md\:items-center {
@@ -1787,6 +1933,10 @@
   .\[\&_svg\]\:shrink-0 svg {
     flex-shrink: 0;
   }
+
+  .\[\&_svg\]\:opacity-40 svg {
+    opacity: .4;
+  }
 }
 
 @font-face {
@@ -1849,6 +1999,7 @@
   --cause-edited: #9333ea;
   --cause-first: #4d7c0f;
   --cause-unknown: #71717a;
+  --menu-shadow: 0 16px 44px #14161e29, 0 2px 8px #14161e0f;
 }
 
 .dark {
@@ -1886,6 +2037,7 @@
   --cause-edited: #c084fc;
   --cause-first: #a3e635;
   --cause-unknown: #a1a1aa;
+  --menu-shadow: 0 16px 44px #0000008c, 0 2px 8px #0000004d;
 }
 
 @property --tw-translate-x {
@@ -2081,5 +2233,22 @@
 @keyframes spin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(.94);
+  }
+
+  58% {
+    opacity: 1;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
   }
 }

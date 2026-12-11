@@ -22,7 +22,7 @@ const needsResponseLines = (draft: Settings) => (!draft.enabled ? "enabled" : dr
 
 export const DEFS: Def[] = [
   { id: "enabled", path: ["enabled"], category: "notices", control: { kind: "checkbox" } },
-  { id: "responseLines", path: ["responseLines"], category: "notices", control: { kind: "select", options: ["breaks", "all", "off"] }, blockedBy: needsNotices },
+  { id: "responseLines", path: ["responseLines"], category: "notices", control: { kind: "select", options: ["off", "breaks", "all"] }, blockedBy: needsNotices },
   { id: "notifyOnToolResponses", path: ["notifyOnToolResponses"], category: "notices", control: { kind: "checkbox" }, blockedBy: needsResponseLines },
   { id: "notifyOnFinalResponse", path: ["notifyOnFinalResponse"], category: "notices", control: { kind: "checkbox" }, blockedBy: needsResponseLines },
   { id: "turnSummary", path: ["turnSummary"], category: "notices", control: { kind: "select", options: ["off", "end", "every"] }, blockedBy: needsNotices },
