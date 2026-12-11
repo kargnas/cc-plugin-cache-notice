@@ -12,8 +12,11 @@ test("the public-repository scan flags private hosts, emails, and home paths, an
     join("someone", "@", "company.io"),
     join("cat /", "Users", "/someone/file"),
     join("ls /", "home", "/someone"),
+    join("https://other.", "zz", ".gg"),
+    join("http://ai-proxy.", "zz", ".gg"),
+    join("ai-proxy.", "zz", ".gg"),
   ];
   for (const text of flagged) assert.equal(scanText(text).length, 1, text);
-  const allowed = [join("https://example", ".ts.net"), "Host must be *.ts.net", "https://ntfy.sh/topic", "https://ntfy.example.com", join("dev", "@example.com"), "~/projects/x", "cache-notice@cc-plugin-cache-notice"];
+  const allowed = [join("https://example", ".ts.net"), "Host must be *.ts.net", "https://ntfy.sh/topic", "https://ntfy.example.com", join("dev", "@example.com"), "~/projects/x", "cache-notice@cc-plugin-cache-notice", "https://ai-proxy.zz.gg", "https://ai-proxy.zz.gg/v1"];
   for (const text of allowed) assert.deepEqual(scanText(text), [], text);
 });

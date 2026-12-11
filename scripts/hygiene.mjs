@@ -19,6 +19,11 @@ export const RULES = Object.freeze([
     allowed: () => false,
   },
   {
+    name: "private server host",
+    pattern: /(?:[a-z][a-z0-9+.-]*:\/\/)?(?:[a-z0-9-]+\.)*zz\.gg\b(?::\d+)?(?:\/[^\s"'`<>()]*)?/gi,
+    allowed: (match) => /^https:\/\/ai-proxy\.zz\.gg(?:\/|$)/.test(match),
+  },
+  {
     name: "private ntfy server",
     pattern: /https?:\/\/[^\s"'`<>()]*ntfy[^\s"'`<>()]*/gi,
     allowed: (match) => ["ntfy.sh", "ntfy.example.com"].includes(new URL(match.replace(/[.,;:]+$/, "")).hostname),
