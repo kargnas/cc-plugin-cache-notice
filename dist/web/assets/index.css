@@ -1782,6 +1782,10 @@
       min-height: calc(var(--spacing) * 11);
     }
 
+    .any-pointer-coarse\:gap-y-2 {
+      row-gap: calc(var(--spacing) * 2);
+    }
+
     .any-pointer-coarse\:px-2 {
       padding-inline: calc(var(--spacing) * 2);
     }

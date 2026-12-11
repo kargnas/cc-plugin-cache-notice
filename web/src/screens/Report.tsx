@@ -206,7 +206,7 @@ export function Report({ route }: { route: Route }) {
                 />
               )}
               <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-                <ul aria-label={t("dash.report.chart.legend")} className="flex flex-wrap gap-x-3 gap-y-1">
+                <ul aria-label={t("dash.report.chart.legend")} className="flex flex-wrap gap-x-3 gap-y-1 any-pointer-coarse:gap-y-2">
                   {kinds.map((kind) => {
                     const shown = !hidden.includes(kind);
                     return (
@@ -215,7 +215,7 @@ export function Report({ route }: { route: Route }) {
                           type="button"
                           aria-pressed={shown}
                           onClick={() => setParams({ hide: toggleHidden(hidden, kind) }, true)}
-                          className={cn("relative touch-hit -mx-1 flex items-center gap-1.5 rounded-md px-1 text-caption outline-hidden hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50", !shown && "text-muted-foreground line-through opacity-60")}
+                          className={cn("relative touch-hit -mx-1 flex items-center gap-1.5 rounded-md px-1 text-caption outline-hidden hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 any-pointer-coarse:h-9", !shown && "text-muted-foreground line-through opacity-60")}
                         >
                           <CauseMark kind={kind} />
                           {t(`dash.report.cause.${kind}.label`)}

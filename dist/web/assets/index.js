@@ -18894,14 +18894,14 @@ function Report({ route }) {
 						className: "mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
 							"aria-label": t("dash.report.chart.legend"),
-							className: "flex flex-wrap gap-x-3 gap-y-1",
+							className: "flex flex-wrap gap-x-3 gap-y-1 any-pointer-coarse:gap-y-2",
 							children: kinds.map((kind) => {
 								const shown = !hidden.includes(kind);
 								return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 									type: "button",
 									"aria-pressed": shown,
 									onClick: () => setParams({ hide: toggleHidden(hidden, kind) }, true),
-									className: cn("relative touch-hit -mx-1 flex items-center gap-1.5 rounded-md px-1 text-caption outline-hidden hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50", !shown && "text-muted-foreground line-through opacity-60"),
+									className: cn("relative touch-hit -mx-1 flex items-center gap-1.5 rounded-md px-1 text-caption outline-hidden hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 any-pointer-coarse:h-9", !shown && "text-muted-foreground line-through opacity-60"),
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CauseMark, { kind }), t(`dash.report.cause.${kind}.label`)]
 								}) }, kind);
 							})
