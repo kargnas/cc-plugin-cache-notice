@@ -82,6 +82,8 @@ const validBucket = (bucket) => Number.isInteger(bucket?.responses) && Number.is
 const validCounts = (counts) =>
   Object.fromEntries(Object.entries(typeof counts === "object" && counts !== null ? counts : {}).filter(([hour, bucket]) => HOUR_KEY.test(hour) && validBucket(bucket)));
 
+const validCountedFrom = (hour) => (hour === null || (typeof hour === "string" && HOUR_KEY.test(hour)) ? hour : undefined);
+
 export function createFleet({ identity, paths, pairing, ownUrls, exposureState, save, run, fetch, mdns, browseMs, zgap, now = Date.now }) {
   const lastSeen = new Map();
   let cache = null;
@@ -322,16 +324,16 @@ export function createFleet({ identity, paths, pairing, ownUrls, exposureState, 
     },
     "GET api/fleet/counts": async ({ url, t }) => {
       const since = sinceParam(url);
-      const read = (body) => (typeof body?.counts === "object" && body.counts !== null ? validCounts(body.counts) : null);
+      const read = (body) => (typeof body?.counts === "object" && body.counts !== null ? { counts: validCounts(body.counts), countedFrom: validCountedFrom(body.countedFrom) } : null);
       const { devices, unreachable } = await fromEveryDevice("counts", since, readCounts(paths.counts, since), read, t);
       const total = {};
       for (const { data } of devices) {
-        for (const [hour, bucket] of Object.entries(data)) {
+        for (const [hour, bucket] of Object.entries(data.counts)) {
           const sum = total[hour] ?? { responses: 0, breaks: 0 };
           total[hour] = { responses: sum.responses + bucket.responses, breaks: sum.breaks + bucket.breaks };
         }
       }
-      return { devices: devices.map(({ id, name, self, data }) => ({ id, name, self, counts: data })), total, unreachable };
+      return { devices: devices.map(({ id, name, self, data }) => ({ id, name, self, ...data })), total, unreachable };
     },
     "POST api/pairing-code": () => ({ ...pairing.issue(), name: identity.name, exposed: Object.keys(ownUrls()).length > 0 }),
   };

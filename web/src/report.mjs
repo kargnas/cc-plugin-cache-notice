@@ -76,14 +76,23 @@ export function gatewayLine(gateway, t) {
   return { ...GATEWAY_LINES[mode], text: t(`dash.report.gateway.${mode}`, { reason: gateway.reason ?? "" }) };
 }
 
-export function countTotals(total) {
+const hourStart = (hour) => Date.parse(`${hour}:00:00Z`);
+
+export function reportTotals({ devices, total }, since, historyBreaks) {
+  const uncovered = devices.filter((device) => typeof device.countedFrom !== "string" || hourStart(device.countedFrom) > since).map(({ name, countedFrom }) => ({ name, countedFrom }));
+  if (uncovered.length) return { responses: null, breaks: historyBreaks, rate: null, uncovered };
   let responses = 0;
   let breaks = 0;
-  for (const bucket of Object.values(total ?? {})) {
+  for (const bucket of Object.values(total)) {
     responses += bucket.responses;
     breaks += bucket.breaks;
   }
-  return { responses, breaks, rate: responses ? breaks / responses : null };
+  return { responses, breaks: Math.max(breaks, historyBreaks), rate: responses ? breaks / responses : null, uncovered };
+}
+
+export function uncoveredText(device, t, formatTime) {
+  if (typeof device.countedFrom === "string") return t("dash.report.countedSince", { name: device.name, time: formatTime(hourStart(device.countedFrom)) });
+  return t(device.countedFrom === null ? "dash.report.notCounted" : "dash.report.countsUnknown", { name: device.name });
 }
 
 export function causeTable(rows) {

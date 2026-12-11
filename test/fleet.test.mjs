@@ -400,7 +400,8 @@ test("history and counts merge this device and every reachable paired device, an
 
     const counts = (await a.api(`api/fleet/counts?since=${since}`)).json();
     assert.deepEqual(counts.total, { "2026-12-11T09": { responses: 5, breaks: 2 }, "2026-12-11T10": { responses: 3, breaks: 1 } });
-    assert.deepEqual(counts.devices.map(({ name }) => name), ["hist-a", "hist-b"]);
+    assert.deepEqual(counts.devices.map(({ name, countedFrom }) => [name, countedFrom]), [["hist-a", "2026-12-11T08"], ["hist-b", "2026-12-11T09"]]);
+    assert.deepEqual(counts.devices[0].counts, { "2026-12-11T10": { responses: 2, breaks: 1 } });
     assert.deepEqual(counts.unreachable.map(({ id }) => id), [c.id]);
     assert.equal((await a.api("api/fleet/history?since=yesterday")).status, 400);
   } finally {

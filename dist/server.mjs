@@ -6712,6 +6712,10 @@ var de_default = {
       breaks_one: "verlorener Cache",
       breaks_other: "verlorene Caches",
       breakRate: "Verlustquote",
+      rateUnavailable: "Antworten und Verlustquote sind für diesen Zeitraum nicht verfügbar. {{reasons}}",
+      countedSince: "{{name}} zählt Antworten erst seit {{time}}.",
+      notCounted: "{{name}} hat noch keine Antworten gezählt.",
+      countsUnknown: "{{name}} nutzt eine ältere Version, die nicht meldet, seit wann sie zählt.",
       unreachable: "{{name}} ist nicht erreichbar: {{reason}}. Die verlorenen Caches dieses Geräts fehlen.",
       partial: "Die Liste zeigt {{shown}} von {{total}} verlorenen Caches. Jedes Gerät behält seine letzten 200, und ein Gerät mit ausgeschaltetem Verlauf behält keine.",
       empty: "Keine verlorenen Caches in den {{window}}.",
@@ -7425,6 +7429,10 @@ var en_default = {
       breaks_one: "break",
       breaks_other: "breaks",
       breakRate: "break rate",
+      rateUnavailable: "No response count or break rate for this window. {{reasons}}",
+      countedSince: "{{name}} has counted responses only since {{time}}.",
+      notCounted: "{{name}} has not counted any responses yet.",
+      countsUnknown: "{{name}} runs an older version that does not say when it started counting.",
       unreachable: "Couldn't reach {{name}}: {{reason}}. Its breaks are missing.",
       partial: "The list shows {{shown}} of {{total}} breaks. A device keeps its latest 200 breaks, and a device with history off keeps none.",
       empty: "No cache breaks in the {{window}}.",
@@ -8138,6 +8146,10 @@ var es_default = {
       breaks_one: "pérdida",
       breaks_other: "pérdidas",
       breakRate: "tasa de pérdida",
+      rateUnavailable: "No se pueden mostrar las respuestas ni la tasa de pérdida de este periodo. {{reasons}}",
+      countedSince: "{{name}} solo cuenta respuestas desde {{time}}.",
+      notCounted: "{{name}} todavía no ha contado ninguna respuesta.",
+      countsUnknown: "{{name}} usa una versión anterior que no indica cuándo empezó a contar.",
       unreachable: "No se pudo llegar a {{name}}: {{reason}}. Faltan sus pérdidas de caché.",
       partial: "La lista muestra {{shown}} de {{total}} pérdidas. Cada dispositivo guarda sus 200 pérdidas más recientes, y un dispositivo con el historial desactivado no guarda ninguna.",
       empty: "No hubo pérdidas de caché en {{window}}.",
@@ -8851,6 +8863,10 @@ var fr_default = {
       breaks_one: "cache perdu",
       breaks_other: "caches perdus",
       breakRate: "taux de perte",
+      rateUnavailable: "Le nombre de réponses et le taux de perte ne sont pas disponibles pour cette période. {{reasons}}",
+      countedSince: "{{name}} ne compte les réponses que depuis {{time}}.",
+      notCounted: "{{name}} n’a encore compté aucune réponse.",
+      countsUnknown: "{{name}} utilise une ancienne version qui n’indique pas depuis quand elle compte.",
       unreachable: "Impossible de joindre {{name}} : {{reason}}. Ses caches perdus manquent.",
       partial: "La liste affiche {{shown}} caches perdus sur {{total}}. Un appareil garde ses 200 derniers caches perdus, et un appareil dont l’historique est désactivé n’en garde aucun.",
       empty: "Aucun cache perdu au cours des {{window}}.",
@@ -9555,6 +9571,10 @@ var ja_default = {
       responses_other: "件の応答",
       breaks_other: "件のキャッシュ切れ",
       breakRate: "キャッシュ切れ率",
+      rateUnavailable: "この期間の応答数とキャッシュ切れ率は表示できません。{{reasons}}",
+      countedSince: "{{name}} の応答の集計は {{time}} 以降の分しかありません。",
+      notCounted: "{{name}} にはまだ集計された応答がありません。",
+      countsUnknown: "{{name}} は集計の開始時刻を返さない古いバージョンです。",
       unreachable: "{{name}} に接続できませんでした: {{reason}}。このデバイスのキャッシュ切れは含まれていません。",
       partial: "キャッシュ切れ {{total}} 件のうち {{shown}} 件を表示しています。各デバイスは最新の 200 件だけを保存し、履歴をオフにしたデバイスは保存しません。",
       empty: "{{window}}にキャッシュ切れはありません。",
@@ -10255,6 +10275,10 @@ var ko_default = {
       responses_other: "응답",
       breaks_other: "깨짐",
       breakRate: "깨짐 비율",
+      rateUnavailable: "이 기간의 응답 수와 깨짐 비율은 보여 줄 수 없어요. {{reasons}}",
+      countedSince: "{{name}}의 응답 집계는 {{time}}부터만 있어요.",
+      notCounted: "{{name}}에는 아직 집계된 응답이 없어요.",
+      countsUnknown: "{{name}}의 버전은 집계를 언제 시작했는지 알려 주지 않아요.",
       unreachable: "{{name}}에 연결하지 못했어요: {{reason}}. 이 기기의 깨짐은 빠져 있어요.",
       partial: "깨짐 {{total}}개 중 {{shown}}개를 보여 줘요. 기기마다 최근 200개만 보관하고, 기록을 끈 기기는 보관하지 않아요.",
       empty: "{{window}} 동안 캐시가 깨지지 않았어요.",
@@ -10955,6 +10979,10 @@ var zh_CN_default = {
       responses_other: "次响应",
       breaks_other: "次失效",
       breakRate: "失效率",
+      rateUnavailable: "无法显示此时间段的响应数和失效率。{{reasons}}",
+      countedSince: "{{name}} 只统计了 {{time}} 之后的响应。",
+      notCounted: "{{name}} 还没有统计任何响应。",
+      countsUnknown: "{{name}} 运行的旧版本不报告开始统计的时间。",
       unreachable: "无法连接 {{name}}：{{reason}}。缺少该设备的失效记录。",
       partial: "列表显示 {{total}} 次失效中的 {{shown}} 次。每台设备只保留最近 200 次失效，关闭记录的设备不保留任何失效。",
       empty: "{{window}}内没有缓存失效。",
@@ -12047,7 +12075,8 @@ var COUNTS_RETENTION_MS = 90 * 864e5;
 var hourKey = (ms) => new Date(ms).toISOString().slice(0, 13);
 function readCounts(file, since) {
   const first = since === null ? "" : hourKey(since);
-  return Object.fromEntries(Object.entries(readJsonFile(file) ?? {}).filter(([hour]) => hour >= first));
+  const hours = Object.entries(readJsonFile(file) ?? {}).sort(([a], [b]) => a < b ? -1 : 1);
+  return { counts: Object.fromEntries(hours.filter(([hour]) => hour >= first)), countedFrom: hours[0]?.[0] ?? null };
 }
 
 // src/history.mjs
@@ -12124,7 +12153,7 @@ function createPeerApi({ identity, paths, pairing, ownUrls, save, now = Date.now
     }),
     "PATCH settings": async ({ request, response }) => ({ settings: save((await readJson(request)).patch, response) }),
     "GET history": ({ url }) => ({ entries: historySince(paths.history, sinceParam(url), identity.id) }),
-    "GET counts": ({ url }) => ({ counts: readCounts(paths.counts, sinceParam(url)) })
+    "GET counts": ({ url }) => readCounts(paths.counts, sinceParam(url))
   });
   return async function handlePeer(request, response, url) {
     if (request.headers.origin !== void 0) return send(response, 403, { error: "browsers may not call the peer API" });
@@ -12532,6 +12561,7 @@ function causeTextOrUnknown(cause, language) {
 var validEntry = (entry) => typeof entry === "object" && entry !== null && typeof entry.at === "string" && !Number.isNaN(Date.parse(entry.at));
 var validBucket = (bucket) => Number.isInteger(bucket?.responses) && Number.isInteger(bucket?.breaks) && bucket.responses >= 0 && bucket.breaks >= 0;
 var validCounts = (counts) => Object.fromEntries(Object.entries(typeof counts === "object" && counts !== null ? counts : {}).filter(([hour, bucket]) => HOUR_KEY.test(hour) && validBucket(bucket)));
+var validCountedFrom = (hour) => hour === null || typeof hour === "string" && HOUR_KEY.test(hour) ? hour : void 0;
 function createFleet({ identity, paths, pairing, ownUrls, exposureState, save, run, fetch: fetch2, mdns, browseMs, zgap, now = Date.now }) {
   const lastSeen = /* @__PURE__ */ new Map();
   let cache = null;
@@ -12749,16 +12779,16 @@ function createFleet({ identity, paths, pairing, ownUrls, exposureState, save, r
     },
     "GET api/fleet/counts": async ({ url, t: t2 }) => {
       const since = sinceParam(url);
-      const read = (body) => typeof body?.counts === "object" && body.counts !== null ? validCounts(body.counts) : null;
+      const read = (body) => typeof body?.counts === "object" && body.counts !== null ? { counts: validCounts(body.counts), countedFrom: validCountedFrom(body.countedFrom) } : null;
       const { devices, unreachable } = await fromEveryDevice("counts", since, readCounts(paths.counts, since), read, t2);
       const total = {};
       for (const { data: data2 } of devices) {
-        for (const [hour, bucket] of Object.entries(data2)) {
+        for (const [hour, bucket] of Object.entries(data2.counts)) {
           const sum = total[hour] ?? { responses: 0, breaks: 0 };
           total[hour] = { responses: sum.responses + bucket.responses, breaks: sum.breaks + bucket.breaks };
         }
       }
-      return { devices: devices.map(({ id, name, self, data: data2 }) => ({ id, name, self, counts: data2 })), total, unreachable };
+      return { devices: devices.map(({ id, name, self, data: data2 }) => ({ id, name, self, ...data2 })), total, unreachable };
     },
     "POST api/pairing-code": () => ({ ...pairing.issue(), name: identity.name, exposed: Object.keys(ownUrls()).length > 0 })
   };
