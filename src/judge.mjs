@@ -6,13 +6,13 @@ const hitPercent = (read, prompt) => Math.floor((read * 1000) / prompt) / 10;
 export function cacheReuse(pair, settings) {
   const { latest, sameModel } = pair;
   if (!latest || latest.synthetic) return null;
-  const { input_tokens: input, cache_read_input_tokens: read, cache_creation_input_tokens: write } = latest.usage;
+  const { input_tokens: input, cache_read_input_tokens: read, cache_creation_input_tokens: write } = latest.firstRequest;
   const prompt = promptTokens(input, read, write);
   if (prompt === null) return null;
   const model = String(latest.model ?? "");
   if (settings.ignoreModels.some((pattern) => model.toLowerCase().includes(pattern.toLowerCase()))) return null;
-  const stats = { model, read, write: write ?? 0, input, prompt, hit: hitPercent(read, prompt), ttl: writtenCacheTtlMs(latest.usage), since: pair.previous ? latest.at - pair.previous.at : null, reusable: null, broken: false };
-  const previousCached = sameModel ? cachedPromptTokens(sameModel.usage) : 0;
+  const stats = { model, read, write: write ?? 0, input, prompt, hit: hitPercent(read, prompt), ttl: writtenCacheTtlMs(latest.firstRequest), since: pair.previous ? latest.at - pair.previous.at : null, advisor: latest.advisor, reusable: null, broken: false };
+  const previousCached = sameModel ? cachedPromptTokens(sameModel.lastRequest) : 0;
   const reusable = Math.min(previousCached, prompt);
   const gap = sameModel ? latest.at - sameModel.at : -1;
   if (reusable > 0 && gap >= 0 && gap <= cacheLifetimeMs(sameModel.usage)) {

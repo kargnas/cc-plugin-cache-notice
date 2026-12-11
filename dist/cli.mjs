@@ -2617,6 +2617,7 @@ var de_default = {
     name: "Deutsch"
   },
   line: {
+    advisor: "Advisor",
     broke: "Cache verloren: {{cause}}",
     low: "wenig Treffer: {{cause}}",
     responses_one: "{{count}} Antwort",
@@ -2933,6 +2934,7 @@ var de_default = {
         ttl: "Cache-Lebensdauer",
         since: "Zeit seit letzter Antwort",
         model: "Modell",
+        advisor: "Advisor-Aufruf",
         cause: "Ursache",
         project: "Projekt",
         host: "Gerät"
@@ -2946,6 +2948,7 @@ var de_default = {
         ttl: "Lebensdauer des Caches, den diese Antwort geschrieben hat",
         since: "Zeit seit der vorherigen Antwort",
         model: "Modell",
+        advisor: "„Advisor“, wenn die Antwort den Advisor aufgerufen hat",
         cause: "Ursache",
         project: "Name des Projektordners",
         host: "Gerätename",
@@ -3014,6 +3017,7 @@ var de_default = {
       emptyRange: "In diesem Bereich gibt es keine verlorenen Caches.",
       tokensWritten: "{{value}} Tokens geschrieben",
       fromGateway: "Gateway",
+      advisor: "Advisor",
       gateway: {
         connected: "ZGAP: verbunden · Ursachen aus den Transkripten und vom Gateway",
         off: "ZGAP: aus · Ursachen nur aus den Transkripten",
@@ -3057,6 +3061,7 @@ var de_default = {
         tokens: "Tokens",
         tokensValue: "{{read}} gelesen · {{write}} geschrieben",
         hit: "Trefferquote",
+        advisor: "Advisor aufgerufen",
         project: "Projekt",
         cause: "Ursache",
         sourceLocal: "aus dem Transkript",
@@ -3327,6 +3332,7 @@ var en_default = {
     name: "English"
   },
   line: {
+    advisor: "advisor",
     broke: "cache broke: {{cause}}",
     low: "low hit: {{cause}}",
     responses_one: "{{count}} response",
@@ -3643,6 +3649,7 @@ var en_default = {
         ttl: "Cache lifetime",
         since: "Time since last",
         model: "Model",
+        advisor: "Advisor call",
         cause: "Cause",
         project: "Project",
         host: "Device"
@@ -3656,6 +3663,7 @@ var en_default = {
         ttl: "Lifetime of the cache this response wrote",
         since: "Time since the previous response",
         model: "Model",
+        advisor: '"advisor" when the response called the advisor',
         cause: "Cause",
         project: "Project folder name",
         host: "Device name",
@@ -3724,6 +3732,7 @@ var en_default = {
       emptyRange: "No breaks in this range.",
       tokensWritten: "{{value}} tokens written",
       fromGateway: "Gateway",
+      advisor: "Advisor",
       gateway: {
         connected: "ZGAP: connected · causes from the transcripts and the gateway",
         off: "ZGAP: off · causes from the transcripts only",
@@ -3767,6 +3776,7 @@ var en_default = {
         tokens: "Tokens",
         tokensValue: "{{read}} read · {{write}} written",
         hit: "Hit rate",
+        advisor: "Advisor called",
         project: "Project",
         cause: "Cause",
         sourceLocal: "from the transcript",
@@ -4037,6 +4047,7 @@ var es_default = {
     name: "Español"
   },
   line: {
+    advisor: "asesor",
     broke: "caché perdida: {{cause}}",
     low: "pocos aciertos: {{cause}}",
     responses_one: "{{count}} respuesta",
@@ -4353,6 +4364,7 @@ var es_default = {
         ttl: "Duración de la caché",
         since: "Tiempo desde la anterior",
         model: "Modelo",
+        advisor: "Llamada al asesor",
         cause: "Causa",
         project: "Proyecto",
         host: "Dispositivo"
@@ -4366,6 +4378,7 @@ var es_default = {
         ttl: "Duración de la caché que escribió esta respuesta",
         since: "Tiempo desde la respuesta anterior",
         model: "Modelo",
+        advisor: "«asesor» cuando la respuesta llamó al asesor",
         cause: "Causa",
         project: "Nombre de la carpeta del proyecto",
         host: "Nombre del dispositivo",
@@ -4434,6 +4447,7 @@ var es_default = {
       emptyRange: "No hay pérdidas en este intervalo.",
       tokensWritten: "{{value}} tokens escritos",
       fromGateway: "Pasarela",
+      advisor: "Asesor",
       gateway: {
         connected: "ZGAP: conectado · causas de las transcripciones y la pasarela",
         off: "ZGAP: desactivado · causas solo de las transcripciones",
@@ -4477,6 +4491,7 @@ var es_default = {
         tokens: "Tokens",
         tokensValue: "{{read}} leídos · {{write}} escritos",
         hit: "Tasa de aciertos",
+        advisor: "Llamó al asesor",
         project: "Proyecto",
         cause: "Causa",
         sourceLocal: "según la transcripción",
@@ -4747,6 +4762,7 @@ var fr_default = {
     name: "Français"
   },
   line: {
+    advisor: "conseiller",
     broke: "cache perdu : {{cause}}",
     low: "peu de succès : {{cause}}",
     responses_one: "{{count}} réponse",
@@ -5063,6 +5079,7 @@ var fr_default = {
         ttl: "Durée de vie du cache",
         since: "Temps depuis la précédente",
         model: "Modèle",
+        advisor: "Appel au conseiller",
         cause: "Cause",
         project: "Projet",
         host: "Appareil"
@@ -5076,6 +5093,7 @@ var fr_default = {
         ttl: "Durée de vie du cache écrit par cette réponse",
         since: "Temps depuis la réponse précédente",
         model: "Modèle",
+        advisor: "« conseiller » quand la réponse a appelé le conseiller",
         cause: "Cause",
         project: "Nom du dossier du projet",
         host: "Nom de l’appareil",
@@ -5144,6 +5162,7 @@ var fr_default = {
       emptyRange: "Aucun cache perdu dans cette plage.",
       tokensWritten: "{{value}} tokens écrits",
       fromGateway: "Passerelle",
+      advisor: "Conseiller",
       gateway: {
         connected: "ZGAP : connecté · causes des transcriptions et de la passerelle",
         off: "ZGAP : désactivé · causes des transcriptions uniquement",
@@ -5187,6 +5206,7 @@ var fr_default = {
         tokens: "Tokens",
         tokensValue: "{{read}} lus · {{write}} écrits",
         hit: "Taux de succès",
+        advisor: "Conseiller appelé",
         project: "Projet",
         cause: "Cause",
         sourceLocal: "d’après la transcription",
@@ -5457,6 +5477,7 @@ var ja_default = {
     name: "日本語"
   },
   line: {
+    advisor: "アドバイザー",
     broke: "キャッシュ切れ: {{cause}}",
     low: "ヒット率低め: {{cause}}",
     responses_other: "応答 {{count}} 件"
@@ -5770,6 +5791,7 @@ var ja_default = {
         ttl: "キャッシュの有効期間",
         since: "前回からの時間",
         model: "モデル",
+        advisor: "アドバイザー呼び出し",
         cause: "原因",
         project: "プロジェクト",
         host: "デバイス"
@@ -5783,6 +5805,7 @@ var ja_default = {
         ttl: "この応答が書き込んだキャッシュの有効期間",
         since: "前の応答からの時間",
         model: "モデル",
+        advisor: "応答がアドバイザーを呼んだときは「アドバイザー」",
         cause: "原因",
         project: "プロジェクトのフォルダ名",
         host: "デバイス名",
@@ -5849,6 +5872,7 @@ var ja_default = {
       emptyRange: "この範囲にキャッシュ切れはありません。",
       tokensWritten: "{{value}} トークン書き込み",
       fromGateway: "ゲートウェイ",
+      advisor: "アドバイザー",
       gateway: {
         connected: "ZGAP: 接続済み · 会話記録とゲートウェイで原因を判断",
         off: "ZGAP: オフ · 原因は会話記録だけで判断",
@@ -5889,6 +5913,7 @@ var ja_default = {
         tokens: "トークン",
         tokensValue: "読み込み {{read}} · 書き込み {{write}}",
         hit: "ヒット率",
+        advisor: "アドバイザー呼び出し",
         project: "プロジェクト",
         cause: "原因",
         sourceLocal: "会話記録から",
@@ -6158,6 +6183,7 @@ var ko_default = {
     name: "한국어"
   },
   line: {
+    advisor: "검토자",
     broke: "캐시 깨짐: {{cause}}",
     low: "적중 낮음: {{cause}}",
     responses_other: "응답 {{count}}"
@@ -6471,6 +6497,7 @@ var ko_default = {
         ttl: "캐시 수명",
         since: "이전 응답 후 시간",
         model: "모델",
+        advisor: "검토자 호출",
         cause: "원인",
         project: "프로젝트",
         host: "기기"
@@ -6484,6 +6511,7 @@ var ko_default = {
         ttl: "이 응답이 쓴 캐시의 수명",
         since: "이전 응답 후 시간",
         model: "모델",
+        advisor: '응답이 검토자를 불렀으면 "검토자"',
         cause: "원인",
         project: "프로젝트 폴더 이름",
         host: "기기 이름",
@@ -6550,6 +6578,7 @@ var ko_default = {
       emptyRange: "이 범위에는 깨짐이 없어요.",
       tokensWritten: "{{value}} 토큰 씀",
       fromGateway: "게이트웨이",
+      advisor: "검토자",
       gateway: {
         connected: "ZGAP: 연결됨 · 대화 기록과 게이트웨이로 원인 판단",
         off: "ZGAP: 꺼짐 · 대화 기록만으로 원인 판단",
@@ -6590,6 +6619,7 @@ var ko_default = {
         tokens: "토큰",
         tokensValue: "{{read}} 읽음 · {{write}} 씀",
         hit: "적중률",
+        advisor: "검토자 호출",
         project: "프로젝트",
         cause: "원인",
         sourceLocal: "대화 기록 기준",
@@ -6859,6 +6889,7 @@ var zh_CN_default = {
     name: "简体中文"
   },
   line: {
+    advisor: "顾问",
     broke: "缓存失效：{{cause}}",
     low: "命中率低：{{cause}}",
     responses_other: "{{count}} 次响应"
@@ -7172,6 +7203,7 @@ var zh_CN_default = {
         ttl: "缓存有效期",
         since: "距上次的时间",
         model: "模型",
+        advisor: "顾问调用",
         cause: "原因",
         project: "项目",
         host: "设备"
@@ -7185,6 +7217,7 @@ var zh_CN_default = {
         ttl: "本次响应写入的缓存有效期",
         since: "距上一次响应的时间",
         model: "模型",
+        advisor: "响应调用了顾问时为“顾问”",
         cause: "原因",
         project: "项目文件夹名称",
         host: "设备名称",
@@ -7251,6 +7284,7 @@ var zh_CN_default = {
       emptyRange: "此范围内没有失效。",
       tokensWritten: "写入 {{value}} token",
       fromGateway: "网关",
+      advisor: "顾问",
       gateway: {
         connected: "ZGAP：已连接 · 原因来自对话记录和网关",
         off: "ZGAP：关闭 · 原因只来自对话记录",
@@ -7291,6 +7325,7 @@ var zh_CN_default = {
         tokens: "Token",
         tokensValue: "读取 {{read}} · 写入 {{write}}",
         hit: "命中率",
+        advisor: "调用顾问",
         project: "项目",
         cause: "原因",
         sourceLocal: "来自对话记录",
@@ -7875,7 +7910,7 @@ var CAUSES = Object.freeze([
   },
   {
     kind: "first",
-    fact: ({ previous }) => !previous || cachedPromptTokens(previous.usage) === 0 ? {} : null,
+    fact: ({ previous }) => !previous || cachedPromptTokens(previous.lastRequest) === 0 ? {} : null,
     params: () => ({})
   }
 ]);
@@ -7887,16 +7922,16 @@ var TURN_MARKS = Object.freeze({ final: "📊", running: "📈" });
 var LINE_PREFIXES = Object.freeze([...Object.values(STATUS_MARKS), ...Object.values(TURN_MARKS)]);
 
 // src/lines.mjs
-var CHIP_IDS = Object.freeze(["status", "hit", "read", "write", "ttl", "since", "model", "cause", "project", "host"]);
+var CHIP_IDS = Object.freeze(["status", "hit", "read", "write", "ttl", "since", "model", "advisor", "cause", "project", "host"]);
 var CHAT_CHIPS = Object.freeze({
-  detailed: Object.freeze(["status", "hit", "read", "write", "ttl", "since", "model", "cause"]),
-  compact: Object.freeze(["status", "hit", "write", "cause"])
+  detailed: Object.freeze(["status", "hit", "read", "write", "ttl", "since", "model", "advisor", "cause"]),
+  compact: Object.freeze(["status", "hit", "write", "advisor", "cause"])
 });
 var count = new Intl.NumberFormat("en-US");
 var compactCount = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
 
 // src/template.mjs
-var PLACEHOLDERS = Object.freeze(["status", "statusText", "hit", "read", "write", "ttl", "since", "model", "cause", "project", "host", "line"]);
+var PLACEHOLDERS = Object.freeze(["status", "statusText", "hit", "read", "write", "ttl", "since", "model", "advisor", "cause", "project", "host", "line"]);
 var PLACEHOLDER = /\{([A-Za-z]+)\}/g;
 var placeholderNames = (template2) => [...template2.matchAll(PLACEHOLDER)].map((match) => match[1]);
 var unknownPlaceholders = (template2) => [...new Set(placeholderNames(template2).filter((name) => !PLACEHOLDERS.includes(name)))];

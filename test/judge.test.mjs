@@ -5,8 +5,9 @@ import { CAUSES, findCause } from "../src/causes.mjs";
 import { cacheBreak, cacheReuse, turnSummary } from "../src/judge.mjs";
 import { causeText, responseLine, summaryLine } from "../src/lines.mjs";
 import { CACHE_REUSE_RULE, isCacheReuseBreak, promptTokens } from "../src/rule.mjs";
+import { historyEntry } from "../src/history.mjs";
 import { latestResponsePair, turnPairs, waitForResponse } from "../src/transcript.mjs";
-import { DEFAULTS, KO, MINUTE, T0, compaction, entry, settingsWith, synthetic, toolsDelta, toolsRecord, transcript, usage, userLine } from "./helpers.mjs";
+import { DEFAULTS, KO, MINUTE, T0, advisorEntries, compaction, entry, settingsWith, synthetic, toolsDelta, toolsRecord, transcript, usage, userLine } from "./helpers.mjs";
 
 const lastStats = (lines, settings = DEFAULTS) => cacheReuse(latestResponsePair(transcript(lines)), settings);
 
@@ -86,14 +87,16 @@ test("Stop ignores another hook's feedback written after the final response, exc
   await assert.rejects(waitForResponse(transcript(lines), { hook_event_name: "Stop" }, { waitMs: 60 }), /no prompt_id/);
 });
 
+const response = (fields) => ({ ...fields, firstRequest: fields.usage, lastRequest: fields.usage });
+
 test("the default judgement equals isCacheReuseBreak with CACHE_REUSE_RULE", () => {
   assert.equal(DEFAULTS.breakBelowPercent, CACHE_REUSE_RULE.minReusePercent);
   assert.equal(DEFAULTS.minReusableTokens, CACHE_REUSE_RULE.minReusableTokens);
   for (const previous of [40_000, 50_000, 120_000, 400_000]) {
     for (const read of [0, 24_999, 25_000, 60_000, 199_999]) {
       for (const write of [1_000, 150_000]) {
-        const earlier = { at: T0, model: "m", usage: usage({ read: 0, write: previous }) };
-        const pair = { previous: earlier, sameModel: earlier, compacted: false, latest: { at: T0 + MINUTE, model: "m", usage: { input_tokens: 4, cache_read_input_tokens: read, cache_creation_input_tokens: write } } };
+        const earlier = response({ at: T0, model: "m", usage: usage({ read: 0, write: previous }) });
+        const pair = { previous: earlier, sameModel: earlier, compacted: false, latest: response({ at: T0 + MINUTE, model: "m", usage: { input_tokens: 4, cache_read_input_tokens: read, cache_creation_input_tokens: write } }) };
         assert.equal(cacheBreak(pair, DEFAULTS) !== null, isCacheReuseBreak(previous, promptTokens(4, read, write), read), `previous=${previous} read=${read} write=${write}`);
       }
     }
@@ -161,7 +164,7 @@ test("the first response after a compaction inside a turn names the compaction a
 });
 
 test("the hit rate floors to one decimal, and a turn divides the sums", () => {
-  const pair = (input, read, write) => ({ latest: { at: T0, model: "m", usage: { input_tokens: input, cache_read_input_tokens: read, cache_creation_input_tokens: write } }, previous: null, sameModel: null, compacted: false });
+  const pair = (input, read, write) => ({ latest: response({ at: T0, model: "m", usage: { input_tokens: input, cache_read_input_tokens: read, cache_creation_input_tokens: write } }), previous: null, sameModel: null, compacted: false });
   const hit = (...tokens) => cacheReuse(pair(...tokens), DEFAULTS).hit;
   assert.equal(hit(1, 999, 0), 99.9);
   assert.equal(hit(5, 9_995, 0), 99.9, "99.95 is floored, not rounded");
@@ -232,7 +235,7 @@ test("every cause in the table has a fact test, and a transcript without a match
   assert.deepEqual(CAUSES.map(({ kind }) => kind), Object.keys(CAUSE_FACTS));
   for (const check of Object.values(CAUSE_FACTS)) check();
   const unknown = causeOf([entry("msg_a", T0, { read: 0, write: 200_000 }), broke(T0 + MINUTE)]);
-  assert.deepEqual(unknown, findCause({ latest: { at: T0 + MINUTE, model: "claude-opus-5-5" }, previous: { at: T0, model: "claude-opus-5-5", usage: usage({ read: 0, write: 200_000 }) }, compacted: false }));
+  assert.deepEqual(unknown, findCause({ latest: { at: T0 + MINUTE, model: "claude-opus-5-5" }, previous: response({ at: T0, model: "claude-opus-5-5", usage: usage({ read: 0, write: 200_000 }) }), compacted: false }));
   assert.deepEqual([causeText(unknown, "en"), causeText(unknown, "ko")], ["cause unknown", "원인 모름"]);
 });
 
@@ -264,4 +267,19 @@ test("lines use the chosen language, while emoji and numbers stay the same in ev
     "📊 응답 1 ｜ 🟢 96.3% ｜ 📥 6,300,000 ｜ ✍️ 245,000 ｜ ⏱ 0초",
   ]);
   assert.deepEqual(lines({ ...KO, format: "compact" }), ["🟢 99.9% ｜ ✍️ 560", "🟡 22.3% ｜ ✍️ 78.5K ｜ 만료 4시간 16분 > 1시간", "🔴 1.9% ｜ ✍️ 200K ｜ 모델 haiku-5-5→opus-5-5", "📊 응답 1 ｜ 🟢 96.3% ｜ ✍️ 245K"]);
+});
+
+test("a response that called the advisor is marked, judged by its first request, and leaves the cache of its last request", () => {
+  const lines = [entry("msg_a", T0, { read: 0, write: 200_000 }), ...advisorEntries("msg_b", T0 + MINUTE, [{ read: 0, write: 200_000 }, { read: 200_000, write: 1_000 }])];
+  const pair = latestResponsePair(transcript(lines));
+  const stats = cacheReuse(pair, DEFAULTS);
+  assert.deepEqual([stats.advisor, stats.status, stats.read, stats.write], [true, "broke", 0, 200_000]);
+  assert.equal(responseLine(stats, DEFAULTS), "🔴 0% ｜ 📥 0 ｜ ✍️ 200,000 ｜ ⏳ 1h ｜ ⏱ 1m ｜ opus-5-5 ｜ 🔍 advisor ｜ cache broke: cause unknown");
+  assert.equal(responseLine(stats, { ...KO, format: "compact" }), "🔴 0% ｜ ✍️ 200K ｜ 🔍 검토자 ｜ 원인 모름");
+  assert.equal(historyEntry({ pair, stats, input: {}, device: "d", push: "off" }).advisor, true);
+  const firstWroteFiveMinutes = advisorEntries("msg_b", T0 + MINUTE, [{ read: 199_000, write: 1_000, oneHour: false }, { read: 200_000, write: 1_000 }]);
+  assert.equal(lastStats([lines[0], ...firstWroteFiveMinutes]).ttl, 5 * MINUTE);
+
+  const next = lastStats([...lines, entry("msg_c", T0 + 2 * MINUTE, { read: 201_000, write: 500 })]);
+  assert.deepEqual([next.advisor, next.reusable, next.status], [false, 201_000, "kept"]);
 });

@@ -20,6 +20,7 @@ type Entry = {
   write: number | null;
   input: number | null;
   hit: number | null;
+  advisor?: boolean;
   cause: { kind: string; [key: string]: unknown };
   causeText: string;
   project: string | null;
@@ -379,6 +380,7 @@ export function Report({ route }: { route: Route }) {
                             <span className="min-w-0">
                               {row.label}
                               {row.source === "gateway" && <Badge tone="primary" className="ml-1.5 align-[1px]">{t("dash.report.fromGateway")}</Badge>}
+                              {entry.advisor === true && <Badge className="ml-1.5 align-[1px]">{t("dash.report.advisor")}</Badge>}
                             </span>
                           </div>
                           {row.change && <p className="mt-0.5 font-mono text-caption text-muted-foreground wrap-anywhere @3xl:hidden">{row.change}</p>}
@@ -396,6 +398,7 @@ export function Report({ route }: { route: Route }) {
                               <Detail label={t("dash.report.detail.model")} value={entry.model ?? "—"} mono />
                               <Detail label={t("dash.report.detail.tokens")} value={t("dash.report.detail.tokensValue", { read: entry.read === null ? "—" : number.format(entry.read), write: entry.write === null ? "—" : number.format(entry.write) })} mono />
                               <Detail label={t("dash.report.detail.hit")} value={entry.hit === null ? "—" : `${entry.hit}%`} mono />
+                              {typeof entry.advisor === "boolean" && <Detail label={t("dash.report.detail.advisor")} value={t(entry.advisor ? "dash.common.yes" : "dash.common.no")} />}
                               <Detail label={t("dash.report.detail.project")} value={entry.project ?? "—"} />
                               <Detail label={t("dash.report.detail.cause")} value={`${row.label} (${t(row.source === "gateway" ? "dash.report.detail.sourceGateway" : "dash.report.detail.sourceLocal")})`} />
                               {row.source === "gateway" && <Detail label={t("dash.report.detail.localCause")} value={entry.causeText} />}

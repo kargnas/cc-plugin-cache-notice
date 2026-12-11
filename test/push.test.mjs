@@ -29,6 +29,7 @@ test("template mode fills only whitelisted placeholders, once, without evaluatin
     ttl: "1시간",
     since: "1분 35초",
     model: "opus-5-5",
+    advisor: "—",
     cause: "effort xhigh→high",
     project: "my-project",
     host: "laptop",

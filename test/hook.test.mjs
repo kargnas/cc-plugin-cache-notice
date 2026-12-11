@@ -45,6 +45,7 @@ test("the hook writes the response line and the turn summary in the chosen langu
       write: 195_000,
       input: 4,
       hit: 4.8,
+      advisor: false,
       cause: { kind: "effort", from: "xhigh", to: "high" },
       project: "project-x",
       push: "off",
@@ -96,7 +97,7 @@ test("prompt text, response text, and tool output never reach the hook's output 
   const file = transcript([
     userLine("p1", T0 - 30_000, `prompt with ${marker}`),
     toolsRecord(T0 - 10_000, ["SendMessage"], { description: marker }),
-    entry("msg_a", T0, { read: 0, write: 200_000 }, { content: [{ type: "thinking", thinking: marker }, { type: "text", text: marker }, { type: "tool_use", id: "toolu_a", input: { command: marker } }] }),
+    entry("msg_a", T0, { read: 0, write: 200_000 }, { content: [{ type: "thinking", thinking: marker }, { type: "text", text: marker }, { type: "tool_use", id: "toolu_a", input: { command: marker } }, { type: "server_tool_use", id: "srvtoolu_a", name: "advisor", input: { note: marker } }, { type: "advisor_tool_result", tool_use_id: "srvtoolu_a", content: { type: "advisor_result", text: marker } }] }),
   ]);
   const settings = { responseLines: "all", turnSummary: "every", history: true };
   const outputs = [runHook(paths, settings, { hook_event_name: "PostToolBatch", transcript_path: file, prompt_id: "p1", cwd: "/tmp/p", tool_calls: [{ tool_use_id: "toolu_a", tool_input: { command: marker }, tool_response: marker }] }).out];
