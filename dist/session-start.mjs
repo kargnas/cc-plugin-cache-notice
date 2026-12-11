@@ -240,7 +240,6 @@ function launchdService({ home, uid, paths, run, wait }) {
   return {
     file,
     registered: loaded,
-    owned: () => (readText(file) ?? run("launchctl", ["print", target]).stdout ?? "").includes(paths.serverLauncher),
     ensure() {
       const want = launchAgentPlist({ paths, file, uid });
       const same = readText(file) === want;
@@ -273,7 +272,6 @@ function systemdService({ home, env, paths, run }) {
   return {
     file,
     registered: enabled,
-    owned: () => (readText(file) ?? systemctl("cat", SYSTEMD_UNIT).stdout ?? "").includes(paths.serverLauncher),
     ensure() {
       const want = systemdUnit({ paths, file });
       const changed = readText(file) !== want;
@@ -8086,10 +8084,6 @@ function runningServer(paths) {
   const state = readServerState(paths);
   return state && Number.isInteger(state.pid) && isAlive(state.pid) ? state : null;
 }
-function runsOldCode(paths, running) {
-  const root = readCurrentRoot(paths);
-  return running.root !== root || running.version !== pluginVersion(root);
-}
 function refreshInstall({ paths, root, platform, node = process.execPath }) {
   const current = writeCurrentRoot(paths, root);
   if (SERVICE_PLATFORMS.includes(platform)) writeLaunchers({ paths, node });
@@ -8098,7 +8092,7 @@ function refreshInstall({ paths, root, platform, node = process.execPath }) {
 function startService({ paths, service }) {
   const result = service.ensure();
   const running = runningServer(paths);
-  if (running && runsOldCode(paths, running)) {
+  if (running && running.root !== readCurrentRoot(paths)) {
     service.restart();
     return "restarted";
   }

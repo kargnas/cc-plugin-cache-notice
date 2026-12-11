@@ -1,7 +1,6 @@
 import os from "node:os";
 import { readJsonFile } from "./files.mjs";
 import { readCurrentRoot, writeCurrentRoot, writeLaunchers } from "./launchers.mjs";
-import { pluginVersion } from "./plugin.mjs";
 import { createService, SERVICE_PLATFORMS } from "./service.mjs";
 import { readSettings } from "./settings.mjs";
 
@@ -21,11 +20,6 @@ export function runningServer(paths) {
   return state && Number.isInteger(state.pid) && isAlive(state.pid) ? state : null;
 }
 
-export function runsOldCode(paths, running) {
-  const root = readCurrentRoot(paths);
-  return running.root !== root || running.version !== pluginVersion(root);
-}
-
 export function refreshInstall({ paths, root, platform, node = process.execPath }) {
   const current = writeCurrentRoot(paths, root);
   if (SERVICE_PLATFORMS.includes(platform)) writeLaunchers({ paths, node });
@@ -35,7 +29,7 @@ export function refreshInstall({ paths, root, platform, node = process.execPath 
 export function startService({ paths, service }) {
   const result = service.ensure();
   const running = runningServer(paths);
-  if (running && runsOldCode(paths, running)) {
+  if (running && running.root !== readCurrentRoot(paths)) {
     service.restart();
     return "restarted";
   }

@@ -13,8 +13,7 @@
     "build": "node scripts/build.mjs",
     "typecheck": "tsc -p web",
     "test": "node --test test/*.test.mjs",
-    "check": "node scripts/check-dist.mjs && npm run typecheck && npm test && node scripts/hygiene.mjs",
-    "deploy": "node scripts/deploy.mjs"
+    "check": "node scripts/check-dist.mjs && npm run typecheck && npm test && node scripts/hygiene.mjs"
   },
   "devDependencies": {
     "@fontsource-variable/inter": "5.3.1",

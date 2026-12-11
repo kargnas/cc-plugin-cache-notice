@@ -3632,7 +3632,6 @@ function launchdService({ home, uid, paths, run, wait: wait2 }) {
   return {
     file,
     registered: loaded,
-    owned: () => (readText(file) ?? run("launchctl", ["print", target]).stdout ?? "").includes(paths.serverLauncher),
     ensure() {
       const want = launchAgentPlist({ paths, file, uid });
       const same = readText(file) === want;
@@ -3665,7 +3664,6 @@ function systemdService({ home, env, paths, run }) {
   return {
     file,
     registered: enabled,
-    owned: () => (readText(file) ?? systemctl("cat", SYSTEMD_UNIT).stdout ?? "").includes(paths.serverLauncher),
     ensure() {
       const want = systemdUnit({ paths, file });
       const changed = readText(file) !== want;
@@ -12881,11 +12879,8 @@ async function startServer({
     if (cleaning || fs11.existsSync(paths.currentRoot)) return;
     cleaning = true;
     try {
-      const service = createService({ ...system, paths });
-      if (service?.owned()) {
-        await exposure.removeTailnetForUninstall();
-        service.unregister({ self: true });
-      } else log(`cache-notice self-cleanup: the registered service does not run ${paths.serverLauncher}, so the service and the tailscale serve entry are left alone`);
+      await exposure.removeTailnetForUninstall();
+      createService({ ...system, paths })?.unregister({ self: true });
     } catch (error) {
       log(`cache-notice self-cleanup failed, trying again in ${pollMs / 1e3} s: ${errorText(error)}`);
       cleaning = false;
