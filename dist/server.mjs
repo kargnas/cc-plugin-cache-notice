@@ -119,7 +119,7 @@ function launchAgentPlist(paths) {
 </plist>
 `;
 }
-var systemdQuote = (value) => `"${value.replaceAll("\\", "\\\\").replaceAll('"', '\\"').replaceAll("%", "%%")}"`;
+var systemdQuote = (value) => `"${value.replaceAll("\\", "\\\\").replaceAll('"', '\\"').replaceAll("%", "%%").replaceAll("$", () => "$$")}"`;
 function systemdUnit(paths) {
   const log = paths.log.replaceAll("%", "%%");
   return `[Unit]

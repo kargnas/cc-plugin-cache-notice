@@ -41,6 +41,19 @@ function fakeSystemd({ enabled = false, active = false, failing = {} } = {}) {
   return { ...runner, state };
 }
 
+function systemdExecStart(unit, env) {
+  const line = /^ExecStart=(.*)$/m.exec(unit)[1].replace(/%(.)/g, (match, next) => (next === "%" ? "%" : assert.fail(`systemd expands the specifier ${match}`)));
+  const words = [];
+  for (let index = 0; index < line.length; index += 1) {
+    if (line[index] === " ") continue;
+    const quote = `"'`.includes(line[index]) ? line[index++] : " ";
+    let word = "";
+    for (; index < line.length && line[index] !== quote; index += 1) word += line[line[index] === "\\" ? ++index : index];
+    words.push(word.replace(/\$\$|\$\{(\w+)\}/g, (match, name) => (match === "$$" ? "$" : env[name] ?? "")));
+  }
+  return words;
+}
+
 const system = (platform, runner, home = tempDir("cache-notice-home-")) => ({ platform, home, env: {}, uid: 501, run: runner.run, wait: () => {}, node: process.execPath });
 
 function fakeRoot(version) {
@@ -86,8 +99,8 @@ test("the launchd job and the systemd unit run the stable launcher and log to se
   assert.match(plist, /<array><string>\/data\/a&amp;b\/bin\/server<\/string><\/array>/);
   assert.match(plist, /<key>RunAtLoad<\/key><true\/>\n  <key>KeepAlive<\/key><true\/>/);
   assert.ok(plist.includes(`<key>StandardErrorPath</key><string>${paths.log}</string>`));
-  const unit = systemdUnit({ ...paths, serverLauncher: "/data/my dir/100%/bin/server", log: "/data/my dir/server.log" });
-  assert.match(unit, /^ExecStart="\/data\/my dir\/100%%\/bin\/server"$/m);
+  const unit = systemdUnit({ ...paths, serverLauncher: "/data/my dir/100%/${HOME}/bin/server", log: "/data/my dir/server.log" });
+  assert.deepEqual(systemdExecStart(unit, { HOME: "/var/empty" }), ["/data/my dir/100%/${HOME}/bin/server"]);
   assert.match(unit, /^Restart=always$/m);
   assert.match(unit, /^StandardOutput=append:\/data\/my dir\/server\.log$/m);
   assert.match(unit, /^WantedBy=default\.target$/m);

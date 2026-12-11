@@ -48,7 +48,7 @@ export function launchAgentPlist(paths) {
 `;
 }
 
-const systemdQuote = (value) => `"${value.replaceAll("\\", "\\\\").replaceAll('"', '\\"').replaceAll("%", "%%")}"`;
+const systemdQuote = (value) => `"${value.replaceAll("\\", "\\\\").replaceAll('"', '\\"').replaceAll("%", "%%").replaceAll("$", () => "$$")}"`;
 
 export function systemdUnit(paths) {
   const log = paths.log.replaceAll("%", "%%");
