@@ -462,6 +462,7 @@
         "responseId": "Response ID",
         "responseModel": "Gateway model",
         "cacheTtl": "Cache lifetime",
+        "account": "Account",
         "accountChanged": "Account changed"
       },
       "cause": {

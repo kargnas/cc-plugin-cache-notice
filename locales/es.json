@@ -462,6 +462,7 @@
         "responseId": "ID de respuesta",
         "responseModel": "Modelo de la pasarela",
         "cacheTtl": "Duración de la caché",
+        "account": "Cuenta",
         "accountChanged": "Cuenta cambiada"
       },
       "cause": {

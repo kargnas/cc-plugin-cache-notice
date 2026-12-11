@@ -462,6 +462,7 @@
         "responseId": "Antwort-ID",
         "responseModel": "Gateway-Modell",
         "cacheTtl": "Cache-Lebensdauer",
+        "account": "Konto",
         "accountChanged": "Konto gewechselt"
       },
       "cause": {

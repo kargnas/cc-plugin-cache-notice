@@ -192,6 +192,8 @@ The gateway can add these causes, and only to breaks whose cause in the transcri
 | conversation edited | An earlier part of the conversation differs from the previous request, for example after a rewind |
 | effort changed | The request's effort level differs from the previous request's |
 
+A break's details also show the gateway's model, the cache lifetime it saw, and the upstream account that served the request, when the gateway gives them. The gateway gives an account label, not an organization.
+
 The history covers paired devices too, so the dashboard asks about their breaks with this device's connection. When ZGAP is not connected, has expired, or cannot be reached, the history shows the causes from the transcript only and says why.
 
 ## T3 Code

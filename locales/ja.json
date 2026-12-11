@@ -454,6 +454,7 @@
         "responseId": "応答 ID",
         "responseModel": "ゲートウェイのモデル",
         "cacheTtl": "キャッシュの有効期間",
+        "account": "アカウント",
         "accountChanged": "アカウント変更"
       },
       "cause": {

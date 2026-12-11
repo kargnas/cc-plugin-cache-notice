@@ -454,6 +454,7 @@
         "responseId": "응답 ID",
         "responseModel": "게이트웨이 모델",
         "cacheTtl": "캐시 수명",
+        "account": "계정",
         "accountChanged": "계정 바뀜"
       },
       "cause": {

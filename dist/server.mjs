@@ -6777,6 +6777,7 @@ var de_default = {
         responseId: "Antwort-ID",
         responseModel: "Gateway-Modell",
         cacheTtl: "Cache-Lebensdauer",
+        account: "Konto",
         accountChanged: "Konto gewechselt"
       },
       cause: {
@@ -7501,6 +7502,7 @@ var en_default = {
         responseId: "Response ID",
         responseModel: "Gateway model",
         cacheTtl: "Cache lifetime",
+        account: "Account",
         accountChanged: "Account changed"
       },
       cause: {
@@ -8225,6 +8227,7 @@ var es_default = {
         responseId: "ID de respuesta",
         responseModel: "Modelo de la pasarela",
         cacheTtl: "Duración de la caché",
+        account: "Cuenta",
         accountChanged: "Cuenta cambiada"
       },
       cause: {
@@ -8949,6 +8952,7 @@ var fr_default = {
         responseId: "ID de réponse",
         responseModel: "Modèle de la passerelle",
         cacheTtl: "Durée de vie du cache",
+        account: "Compte",
         accountChanged: "Compte changé"
       },
       cause: {
@@ -9665,6 +9669,7 @@ var ja_default = {
         responseId: "応答 ID",
         responseModel: "ゲートウェイのモデル",
         cacheTtl: "キャッシュの有効期間",
+        account: "アカウント",
         accountChanged: "アカウント変更"
       },
       cause: {
@@ -10380,6 +10385,7 @@ var ko_default = {
         responseId: "응답 ID",
         responseModel: "게이트웨이 모델",
         cacheTtl: "캐시 수명",
+        account: "계정",
         accountChanged: "계정 바뀜"
       },
       cause: {
@@ -11095,6 +11101,7 @@ var zh_CN_default = {
         responseId: "响应 ID",
         responseModel: "网关模型",
         cacheTtl: "缓存有效期",
+        account: "账号",
         accountChanged: "账号已切换"
       },
       cause: {

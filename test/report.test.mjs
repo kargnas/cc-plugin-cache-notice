@@ -41,9 +41,11 @@ test("gateway facts list the model, the cache lifetime, and the account change",
   assert.deepEqual(gatewayFacts(gateway([], { accountChanged: true, prevAccount: "#20f3", account: "#9640" }), t), [
     { label: "Gateway model", value: "opus-5-5" },
     { label: "Cache lifetime", value: "5m" },
+    { label: "Account", value: "#9640" },
     { label: "Account changed", value: "#20f3 → #9640" },
   ]);
   assert.deepEqual(gatewayFacts(gateway([], { accountChanged: null }), t).map(({ label }) => label), ["Gateway model", "Cache lifetime"]);
+  assert.deepEqual(gatewayFacts(gateway([], { accountChanged: null, account: "dev-1@example.com", prevAccount: null }), t).slice(2), [{ label: "Account", value: "dev-1@example.com" }], "the account shows even when the gateway does not know the previous request");
   assert.deepEqual(gatewayFacts(undefined, t), []);
 });
 

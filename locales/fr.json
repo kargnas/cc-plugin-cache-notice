@@ -462,6 +462,7 @@
         "responseId": "ID de réponse",
         "responseModel": "Modèle de la passerelle",
         "cacheTtl": "Durée de vie du cache",
+        "account": "Compte",
         "accountChanged": "Compte changé"
       },
       "cause": {

@@ -65,6 +65,7 @@ export function gatewayFacts(gateway, t) {
   const facts = [];
   if (gateway.responseModel) facts.push({ label: t("dash.report.detail.responseModel"), value: shortModel(gateway.responseModel) });
   if (gateway.cacheTtl) facts.push({ label: t("dash.report.detail.cacheTtl"), value: String(gateway.cacheTtl) });
+  if (gateway.account) facts.push({ label: t("dash.report.detail.account"), value: gateway.account });
   if (gateway.accountChanged !== null && gateway.accountChanged !== undefined) {
     const value = gateway.accountChanged ? arrow(gateway.prevAccount, gateway.account) || t("dash.common.yes") : t("dash.common.no");
     facts.push({ label: t("dash.report.detail.accountChanged"), value });

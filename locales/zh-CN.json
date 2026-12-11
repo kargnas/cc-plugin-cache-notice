@@ -454,6 +454,7 @@
         "responseId": "响应 ID",
         "responseModel": "网关模型",
         "cacheTtl": "缓存有效期",
+        "account": "账号",
         "accountChanged": "账号已切换"
       },
       "cause": {
