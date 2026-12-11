@@ -62,6 +62,7 @@
   --cause-edited: #9333ea;
   --cause-first: #4d7c0f;
   --cause-unknown: #71717a;
+  --menu-shadow: 0 16px 44px rgb(20 22 30 / 0.16), 0 2px 8px rgb(20 22 30 / 0.06);
 }
 
 .dark {
@@ -99,6 +100,7 @@
   --cause-edited: #c084fc;
   --cause-first: #a3e635;
   --cause-unknown: #a1a1aa;
+  --menu-shadow: 0 16px 44px rgb(0 0 0 / 0.55), 0 2px 8px rgb(0 0 0 / 0.3);
 }
 
 @theme inline {
@@ -137,9 +139,26 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+  --shadow-menu: var(--menu-shadow);
 }
 
 @theme {
+  --animate-menu-in: menu-in 0.24s cubic-bezier(0.23, 1, 0.32, 1);
+  --animate-fade-in: fade-in 0.14s ease-out;
+  @keyframes menu-in {
+    from {
+      opacity: 0;
+      transform: translateY(-6px) scale(0.94);
+    }
+    58% {
+      opacity: 1;
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
   --text-kpi: 24px;
   --text-title: 14px;
   --text-body: 13px;
@@ -173,19 +192,21 @@
   body {
     @apply bg-background text-body text-foreground wrap-break-word;
     line-height: 1.5;
+    cursor: default;
+    -webkit-user-select: none;
+    user-select: none;
   }
-  button:not(:disabled),
-  [role="button"]:not(:disabled),
-  summary,
-  select:not(:disabled),
-  input[type="checkbox"]:not(:disabled),
-  input[type="range"]:not(:disabled) {
-    cursor: pointer;
+  :where(p, pre, code, kbd, samp, dd, td) {
+    -webkit-user-select: text;
+    user-select: text;
   }
-  button:disabled,
-  select:disabled,
-  input:disabled,
-  textarea:disabled {
-    cursor: not-allowed;
+  :where(button, label, summary, nav, menu, [role="tab"], [role="menu"], [role="menuitem"], [role="listbox"], [role="option"], [role="switch"], [draggable="true"]),
+  :where(button, label, summary, nav, menu, [role="tab"], [role="menu"], [role="menuitem"], [role="listbox"], [role="option"], [role="switch"], [draggable="true"]) * {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  :where(input, textarea, [contenteditable]) {
+    -webkit-user-select: text;
+    user-select: text;
   }
 }

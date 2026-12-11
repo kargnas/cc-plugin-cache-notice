@@ -104,7 +104,7 @@ export function ZgapPanel() {
       <>
         <p className="text-body text-muted-foreground">{t("dash.zgap.pendingHelp")}</p>
         <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-          <span aria-label={t("dash.zgap.codeLabel", { code: (status.userCode ?? "").split("").join(" ") })} className="font-mono text-kpi font-semibold tracking-[0.2em] tabular-nums">
+          <span aria-label={t("dash.zgap.codeLabel", { code: (status.userCode ?? "").split("").join(" ") })} className="font-mono text-kpi font-semibold tracking-[0.2em] tabular-nums select-all">
             {status.userCode}
           </span>
           <span aria-live="off" className="font-mono text-body text-muted-foreground tabular-nums">

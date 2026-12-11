@@ -1,5 +1,5 @@
 import type { TFunction } from "i18next";
-import { ArrowDown, ArrowUp } from "lucide-react";
+import { ArrowDown, ArrowUp, GripVertical } from "lucide-react";
 import { useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { translator } from "../../../src/i18n.mjs";
@@ -9,7 +9,7 @@ import { SAMPLE_BROKE } from "../../../src/server/samples.mjs";
 import { unknownPlaceholders } from "../../../src/template.mjs";
 import { api, errorText, type Settings } from "../api";
 import { TextField, useCommittedText } from "../components/fields";
-import { Badge, Button, Card, cn, FIELD, Notice, Segmented, useToast } from "../components/ui";
+import { Badge, Button, Card, cn, FIELD, Notice, PopUpButton, Segmented, useToast } from "../components/ui";
 import { PreviewCaption, RowGroup, ScopePicker, SettingRow, useListText, useSetting, WorkspaceGate } from "../components/workspace-ui";
 import { isReady, useApp, useSelfName } from "../state";
 
@@ -27,14 +27,6 @@ function templateError(text: string, max: number, required: boolean, t: TFunctio
   return unknown ? t("dash.push.error.placeholder", { name: `{${unknown}}` }) : null;
 }
 
-function MixedOption() {
-  const { t } = useTranslation();
-  return (
-    <option value="" disabled>
-      {t("dash.settings.mixed")}
-    </option>
-  );
-}
 
 function DeliveryRows({ preview }: { preview: Settings }) {
   const { t } = useTranslation();
@@ -51,14 +43,15 @@ function DeliveryRows({ preview }: { preview: Settings }) {
         description={preview.ntfyTopic ? t("dash.push.field.pushNotification.help", { url: `${preview.ntfyServer}/${preview.ntfyTopic}` }) : t("dash.push.field.pushNotification.helpNoTopic")}
         controlId="push-mode"
         control={
-          <select id="push-mode" value={push.field.mixed ? "" : String(push.field.value)} disabled={pushUnavailable} onChange={(event) => push.set(event.target.value)} className={FIELD}>
-            {push.field.mixed && <MixedOption />}
-            {["off", "final", "all"].map((option) => (
-              <option key={option} value={option}>
-                {t(`dash.push.field.pushNotification.option.${option}`)}
-              </option>
-            ))}
-          </select>
+          <PopUpButton
+            id="push-mode"
+            label={t("dash.push.field.pushNotification.label")}
+            value={push.field.mixed ? null : String(push.field.value)}
+            placeholder={t("dash.settings.mixed")}
+            disabled={pushUnavailable}
+            onChange={push.set}
+            options={["off", "final", "all"].map((option) => ({ value: option, label: t(`dash.push.field.pushNotification.option.${option}`) }))}
+          />
         }
       />
       <SettingRow
@@ -172,14 +165,17 @@ function ChipsRow({ preview }: { preview: Settings }) {
   const listText = useListText();
   const chipName = (id: string) => t(`dash.push.chip.${id}`);
   const chips = useSetting(["pushFormat", "chips"], t("dash.push.field.mode.option.chips"), (value) => listText((value as string[]).map(chipName)));
-  const list = preview.pushFormat.chips;
+  const dragged = useRef<{ id: string; dropped: boolean } | null>(null);
+  const [dragOrder, setDragOrder] = useState<string[] | null>(null);
+  const list = dragOrder ?? preview.pushFormat.chips;
   const order = [...list, ...meta.chips.filter((id) => !list.includes(id))];
   const host = useSampleHost();
   const context = { project: translator(preview.language)("push.testProject"), host };
-  const move = (index: number, step: number) => {
-    const next = [...list];
-    [next[index], next[index + step]] = [next[index + step], next[index]];
-    chips.set(next);
+  const moved = (id: string, index: number) => list.filter((chip) => chip !== id).toSpliced(index, 0, id);
+  const place = (id: string, index: number) => {
+    const focused = document.activeElement;
+    chips.set(moved(id, index));
+    if (focused instanceof HTMLElement) requestAnimationFrame(() => focused.focus({ preventScroll: true }));
   };
 
   return (
@@ -194,12 +190,53 @@ function ChipsRow({ preview }: { preview: Settings }) {
             const included = index !== -1;
             const sample = renderChips([id], SAMPLE_BROKE, context, preview) || "—";
             return (
-              <li key={id} className="flex min-w-0 items-center gap-2 px-2.5 py-1.5">
+              <li
+                key={id}
+                onDragOver={(event) => {
+                  const drag = dragged.current;
+                  if (!drag || !included) return;
+                  event.preventDefault();
+                  if (drag.id !== id) setDragOrder(moved(drag.id, index));
+                }}
+                onDrop={(event) => {
+                  event.preventDefault();
+                  if (dragged.current) dragged.current.dropped = true;
+                }}
+                onKeyDown={(event) => {
+                  const step = event.altKey && included ? { ArrowUp: -1, ArrowDown: 1 }[event.key] : undefined;
+                  if (!step || list[index + step] === undefined) return;
+                  event.preventDefault();
+                  place(id, index + step);
+                }}
+                className={cn("flex min-w-0 items-center gap-1.5 py-1.5 pr-2.5 pl-1", dragged.current?.id === id && dragOrder && "opacity-50")}
+              >
+                <span
+                  aria-hidden
+                  draggable={included}
+                  onDragStart={(event) => {
+                    const row = event.currentTarget.parentElement as HTMLElement;
+                    const box = row.getBoundingClientRect();
+                    event.dataTransfer.effectAllowed = "move";
+                    event.dataTransfer.setData("text/plain", chipName(id));
+                    event.dataTransfer.setDragImage(row, event.clientX - box.left, event.clientY - box.top);
+                    dragged.current = { id, dropped: false };
+                    setDragOrder(list);
+                  }}
+                  onDragEnd={() => {
+                    if (dragged.current?.dropped && dragOrder) chips.set(dragOrder);
+                    dragged.current = null;
+                    setDragOrder(null);
+                  }}
+                  className={cn("grid size-6 shrink-0 place-items-center text-muted-foreground", included ? "cursor-grab active:cursor-grabbing" : "invisible")}
+                >
+                  <GripVertical className="size-4" />
+                </span>
                 <label className="flex min-w-0 flex-1 items-center gap-2.5 py-1">
                   <input
                     type="checkbox"
                     checked={included}
                     disabled={included && list.length === 1}
+                    aria-keyshortcuts={included ? "Alt+ArrowUp Alt+ArrowDown" : undefined}
                     onChange={(event) => chips.set(event.target.checked ? [...list, id] : list.filter((chip) => chip !== id))}
                     className="size-4 shrink-0 accent-primary"
                   />
@@ -207,10 +244,10 @@ function ChipsRow({ preview }: { preview: Settings }) {
                   <span className="min-w-0 truncate font-mono text-caption text-muted-foreground">{sample}</span>
                 </label>
                 <div className="flex shrink-0 gap-1">
-                  <Button variant="ghost" size="icon" aria-label={t("dash.push.moveUp", { name: chipName(id) })} disabled={!included || index === 0} onClick={() => move(index, -1)}>
+                  <Button variant="ghost" size="icon" aria-label={t("dash.push.moveUp", { name: chipName(id) })} disabled={!included || index === 0} onClick={() => place(id, index - 1)}>
                     <ArrowUp aria-hidden />
                   </Button>
-                  <Button variant="ghost" size="icon" aria-label={t("dash.push.moveDown", { name: chipName(id) })} disabled={!included || index === list.length - 1} onClick={() => move(index, 1)}>
+                  <Button variant="ghost" size="icon" aria-label={t("dash.push.moveDown", { name: chipName(id) })} disabled={!included || index === list.length - 1} onClick={() => place(id, index + 1)}>
                     <ArrowDown aria-hidden />
                   </Button>
                 </div>
@@ -257,7 +294,7 @@ function FormatRows({ preview }: { preview: Settings }) {
     const token = `{${name}}`;
     target.setText(target.text.slice(0, start) + token + target.text.slice(end));
     requestAnimationFrame(() => {
-      field.focus();
+      field.focus({ preventScroll: true });
       field.setSelectionRange(start + token.length, start + token.length);
     });
   };
@@ -380,14 +417,14 @@ function FormatRows({ preview }: { preview: Settings }) {
         description={t("dash.push.field.priority.help")}
         controlId="push-priority"
         control={
-          <select id="push-priority" value={priority.field.mixed ? "" : String(priority.field.value)} onChange={(event) => priority.set(Number(event.target.value))} className={FIELD}>
-            {priority.field.mixed && <MixedOption />}
-            {PRIORITIES.map((level) => (
-              <option key={level} value={level}>
-                {`${level} · ${t(`dash.push.priority.${level}`)}`}
-              </option>
-            ))}
-          </select>
+          <PopUpButton
+            id="push-priority"
+            label={t("dash.push.field.priority.label")}
+            value={priority.field.mixed ? null : String(priority.field.value)}
+            placeholder={t("dash.settings.mixed")}
+            onChange={(level) => priority.set(Number(level))}
+            options={PRIORITIES.map((level) => ({ value: String(level), label: `${level} · ${t(`dash.push.priority.${level}`)}` }))}
+          />
         }
       />
     </RowGroup>

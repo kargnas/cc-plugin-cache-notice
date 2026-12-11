@@ -3,7 +3,7 @@ import { Fragment, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api, errorText } from "../api";
 import { CauseMark, Scatter, type Point } from "../components/Scatter";
-import { Badge, Button, Card, CardHeader, cn, Notice, Segmented, Spinner } from "../components/ui";
+import { Badge, Button, Card, CardHeader, cn, endsTextSelection, Notice, Segmented, Spinner } from "../components/ui";
 import { causeTable, DEFAULT_WINDOW, describeBreak, gatewayFacts, gatewayLine, reportTotals, uncoveredText, WINDOWS } from "../report.mjs";
 import { href, navigate, type Route } from "../router";
 
@@ -45,7 +45,14 @@ export function Report({ route }: { route: Route }) {
   const [data, setData] = useState<{ status: "loading" } | { status: "error"; error: string } | ({ status: "ready" } & Loaded)>({ status: "loading" });
   const [generation, setGeneration] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
-  const [open, setOpen] = useState<string | null>(null);
+  const [hovered, setHovered] = useState<string | null>(null);
+  const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
+  const toggle = (id: string) =>
+    setOpen((current) => {
+      const next = new Set(current);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
 
   useEffect(() => {
     let current = true;
@@ -61,7 +68,7 @@ export function Report({ route }: { route: Route }) {
     };
   }, [windowKey, generation]);
 
-  const setParams = (params: Record<string, string | null>, replace = false) => navigate(href(["report"], { window: windowKey === DEFAULT_WINDOW ? null : windowKey, from: route.params.get("from"), to: route.params.get("to"), ...params }), { replace });
+  const setParams = (params: Record<string, string | null>, replace = false) => navigate(href(["report"], { window: windowKey === DEFAULT_WINDOW ? null : windowKey, from: route.params.get("from"), to: route.params.get("to"), cause: route.params.get("cause"), ...params }), { replace });
 
   const header = (
     <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -110,6 +117,13 @@ export function Report({ route }: { route: Route }) {
     .filter((entry) => Date.parse(entry.at) >= since)
     .map((entry) => ({ entry, id: rowId(entry), time: Date.parse(entry.at), ...describeBreak(entry, t) }));
   const inRange = rows.filter((row) => row.time >= domain[0] && row.time <= domain[1]);
+  const kinds = [...new Set(rows.map((row) => row.kind))];
+  const causeParam = route.params.get("cause");
+  const cause = causeParam !== null && kinds.includes(causeParam) ? causeParam : null;
+  const shown = inRange.filter((row) => cause === null || row.kind === cause);
+  const narrowed = zoomed || cause !== null;
+  const showAll = () => setParams({ from: null, to: null, cause: null });
+  const filterCause = (kind: string) => setParams({ cause: kind === cause ? null : kind });
   const totals = reportTotals(counts, since, rows.length);
   const number = new Intl.NumberFormat(language);
   const percent = new Intl.NumberFormat(language, { style: "percent", maximumFractionDigits: 2 });
@@ -119,7 +133,7 @@ export function Report({ route }: { route: Route }) {
   const gateway = gatewayLine(history.gateway, t);
   const devices = new Set(rows.map((row) => row.entry.device));
   const points: Point[] = rows
-    .filter((row) => Number.isFinite(row.entry.write))
+    .filter((row) => Number.isFinite(row.entry.write) && (cause === null || row.kind === cause))
     .map((row) => ({
       id: row.id,
       x: row.time,
@@ -128,17 +142,20 @@ export function Report({ route }: { route: Route }) {
       title: [row.label, timeFormat.format(row.time), t("dash.report.tokensWritten", { value: number.format(row.entry.write as number) }), ...(devices.size > 1 ? [row.entry.deviceName] : [])].join("\n"),
     }));
   const table = causeTable(inRange);
-  const kinds = [...new Set(rows.map((row) => row.kind))];
   const select = (id: string) => {
     setSelected(id);
-    setOpen(id);
+    setOpen((current) => new Set(current).add(id));
     requestAnimationFrame(() => document.getElementById(`break-${id}`)?.scrollIntoView({ block: "nearest", behavior: "smooth" }));
   };
 
   return (
     <div className="flex flex-col gap-4 pb-8">
       {header}
-      <p className="text-body text-muted-foreground">
+      <p
+        onClick={narrowed ? (event) => !endsTextSelection(event.currentTarget) && showAll() : undefined}
+        title={narrowed ? t("dash.report.chart.reset") : undefined}
+        className={cn("-mx-1.5 rounded-md px-1.5 text-body text-muted-foreground transition-colors", narrowed && "hover:bg-accent")}
+      >
         <span className="font-mono text-foreground tabular-nums">{totals.responses === null ? "—" : number.format(totals.responses)}</span> {t("dash.report.responses", { count: totals.responses ?? 0 })}
         {" · "}
         <span className="font-mono text-foreground tabular-nums">{number.format(totals.breaks)}</span> {t("dash.report.breaks", { count: totals.breaks })}
@@ -173,10 +190,10 @@ export function Report({ route }: { route: Route }) {
           id="chart-title"
           title={t("dash.report.chart.title")}
           actions={
-            zoomed && (
+            narrowed && (
               <>
-                <span className="font-mono text-caption text-muted-foreground tabular-nums">{`${timeFormat.format(domain[0])} – ${timeFormat.format(domain[1])}`}</span>
-                <Button size="sm" variant="outline" onClick={() => setParams({ from: null, to: null })}>
+                {zoomed && <span className="font-mono text-caption text-muted-foreground tabular-nums select-text">{`${timeFormat.format(domain[0])} – ${timeFormat.format(domain[1])}`}</span>}
+                <Button size="sm" variant="outline" onClick={showAll}>
                   {t("dash.report.chart.reset")}
                 </Button>
               </>
@@ -193,16 +210,29 @@ export function Report({ route }: { route: Route }) {
                 domain={domain}
                 language={language}
                 selected={selected}
-                label={t("dash.report.chart.label", { count: inRange.length, from: timeFormat.format(domain[0]), to: timeFormat.format(domain[1]) })}
+                highlighted={hovered}
+                label={t("dash.report.chart.label", { count: shown.length, from: timeFormat.format(domain[0]), to: timeFormat.format(domain[1]) })}
                 onZoom={([from, to]) => setParams({ from: String(Math.round(from)), to: String(Math.round(to)) })}
                 onSelect={select}
+                onHover={setHovered}
               />
               <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-                <ul className="flex flex-wrap gap-x-3 gap-y-1">
+                <ul className="-ml-1.5 flex flex-wrap gap-y-1">
                   {kinds.map((kind) => (
-                    <li key={kind} className="flex items-center gap-1.5 text-caption">
-                      <CauseMark kind={kind} />
-                      {t(`dash.report.cause.${kind}.label`)}
+                    <li key={kind}>
+                      <button
+                        type="button"
+                        aria-pressed={cause === kind}
+                        onClick={() => filterCause(kind)}
+                        className={cn(
+                          "relative touch-hit flex h-6 items-center gap-1.5 rounded-md px-1.5 text-caption outline-hidden transition-colors hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50",
+                          cause === kind && "bg-accent font-medium",
+                          cause !== null && cause !== kind && "text-muted-foreground [&_svg]:opacity-40",
+                        )}
+                      >
+                        <CauseMark kind={kind} />
+                        {t(`dash.report.cause.${kind}.label`)}
+                      </button>
                     </li>
                   ))}
                 </ul>
@@ -243,7 +273,11 @@ export function Report({ route }: { route: Route }) {
                   </tr>
                 )}
                 {table.map((group) => (
-                  <tr key={group.kind} className="align-top">
+                  <tr
+                    key={group.kind}
+                    onClick={(event) => !endsTextSelection(event.currentTarget) && filterCause(group.kind)}
+                    className={cn("align-top transition-colors", cause === group.kind ? "bg-primary/10 dark:bg-primary/14" : "hover:bg-accent")}
+                  >
                     <td className="px-4 py-2">
                       <div className="flex items-center gap-2 font-medium">
                         <CauseMark kind={group.kind} />
@@ -264,7 +298,7 @@ export function Report({ route }: { route: Route }) {
 
       {rows.length > 0 && (
         <Card aria-labelledby="breaks-title" className="@container">
-          <CardHeader id="breaks-title" title={t("dash.report.list.title", { count: inRange.length })} />
+          <CardHeader id="breaks-title" title={t("dash.report.list.title", { count: shown.length })} />
           <div className="relative overflow-x-auto overscroll-x-contain">
             <table className="w-full text-body">
               <thead>
@@ -290,20 +324,26 @@ export function Report({ route }: { route: Route }) {
                 </tr>
               </thead>
               <tbody>
-                {inRange.length === 0 && (
+                {shown.length === 0 && (
                   <tr>
                     <td colSpan={6} className="px-4 py-3 text-muted-foreground">
                       {t("dash.report.emptyRange")}
                     </td>
                   </tr>
                 )}
-                {inRange.map((row) => {
-                  const expanded = open === row.id;
+                {shown.map((row) => {
+                  const expanded = open.has(row.id);
                   const entry = row.entry;
                   const facts = gatewayFacts(entry.gateway, t);
                   return (
                     <Fragment key={row.id}>
-                      <tr id={`break-${row.id}`} onClick={() => setOpen(expanded ? null : row.id)} className={cn("cursor-pointer border-b align-top transition-colors hover:bg-accent", selected === row.id && "bg-primary/10 dark:bg-primary/14")}>
+                      <tr
+                        id={`break-${row.id}`}
+                        onClick={(event) => !endsTextSelection(event.currentTarget) && toggle(row.id)}
+                        onPointerEnter={() => setHovered(row.id)}
+                        onPointerLeave={() => setHovered(null)}
+                        className={cn("border-b align-top transition-colors", selected === row.id ? "bg-primary/10 dark:bg-primary/14" : hovered === row.id ? "bg-accent" : "hover:bg-accent")}
+                      >
                         <td className="px-2 py-2">
                           <button
                             type="button"
@@ -311,7 +351,7 @@ export function Report({ route }: { route: Route }) {
                             aria-label={t("dash.report.list.toggle", { time: timeFormat.format(row.time) })}
                             onClick={(event) => {
                               event.stopPropagation();
-                              setOpen(expanded ? null : row.id);
+                              toggle(row.id);
                             }}
                             className="relative touch-hit grid size-6 place-items-center rounded-md text-muted-foreground outline-hidden hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50"
                           >

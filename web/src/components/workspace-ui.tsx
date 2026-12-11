@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { href, navigate, useRoute } from "../router";
 import { readPath, same } from "../settings-path";
 import { isReady, useApp, useSelfName, type FailedSlot, type Outcome } from "../state";
-import { Badge, Button, cn, FIELD, Notice, Spinner, useToast } from "./ui";
+import { Badge, Button, cn, endsTextSelection, Notice, PopUpButton, Spinner, useToast } from "./ui";
 
 export function ScopePicker({ device }: { device: string | null }) {
   const { t } = useTranslation();
@@ -21,16 +21,19 @@ export function ScopePicker({ device }: { device: string | null }) {
       <label htmlFor={id} className="text-caption text-muted-foreground">
         {t("dash.scope.label")}
       </label>
-      <select id={id} value={value} onChange={(event) => navigate(href(route.path, { ...Object.fromEntries(route.params), device: event.target.value === "self" ? null : event.target.value }))} className={cn(FIELD, "max-w-60")}>
-        {(peers.length > 0 || value === "all") && <option value="all">{t("dash.scope.all", { count: peers.length + 1 })}</option>}
-        <option value="self">{selfName ? t("dash.device.thisNamed", { name: selfName }) : t("dash.device.thisDevice")}</option>
-        {peers.map((peer) => (
-          <option key={peer.id} value={peer.id}>
-            {peer.reachable ? peer.name : t("dash.device.unreachableNamed", { name: peer.name })}
-          </option>
-        ))}
-        {!known && <option value={value}>{t("dash.device.unknown")}</option>}
-      </select>
+      <PopUpButton
+        id={id}
+        label={t("dash.scope.label")}
+        value={value}
+        onChange={(next) => navigate(href(route.path, { ...Object.fromEntries(route.params), device: next === "self" ? null : next }))}
+        className="max-w-60"
+        options={[
+          ...(peers.length > 0 || value === "all" ? [{ value: "all", label: t("dash.scope.all", { count: peers.length + 1 }) }] : []),
+          { value: "self", label: selfName ? t("dash.device.thisNamed", { name: selfName }) : t("dash.device.thisDevice") },
+          ...peers.map((peer) => ({ value: peer.id, label: peer.reachable ? peer.name : t("dash.device.unreachableNamed", { name: peer.name }) })),
+          ...(known ? [] : [{ value, label: t("dash.device.unknown") }]),
+        ]}
+      />
       {fleet.loading && <Spinner />}
     </div>
   );
@@ -148,7 +151,7 @@ export function SettingRow({
         event.stopPropagation();
         event.preventDefault();
         onReset();
-        if (controlId) requestAnimationFrame(() => document.getElementById(controlId)?.focus());
+        if (controlId) requestAnimationFrame(() => document.getElementById(controlId)?.focus({ preventScroll: true }));
       }}
     >
       <RotateCcw aria-hidden className="text-muted-foreground" />
@@ -156,7 +159,7 @@ export function SettingRow({
   );
   const text = (
     <div className="min-w-0 flex-1">
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+      <div className="flex min-h-5 flex-wrap items-center gap-x-2 gap-y-1">
         {controlId && !rowClick ? (
           <label htmlFor={controlId} className="text-body font-medium">
             {label}
@@ -213,8 +216,8 @@ export function SettingRow({
   );
   return (
     <div
-      onClick={rowClick}
-      className={cn("@container flex min-w-0 gap-x-3 gap-y-2 p-3", stacked ? "flex-col" : inline ? "flex-row items-center" : "flex-col @md:flex-row @md:items-center", rowClick && "cursor-pointer")}
+      onClick={rowClick && ((event) => !endsTextSelection(event.currentTarget) && rowClick())}
+      className={cn("@container flex min-w-0 gap-x-3 gap-y-2 p-3", stacked ? "flex-col" : inline ? "flex-row items-center" : "flex-col @md:flex-row @md:items-center")}
     >
       {stacked ? (
         <>
@@ -227,9 +230,9 @@ export function SettingRow({
       ) : (
         <>
           {text}
-          <div className="flex shrink-0 items-center gap-2">
-            {reset}
+          <div className={cn("flex shrink-0 items-center gap-2", inline ? "flex-row-reverse" : "@md:flex-row-reverse")}>
             {control}
+            {reset}
           </div>
         </>
       )}

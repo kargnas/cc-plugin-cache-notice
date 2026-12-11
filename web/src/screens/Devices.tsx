@@ -48,7 +48,7 @@ function PairingPanel({ fleet }: { fleet: Fleet | null }) {
         {!exposed && <Notice tone="warning">{t("dash.devices.pairing.hidden")}</Notice>}
         {code && !expired && (
           <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-            <span aria-label={t("dash.devices.pairing.codeLabel", { code: code.code.split("").join(" ") })} className="font-mono text-kpi font-semibold tracking-[0.3em] tabular-nums">
+            <span aria-label={t("dash.devices.pairing.codeLabel", { code: code.code.split("").join(" ") })} className="font-mono text-kpi font-semibold tracking-[0.3em] tabular-nums select-all">
               {code.code}
             </span>
             <span aria-live="off" className="font-mono text-body text-muted-foreground tabular-nums">
@@ -102,7 +102,7 @@ function SourceLine({ name, source }: { name: string; source: Source | undefined
   const { t } = useTranslation();
   if (!source) return null;
   return (
-    <li className="flex min-w-0 items-baseline gap-2 text-caption">
+    <li className="flex min-w-0 items-baseline gap-2 text-caption select-text">
       <span aria-hidden className={cn("size-1.5 shrink-0 translate-y-[-1px] rounded-full forced-colors:bg-[CanvasText]", source.available ? "bg-live" : "bg-warning")} />
       <span className="font-medium">{name}</span>
       <span className="min-w-0 text-muted-foreground">{source.available ? t("dash.devices.sources.available") : source.message}</span>

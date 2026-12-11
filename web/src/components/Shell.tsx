@@ -19,7 +19,7 @@ function useLinks(device: string | null) {
   return SCREENS.map((screen) => ({ screen, href: href([screen], screen === "settings" || screen === "push" ? { device } : {}), Icon: ICONS[screen] }));
 }
 
-const NAV_ITEM = "flex items-center gap-2 rounded-md px-2 text-body outline-hidden transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 any-pointer-coarse:h-11";
+const NAV_ITEM = "flex cursor-default items-center gap-2 rounded-md px-2 text-body outline-hidden transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 any-pointer-coarse:h-11";
 const NAV_CURRENT = "bg-primary/10 font-medium text-foreground dark:bg-primary/14";
 const NAV_OTHER = "text-muted-foreground hover:bg-sidebar-accent hover:text-foreground";
 
@@ -91,7 +91,7 @@ function Brand({ version }: { version: string | null }) {
   return (
     <div className="flex h-12 shrink-0 items-center gap-2 px-4">
       <span className="text-title font-semibold">cache-notice</span>
-      {version && <span className="font-mono text-micro text-muted-foreground">{version}</span>}
+      {version && <span className="font-mono text-micro text-muted-foreground select-text">{version}</span>}
     </div>
   );
 }
@@ -160,7 +160,7 @@ export function Shell({ screen, device }: { screen: Screen; device: string | nul
             <Menu aria-hidden className="size-4" />
           </button>
           <span className="text-title font-semibold">cache-notice</span>
-          {version && <span className="font-mono text-micro text-muted-foreground">{version}</span>}
+          {version && <span className="font-mono text-micro text-muted-foreground select-text">{version}</span>}
         </header>
         <main className="mx-auto w-full max-w-6xl min-w-0 flex-1 px-4 pt-4 max-md:pointer-coarse:pb-20">
           {screen === "settings" && <SettingsScreen route={route} device={device} />}
@@ -176,7 +176,7 @@ export function Shell({ screen, device }: { screen: Screen; device: string | nul
             key={target}
             href={link}
             aria-current={target === screen ? "page" : undefined}
-            className={cn("flex h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-micro outline-hidden focus-visible:ring-[3px] focus-visible:ring-ring/50", target === screen ? "font-medium text-primary" : "text-muted-foreground")}
+            className={cn("flex h-14 min-w-0 flex-1 cursor-default flex-col items-center justify-center gap-0.5 text-micro outline-hidden focus-visible:ring-[3px] focus-visible:ring-ring/50", target === screen ? "font-medium text-primary" : "text-muted-foreground")}
           >
             <Icon aria-hidden className="size-5" />
             <span className="max-w-full truncate">{t(`dash.tab.${target}`)}</span>

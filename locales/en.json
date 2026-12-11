@@ -408,11 +408,11 @@
       },
       "chart": {
         "title": "Breaks over time",
-        "reset": "Reset zoom",
+        "reset": "Show all",
         "label_one": "Scatter chart of {{count}} break from {{from}} to {{to}}, by tokens written",
         "label_other": "Scatter chart of {{count}} breaks from {{from}} to {{to}}, by tokens written",
-        "helpMouse": "Drag across the chart to zoom. Click empty space to zoom in.",
-        "helpTouch": "Drag sideways to zoom. Tap empty space to zoom in."
+        "helpMouse": "Drag across the chart to zoom. Click empty space to zoom in. Click a cause to show only that cause.",
+        "helpTouch": "Drag sideways to zoom. Tap empty space to zoom in. Tap a cause to show only that cause."
       },
       "causes": {
         "title": "Causes",

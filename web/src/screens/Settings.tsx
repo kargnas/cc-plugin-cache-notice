@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { previewLines } from "../../../src/server/samples.mjs";
 import { api, errorText, type Settings } from "../api";
 import { LinesField, NumberField, TextField } from "../components/fields";
-import { Badge, Card, cn, FIELD, Notice, Segmented, Spinner, Switch } from "../components/ui";
+import { Badge, Card, cn, FIELD, Notice, PopUpButton, Segmented, Spinner, Switch } from "../components/ui";
 import { PreviewCaption, RowGroup, ScopePicker, SettingRow, useSetting, useUndoToast, WorkspaceGate } from "../components/workspace-ui";
 import { href, navigate, type Route } from "../router";
 import { isReady, supports, useApp } from "../state";
@@ -99,7 +99,7 @@ function ThemeRow({ def, showPath }: { def: Def; showPath: boolean }) {
 
 function DefRow({ def, showPath }: { def: Def; showPath: boolean }) {
   const { t } = useTranslation();
-  const { workspace } = useApp();
+  const { meta, workspace } = useApp();
   const labels = useLabels();
   const label = labels.label(def);
   const { field, set, row } = useSetting(def.path, label, (value) => labels.valueText(def, value));
@@ -110,11 +110,6 @@ function DefRow({ def, showPath }: { def: Def; showPath: boolean }) {
     .map((slot) => def.blockedBy?.(slot.settings) ?? null);
   const blockedKey = blockedKeys.length > 0 && blockedKeys.every(Boolean) ? blockedKeys[0] : null;
   const disabled = field.values.length === 0 || blockedKey !== null;
-  const mixedOption = field.mixed && (
-    <option value="" disabled>
-      {t("dash.settings.mixed")}
-    </option>
-  );
 
   let control;
   switch (def.control.kind) {
@@ -122,19 +117,10 @@ function DefRow({ def, showPath }: { def: Def; showPath: boolean }) {
       control = <Switch id={controlId} checked={field.value === true} mixed={field.mixed} disabled={disabled} label={label} onChange={set} />;
       break;
     case "select":
-      control = (
-        <select id={controlId} value={field.mixed ? "" : String(field.value)} disabled={disabled} onChange={(event) => set(event.target.value)} className={cn(FIELD, "max-w-full")}>
-          {mixedOption}
-          {def.control.options.map((option) => (
-            <option key={option} value={option}>
-              {labels.optionLabel(def, option)}
-            </option>
-          ))}
-        </select>
-      );
+      control = <PopUpButton id={controlId} label={label} value={field.mixed ? null : String(field.value)} placeholder={t("dash.settings.mixed")} disabled={disabled} onChange={set} options={def.control.options.map((option) => ({ value: option, label: labels.optionLabel(def, option) }))} />;
       break;
     case "language":
-      control = <LanguageSelect id={controlId} value={field.mixed ? null : String(field.value)} disabled={disabled} onChange={set} />;
+      control = <PopUpButton id={controlId} label={label} value={field.mixed ? null : String(field.value)} placeholder={t("dash.settings.mixed")} disabled={disabled} onChange={set} options={meta.languages.map(({ code, name }) => ({ value: code, label: name, lang: code }))} />;
       break;
     case "segmented":
       control = <Segmented label={label} value={field.mixed ? null : String(field.value)} disabled={disabled} onChange={set} options={def.control.options.map((option) => ({ value: option, label: labels.optionLabel(def, option) }))} />;
@@ -169,25 +155,6 @@ function SettingDefRow({ def, showPath = false }: { def: Def; showPath?: boolean
   return def.control.kind === "theme" ? <ThemeRow def={def} showPath={showPath} /> : <DefRow def={def} showPath={showPath} />;
 }
 
-function LanguageSelect({ id, value, disabled, onChange }: { id: string; value: string | null; disabled: boolean; onChange: (value: string) => void }) {
-  const { t } = useTranslation();
-  const { meta } = useApp();
-  return (
-    <select id={id} value={value ?? ""} disabled={disabled} onChange={(event) => onChange(event.target.value)} className={FIELD}>
-      {value === null && (
-        <option value="" disabled>
-          {t("dash.settings.mixed")}
-        </option>
-      )}
-      {meta.languages.map(({ code, name }) => (
-        <option key={code} value={code} lang={code}>
-          {name}
-        </option>
-      ))}
-    </select>
-  );
-}
-
 function ChatPreview({ settings }: { settings: Settings }) {
   const { t } = useTranslation();
   const lines = previewLines(settings.format, settings.language);
@@ -202,8 +169,8 @@ function ChatPreview({ settings }: { settings: Settings }) {
         </h3>
         <span className="text-caption text-muted-foreground">{t("dash.settings.preview.note")}</span>
       </div>
-      <div aria-live="polite" className="p-3 font-mono text-caption whitespace-pre-wrap wrap-anywhere">
-        {shown.length ? shown.join("\n") : <span className="font-sans text-muted-foreground">{t("dash.settings.preview.empty")}</span>}
+      <div aria-live="polite" className="min-h-[calc(5lh+1.5rem)] overflow-x-auto p-3 font-mono text-caption whitespace-pre select-text">
+        {shown.length ? shown.join("\n") : <span className="font-sans whitespace-normal text-muted-foreground">{t("dash.settings.preview.empty")}</span>}
       </div>
       <div className="px-3 pb-3 empty:hidden">
         <PreviewCaption />
@@ -236,7 +203,7 @@ function InstallStatus() {
         {status.state === "loading" && <Spinner />}
         {status.state === "error" && <p className="text-body text-destructive">{t("dash.status.failed", { error: status.error })}</p>}
         {status.state === "ready" && (
-          <ul className="flex flex-col gap-1.5">
+          <ul className="flex flex-col gap-1.5 select-text">
             {line(true, t("dash.status.plugin", { version: status.data.version }), status.data.root)}
             {status.data.t3.instances?.map((instance) => line(instance.wrapped, t(instance.enabled ? "cli.t3.instance" : "cli.t3.instanceOff", { name: instance.name }), instance.binaryPath))}
             {status.data.t3.instances === null && <li className="text-caption text-muted-foreground">{t("dash.status.t3Missing")}</li>}
@@ -301,7 +268,7 @@ function CategoryList({ device, changedIn }: { device: string | null; changedIn:
             <li key={category}>
               <a
                 href={href(["settings", category], { device })}
-                className="flex min-h-8 items-center gap-2 rounded-md px-2.5 py-1 text-body outline-hidden transition-colors hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 any-pointer-coarse:min-h-11"
+                className="flex min-h-8 cursor-default items-center gap-2 rounded-md px-2.5 py-1 text-body outline-hidden transition-colors hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 any-pointer-coarse:min-h-11"
               >
                 <span className="min-w-0 flex-1">{t(`dash.settings.category.${category}`)}</span>
                 {count > 0 && <span className="text-caption text-muted-foreground">{t("dash.settings.changedCount", { count })}</span>}
@@ -318,7 +285,7 @@ function CategoryList({ device, changedIn }: { device: string | null; changedIn:
 function BackLink({ device }: { device: string | null }) {
   const { t } = useTranslation();
   return (
-    <a href={href(["settings"], { device })} className="relative touch-hit -ml-1 inline-flex h-7 items-center gap-1 rounded-md px-1 text-body text-muted-foreground outline-hidden hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 md:hidden">
+    <a href={href(["settings"], { device })} className="relative touch-hit -ml-1 inline-flex h-7 cursor-default items-center gap-1 rounded-md px-1 text-body text-muted-foreground outline-hidden hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 md:hidden">
       <ChevronLeft aria-hidden className="size-4" />
       {t("dash.settings.allCategories")}
     </a>
