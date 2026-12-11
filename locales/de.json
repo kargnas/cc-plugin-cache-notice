@@ -650,7 +650,8 @@
       "present": "installiert",
       "absent": "nicht installiert",
       "instance": "T3 „{{name}}“",
-      "instanceOff": "T3 „{{name}}“ (aus)"
+      "instanceOff": "T3 „{{name}}“ (aus)",
+      "restarts": "T3 Code startet die Claude-Sitzungen dieser Instanzen jetzt neu. Ein laufender Zug bricht mit \"The provider event stream closed unexpectedly\" ab; schick in diesem Thread eine Nachricht, um ihn fortzusetzen."
     },
     "pair": {
       "code": "Kopplungscode für {{name}}: {{code}}",

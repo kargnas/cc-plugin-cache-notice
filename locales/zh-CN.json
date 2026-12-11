@@ -638,7 +638,8 @@
       "present": "已安装",
       "absent": "未安装",
       "instance": "T3 “{{name}}”",
-      "instanceOff": "T3 “{{name}}”（已关闭）"
+      "instanceOff": "T3 “{{name}}”（已关闭）",
+      "restarts": "T3 Code 会立即重启这些实例的 Claude 会话。正在运行的回合会以 \"The provider event stream closed unexpectedly\" 失败，请在该线程中发送消息以继续。"
     },
     "pair": {
       "code": "{{name}} 的配对码：{{code}}",

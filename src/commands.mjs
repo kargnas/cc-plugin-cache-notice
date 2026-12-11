@@ -94,12 +94,14 @@ function t3(sub, { paths, system, t, out }) {
       return 1;
     }
     out(t(result.changed.length ? "cli.t3.installed" : "cli.t3.unchanged", { wrapper: result.wrapper, instances: result.changed.join(", ") }));
+    if (result.changed.length) out(t("cli.t3.restarts"));
     if (result.skipped.length) out(t("cli.t3.custom", { instances: result.skipped.join(", ") }));
     return 0;
   }
   if (sub === "uninstall") {
     const result = uninstallT3({ home: system.home, paths });
     out(t(result.restored.length ? "cli.t3.uninstalled" : "cli.t3.nothing", { instances: result.restored.join(", ") }));
+    if (result.restored.length) out(t("cli.t3.restarts"));
     return 0;
   }
   const status = t3Status({ home: system.home });

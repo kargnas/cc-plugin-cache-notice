@@ -650,7 +650,8 @@
       "present": "installed",
       "absent": "not installed",
       "instance": "T3 “{{name}}”",
-      "instanceOff": "T3 “{{name}}” (off)"
+      "instanceOff": "T3 “{{name}}” (off)",
+      "restarts": "T3 Code restarts the Claude sessions of these instances now. A turn that was running fails with \"The provider event stream closed unexpectedly\"; send a message in that thread to continue it."
     },
     "pair": {
       "code": "Pairing code for {{name}}: {{code}}",

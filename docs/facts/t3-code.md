@@ -20,7 +20,7 @@ T3 shows the newline inside one notice as a space, so a two-line notice reads as
 
 - On macOS T3 runs the instance setting `binaryPath` as it is (only Windows resolves shims). A `sh` script without a file extension works: T3 passes it to the SDK as `pathToClaudeCodeExecutable`. A path with an extension makes the Claude Agent SDK treat it as a script and run it differently, so the wrapper has no extension.
 - T3 compares the real path of the executable to tell whether a running session started on an older Claude version. With a wrapper, that path is the wrapper, so T3 does not notice a Claude update. Start a new thread after updating Claude. Code read.
-- T3 watches its settings file and restarts the Claude sessions of an instance whose settings change. Observed with the earlier version of this wrapper.
+- T3 watches its settings file and restarts the Claude sessions of an instance whose settings change. Every turn running in that instance fails at that moment with `Provider error` / "The provider event stream closed unexpectedly", not only the session that changed the setting. Measured 2026-12-11: switching `binaryPath` failed 12 running threads on one Mac and 2 on another in the same second as the settings write; each continued when it got a new message.
 
 ## Environment variables go through instance settings
 

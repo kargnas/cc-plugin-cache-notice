@@ -650,7 +650,8 @@
       "present": "installé",
       "absent": "non installé",
       "instance": "T3 « {{name}} »",
-      "instanceOff": "T3 « {{name}} » (désactivé)"
+      "instanceOff": "T3 « {{name}} » (désactivé)",
+      "restarts": "T3 Code redémarre maintenant les sessions Claude de ces instances. Un tour en cours échoue avec « The provider event stream closed unexpectedly » ; envoie un message dans ce fil pour le reprendre."
     },
     "pair": {
       "code": "Code d'appairage de {{name}} : {{code}}",

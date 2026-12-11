@@ -6963,7 +6963,8 @@ var de_default = {
       present: "installiert",
       absent: "nicht installiert",
       instance: "T3 „{{name}}“",
-      instanceOff: "T3 „{{name}}“ (aus)"
+      instanceOff: "T3 „{{name}}“ (aus)",
+      restarts: 'T3 Code startet die Claude-Sitzungen dieser Instanzen jetzt neu. Ein laufender Zug bricht mit "The provider event stream closed unexpectedly" ab; schick in diesem Thread eine Nachricht, um ihn fortzusetzen.'
     },
     pair: {
       code: "Kopplungscode für {{name}}: {{code}}",
@@ -7680,7 +7681,8 @@ var en_default = {
       present: "installed",
       absent: "not installed",
       instance: "T3 “{{name}}”",
-      instanceOff: "T3 “{{name}}” (off)"
+      instanceOff: "T3 “{{name}}” (off)",
+      restarts: 'T3 Code restarts the Claude sessions of these instances now. A turn that was running fails with "The provider event stream closed unexpectedly"; send a message in that thread to continue it.'
     },
     pair: {
       code: "Pairing code for {{name}}: {{code}}",
@@ -8397,7 +8399,8 @@ var es_default = {
       present: "instalado",
       absent: "no instalado",
       instance: "T3 “{{name}}”",
-      instanceOff: "T3 “{{name}}” (desactivado)"
+      instanceOff: "T3 “{{name}}” (desactivado)",
+      restarts: 'T3 Code reinicia ahora las sesiones de Claude de estas instancias. Un turno que estaba en curso falla con "The provider event stream closed unexpectedly"; envía un mensaje en ese hilo para continuarlo.'
     },
     pair: {
       code: "Código de emparejamiento de {{name}}: {{code}}",
@@ -9114,7 +9117,8 @@ var fr_default = {
       present: "installé",
       absent: "non installé",
       instance: "T3 « {{name}} »",
-      instanceOff: "T3 « {{name}} » (désactivé)"
+      instanceOff: "T3 « {{name}} » (désactivé)",
+      restarts: "T3 Code redémarre maintenant les sessions Claude de ces instances. Un tour en cours échoue avec « The provider event stream closed unexpectedly » ; envoie un message dans ce fil pour le reprendre."
     },
     pair: {
       code: "Code d'appairage de {{name}} : {{code}}",
@@ -9819,7 +9823,8 @@ var ja_default = {
       present: "インストール済み",
       absent: "未インストール",
       instance: "T3 “{{name}}”",
-      instanceOff: "T3 “{{name}}”（オフ）"
+      instanceOff: "T3 “{{name}}”（オフ）",
+      restarts: 'T3 Code はこれらのインスタンスの Claude セッションを今すぐ再起動します。実行中だったターンは "The provider event stream closed unexpectedly" で失敗するので、そのスレッドにメッセージを送って続けてください。'
     },
     pair: {
       code: "{{name}} のペアリングコード: {{code}}",
@@ -10523,7 +10528,8 @@ var ko_default = {
       present: "설치됨",
       absent: "설치되지 않음",
       instance: "T3 “{{name}}”",
-      instanceOff: "T3 “{{name}}” (꺼짐)"
+      instanceOff: "T3 “{{name}}” (꺼짐)",
+      restarts: 'T3 Code가 이 인스턴스들의 Claude 세션을 지금 다시 시작합니다. 진행 중이던 턴은 "The provider event stream closed unexpectedly" 오류로 끝나므로, 그 스레드에 메시지를 보내 이어 가세요.'
     },
     pair: {
       code: "{{name}}의 페어링 코드: {{code}}",
@@ -11227,7 +11233,8 @@ var zh_CN_default = {
       present: "已安装",
       absent: "未安装",
       instance: "T3 “{{name}}”",
-      instanceOff: "T3 “{{name}}”（已关闭）"
+      instanceOff: "T3 “{{name}}”（已关闭）",
+      restarts: 'T3 Code 会立即重启这些实例的 Claude 会话。正在运行的回合会以 "The provider event stream closed unexpectedly" 失败，请在该线程中发送消息以继续。'
     },
     pair: {
       code: "{{name}} 的配对码：{{code}}",

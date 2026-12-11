@@ -650,7 +650,8 @@
       "present": "instalado",
       "absent": "no instalado",
       "instance": "T3 “{{name}}”",
-      "instanceOff": "T3 “{{name}}” (desactivado)"
+      "instanceOff": "T3 “{{name}}” (desactivado)",
+      "restarts": "T3 Code reinicia ahora las sesiones de Claude de estas instancias. Un turno que estaba en curso falla con \"The provider event stream closed unexpectedly\"; envía un mensaje en ese hilo para continuarlo."
     },
     "pair": {
       "code": "Código de emparejamiento de {{name}}: {{code}}",

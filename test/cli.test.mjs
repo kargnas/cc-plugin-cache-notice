@@ -35,6 +35,7 @@ async function freePort() {
   return port;
 }
 
+const RESTARTS = "T3 Code restarts the Claude sessions of these instances now. A turn that was running fails with \"The provider event stream closed unexpectedly\"; send a message in that thread to continue it.";
 test("dashboard registers the service, waits for the server, prints the address, and opens it", async () => {
   const paths = tempData();
   const { state, system } = darwin();
@@ -115,7 +116,7 @@ test("t3 uninstall works when the settings file is broken or has stale keys", as
     fs.writeFileSync(settingsFile, JSON.stringify({ providerInstances: { claude: { driver: "claudeAgent", config: {} } } }));
     assert.equal((await cli(["t3", "install"], { paths, system })).code, 0);
     fs.writeFileSync(paths.settings, broken);
-    assert.deepEqual(await cli(["t3", "uninstall"], { paths, system }), { code: 0, lines: ["Restored the Claude binary path for: claude."] }, broken);
+    assert.deepEqual(await cli(["t3", "uninstall"], { paths, system }), { code: 0, lines: ["Restored the Claude binary path for: claude.", RESTARTS] }, broken);
     assert.deepEqual(JSON.parse(fs.readFileSync(settingsFile, "utf8")).providerInstances.claude.config, {});
     assert.equal(fs.existsSync(t3Paths(system.home).wrapper), false);
   }
@@ -129,9 +130,9 @@ test("t3 install, status, and uninstall report what changed", async () => {
   fs.mkdirSync(path.dirname(settingsFile), { recursive: true });
   fs.writeFileSync(settingsFile, JSON.stringify({ providerInstances: { claude: { driver: "claudeAgent", config: {} }, other: { driver: "claudeAgent", config: { binaryPath: "/opt/other" } } } }));
   const wrapper = t3Paths(system.home).wrapper;
-  assert.deepEqual((await cli(["t3", "install"], { paths, system })).lines, [`T3 Code now starts Claude through ${wrapper} for: claude.`, "Left unchanged because they use another program: other."]);
+  assert.deepEqual((await cli(["t3", "install"], { paths, system })).lines, [`T3 Code now starts Claude through ${wrapper} for: claude.`, RESTARTS, "Left unchanged because they use another program: other."]);
   assert.equal((await cli(["t3", "install"], { paths, system })).lines[0], `Every Claude instance in T3 Code that can use the wrapper already uses ${wrapper}.`);
   assert.deepEqual((await cli(["t3", "status"], { paths, system })).lines, [`Wrapper ${wrapper}: installed`, `✓ T3 “claude”: ${wrapper}`, "✗ T3 “other”: /opt/other"]);
-  assert.deepEqual((await cli(["t3", "uninstall"], { paths, system })).lines, ["Restored the Claude binary path for: claude."]);
+  assert.deepEqual((await cli(["t3", "uninstall"], { paths, system })).lines, ["Restored the Claude binary path for: claude.", RESTARTS]);
   assert.deepEqual((await cli(["t3", "uninstall"], { paths, system })).lines, ["No Claude instance in T3 Code uses the wrapper."]);
 });

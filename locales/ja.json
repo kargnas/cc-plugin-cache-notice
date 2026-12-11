@@ -638,7 +638,8 @@
       "present": "インストール済み",
       "absent": "未インストール",
       "instance": "T3 “{{name}}”",
-      "instanceOff": "T3 “{{name}}”（オフ）"
+      "instanceOff": "T3 “{{name}}”（オフ）",
+      "restarts": "T3 Code はこれらのインスタンスの Claude セッションを今すぐ再起動します。実行中だったターンは \"The provider event stream closed unexpectedly\" で失敗するので、そのスレッドにメッセージを送って続けてください。"
     },
     "pair": {
       "code": "{{name}} のペアリングコード: {{code}}",
