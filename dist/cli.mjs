@@ -4781,17 +4781,23 @@ function t3(sub, { paths, system, t: t2, out }) {
   return 0;
 }
 var COMMANDS = Object.freeze({ dashboard: [void 0, "stop", "status", "url"], t3: ["install", "uninstall", "status"] });
+function messageLanguage(file) {
+  try {
+    return readSettings(file).language;
+  } catch {
+    return DEFAULT_LANGUAGE;
+  }
+}
 async function runCli(args, { paths, root, system, out = (line) => console.log(line), port = SERVER_PORT, waitMs = SERVER_WAIT_MS, open }) {
-  const settings = readSettings(paths.settings);
-  const t2 = translator(settings.language);
+  const t2 = translator(messageLanguage(paths.settings));
   const [command, sub, ...extra] = args;
   if (!COMMANDS[command]?.includes(sub) || extra.length) {
     out(t2("cli.usage"));
     return 2;
   }
   const opener = open ?? ((url) => runCommand(OPENERS[system.platform], [url]).status === 0);
-  const context = { paths, root, system, settings, t: t2, out, port, waitMs, open: opener };
-  return command === "dashboard" ? dashboard(sub, context) : t3(sub, context);
+  const context = { paths, root, system, t: t2, out, port, waitMs, open: opener };
+  return command === "dashboard" ? dashboard(sub, { ...context, settings: readSettings(paths.settings) }) : t3(sub, context);
 }
 
 // src/cli.mjs

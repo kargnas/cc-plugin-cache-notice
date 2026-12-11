@@ -216,6 +216,21 @@ test("on Linux the systemd user unit converges the same way", () => {
   assert.equal(sessionStart({ paths, root: ROOT, system: sys }), "unregistered");
 });
 
+test("SessionStart with a broken settings file logs the reason to server.log and exits 0 without output", () => {
+  for (const broken of ["{", JSON.stringify({ staleKey: true })]) {
+    const paths = tempData();
+    fs.mkdirSync(paths.data, { recursive: true });
+    fs.writeFileSync(paths.settings, broken);
+    const commands = fakeServiceCommands();
+    const result = spawnSync(process.execPath, [path.join(ROOT, "src", "session-start.mjs"), "--data", paths.data], { env: { ...commands.env, HOME: tempDir("cache-notice-home-") }, encoding: "utf8" });
+    assert.equal(result.status, 0, broken);
+    assert.equal(result.stdout, "", broken);
+    assert.equal(result.stderr, "", broken);
+    assert.match(fs.readFileSync(paths.log, "utf8"), /SessionStart hook: (SyntaxError|SettingsError)/, broken);
+    assert.deepEqual(commands.calls(), [], broken);
+  }
+});
+
 test("on other platforms SessionStart records the root and runs no command", () => {
   const paths = tempData();
   const runner = fakeRunner();
