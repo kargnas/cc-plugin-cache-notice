@@ -75,6 +75,40 @@ test("the bundled server serves the built page under its key and exits 0 on SIGT
   assert.equal(fs.existsSync(paths.serverState), false);
 });
 
+test("the bundled server writes its log lines to the --log file, also when it cannot start", async () => {
+  const paths = tempData();
+  const server = spawn(process.execPath, [dist("server.mjs"), "--data", paths.data, "--port", "0", "--log", paths.log], { stdio: ["ignore", "pipe", "pipe"] });
+  const output = [];
+  for (const stream of [server.stdout, server.stderr]) stream.on("data", (chunk) => output.push(chunk));
+  const listening = /listening on 127\.0\.0\.1:(\d+)/;
+  let port;
+  for (let waited = 0; !port && waited < 10_000; waited += 50) {
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    port = Number(listening.exec(fs.existsSync(paths.log) ? fs.readFileSync(paths.log, "utf8") : "")?.[1]) || undefined;
+  }
+  try {
+    assert.ok(port, "the log names the port");
+    const second = spawnSync(process.execPath, [dist("server.mjs"), "--data", paths.data, "--port", String(port), "--log", paths.log], { encoding: "utf8" });
+    assert.equal(second.status, 1);
+    assert.equal(second.stdout + second.stderr, "");
+    assert.match(fs.readFileSync(paths.log, "utf8"), new RegExp(`could not start on 127\\.0\\.0\\.1:${port}: .*EADDRINUSE`));
+  } finally {
+    const exited = new Promise((resolve) => server.on("exit", resolve));
+    server.kill("SIGTERM");
+    assert.equal(await exited, 0);
+  }
+  assert.equal(Buffer.concat(output).toString(), "", "nothing goes to the console");
+
+  const gone = spawn(process.execPath, [dist("server.mjs"), "--data", tempData().data, "--port", "0", "--log", path.join(tempDir(), "removed", "server.log")], { stdio: ["ignore", "pipe", "pipe"] });
+  const exited = new Promise((resolve) => gone.on("exit", resolve));
+  await new Promise((resolve, reject) => {
+    gone.stdout.on("data", (chunk) => /listening on 127\.0\.0\.1:\d+/.test(chunk.toString()) && resolve());
+    gone.on("exit", (code) => reject(new Error(`server exited with ${code}`)));
+  });
+  gone.kill("SIGTERM");
+  assert.equal(await exited, 0, "a log file whose folder was removed, as during an uninstall, sends the lines to the console");
+});
+
 test("the bundled CLI answers on the given data directory", () => {
   const paths = tempData();
   const result = spawnSync(process.execPath, [dist("cli.mjs"), "--data", paths.data, "dashboard", "url"], { encoding: "utf8" });

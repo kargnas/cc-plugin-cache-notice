@@ -55,7 +55,7 @@ A hook runs inside every Claude Code turn. A slow hook delays every user, and a 
 ### Plugin paths change on every update
 
 - `${CLAUDE_PLUGIN_ROOT}` is a new directory after each update. Never write state there, and never let anything outside Claude Code point into it.
-- State lives in `${CLAUDE_PLUGIN_DATA}`. The launchd job, the systemd unit, and the T3 Code wrapper start through stable launchers that read `${CLAUDE_PLUGIN_DATA}/current-root`.
+- State lives in `${CLAUDE_PLUGIN_DATA}`. The launchd job, the systemd unit, the Windows scheduled task, and the T3 Code wrapper start through stable launchers that read `${CLAUDE_PLUGIN_DATA}/current-root`. On Windows the task's launcher is the code in its own command line, because the data directory, and any file in it, is gone after an uninstall.
 - The T3 wrapper lives in `~/.local/bin`, so it survives an uninstall. When the plugin is gone, it runs the real `claude` unchanged.
 - In slash commands, write `${CLAUDE_PLUGIN_ROOT}` and `${CLAUDE_PLUGIN_DATA}` in the Markdown body and pass them as arguments. The Bash tool does not receive them as environment variables.
 
@@ -116,6 +116,7 @@ A green `npm run check` is necessary, not sufficient. Also run the checks that m
 |---|---|
 | Hook output or judging | Claude Code with `--plugin-dir .` on a real session, and read the line in the chat |
 | Server lifecycle or launchers | Install, update by changing `version`, and uninstall on a scratch `HOME`. Confirm that nothing stays running |
+| The Windows task or the T3 wrapper on Windows | On a Windows machine: SessionStart, a version change, `dashboard stop`, and deleting the data directory both while the server runs and while it is stopped (then run the task). Run the wrapper with `--output-format stream-json` and read the notices |
 | Fleet or pairing | Two server instances with different data directories and ports. Discover, pair, apply, reject an unknown key, unpair |
 | Push format | One real publish to a throwaway ntfy topic, read back with `?poll=1` |
 | Dashboard | A browser at 375, 800, and 1280 px wide, in light and dark themes, in English and one other language |

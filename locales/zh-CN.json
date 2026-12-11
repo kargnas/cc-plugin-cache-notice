@@ -616,7 +616,7 @@
   },
   "cli": {
     "usage": "用法：/cache-notice:dashboard [stop | status | url]、/cache-notice:pair，或 /cache-notice:t3 install | uninstall | status",
-    "unsupported": "仪表板服务器只能在 macOS 和 Linux 上运行。在这个系统上，聊天提醒仍然可用。",
+    "unsupported": "仪表板服务器只能在 macOS、Linux 和 Windows 上运行。在这个系统上，聊天提醒仍然可用。",
     "on": "开",
     "off": "关",
     "dashboard": {

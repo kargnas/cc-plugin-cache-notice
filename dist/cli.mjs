@@ -73,6 +73,19 @@ function dataPaths(data2) {
     t3State: path2.join(data2, "t3.json")
   });
 }
+function isAlive(pid) {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (error) {
+    return error.code === "EPERM";
+  }
+}
+var readServerState = (paths) => readJsonFile(paths.serverState);
+function runningServer(paths) {
+  const state = readServerState(paths);
+  return state && Number.isInteger(state.pid) && isAlive(state.pid) ? state : null;
+}
 function appendLog(paths, message) {
   fs2.mkdirSync(paths.data, { recursive: true });
   fs2.appendFileSync(paths.log, `${(/* @__PURE__ */ new Date()).toISOString()} ${message}
@@ -3238,7 +3251,7 @@ var de_default = {
   },
   cli: {
     usage: "Aufruf: /cache-notice:dashboard [stop | status | url], /cache-notice:pair oder /cache-notice:t3 install | uninstall | status",
-    unsupported: "Der Dashboard-Server läuft nur unter macOS und Linux. Die Hinweise im Chat funktionieren auf diesem System trotzdem.",
+    unsupported: "Der Dashboard-Server läuft nur unter macOS, Linux und Windows. Die Hinweise im Chat funktionieren auf diesem System trotzdem.",
     on: "an",
     off: "aus",
     dashboard: {
@@ -3963,7 +3976,7 @@ var en_default = {
   },
   cli: {
     usage: "Usage: /cache-notice:dashboard [stop | status | url], /cache-notice:pair, or /cache-notice:t3 install | uninstall | status",
-    unsupported: "The dashboard server runs only on macOS and Linux. Chat notices still work on this system.",
+    unsupported: "The dashboard server runs only on macOS, Linux, and Windows. Chat notices still work on this system.",
     on: "on",
     off: "off",
     dashboard: {
@@ -4688,7 +4701,7 @@ var es_default = {
   },
   cli: {
     usage: "Uso: /cache-notice:dashboard [stop | status | url], /cache-notice:pair, o /cache-notice:t3 install | uninstall | status",
-    unsupported: "El servidor del panel solo funciona en macOS y Linux. Los avisos en el chat siguen funcionando en este sistema.",
+    unsupported: "El servidor del panel solo funciona en macOS, Linux y Windows. Los avisos en el chat siguen funcionando en este sistema.",
     on: "activado",
     off: "desactivado",
     dashboard: {
@@ -5413,7 +5426,7 @@ var fr_default = {
   },
   cli: {
     usage: "Utilisation : /cache-notice:dashboard [stop | status | url], /cache-notice:pair, ou /cache-notice:t3 install | uninstall | status",
-    unsupported: "Le serveur du tableau de bord ne fonctionne que sous macOS et Linux. Les alertes dans le chat fonctionnent quand même sur ce système.",
+    unsupported: "Le serveur du tableau de bord ne fonctionne que sous macOS, Linux et Windows. Les alertes dans le chat fonctionnent quand même sur ce système.",
     on: "activé",
     off: "désactivé",
     dashboard: {
@@ -6130,7 +6143,7 @@ var ja_default = {
   },
   cli: {
     usage: "使い方: /cache-notice:dashboard [stop | status | url]、/cache-notice:pair、または /cache-notice:t3 install | uninstall | status",
-    unsupported: "ダッシュボードサーバーは macOS と Linux でのみ動作します。チャットの通知はこのシステムでも使えます。",
+    unsupported: "ダッシュボードサーバーは macOS、Linux、Windows でのみ動作します。チャットの通知はこのシステムでも使えます。",
     on: "オン",
     off: "オフ",
     dashboard: {
@@ -6846,7 +6859,7 @@ var ko_default = {
   },
   cli: {
     usage: "사용법: /cache-notice:dashboard [stop | status | url], /cache-notice:pair 또는 /cache-notice:t3 install | uninstall | status",
-    unsupported: "대시보드 서버는 macOS와 Linux에서만 실행됩니다. 채팅 알림은 이 시스템에서도 동작합니다.",
+    unsupported: "대시보드 서버는 macOS, Linux, Windows에서만 실행됩니다. 채팅 알림은 이 시스템에서도 동작합니다.",
     on: "켜짐",
     off: "꺼짐",
     dashboard: {
@@ -7562,7 +7575,7 @@ var zh_CN_default = {
   },
   cli: {
     usage: "用法：/cache-notice:dashboard [stop | status | url]、/cache-notice:pair，或 /cache-notice:t3 install | uninstall | status",
-    unsupported: "仪表板服务器只能在 macOS 和 Linux 上运行。在这个系统上，聊天提醒仍然可用。",
+    unsupported: "仪表板服务器只能在 macOS、Linux 和 Windows 上运行。在这个系统上，聊天提醒仍然可用。",
     on: "开",
     off: "关",
     dashboard: {
@@ -7675,6 +7688,7 @@ var translator = (language) => i18n.getFixedT(language);
 
 // src/service.mjs
 import { execFile, spawn, spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import fs5 from "node:fs";
 import path4 from "node:path";
 
@@ -7726,6 +7740,7 @@ function compareVersions(a, b) {
 }
 
 // src/launchers.mjs
+var SHELL_LAUNCHER_PLATFORMS = Object.freeze(["darwin", "linux"]);
 var shQuote = (value) => `'${String(value).replaceAll("'", `'\\''`)}'`;
 function serverLauncher({ paths, node }) {
   return `#!/bin/sh
@@ -7778,16 +7793,16 @@ function serveCleanupScript(port) {
 var SERVICE_LABEL = "as.kargn.cache-notice";
 var SYSTEMD_UNIT = "cache-notice.service";
 var SERVER_PORT = 47830;
-var SERVICE_PLATFORMS = Object.freeze(["darwin", "linux"]);
+var SERVICE_PLATFORMS = Object.freeze(["darwin", "linux", "win32"]);
 function runCommand(command, args, { detached = false } = {}) {
   if (detached) {
-    const child = spawn(command, args, { detached: true, stdio: "ignore" });
+    const child = spawn(command, args, { detached: true, stdio: "ignore", windowsHide: true });
     child.on("error", () => {
     });
     child.unref();
     return { status: 0, stdout: "", stderr: "" };
   }
-  const result = spawnSync(command, args, { encoding: "utf8" });
+  const result = spawnSync(command, args, { encoding: "utf8", windowsHide: true });
   if (result.error) return { status: null, stdout: "", stderr: result.error.message };
   return { status: result.status, stdout: result.stdout, stderr: result.stderr };
 }
@@ -7797,7 +7812,8 @@ function must(result, step) {
   throw new Error(`${step} failed (exit ${result.status}): ${(result.stderr || result.stdout).trim()}`);
 }
 var readText = (file) => fs5.existsSync(file) ? fs5.readFileSync(file, "utf8") : null;
-var xmlString = (value) => `<string>${value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")}</string>`;
+var xmlText = (value) => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+var xmlString = (value) => `<string>${xmlText(value)}</string>`;
 var launchdTarget = (uid) => `gui/${uid}/${SERVICE_LABEL}`;
 var serviceProgram = (paths, removeService) => `if [ -x ${shQuote(paths.serverLauncher)} ]; then exec ${shQuote(paths.serverLauncher)} >>${shQuote(paths.log)} 2>&1; fi; ${serveCleanupScript(SERVER_PORT)}; ${removeService}; exit 0`;
 function launchAgentPlist({ paths, file, uid }) {
@@ -7905,9 +7921,114 @@ function systemdService({ home, env, paths, run }) {
     }
   };
 }
-function createService({ platform, home, env, uid, paths, run = runCommand, wait = sleepSync }) {
+var WINDOWS_BOOTSTRAP = [
+  "const fs=require('fs'),path=require('path'),data=process.argv[1],rootFile=path.join(data,'current-root'),log=path.join(data,'server.log');",
+  "if(fs.existsSync(rootFile)){",
+  "const root=fs.readFileSync(rootFile,'utf8').trim(),server=path.join(root,'dist','server.mjs');",
+  "if(!root||!fs.existsSync(server)){fs.appendFileSync(log,'cache-notice: no usable plugin root in '+rootFile+'\\n');process.exit(78)}",
+  "process.argv=[process.execPath,server,'--data',data,'--log',log];",
+  "import(require('url').pathToFileURL(server).href).catch((error)=>{fs.appendFileSync(log,String(error&&error.stack||error)+'\\n');process.exit(1)})",
+  "}else{",
+  "const run=(command,args)=>require('child_process').spawnSync(command,args,{encoding:'utf8',windowsHide:true});",
+  "const serve=run('tailscale',['serve','status','--json']);",
+  `if(serve.status===0&&/\\x22Proxy\\x22: *\\x22http:\\/\\/127\\.0\\.0\\.1:${SERVER_PORT}\\x22/.test(serve.stdout))run('tailscale',['serve','--https=${SERVER_PORT}','off']);`,
+  `run('schtasks',['/Delete','/TN','${SERVICE_LABEL}','/F'])`,
+  "}"
+].join("");
+var marker = (kind, value) => `${kind} ${createHash("sha256").update(value).digest("hex").slice(0, 16)}`;
+var windowsDataMarker = (paths) => marker("data", paths.data);
+function windowsTask({ paths, sid, node }) {
+  const action = `--headless "${node}" -e "${WINDOWS_BOOTSTRAP}" "${paths.data}"`;
+  const body = `  <Principals>
+    <Principal id="Author">
+      <UserId>${sid}</UserId>
+      <LogonType>InteractiveToken</LogonType>
+      <RunLevel>LeastPrivilege</RunLevel>
+    </Principal>
+  </Principals>
+  <Settings>
+    <DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>
+    <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>
+    <ExecutionTimeLimit>PT0S</ExecutionTimeLimit>
+    <MultipleInstancesPolicy>Parallel</MultipleInstancesPolicy>
+  </Settings>
+  <Triggers>
+    <LogonTrigger>
+      <UserId>${sid}</UserId>
+    </LogonTrigger>
+  </Triggers>
+  <Actions Context="Author">
+    <Exec>
+      <Command>%SystemRoot%\\System32\\conhost.exe</Command>
+      <Arguments>${xmlText(action)}</Arguments>
+    </Exec>
+  </Actions>
+`;
+  const access = `    <SecurityDescriptor>D:(A;;FA;;;BA)(A;;FA;;;SY)(A;;FA;;;${sid})</SecurityDescriptor>
+  </RegistrationInfo>
+${body}`;
+  const definition = marker("definition", access);
+  const xml = `<?xml version="1.0" encoding="UTF-16"?>
+<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
+  <RegistrationInfo>
+    <Description>cache-notice dashboard for Claude Code, ${windowsDataMarker(paths)}, ${definition}</Description>
+${access}</Task>
+`;
+  return { xml, definition };
+}
+var psQuote = (value) => `'${String(value).replaceAll("'", "''")}'`;
+function taskSchedulerService({ paths, node, run }) {
+  const query = () => {
+    const result = run("schtasks", ["/Query", "/TN", SERVICE_LABEL, "/XML", "ONE"]);
+    return result.status === 0 ? result.stdout : null;
+  };
+  const sid = () => {
+    const found = /S-1-[0-9-]+/.exec(must(run("whoami", ["/user", "/fo", "csv", "/nh"]), "whoami").stdout)?.[0];
+    if (!found) throw new Error("whoami printed no security identifier");
+    return found;
+  };
+  const register = (xml) => {
+    const file = stageFile(path4.join(paths.data, "task.xml"), Buffer.from(`\uFEFF${xml}`, "utf16le"), 384);
+    try {
+      must(run("schtasks", ["/Create", "/TN", SERVICE_LABEL, "/XML", file, "/F"]), "schtasks /Create");
+    } finally {
+      fs5.rmSync(file, { force: true });
+    }
+  };
+  const start = () => must(run("schtasks", ["/Run", "/TN", SERVICE_LABEL]), "schtasks /Run");
+  const stopServer = () => {
+    const running = runningServer(paths);
+    if (!running) return;
+    const script = `$p = Get-CimInstance Win32_Process -Filter 'ProcessId = ${running.pid}'; if (-not $p -or -not $p.CommandLine -or -not $p.CommandLine.Contains(${psQuote(paths.data)})) { exit 0 }; Stop-Process -Id ${running.pid} -Force; Wait-Process -Id ${running.pid} -Timeout 10 -ErrorAction SilentlyContinue`;
+    must(run("powershell.exe", ["-NoProfile", "-NonInteractive", "-EncodedCommand", Buffer.from(script, "utf16le").toString("base64")]), "stopping the dashboard server");
+    if (readServerState(paths)?.pid === running.pid) fs5.rmSync(paths.serverState, { force: true });
+  };
+  return {
+    registered: () => query() !== null,
+    owned: () => (query() ?? "").includes(windowsDataMarker(paths)),
+    ensure() {
+      const { xml, definition } = windowsTask({ paths, sid: sid(), node });
+      const current = query();
+      const state = current === null ? "registered" : current.includes(definition) ? "unchanged" : "updated";
+      if (state !== "unchanged") register(xml);
+      if (runningServer(paths)) return state;
+      start();
+      return state === "unchanged" ? "started" : state;
+    },
+    restart() {
+      stopServer();
+      start();
+    },
+    unregister({ self = false } = {}) {
+      if (query() !== null) must(run("schtasks", ["/Delete", "/TN", SERVICE_LABEL, "/F"]), "schtasks /Delete");
+      if (!self) stopServer();
+    }
+  };
+}
+function createService({ platform, home, env, uid, paths, node = process.execPath, run = runCommand, wait = sleepSync }) {
   if (platform === "darwin") return launchdService({ home, uid, paths, run, wait });
   if (platform === "linux") return systemdService({ home, env, paths, run });
+  if (platform === "win32") return taskSchedulerService({ paths, node, run });
   return null;
 }
 
@@ -8175,26 +8296,13 @@ function readSettings(file) {
 }
 
 // src/session.mjs
-function isAlive(pid) {
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch (error) {
-    return error.code === "EPERM";
-  }
-}
-var readServerState = (paths) => readJsonFile(paths.serverState);
-function runningServer(paths) {
-  const state = readServerState(paths);
-  return state && Number.isInteger(state.pid) && isAlive(state.pid) ? state : null;
-}
 function runsOldCode(paths, running) {
   const root = readCurrentRoot(paths);
   return running.root !== root || running.version !== pluginVersion(root);
 }
 function refreshInstall({ paths, root, platform, node = process.execPath }) {
   const current = writeCurrentRoot(paths, root);
-  if (SERVICE_PLATFORMS.includes(platform)) writeLaunchers({ paths, node });
+  if (SHELL_LAUNCHER_PLATFORMS.includes(platform)) writeLaunchers({ paths, node });
   return current.root;
 }
 function startService({ paths, service }) {
@@ -8216,18 +8324,37 @@ import path5 from "node:path";
 var T3_WRAPPER_NAME = "cache-notice-t3";
 var DEFAULT_BINARIES = [void 0, "", "claude"];
 var T3_WRITE_ATTEMPTS = 5;
-var t3Paths = (home) => ({
+var t3Paths = (home, platform) => ({
   settings: path5.join(home, ".t3", "userdata", "settings.json"),
-  wrapper: path5.join(home, ".local", "bin", T3_WRAPPER_NAME)
+  wrapper: path5.join(home, ".local", "bin", platform === "win32" ? `${T3_WRAPPER_NAME}.mjs` : T3_WRAPPER_NAME)
 });
-function t3WrapperScript(paths) {
-  return `#!/bin/sh
+var posixWrapper = (paths) => `#!/bin/sh
 if [ -f ${shQuote(paths.currentRoot)} ] && [ -x ${shQuote(paths.t3Launcher)} ]; then
   exec ${shQuote(paths.t3Launcher)} "$@"
 fi
 exec claude "$@"
 `;
+var nodeWrapper = (paths) => `import { spawn } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+
+const currentRoot = ${JSON.stringify(paths.currentRoot)};
+const root = fs.existsSync(currentRoot) ? fs.readFileSync(currentRoot, "utf8").trim() : "";
+const relay = root && path.join(root, "dist", "t3-claude.mjs");
+if (relay && fs.existsSync(relay)) {
+  process.argv.splice(2, 0, "claude");
+  await import(pathToFileURL(relay).href);
+} else {
+  const child = spawn("claude", process.argv.slice(2), { stdio: "inherit" });
+  child.on("error", (error) => {
+    process.stderr.write(\`cache-notice t3 wrapper: \${error.message}\\n\`);
+    process.exit(127);
+  });
+  child.on("exit", (code) => process.exit(code ?? 1));
 }
+`;
+var t3WrapperScript = (paths, platform) => platform === "win32" ? nodeWrapper(paths) : posixWrapper(paths);
 var claudeInstances = (t3Settings) => Object.entries(t3Settings.providerInstances ?? {}).filter(([, instance2]) => instance2.driver === "claudeAgent");
 function withWrapper(t3Settings, wrapperPath) {
   const changed = [];
@@ -8279,10 +8406,10 @@ function recordPrevious(paths, changed) {
   writeFileAtomic(paths.t3State, `${JSON.stringify(state, null, 2)}
 `);
 }
-function installT3({ home, paths }) {
-  const files = t3Paths(home);
+function installT3({ home, paths, platform }) {
+  const files = t3Paths(home, platform);
   if (!fs7.existsSync(files.settings)) return { found: false, settingsPath: files.settings };
-  writeFileIfChanged(files.wrapper, t3WrapperScript(paths), 493);
+  writeFileIfChanged(files.wrapper, t3WrapperScript(paths, platform), 493);
   const { changed, skipped } = updateT3Settings(files.settings, (t3Settings) => {
     const result = withWrapper(t3Settings, files.wrapper);
     if (result.changed.length) recordPrevious(paths, result.changed);
@@ -8290,8 +8417,8 @@ function installT3({ home, paths }) {
   });
   return { found: true, settingsPath: files.settings, wrapper: files.wrapper, changed: changed.map(({ id }) => id), skipped };
 }
-function uninstallT3({ home, paths }) {
-  const files = t3Paths(home);
+function uninstallT3({ home, paths, platform }) {
+  const files = t3Paths(home, platform);
   const found = fs7.existsSync(files.settings);
   const { restored } = found ? updateT3Settings(files.settings, (t3Settings) => {
     const result = withoutWrapper(t3Settings, files.wrapper, readJsonFile(paths.t3State)?.previous ?? {});
@@ -8301,8 +8428,8 @@ function uninstallT3({ home, paths }) {
   fs7.rmSync(paths.t3State, { force: true });
   return { found, settingsPath: files.settings, restored };
 }
-function t3Status({ home }) {
-  const files = t3Paths(home);
+function t3Status({ home, platform }) {
+  const files = t3Paths(home, platform);
   const t3Settings = readJsonFile(files.settings);
   return {
     settingsPath: files.settings,
@@ -8321,7 +8448,8 @@ function t3Status({ home }) {
 // src/commands.mjs
 var SERVER_WAIT_MS = 1e4;
 var SERVER_POLL_MS = 200;
-var OPENERS = Object.freeze({ darwin: "open", linux: "xdg-open" });
+var OPENERS = Object.freeze({ darwin: "open", linux: "xdg-open", win32: "explorer.exe" });
+var opened = (platform, status) => platform === "win32" ? status !== null : status === 0;
 var dashboardUrl = (paths, port) => {
   const device = readDevice(paths);
   return device ? `http://127.0.0.1:${port}/${device.urlKey}/` : null;
@@ -8394,7 +8522,7 @@ async function pair({ paths, root, system, t: t2, out, port, waitMs }) {
 }
 function t3(sub, { paths, system, t: t2, out }) {
   if (sub === "install") {
-    const result = installT3({ home: system.home, paths });
+    const result = installT3({ home: system.home, paths, platform: system.platform });
     if (!result.found) {
       out(t2("cli.t3.notFound", { path: result.settingsPath }));
       return 1;
@@ -8405,12 +8533,12 @@ function t3(sub, { paths, system, t: t2, out }) {
     return 0;
   }
   if (sub === "uninstall") {
-    const result = uninstallT3({ home: system.home, paths });
+    const result = uninstallT3({ home: system.home, paths, platform: system.platform });
     out(t2(result.restored.length ? "cli.t3.uninstalled" : "cli.t3.nothing", { instances: result.restored.join(", ") }));
     if (result.restored.length) out(t2("cli.t3.restarts"));
     return 0;
   }
-  const status = t3Status({ home: system.home });
+  const status = t3Status({ home: system.home, platform: system.platform });
   out(t2("cli.t3.wrapper", { path: status.wrapper, state: t2(status.wrapperInstalled ? "cli.t3.present" : "cli.t3.absent") }));
   if (status.instances === null) {
     out(t2("cli.t3.notFound", { path: status.settingsPath }));
@@ -8437,7 +8565,7 @@ async function runCli(args, { paths, root, system, out = (line) => console.log(l
     out(t2("cli.usage"));
     return 2;
   }
-  const opener = open ?? ((url) => runCommand(OPENERS[system.platform], [url]).status === 0);
+  const opener = open ?? ((url) => opened(system.platform, runCommand(OPENERS[system.platform], [url]).status));
   const context = { paths, root, system, t: t2, out, port, waitMs, open: opener };
   if (command === "t3") return t3(sub, context);
   if (!SERVICE_PLATFORMS.includes(system.platform)) {

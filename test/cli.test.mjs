@@ -77,8 +77,8 @@ test("dashboard reports a server that does not answer, other platforms, and wron
   fs.mkdirSync(emptied.data, { recursive: true });
   fs.writeFileSync(emptied.device, "");
   assert.deepEqual(await cli(["dashboard", "url"], { paths: emptied, system, port }), { code: 1, lines: ["The dashboard has no address yet. Run /cache-notice:dashboard to start it."] }, "an unreadable device.json is replaced when the server starts");
-  const windows = await cli(["dashboard"], { paths, system: { ...system, platform: "win32" }, port });
-  assert.deepEqual(windows, { code: 1, lines: ["The dashboard server runs only on macOS and Linux. Chat notices still work on this system."] });
+  const freebsd = await cli(["dashboard"], { paths, system: { ...system, platform: "freebsd" }, port });
+  assert.deepEqual(freebsd, { code: 1, lines: ["The dashboard server runs only on macOS, Linux, and Windows. Chat notices still work on this system."] });
   for (const args of [[], ["dashboard", "start"], ["t3"], ["pair", "now"], ["t3", "status", "extra"]]) assert.equal((await cli(args, { paths, system, port })).code, 2, args.join(" "));
   fs.writeFileSync(paths.settings, JSON.stringify({ server: { autoStart: false }, language: "ko" }));
   assert.deepEqual((await cli(["dashboard", "stop"], { paths, system, port })).lines, ["대시보드 서버를 멈췄습니다. 자동 시작이 꺼져 있으므로 계속 멈춰 있습니다."]);
@@ -104,7 +104,7 @@ test("pair starts the server if needed and prints this device's code, the same c
   } finally {
     await running.stop();
   }
-  assert.deepEqual(await cli(["pair"], { paths, system: { ...system, platform: "win32" } }), { code: 1, lines: ["대시보드 서버는 macOS와 Linux에서만 실행됩니다. 채팅 알림은 이 시스템에서도 동작합니다."] });
+  assert.deepEqual(await cli(["pair"], { paths, system: { ...system, platform: "freebsd" } }), { code: 1, lines: ["대시보드 서버는 macOS, Linux, Windows에서만 실행됩니다. 채팅 알림은 이 시스템에서도 동작합니다."] });
 });
 
 test("t3 uninstall works when the settings file is broken or has stale keys", async () => {

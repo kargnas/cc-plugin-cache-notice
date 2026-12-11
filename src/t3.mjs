@@ -7,19 +7,41 @@ export const T3_WRAPPER_NAME = "cache-notice-t3";
 const DEFAULT_BINARIES = [undefined, "", "claude"];
 const T3_WRITE_ATTEMPTS = 5;
 
-export const t3Paths = (home) => ({
+// On Windows the Claude Agent SDK starts only an .exe directly, and it runs a path that ends in .mjs with node.
+export const t3Paths = (home, platform) => ({
   settings: path.join(home, ".t3", "userdata", "settings.json"),
-  wrapper: path.join(home, ".local", "bin", T3_WRAPPER_NAME),
+  wrapper: path.join(home, ".local", "bin", platform === "win32" ? `${T3_WRAPPER_NAME}.mjs` : T3_WRAPPER_NAME),
 });
 
-export function t3WrapperScript(paths) {
-  return `#!/bin/sh
+const posixWrapper = (paths) => `#!/bin/sh
 if [ -f ${shQuote(paths.currentRoot)} ] && [ -x ${shQuote(paths.t3Launcher)} ]; then
   exec ${shQuote(paths.t3Launcher)} "$@"
 fi
 exec claude "$@"
 `;
+
+const nodeWrapper = (paths) => `import { spawn } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+
+const currentRoot = ${JSON.stringify(paths.currentRoot)};
+const root = fs.existsSync(currentRoot) ? fs.readFileSync(currentRoot, "utf8").trim() : "";
+const relay = root && path.join(root, "dist", "t3-claude.mjs");
+if (relay && fs.existsSync(relay)) {
+  process.argv.splice(2, 0, "claude");
+  await import(pathToFileURL(relay).href);
+} else {
+  const child = spawn("claude", process.argv.slice(2), { stdio: "inherit" });
+  child.on("error", (error) => {
+    process.stderr.write(\`cache-notice t3 wrapper: \${error.message}\\n\`);
+    process.exit(127);
+  });
+  child.on("exit", (code) => process.exit(code ?? 1));
 }
+`;
+
+export const t3WrapperScript = (paths, platform) => (platform === "win32" ? nodeWrapper(paths) : posixWrapper(paths));
 
 const claudeInstances = (t3Settings) => Object.entries(t3Settings.providerInstances ?? {}).filter(([, instance]) => instance.driver === "claudeAgent");
 
@@ -75,10 +97,10 @@ function recordPrevious(paths, changed) {
   writeFileAtomic(paths.t3State, `${JSON.stringify(state, null, 2)}\n`);
 }
 
-export function installT3({ home, paths }) {
-  const files = t3Paths(home);
+export function installT3({ home, paths, platform }) {
+  const files = t3Paths(home, platform);
   if (!fs.existsSync(files.settings)) return { found: false, settingsPath: files.settings };
-  writeFileIfChanged(files.wrapper, t3WrapperScript(paths), 0o755);
+  writeFileIfChanged(files.wrapper, t3WrapperScript(paths, platform), 0o755);
   const { changed, skipped } = updateT3Settings(files.settings, (t3Settings) => {
     const result = withWrapper(t3Settings, files.wrapper);
     if (result.changed.length) recordPrevious(paths, result.changed);
@@ -87,8 +109,8 @@ export function installT3({ home, paths }) {
   return { found: true, settingsPath: files.settings, wrapper: files.wrapper, changed: changed.map(({ id }) => id), skipped };
 }
 
-export function uninstallT3({ home, paths }) {
-  const files = t3Paths(home);
+export function uninstallT3({ home, paths, platform }) {
+  const files = t3Paths(home, platform);
   const found = fs.existsSync(files.settings);
   const { restored } = found
     ? updateT3Settings(files.settings, (t3Settings) => {
@@ -101,8 +123,8 @@ export function uninstallT3({ home, paths }) {
   return { found, settingsPath: files.settings, restored };
 }
 
-export function t3Status({ home }) {
-  const files = t3Paths(home);
+export function t3Status({ home, platform }) {
+  const files = t3Paths(home, platform);
   const t3Settings = readJsonFile(files.settings);
   return {
     settingsPath: files.settings,

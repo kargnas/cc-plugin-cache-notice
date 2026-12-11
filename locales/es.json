@@ -624,7 +624,7 @@
   },
   "cli": {
     "usage": "Uso: /cache-notice:dashboard [stop | status | url], /cache-notice:pair, o /cache-notice:t3 install | uninstall | status",
-    "unsupported": "El servidor del panel solo funciona en macOS y Linux. Los avisos en el chat siguen funcionando en este sistema.",
+    "unsupported": "El servidor del panel solo funciona en macOS, Linux y Windows. Los avisos en el chat siguen funcionando en este sistema.",
     "on": "activado",
     "off": "desactivado",
     "dashboard": {

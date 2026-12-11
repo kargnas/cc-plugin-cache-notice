@@ -45,7 +45,7 @@ In Claude Code:
 /plugin install cache-notice@cc-plugin-cache-notice
 ```
 
-Start a new session. Notices appear from the first response, and the dashboard server starts in the background (macOS and Linux). Requires Node.js 20 or later on `PATH`. Nothing is installed with npm: the plugin ships its built files.
+Start a new session. Notices appear from the first response, and the dashboard server starts in the background (macOS, Linux, and Windows). Requires Node.js 20 or later on `PATH`. Nothing is installed with npm: the plugin ships its built files.
 
 ## Reading a line
 
@@ -89,7 +89,7 @@ When you route Claude Code through a ZGAP gateway and connect it, the dashboard'
 
 What the hook reads from the local transcript: token usage, model, effort level, timestamps, prompt IDs, message IDs, tool call IDs, the types of content blocks (text, thinking, tool call), the name of a server tool call (to see an advisor call), the token usage of each request inside a response, stop reasons, compaction markers, and, from the records of each API request, the tool names, the request settings, and hashes of the system prompt and the messages. It compares the system prompt only as a hash and keeps the hash in memory while the hook runs. It never reads or stores prompt text, response text, thinking, or tool input and output.
 
-What it stores, all in the plugin's data directory (`~/.claude/plugins/data/cache-notice-cc-plugin-cache-notice/`): your settings, the ntfy access token if you set one, the device ID and dashboard URL key, a history of breaks, hourly counters, and the paired devices (`peers.json`: ID, name, addresses, and the token shared with each). A history entry holds the time, device ID, session ID, message ID, model, token counts, hit rate, whether the response called the advisor, cause (with tool names for a tools cause), the project folder name, and the push result. The counters (`counts.json`) hold, per UTC hour, how many main responses were judged and how many of them broke, so a break rate can be shown for any time window. They count every judged response whether or not history is kept, and drop hours older than 90 days. After a ZGAP connection, `zgap.json` holds the gateway address and the sign-in tokens, and `device.json` also holds the random device ID that the gateway knows this device by. Both files are readable only by you (mode 0600).
+What it stores, all in the plugin's data directory (`~/.claude/plugins/data/cache-notice-cc-plugin-cache-notice/`): your settings, the ntfy access token if you set one, the device ID and dashboard URL key, a history of breaks, hourly counters, and the paired devices (`peers.json`: ID, name, addresses, and the token shared with each). A history entry holds the time, device ID, session ID, message ID, model, token counts, hit rate, whether the response called the advisor, cause (with tool names for a tools cause), the project folder name, and the push result. The counters (`counts.json`) hold, per UTC hour, how many main responses were judged and how many of them broke, so a break rate can be shown for any time window. They count every judged response whether or not history is kept, and drop hours older than 90 days. After a ZGAP connection, `zgap.json` holds the gateway address and the sign-in tokens, and `device.json` also holds the random device ID that the gateway knows this device by. Both files are readable only by you (mode 0600). On Windows the data directory is `%USERPROFILE%\.claude\plugins\data\cache-notice-cc-plugin-cache-notice\`, and its files inherit the permissions of the folders above them instead: in a default user profile, SYSTEM and administrators can read them too.
 
 What goes over the network: nothing, unless you turn on or use one of these.
 
@@ -151,7 +151,7 @@ Placeholders, in the title and in a template body: `{status}` (emoji), `{statusT
 
 ## Dashboard
 
-Each Claude Code session start makes sure the dashboard server is registered with launchd (macOS LaunchAgent `as.kargn.cache-notice`) or systemd (`cache-notice.service` user unit). The service manager owns it, so it keeps running after the session ends.
+Each Claude Code session start makes sure the dashboard server is registered with launchd (macOS LaunchAgent `as.kargn.cache-notice`), systemd (`cache-notice.service` user unit), or Task Scheduler (Windows task `as.kargn.cache-notice`, which starts at sign-in and runs without a window and without elevation). The service manager owns it, so it keeps running after the session ends. Task Scheduler does not restart a server that stopped, so on Windows the next session start does.
 
 | Command | Does |
 |---|---|
@@ -160,7 +160,7 @@ Each Claude Code session start makes sure the dashboard server is registered wit
 | `/cache-notice:dashboard status` | Shows automatic start, service, server, and address |
 | `/cache-notice:dashboard url` | Prints the address |
 
-The server listens on `127.0.0.1:47830`. Every page sits under a random key in the address (`http://127.0.0.1:47830/<key>/`), requests with another `Host` are refused, and changes must come from the dashboard's own page. If another program uses port 47830, the server logs the reason and the service manager retries. The log is `server.log` in the plugin's data directory.
+The server listens on `127.0.0.1:47830`. Every page sits under a random key in the address (`http://127.0.0.1:47830/<key>/`), requests with another `Host` are refused, and changes must come from the dashboard's own page. If another program uses port 47830, the server logs the reason and the service manager retries (on Windows, the next session start). The log is `server.log` in the plugin's data directory.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dashboard-report-dark.webp">
@@ -253,16 +253,16 @@ T3 Code hides the notices of the `Stop` hook and shows a multi-line notice as on
 /cache-notice:t3 install
 ```
 
-This writes `~/.local/bin/cache-notice-t3` and points every enabled Claude instance in T3 Code that runs the default `claude` to it. Instances that run another program are left alone. `/cache-notice:t3 status` shows which instances use it, and `/cache-notice:t3 uninstall` restores each instance's previous binary path. With the wrapper, T3 does not notice Claude updates, so open a new thread after you update Claude.
+This writes `~/.local/bin/cache-notice-t3` (on Windows `%USERPROFILE%\.local\bin\cache-notice-t3.mjs`, which T3 runs with `node`) and points every enabled Claude instance in T3 Code that runs the default `claude` to it. Instances that run another program are left alone. `/cache-notice:t3 status` shows which instances use it, and `/cache-notice:t3 uninstall` restores each instance's previous binary path. Changing the binary path makes T3 restart the Claude sessions of that instance, and a turn that is running at that moment fails. With the wrapper, T3 does not notice Claude updates, so open a new thread after you update Claude.
 
-The wrapper keeps working when the plugin is gone: it then runs `claude` unchanged.
+The wrapper keeps working when the plugin is gone: it then runs `claude` unchanged. On Windows it runs `claude.exe` from `PATH`; T3 adds `%USERPROFILE%\.local\bin`, where the Claude Code installer puts it.
 
 ## Uninstall
 
 1. If you installed the T3 Code wrapper, run `/cache-notice:t3 uninstall` first.
 2. Run `/plugin uninstall cache-notice@cc-plugin-cache-notice`.
 
-Claude Code deletes the plugin's data directory. Within a minute, the dashboard server notices, removes its `tailscale serve` entry and its launchd job or systemd unit, and exits. If the server was not running at that moment, the job removes both the next time launchd or systemd starts it, at the latest when you next log in.
+Claude Code deletes the plugin's data directory. Within a minute, the dashboard server notices, removes its `tailscale serve` entry and its launchd job, systemd unit, or scheduled task, and exits. If the server was not running at that moment, the job removes both the next time the service manager starts it, at the latest when you next log in.
 
 ## Development
 

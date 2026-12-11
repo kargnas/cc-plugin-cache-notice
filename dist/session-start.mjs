@@ -65,6 +65,19 @@ function dataPaths(data2) {
   });
 }
 var errorText = (error) => error instanceof Error ? error.stack ?? error.message : String(error);
+function isAlive(pid) {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (error) {
+    return error.code === "EPERM";
+  }
+}
+var readServerState = (paths) => readJsonFile(paths.serverState);
+function runningServer(paths) {
+  const state = readServerState(paths);
+  return state && Number.isInteger(state.pid) && isAlive(state.pid) ? state : null;
+}
 function appendLog(paths, message) {
   fs2.mkdirSync(paths.data, { recursive: true });
   fs2.appendFileSync(paths.log, `${(/* @__PURE__ */ new Date()).toISOString()} ${message}
@@ -120,6 +133,7 @@ import os from "node:os";
 
 // src/launchers.mjs
 import fs4 from "node:fs";
+var SHELL_LAUNCHER_PLATFORMS = Object.freeze(["darwin", "linux"]);
 var shQuote = (value) => `'${String(value).replaceAll("'", `'\\''`)}'`;
 function serverLauncher({ paths, node }) {
   return `#!/bin/sh
@@ -159,6 +173,7 @@ function writeCurrentRoot(paths, root) {
 
 // src/service.mjs
 import { execFile, spawn, spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import fs5 from "node:fs";
 import path4 from "node:path";
 
@@ -177,16 +192,16 @@ function serveCleanupScript(port) {
 var SERVICE_LABEL = "as.kargn.cache-notice";
 var SYSTEMD_UNIT = "cache-notice.service";
 var SERVER_PORT = 47830;
-var SERVICE_PLATFORMS = Object.freeze(["darwin", "linux"]);
+var SERVICE_PLATFORMS = Object.freeze(["darwin", "linux", "win32"]);
 function runCommand(command, args, { detached = false } = {}) {
   if (detached) {
-    const child = spawn(command, args, { detached: true, stdio: "ignore" });
+    const child = spawn(command, args, { detached: true, stdio: "ignore", windowsHide: true });
     child.on("error", () => {
     });
     child.unref();
     return { status: 0, stdout: "", stderr: "" };
   }
-  const result = spawnSync(command, args, { encoding: "utf8" });
+  const result = spawnSync(command, args, { encoding: "utf8", windowsHide: true });
   if (result.error) return { status: null, stdout: "", stderr: result.error.message };
   return { status: result.status, stdout: result.stdout, stderr: result.stderr };
 }
@@ -196,7 +211,8 @@ function must(result, step) {
   throw new Error(`${step} failed (exit ${result.status}): ${(result.stderr || result.stdout).trim()}`);
 }
 var readText = (file) => fs5.existsSync(file) ? fs5.readFileSync(file, "utf8") : null;
-var xmlString = (value) => `<string>${value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")}</string>`;
+var xmlText = (value) => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+var xmlString = (value) => `<string>${xmlText(value)}</string>`;
 var launchdTarget = (uid) => `gui/${uid}/${SERVICE_LABEL}`;
 var serviceProgram = (paths, removeService) => `if [ -x ${shQuote(paths.serverLauncher)} ]; then exec ${shQuote(paths.serverLauncher)} >>${shQuote(paths.log)} 2>&1; fi; ${serveCleanupScript(SERVER_PORT)}; ${removeService}; exit 0`;
 function launchAgentPlist({ paths, file, uid }) {
@@ -304,9 +320,114 @@ function systemdService({ home, env, paths, run }) {
     }
   };
 }
-function createService({ platform, home, env, uid, paths, run = runCommand, wait = sleepSync }) {
+var WINDOWS_BOOTSTRAP = [
+  "const fs=require('fs'),path=require('path'),data=process.argv[1],rootFile=path.join(data,'current-root'),log=path.join(data,'server.log');",
+  "if(fs.existsSync(rootFile)){",
+  "const root=fs.readFileSync(rootFile,'utf8').trim(),server=path.join(root,'dist','server.mjs');",
+  "if(!root||!fs.existsSync(server)){fs.appendFileSync(log,'cache-notice: no usable plugin root in '+rootFile+'\\n');process.exit(78)}",
+  "process.argv=[process.execPath,server,'--data',data,'--log',log];",
+  "import(require('url').pathToFileURL(server).href).catch((error)=>{fs.appendFileSync(log,String(error&&error.stack||error)+'\\n');process.exit(1)})",
+  "}else{",
+  "const run=(command,args)=>require('child_process').spawnSync(command,args,{encoding:'utf8',windowsHide:true});",
+  "const serve=run('tailscale',['serve','status','--json']);",
+  `if(serve.status===0&&/\\x22Proxy\\x22: *\\x22http:\\/\\/127\\.0\\.0\\.1:${SERVER_PORT}\\x22/.test(serve.stdout))run('tailscale',['serve','--https=${SERVER_PORT}','off']);`,
+  `run('schtasks',['/Delete','/TN','${SERVICE_LABEL}','/F'])`,
+  "}"
+].join("");
+var marker = (kind, value) => `${kind} ${createHash("sha256").update(value).digest("hex").slice(0, 16)}`;
+var windowsDataMarker = (paths) => marker("data", paths.data);
+function windowsTask({ paths, sid, node }) {
+  const action = `--headless "${node}" -e "${WINDOWS_BOOTSTRAP}" "${paths.data}"`;
+  const body = `  <Principals>
+    <Principal id="Author">
+      <UserId>${sid}</UserId>
+      <LogonType>InteractiveToken</LogonType>
+      <RunLevel>LeastPrivilege</RunLevel>
+    </Principal>
+  </Principals>
+  <Settings>
+    <DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>
+    <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>
+    <ExecutionTimeLimit>PT0S</ExecutionTimeLimit>
+    <MultipleInstancesPolicy>Parallel</MultipleInstancesPolicy>
+  </Settings>
+  <Triggers>
+    <LogonTrigger>
+      <UserId>${sid}</UserId>
+    </LogonTrigger>
+  </Triggers>
+  <Actions Context="Author">
+    <Exec>
+      <Command>%SystemRoot%\\System32\\conhost.exe</Command>
+      <Arguments>${xmlText(action)}</Arguments>
+    </Exec>
+  </Actions>
+`;
+  const access = `    <SecurityDescriptor>D:(A;;FA;;;BA)(A;;FA;;;SY)(A;;FA;;;${sid})</SecurityDescriptor>
+  </RegistrationInfo>
+${body}`;
+  const definition = marker("definition", access);
+  const xml = `<?xml version="1.0" encoding="UTF-16"?>
+<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
+  <RegistrationInfo>
+    <Description>cache-notice dashboard for Claude Code, ${windowsDataMarker(paths)}, ${definition}</Description>
+${access}</Task>
+`;
+  return { xml, definition };
+}
+var psQuote = (value) => `'${String(value).replaceAll("'", "''")}'`;
+function taskSchedulerService({ paths, node, run }) {
+  const query = () => {
+    const result = run("schtasks", ["/Query", "/TN", SERVICE_LABEL, "/XML", "ONE"]);
+    return result.status === 0 ? result.stdout : null;
+  };
+  const sid = () => {
+    const found = /S-1-[0-9-]+/.exec(must(run("whoami", ["/user", "/fo", "csv", "/nh"]), "whoami").stdout)?.[0];
+    if (!found) throw new Error("whoami printed no security identifier");
+    return found;
+  };
+  const register = (xml) => {
+    const file = stageFile(path4.join(paths.data, "task.xml"), Buffer.from(`\uFEFF${xml}`, "utf16le"), 384);
+    try {
+      must(run("schtasks", ["/Create", "/TN", SERVICE_LABEL, "/XML", file, "/F"]), "schtasks /Create");
+    } finally {
+      fs5.rmSync(file, { force: true });
+    }
+  };
+  const start = () => must(run("schtasks", ["/Run", "/TN", SERVICE_LABEL]), "schtasks /Run");
+  const stopServer = () => {
+    const running = runningServer(paths);
+    if (!running) return;
+    const script = `$p = Get-CimInstance Win32_Process -Filter 'ProcessId = ${running.pid}'; if (-not $p -or -not $p.CommandLine -or -not $p.CommandLine.Contains(${psQuote(paths.data)})) { exit 0 }; Stop-Process -Id ${running.pid} -Force; Wait-Process -Id ${running.pid} -Timeout 10 -ErrorAction SilentlyContinue`;
+    must(run("powershell.exe", ["-NoProfile", "-NonInteractive", "-EncodedCommand", Buffer.from(script, "utf16le").toString("base64")]), "stopping the dashboard server");
+    if (readServerState(paths)?.pid === running.pid) fs5.rmSync(paths.serverState, { force: true });
+  };
+  return {
+    registered: () => query() !== null,
+    owned: () => (query() ?? "").includes(windowsDataMarker(paths)),
+    ensure() {
+      const { xml, definition } = windowsTask({ paths, sid: sid(), node });
+      const current = query();
+      const state = current === null ? "registered" : current.includes(definition) ? "unchanged" : "updated";
+      if (state !== "unchanged") register(xml);
+      if (runningServer(paths)) return state;
+      start();
+      return state === "unchanged" ? "started" : state;
+    },
+    restart() {
+      stopServer();
+      start();
+    },
+    unregister({ self = false } = {}) {
+      if (query() !== null) must(run("schtasks", ["/Delete", "/TN", SERVICE_LABEL, "/F"]), "schtasks /Delete");
+      if (!self) stopServer();
+    }
+  };
+}
+function createService({ platform, home, env, uid, paths, node = process.execPath, run = runCommand, wait = sleepSync }) {
   if (platform === "darwin") return launchdService({ home, uid, paths, run, wait });
   if (platform === "linux") return systemdService({ home, env, paths, run });
+  if (platform === "win32") return taskSchedulerService({ paths, node, run });
   return null;
 }
 
@@ -3444,7 +3565,7 @@ var de_default = {
   },
   cli: {
     usage: "Aufruf: /cache-notice:dashboard [stop | status | url], /cache-notice:pair oder /cache-notice:t3 install | uninstall | status",
-    unsupported: "Der Dashboard-Server läuft nur unter macOS und Linux. Die Hinweise im Chat funktionieren auf diesem System trotzdem.",
+    unsupported: "Der Dashboard-Server läuft nur unter macOS, Linux und Windows. Die Hinweise im Chat funktionieren auf diesem System trotzdem.",
     on: "an",
     off: "aus",
     dashboard: {
@@ -4169,7 +4290,7 @@ var en_default = {
   },
   cli: {
     usage: "Usage: /cache-notice:dashboard [stop | status | url], /cache-notice:pair, or /cache-notice:t3 install | uninstall | status",
-    unsupported: "The dashboard server runs only on macOS and Linux. Chat notices still work on this system.",
+    unsupported: "The dashboard server runs only on macOS, Linux, and Windows. Chat notices still work on this system.",
     on: "on",
     off: "off",
     dashboard: {
@@ -4894,7 +5015,7 @@ var es_default = {
   },
   cli: {
     usage: "Uso: /cache-notice:dashboard [stop | status | url], /cache-notice:pair, o /cache-notice:t3 install | uninstall | status",
-    unsupported: "El servidor del panel solo funciona en macOS y Linux. Los avisos en el chat siguen funcionando en este sistema.",
+    unsupported: "El servidor del panel solo funciona en macOS, Linux y Windows. Los avisos en el chat siguen funcionando en este sistema.",
     on: "activado",
     off: "desactivado",
     dashboard: {
@@ -5619,7 +5740,7 @@ var fr_default = {
   },
   cli: {
     usage: "Utilisation : /cache-notice:dashboard [stop | status | url], /cache-notice:pair, ou /cache-notice:t3 install | uninstall | status",
-    unsupported: "Le serveur du tableau de bord ne fonctionne que sous macOS et Linux. Les alertes dans le chat fonctionnent quand même sur ce système.",
+    unsupported: "Le serveur du tableau de bord ne fonctionne que sous macOS, Linux et Windows. Les alertes dans le chat fonctionnent quand même sur ce système.",
     on: "activé",
     off: "désactivé",
     dashboard: {
@@ -6336,7 +6457,7 @@ var ja_default = {
   },
   cli: {
     usage: "使い方: /cache-notice:dashboard [stop | status | url]、/cache-notice:pair、または /cache-notice:t3 install | uninstall | status",
-    unsupported: "ダッシュボードサーバーは macOS と Linux でのみ動作します。チャットの通知はこのシステムでも使えます。",
+    unsupported: "ダッシュボードサーバーは macOS、Linux、Windows でのみ動作します。チャットの通知はこのシステムでも使えます。",
     on: "オン",
     off: "オフ",
     dashboard: {
@@ -7052,7 +7173,7 @@ var ko_default = {
   },
   cli: {
     usage: "사용법: /cache-notice:dashboard [stop | status | url], /cache-notice:pair 또는 /cache-notice:t3 install | uninstall | status",
-    unsupported: "대시보드 서버는 macOS와 Linux에서만 실행됩니다. 채팅 알림은 이 시스템에서도 동작합니다.",
+    unsupported: "대시보드 서버는 macOS, Linux, Windows에서만 실행됩니다. 채팅 알림은 이 시스템에서도 동작합니다.",
     on: "켜짐",
     off: "꺼짐",
     dashboard: {
@@ -7768,7 +7889,7 @@ var zh_CN_default = {
   },
   cli: {
     usage: "用法：/cache-notice:dashboard [stop | status | url]、/cache-notice:pair，或 /cache-notice:t3 install | uninstall | status",
-    unsupported: "仪表板服务器只能在 macOS 和 Linux 上运行。在这个系统上，聊天提醒仍然可用。",
+    unsupported: "仪表板服务器只能在 macOS、Linux 和 Windows 上运行。在这个系统上，聊天提醒仍然可用。",
     on: "开",
     off: "关",
     dashboard: {
@@ -8137,26 +8258,13 @@ function readSettings(file) {
 }
 
 // src/session.mjs
-function isAlive(pid) {
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch (error) {
-    return error.code === "EPERM";
-  }
-}
-var readServerState = (paths) => readJsonFile(paths.serverState);
-function runningServer(paths) {
-  const state = readServerState(paths);
-  return state && Number.isInteger(state.pid) && isAlive(state.pid) ? state : null;
-}
 function runsOldCode(paths, running) {
   const root = readCurrentRoot(paths);
   return running.root !== root || running.version !== pluginVersion(root);
 }
 function refreshInstall({ paths, root, platform, node = process.execPath }) {
   const current = writeCurrentRoot(paths, root);
-  if (SERVICE_PLATFORMS.includes(platform)) writeLaunchers({ paths, node });
+  if (SHELL_LAUNCHER_PLATFORMS.includes(platform)) writeLaunchers({ paths, node });
   return current.root;
 }
 function startService({ paths, service }) {

@@ -3520,7 +3520,7 @@ var de_default = {
   },
   cli: {
     usage: "Aufruf: /cache-notice:dashboard [stop | status | url], /cache-notice:pair oder /cache-notice:t3 install | uninstall | status",
-    unsupported: "Der Dashboard-Server läuft nur unter macOS und Linux. Die Hinweise im Chat funktionieren auf diesem System trotzdem.",
+    unsupported: "Der Dashboard-Server läuft nur unter macOS, Linux und Windows. Die Hinweise im Chat funktionieren auf diesem System trotzdem.",
     on: "an",
     off: "aus",
     dashboard: {
@@ -4245,7 +4245,7 @@ var en_default = {
   },
   cli: {
     usage: "Usage: /cache-notice:dashboard [stop | status | url], /cache-notice:pair, or /cache-notice:t3 install | uninstall | status",
-    unsupported: "The dashboard server runs only on macOS and Linux. Chat notices still work on this system.",
+    unsupported: "The dashboard server runs only on macOS, Linux, and Windows. Chat notices still work on this system.",
     on: "on",
     off: "off",
     dashboard: {
@@ -4970,7 +4970,7 @@ var es_default = {
   },
   cli: {
     usage: "Uso: /cache-notice:dashboard [stop | status | url], /cache-notice:pair, o /cache-notice:t3 install | uninstall | status",
-    unsupported: "El servidor del panel solo funciona en macOS y Linux. Los avisos en el chat siguen funcionando en este sistema.",
+    unsupported: "El servidor del panel solo funciona en macOS, Linux y Windows. Los avisos en el chat siguen funcionando en este sistema.",
     on: "activado",
     off: "desactivado",
     dashboard: {
@@ -5695,7 +5695,7 @@ var fr_default = {
   },
   cli: {
     usage: "Utilisation : /cache-notice:dashboard [stop | status | url], /cache-notice:pair, ou /cache-notice:t3 install | uninstall | status",
-    unsupported: "Le serveur du tableau de bord ne fonctionne que sous macOS et Linux. Les alertes dans le chat fonctionnent quand même sur ce système.",
+    unsupported: "Le serveur du tableau de bord ne fonctionne que sous macOS, Linux et Windows. Les alertes dans le chat fonctionnent quand même sur ce système.",
     on: "activé",
     off: "désactivé",
     dashboard: {
@@ -6412,7 +6412,7 @@ var ja_default = {
   },
   cli: {
     usage: "使い方: /cache-notice:dashboard [stop | status | url]、/cache-notice:pair、または /cache-notice:t3 install | uninstall | status",
-    unsupported: "ダッシュボードサーバーは macOS と Linux でのみ動作します。チャットの通知はこのシステムでも使えます。",
+    unsupported: "ダッシュボードサーバーは macOS、Linux、Windows でのみ動作します。チャットの通知はこのシステムでも使えます。",
     on: "オン",
     off: "オフ",
     dashboard: {
@@ -7128,7 +7128,7 @@ var ko_default = {
   },
   cli: {
     usage: "사용법: /cache-notice:dashboard [stop | status | url], /cache-notice:pair 또는 /cache-notice:t3 install | uninstall | status",
-    unsupported: "대시보드 서버는 macOS와 Linux에서만 실행됩니다. 채팅 알림은 이 시스템에서도 동작합니다.",
+    unsupported: "대시보드 서버는 macOS, Linux, Windows에서만 실행됩니다. 채팅 알림은 이 시스템에서도 동작합니다.",
     on: "켜짐",
     off: "꺼짐",
     dashboard: {
@@ -7844,7 +7844,7 @@ var zh_CN_default = {
   },
   cli: {
     usage: "用法：/cache-notice:dashboard [stop | status | url]、/cache-notice:pair，或 /cache-notice:t3 install | uninstall | status",
-    unsupported: "仪表板服务器只能在 macOS 和 Linux 上运行。在这个系统上，聊天提醒仍然可用。",
+    unsupported: "仪表板服务器只能在 macOS、Linux 和 Windows 上运行。在这个系统上，聊天提醒仍然可用。",
     on: "开",
     off: "关",
     dashboard: {

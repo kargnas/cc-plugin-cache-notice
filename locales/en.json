@@ -624,7 +624,7 @@
   },
   "cli": {
     "usage": "Usage: /cache-notice:dashboard [stop | status | url], /cache-notice:pair, or /cache-notice:t3 install | uninstall | status",
-    "unsupported": "The dashboard server runs only on macOS and Linux. Chat notices still work on this system.",
+    "unsupported": "The dashboard server runs only on macOS, Linux, and Windows. Chat notices still work on this system.",
     "on": "on",
     "off": "off",
     "dashboard": {

@@ -6,6 +6,12 @@ import { fileURLToPath } from "node:url";
 
 const PLUGIN = "cache-notice";
 const SERVER_WAIT_MS = 15_000;
+const SSH_OPTIONS = Object.freeze(["-o", "BatchMode=yes", "-o", "ConnectTimeout=10"]);
+const NODE_COMMAND = "node --input-type=module - --this-device";
+// The default shell of Windows OpenSSH, cmd or PowerShell, has no login shell, and only a POSIX shell prints a $HOME that starts with a slash.
+const POSIX_COMMAND = `exec "$SHELL" -lc '${NODE_COMMAND}'`;
+const NATIVE_WINDOWS_CLAUDE = path.join(os.homedir(), ".local", "bin", "claude.exe");
+const CLAUDE = process.platform === "win32" && fs.existsSync(NATIVE_WINDOWS_CLAUDE) ? NATIVE_WINDOWS_CLAUDE : "claude";
 
 function run(command, args) {
   const result = spawnSync(command, args, { encoding: "utf8" });
@@ -27,8 +33,8 @@ function fastForwardCheckout(root) {
 }
 
 function updateFromMarketplace(id, marketplace, installedFile) {
-  run("claude", ["plugin", "marketplace", "update", marketplace]);
-  run("claude", ["plugin", "update", id]);
+  run(CLAUDE, ["plugin", "marketplace", "update", marketplace]);
+  run(CLAUDE, ["plugin", "update", id]);
   return readJson(installedFile).plugins[id][0].installPath;
 }
 
@@ -84,9 +90,10 @@ if (process.argv.includes("--this-device")) {
   const script = fs.readFileSync(fileURLToPath(import.meta.url));
   const failed = hosts.filter((host) => {
     console.log(`== ${host}`);
-    const result = spawnSync("ssh", ["-o", "BatchMode=yes", "-o", "ConnectTimeout=10", host, `exec "$SHELL" -lc 'node --input-type=module - --this-device'`], { input: script, stdio: ["pipe", "inherit", "inherit"] });
+    const probe = spawnSync("ssh", [...SSH_OPTIONS, host, "echo $HOME"], { encoding: "utf8" });
+    const result = probe.status === 0 ? spawnSync("ssh", [...SSH_OPTIONS, host, probe.stdout.trim().startsWith("/") ? POSIX_COMMAND : NODE_COMMAND], { input: script, stdio: ["pipe", "inherit", "inherit"] }) : probe;
     if (result.status === 0) return false;
-    console.error(`${host}: deploy failed (${result.error?.message ?? `exit ${result.status}`})`);
+    console.error(`${host}: deploy failed (${result.error?.message ?? `exit ${result.status}`}${result === probe ? `: ${probe.stderr.trim()}` : ""})`);
     return true;
   });
   process.exit(failed.length ? 1 : 0);

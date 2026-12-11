@@ -134,6 +134,34 @@ function fakeClaude() {
   return bin;
 }
 
+test("on Windows the wrapper is an .mjs file that node runs, installed and removed the same way, with no launcher in between", () => {
+  const paths = tempData();
+  const home = t3Home();
+  const { wrapper } = t3Paths(home, "win32");
+  assert.equal(path.basename(wrapper), "cache-notice-t3.mjs");
+  assert.deepEqual(installT3({ home, paths, platform: "win32" }).changed, ["plain", "empty", "named"]);
+  assert.equal(fs.readFileSync(wrapper, "utf8"), t3WrapperScript(paths, "win32"));
+  assert.deepEqual(installT3({ home, paths, platform: "win32" }).changed, []);
+  assert.deepEqual(t3Status({ home, platform: "win32" }).instances.filter(({ wrapped }) => wrapped).map(({ id }) => id), ["plain", "empty", "named"]);
+
+  const env = { ...process.env, PATH: `${fakeClaude()}:${process.env.PATH}` };
+  const run = () => spawnSync(process.execPath, [wrapper, "--print", "two words"], { env, encoding: "utf8" });
+  const gone = run();
+  assert.equal(gone.status, 0, gone.stderr);
+  assert.equal(JSON.parse(gone.stdout.trim().split("\n")[1]).content, "Stop says: 🔴 1.9%\nStop says: 📊 2 responses");
+  writeCurrentRoot(paths, ROOT);
+  const relayed = run();
+  assert.equal(relayed.status, 0, relayed.stderr);
+  const [args, ...notices] = relayed.stdout.trim().split("\n");
+  assert.equal(args, "args:--print two words");
+  assert.deepEqual(notices.map((line) => JSON.parse(line).content), ["🔴 1.9%", "📊 2 responses"]);
+  assert.equal(fs.existsSync(paths.bin), false);
+
+  assert.deepEqual(uninstallT3({ home, paths, platform: "win32" }).restored, ["plain", "empty", "named"]);
+  assert.deepEqual(readT3(home), T3_SETTINGS);
+  assert.equal(fs.existsSync(wrapper), false);
+});
+
 test("the wrapper runs claude unchanged when the plugin is gone, and through the relay while it is installed", () => {
   const paths = tempData();
   const home = t3Home();

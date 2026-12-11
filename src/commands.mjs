@@ -1,13 +1,15 @@
-import { ensureDevice, readDevice } from "./data.mjs";
+import { ensureDevice, readDevice, runningServer } from "./data.mjs";
 import { DEFAULT_LANGUAGE, translator } from "./i18n.mjs";
 import { createService, runCommand, SERVER_PORT, SERVICE_PLATFORMS } from "./service.mjs";
-import { refreshInstall, runningServer, runsOldCode, startService } from "./session.mjs";
+import { refreshInstall, runsOldCode, startService } from "./session.mjs";
 import { readSettings } from "./settings.mjs";
 import { installT3, t3Status, uninstallT3 } from "./t3.mjs";
 
 const SERVER_WAIT_MS = 10_000;
 const SERVER_POLL_MS = 200;
-const OPENERS = Object.freeze({ darwin: "open", linux: "xdg-open" });
+const OPENERS = Object.freeze({ darwin: "open", linux: "xdg-open", win32: "explorer.exe" });
+// explorer.exe hands the address to the signed-in shell, which opens it without the caller's elevation, and exits with 1 after handing it on.
+const opened = (platform, status) => (platform === "win32" ? status !== null : status === 0);
 
 const dashboardUrl = (paths, port) => {
   const device = readDevice(paths);
@@ -87,7 +89,7 @@ async function pair({ paths, root, system, t, out, port, waitMs }) {
 
 function t3(sub, { paths, system, t, out }) {
   if (sub === "install") {
-    const result = installT3({ home: system.home, paths });
+    const result = installT3({ home: system.home, paths, platform: system.platform });
     if (!result.found) {
       out(t("cli.t3.notFound", { path: result.settingsPath }));
       return 1;
@@ -98,12 +100,12 @@ function t3(sub, { paths, system, t, out }) {
     return 0;
   }
   if (sub === "uninstall") {
-    const result = uninstallT3({ home: system.home, paths });
+    const result = uninstallT3({ home: system.home, paths, platform: system.platform });
     out(t(result.restored.length ? "cli.t3.uninstalled" : "cli.t3.nothing", { instances: result.restored.join(", ") }));
     if (result.restored.length) out(t("cli.t3.restarts"));
     return 0;
   }
-  const status = t3Status({ home: system.home });
+  const status = t3Status({ home: system.home, platform: system.platform });
   out(t("cli.t3.wrapper", { path: status.wrapper, state: t(status.wrapperInstalled ? "cli.t3.present" : "cli.t3.absent") }));
   if (status.instances === null) {
     out(t("cli.t3.notFound", { path: status.settingsPath }));
@@ -133,7 +135,7 @@ export async function runCli(args, { paths, root, system, out = (line) => consol
     out(t("cli.usage"));
     return 2;
   }
-  const opener = open ?? ((url) => runCommand(OPENERS[system.platform], [url]).status === 0);
+  const opener = open ?? ((url) => opened(system.platform, runCommand(OPENERS[system.platform], [url]).status));
   const context = { paths, root, system, t, out, port, waitMs, open: opener };
   if (command === "t3") return t3(sub, context);
   if (!SERVICE_PLATFORMS.includes(system.platform)) {
