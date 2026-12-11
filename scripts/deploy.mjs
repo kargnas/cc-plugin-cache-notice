@@ -42,6 +42,12 @@ function serverVersion(data, version) {
   }
 }
 
+function launcherNode(data) {
+  const launcher = path.join(data, "bin", "server");
+  const named = fs.existsSync(launcher) ? /^exec '([^']+)'/m.exec(fs.readFileSync(launcher, "utf8"))?.[1] : undefined;
+  return named ?? process.execPath;
+}
+
 function updateThisDevice() {
   const plugins = path.join(os.homedir(), ".claude", "plugins");
   const installedFile = path.join(plugins, "installed_plugins.json");
@@ -54,7 +60,7 @@ function updateThisDevice() {
   const beforeVersion = versionAt(before);
   const source = readJson(path.join(plugins, "known_marketplaces.json"))[marketplace]?.source;
   const root = source?.source === "directory" ? fastForwardCheckout(source.path) : updateFromMarketplace(id, marketplace, installedFile);
-  run(process.execPath, [path.join(root, "dist", "session-start.mjs"), "--data", data]);
+  run(launcherNode(data), [path.join(root, "dist", "session-start.mjs"), "--data", data]);
   const version = versionAt(root);
   const running = serverVersion(data, version);
   console.log(`${os.hostname()}: ${beforeVersion} → ${version} from ${root}, dashboard server ${running ? `runs ${running}` : "is not running"}`);
