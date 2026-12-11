@@ -6327,10 +6327,12 @@ var de_default = {
   cause: {
     expired: "abgelaufen {{gap}} > {{lifetime}}",
     compaction: "Unterhaltung komprimiert",
+    system: "System-Prompt geändert",
     tools: "Tools {{names}}",
     model: "Modell {{from}}→{{to}}",
     effort: "Effort {{from}}→{{to}}",
     first: "kein früherer Cache",
+    unchanged: "Anfrage unverändert",
     unknown: "Ursache unbekannt"
   },
   status: {
@@ -6632,6 +6634,7 @@ var de_default = {
         hit: "Trefferquote",
         read: "Gelesene Tokens",
         write: "Geschriebene Tokens",
+        ttl: "Cache-Lebensdauer",
         since: "Zeit seit letzter Antwort",
         model: "Modell",
         advisor: "Advisor-Aufruf",
@@ -6645,6 +6648,7 @@ var de_default = {
         hit: "Trefferquote",
         read: "Aus dem Cache gelesene Tokens",
         write: "In den Cache geschriebene Tokens",
+        ttl: "Lebensdauer des Caches, den diese Antwort geschrieben hat",
         since: "Zeit seit der vorherigen Antwort",
         model: "Modell",
         advisor: "„Advisor“, wenn die Antwort den Advisor aufgerufen hat",
@@ -6743,6 +6747,9 @@ var de_default = {
         fromGateway_one: "{{count}} vom Gateway erklärt",
         fromGateway_other: "{{count}} vom Gateway erklärt"
       },
+      devices: {
+        title: "Geräte"
+      },
       list: {
         title_one: "{{count}} verlorener Cache",
         title_other: "{{count}} verlorene Caches",
@@ -6770,6 +6777,7 @@ var de_default = {
         responseId: "Antwort-ID",
         responseModel: "Gateway-Modell",
         cacheTtl: "Cache-Lebensdauer",
+        account: "Konto",
         accountChanged: "Konto gewechselt"
       },
       cause: {
@@ -6808,6 +6816,10 @@ var de_default = {
         first: {
           label: "Kein früherer Cache",
           description: "Keine vorherige Antwort hatte den Prompt im Cache gespeichert."
+        },
+        unchanged: {
+          label: "Anfrage unverändert",
+          description: "Claude Code hat dieselben Tools, denselben System-Prompt, dieselben Einstellungen und dieselben früheren Nachrichten gesendet, aber der Cache war weg. Er ging außerhalb von Claude Code verloren, zum Beispiel weil ein Gateway das Konto gewechselt hat."
         },
         unknown: {
           label: "Ursache unbekannt",
@@ -7040,10 +7052,12 @@ var en_default = {
   cause: {
     expired: "expired {{gap}} > {{lifetime}}",
     compaction: "conversation compacted",
+    system: "system prompt changed",
     tools: "tools {{names}}",
     model: "model {{from}}→{{to}}",
     effort: "effort {{from}}→{{to}}",
     first: "no earlier cache",
+    unchanged: "request unchanged",
     unknown: "cause unknown"
   },
   status: {
@@ -7345,6 +7359,7 @@ var en_default = {
         hit: "Hit rate",
         read: "Tokens read",
         write: "Tokens written",
+        ttl: "Cache lifetime",
         since: "Time since last",
         model: "Model",
         advisor: "Advisor call",
@@ -7358,6 +7373,7 @@ var en_default = {
         hit: "Hit rate",
         read: "Tokens read from the cache",
         write: "Tokens written to the cache",
+        ttl: "Lifetime of the cache this response wrote",
         since: "Time since the previous response",
         model: "Model",
         advisor: '"advisor" when the response called the advisor',
@@ -7456,6 +7472,9 @@ var en_default = {
         fromGateway_one: "{{count}} explained by the gateway",
         fromGateway_other: "{{count}} explained by the gateway"
       },
+      devices: {
+        title: "Devices"
+      },
       list: {
         title_one: "{{count}} break",
         title_other: "{{count}} breaks",
@@ -7483,6 +7502,7 @@ var en_default = {
         responseId: "Response ID",
         responseModel: "Gateway model",
         cacheTtl: "Cache lifetime",
+        account: "Account",
         accountChanged: "Account changed"
       },
       cause: {
@@ -7521,6 +7541,10 @@ var en_default = {
         first: {
           label: "No earlier cache",
           description: "No previous response had cached the prompt."
+        },
+        unchanged: {
+          label: "Request unchanged",
+          description: "Claude Code sent the same tools, system prompt, settings, and earlier messages as before, yet the cache was gone. It was lost outside Claude Code, for example when a gateway switched accounts."
         },
         unknown: {
           label: "Cause unknown",
@@ -7753,10 +7777,12 @@ var es_default = {
   cause: {
     expired: "caducada {{gap}} > {{lifetime}}",
     compaction: "conversación compactada",
+    system: "prompt de sistema cambiado",
     tools: "herramientas {{names}}",
     model: "modelo {{from}}→{{to}}",
     effort: "effort {{from}}→{{to}}",
     first: "sin caché previa",
+    unchanged: "solicitud sin cambios",
     unknown: "causa desconocida"
   },
   status: {
@@ -8058,6 +8084,7 @@ var es_default = {
         hit: "Tasa de aciertos",
         read: "Tokens leídos",
         write: "Tokens escritos",
+        ttl: "Duración de la caché",
         since: "Tiempo desde la anterior",
         model: "Modelo",
         advisor: "Llamada al asesor",
@@ -8071,6 +8098,7 @@ var es_default = {
         hit: "Tasa de aciertos",
         read: "Tokens leídos de la caché",
         write: "Tokens escritos en la caché",
+        ttl: "Duración de la caché que escribió esta respuesta",
         since: "Tiempo desde la respuesta anterior",
         model: "Modelo",
         advisor: "«asesor» cuando la respuesta llamó al asesor",
@@ -8169,6 +8197,9 @@ var es_default = {
         fromGateway_one: "{{count}} explicada por la pasarela",
         fromGateway_other: "{{count}} explicadas por la pasarela"
       },
+      devices: {
+        title: "Dispositivos"
+      },
       list: {
         title_one: "{{count}} pérdida",
         title_other: "{{count}} pérdidas",
@@ -8196,6 +8227,7 @@ var es_default = {
         responseId: "ID de respuesta",
         responseModel: "Modelo de la pasarela",
         cacheTtl: "Duración de la caché",
+        account: "Cuenta",
         accountChanged: "Cuenta cambiada"
       },
       cause: {
@@ -8234,6 +8266,10 @@ var es_default = {
         first: {
           label: "Sin caché previa",
           description: "Ninguna respuesta anterior había guardado el prompt en caché."
+        },
+        unchanged: {
+          label: "Solicitud sin cambios",
+          description: "Claude Code envió las mismas herramientas, el mismo prompt de sistema, los mismos ajustes y los mismos mensajes anteriores, pero la caché ya no estaba. Se perdió fuera de Claude Code, por ejemplo cuando una pasarela cambió de cuenta."
         },
         unknown: {
           label: "Causa desconocida",
@@ -8466,10 +8502,12 @@ var fr_default = {
   cause: {
     expired: "expiré {{gap}} > {{lifetime}}",
     compaction: "conversation compactée",
+    system: "prompt système modifié",
     tools: "outils {{names}}",
     model: "modèle {{from}}→{{to}}",
     effort: "effort {{from}}→{{to}}",
     first: "aucun cache antérieur",
+    unchanged: "requête inchangée",
     unknown: "cause inconnue"
   },
   status: {
@@ -8771,6 +8809,7 @@ var fr_default = {
         hit: "Taux de succès",
         read: "Tokens lus",
         write: "Tokens écrits",
+        ttl: "Durée de vie du cache",
         since: "Temps depuis la précédente",
         model: "Modèle",
         advisor: "Appel au conseiller",
@@ -8784,6 +8823,7 @@ var fr_default = {
         hit: "Taux de succès",
         read: "Tokens lus dans le cache",
         write: "Tokens écrits dans le cache",
+        ttl: "Durée de vie du cache écrit par cette réponse",
         since: "Temps depuis la réponse précédente",
         model: "Modèle",
         advisor: "« conseiller » quand la réponse a appelé le conseiller",
@@ -8882,6 +8922,9 @@ var fr_default = {
         fromGateway_one: "{{count}} expliqué par la passerelle",
         fromGateway_other: "{{count}} expliqués par la passerelle"
       },
+      devices: {
+        title: "Appareils"
+      },
       list: {
         title_one: "{{count}} cache perdu",
         title_other: "{{count}} caches perdus",
@@ -8909,6 +8952,7 @@ var fr_default = {
         responseId: "ID de réponse",
         responseModel: "Modèle de la passerelle",
         cacheTtl: "Durée de vie du cache",
+        account: "Compte",
         accountChanged: "Compte changé"
       },
       cause: {
@@ -8947,6 +8991,10 @@ var fr_default = {
         first: {
           label: "Aucun cache antérieur",
           description: "Aucune réponse précédente n’avait mis le prompt en cache."
+        },
+        unchanged: {
+          label: "Requête inchangée",
+          description: "Claude Code a envoyé les mêmes outils, le même prompt système, les mêmes réglages et les mêmes messages précédents, mais le cache avait disparu. Il a été perdu en dehors de Claude Code, par exemple quand une passerelle a changé de compte."
         },
         unknown: {
           label: "Cause inconnue",
@@ -9178,10 +9226,12 @@ var ja_default = {
   cause: {
     expired: "期限切れ {{gap}} > {{lifetime}}",
     compaction: "会話を圧縮",
+    system: "システムプロンプト変更",
     tools: "ツール {{names}}",
     model: "モデル {{from}}→{{to}}",
     effort: "effort {{from}}→{{to}}",
     first: "以前のキャッシュなし",
+    unchanged: "リクエスト変化なし",
     unknown: "原因不明"
   },
   status: {
@@ -9481,6 +9531,7 @@ var ja_default = {
         hit: "ヒット率",
         read: "読み込んだトークン",
         write: "書き込んだトークン",
+        ttl: "キャッシュの有効期間",
         since: "前回からの時間",
         model: "モデル",
         advisor: "アドバイザー呼び出し",
@@ -9494,6 +9545,7 @@ var ja_default = {
         hit: "ヒット率",
         read: "キャッシュから読み込んだトークン",
         write: "キャッシュに書き込んだトークン",
+        ttl: "この応答が書き込んだキャッシュの有効期間",
         since: "前の応答からの時間",
         model: "モデル",
         advisor: "応答がアドバイザーを呼んだときは「アドバイザー」",
@@ -9588,6 +9640,9 @@ var ja_default = {
         written: "書き込んだトークン",
         fromGateway_other: "ゲートウェイが説明したもの {{count}} 件"
       },
+      devices: {
+        title: "デバイス"
+      },
       list: {
         title_other: "キャッシュ切れ {{count}} 件",
         details: "詳細",
@@ -9614,6 +9669,7 @@ var ja_default = {
         responseId: "応答 ID",
         responseModel: "ゲートウェイのモデル",
         cacheTtl: "キャッシュの有効期間",
+        account: "アカウント",
         accountChanged: "アカウント変更"
       },
       cause: {
@@ -9652,6 +9708,10 @@ var ja_default = {
         first: {
           label: "以前のキャッシュなし",
           description: "このプロンプトをキャッシュした以前の応答がありませんでした。"
+        },
+        unchanged: {
+          label: "リクエスト変化なし",
+          description: "Claude Code は前回と同じツール、システムプロンプト、設定、過去のメッセージを送りましたが、キャッシュがありませんでした。ゲートウェイがアカウントを切り替えたときのように、Claude Code の外でキャッシュが失われました。"
         },
         unknown: {
           label: "原因不明",
@@ -9882,10 +9942,12 @@ var ko_default = {
   cause: {
     expired: "만료 {{gap}} > {{lifetime}}",
     compaction: "대화 압축됨",
+    system: "시스템 프롬프트 바뀜",
     tools: "도구 {{names}}",
     model: "모델 {{from}}→{{to}}",
     effort: "effort {{from}}→{{to}}",
     first: "이전 캐시 없음",
+    unchanged: "요청 변화 없음",
     unknown: "원인 모름"
   },
   status: {
@@ -10185,6 +10247,7 @@ var ko_default = {
         hit: "적중률",
         read: "읽은 토큰",
         write: "쓴 토큰",
+        ttl: "캐시 수명",
         since: "이전 응답 후 시간",
         model: "모델",
         advisor: "검토자 호출",
@@ -10198,6 +10261,7 @@ var ko_default = {
         hit: "적중률",
         read: "캐시에서 읽은 토큰",
         write: "캐시에 쓴 토큰",
+        ttl: "이 응답이 쓴 캐시의 수명",
         since: "이전 응답 후 시간",
         model: "모델",
         advisor: '응답이 검토자를 불렀으면 "검토자"',
@@ -10292,6 +10356,9 @@ var ko_default = {
         written: "쓴 토큰",
         fromGateway_other: "게이트웨이가 설명한 깨짐 {{count}}개"
       },
+      devices: {
+        title: "기기"
+      },
       list: {
         title_other: "깨짐 {{count}}개",
         details: "자세히",
@@ -10318,6 +10385,7 @@ var ko_default = {
         responseId: "응답 ID",
         responseModel: "게이트웨이 모델",
         cacheTtl: "캐시 수명",
+        account: "계정",
         accountChanged: "계정 바뀜"
       },
       cause: {
@@ -10356,6 +10424,10 @@ var ko_default = {
         first: {
           label: "이전 캐시 없음",
           description: "프롬프트를 캐시한 이전 응답이 없었어요."
+        },
+        unchanged: {
+          label: "요청 변화 없음",
+          description: "Claude Code가 이전과 같은 도구, 시스템 프롬프트, 설정, 이전 메시지를 보냈는데도 캐시가 없었어요. 게이트웨이가 계정을 바꾼 경우처럼 Claude Code 밖에서 캐시가 사라졌어요."
         },
         unknown: {
           label: "원인 불명",
@@ -10586,10 +10658,12 @@ var zh_CN_default = {
   cause: {
     expired: "已过期 {{gap}} > {{lifetime}}",
     compaction: "对话已压缩",
+    system: "系统提示已变化",
     tools: "工具 {{names}}",
     model: "模型 {{from}}→{{to}}",
     effort: "effort {{from}}→{{to}}",
     first: "此前没有缓存",
+    unchanged: "请求未变",
     unknown: "原因不明"
   },
   status: {
@@ -10889,6 +10963,7 @@ var zh_CN_default = {
         hit: "命中率",
         read: "读取的 token",
         write: "写入的 token",
+        ttl: "缓存有效期",
         since: "距上次的时间",
         model: "模型",
         advisor: "顾问调用",
@@ -10902,6 +10977,7 @@ var zh_CN_default = {
         hit: "命中率",
         read: "从缓存读取的 token",
         write: "写入缓存的 token",
+        ttl: "本次响应写入的缓存有效期",
         since: "距上一次响应的时间",
         model: "模型",
         advisor: "响应调用了顾问时为“顾问”",
@@ -10996,6 +11072,9 @@ var zh_CN_default = {
         written: "写入的 token",
         fromGateway_other: "{{count}} 次由网关解释"
       },
+      devices: {
+        title: "设备"
+      },
       list: {
         title_other: "{{count}} 次失效",
         details: "详情",
@@ -11022,6 +11101,7 @@ var zh_CN_default = {
         responseId: "响应 ID",
         responseModel: "网关模型",
         cacheTtl: "缓存有效期",
+        account: "账号",
         accountChanged: "账号已切换"
       },
       cause: {
@@ -11060,6 +11140,10 @@ var zh_CN_default = {
         first: {
           label: "此前没有缓存",
           description: "之前没有响应缓存过这段提示。"
+        },
+        unchanged: {
+          label: "请求未变",
+          description: "Claude Code 发送的工具、系统提示、设置和之前的消息都与上次相同，但缓存已经不在了。缓存是在 Claude Code 之外丢失的，例如网关切换了账号。"
         },
         unknown: {
           label: "原因不明",
@@ -11306,9 +11390,13 @@ function cachedPromptTokens(usage) {
   if (cached === 0) return 0;
   return write == null ? promptTokens(usage.input_tokens, usage.cache_read_input_tokens, write) : cached;
 }
-function cacheLifetimeMs(usage) {
-  return (usage.cache_creation?.ephemeral_1h_input_tokens ?? 0) > 0 ? ONE_HOUR_MS : FIVE_MINUTES_MS;
+function writtenCacheTtlMs(usage) {
+  const written = usage.cache_creation;
+  if ((written?.ephemeral_1h_input_tokens ?? 0) > 0) return ONE_HOUR_MS;
+  if ((written?.ephemeral_5m_input_tokens ?? 0) > 0) return FIVE_MINUTES_MS;
+  return null;
 }
+var cacheLifetimeMs = (usage) => writtenCacheTtlMs(usage) ?? FIVE_MINUTES_MS;
 
 // src/causes.mjs
 var SHOWN_TOOL_NAMES = 3;
@@ -11334,8 +11422,13 @@ var CAUSES = Object.freeze([
     params: () => ({})
   },
   {
+    kind: "system",
+    fact: ({ request }) => request?.()?.system ? {} : null,
+    params: () => ({})
+  },
+  {
     kind: "tools",
-    fact: ({ previous, tools }) => previous ? tools : null,
+    fact: ({ request }) => request?.()?.tools ?? null,
     params: (cause) => ({ names: toolNames(cause) })
   },
   {
@@ -11352,6 +11445,14 @@ var CAUSES = Object.freeze([
     kind: "first",
     fact: ({ previous }) => !previous || cachedPromptTokens(previous.lastRequest) === 0 ? {} : null,
     params: () => ({})
+  },
+  {
+    kind: "unchanged",
+    fact: ({ request }) => {
+      const change = request?.();
+      return change?.sameShape && change.sameSettings && change.keptMessages === true ? {} : null;
+    },
+    params: () => ({})
   }
 ]);
 var UNKNOWN_CAUSE = Object.freeze({ kind: "unknown", params: () => ({}) });
@@ -11364,9 +11465,9 @@ var LINE_PREFIXES = Object.freeze([...Object.values(STATUS_MARKS), ...Object.val
 
 // src/lines.mjs
 var SEPARATOR = " ｜ ";
-var CHIP_IDS = Object.freeze(["status", "hit", "read", "write", "since", "model", "advisor", "cause", "project", "host"]);
+var CHIP_IDS = Object.freeze(["status", "hit", "read", "write", "ttl", "since", "model", "advisor", "cause", "project", "host"]);
 var CHAT_CHIPS = Object.freeze({
-  detailed: Object.freeze(["status", "hit", "read", "write", "since", "model", "advisor", "cause"]),
+  detailed: Object.freeze(["status", "hit", "read", "write", "ttl", "since", "model", "advisor", "cause"]),
   compact: Object.freeze(["status", "hit", "write", "advisor", "cause"])
 });
 var count = new Intl.NumberFormat("en-US");
@@ -11397,6 +11498,7 @@ var CHIPS = {
   hit: (stats) => `${stats.hit}%`,
   read: (stats, context, { tokens }) => `📥 ${tokens.format(stats.read)}`,
   write: (stats, context, { tokens }) => `✍️ ${tokens.format(stats.write)}`,
+  ttl: (stats, context, { t: t2 }) => stats.ttl === null ? null : `⏳ ${durationText(stats.ttl, t2)}`,
   since: (stats, context, { t: t2 }) => stats.since === null ? null : `⏱ ${durationText(stats.since, t2)}`,
   model: (stats) => shortModel(stats.model),
   advisor: (stats, context, { t: t2 }) => stats.advisor ? `🔍 ${t2("line.advisor")}` : null,
@@ -11424,7 +11526,7 @@ function renderChips(ids, stats, context, settings) {
 var responseLine = (stats, settings) => renderChips(CHAT_CHIPS[settings.format], stats, {}, settings);
 
 // src/template.mjs
-var PLACEHOLDERS = Object.freeze(["status", "statusText", "hit", "read", "write", "since", "model", "advisor", "cause", "project", "host", "line"]);
+var PLACEHOLDERS = Object.freeze(["status", "statusText", "hit", "read", "write", "ttl", "since", "model", "advisor", "cause", "project", "host", "line"]);
 var PLACEHOLDER = /\{([A-Za-z]+)\}/g;
 var placeholderNames = (template2) => [...template2.matchAll(PLACEHOLDER)].map((match) => match[1]);
 var unknownPlaceholders = (template2) => [...new Set(placeholderNames(template2).filter((name) => !PLACEHOLDERS.includes(name)))];
@@ -11936,6 +12038,7 @@ function placeholderValues(stats, context, settings) {
     hit: `${stats.hit}%`,
     read: tokens.format(stats.read),
     write: tokens.format(stats.write),
+    ttl: stats.ttl === null ? MISSING : durationText(stats.ttl, t2),
     since: stats.since === null ? MISSING : durationText(stats.since, t2),
     model: shortModel(stats.model),
     advisor: stats.advisor ? t2("line.advisor") : MISSING,
@@ -12160,9 +12263,9 @@ function createPeerApi({ identity, paths, pairing, ownUrls, save, now = Date.now
 }
 
 // src/server/samples.mjs
-var SAMPLE_KEPT = Object.freeze({ model: "claude-opus-5-5", read: 751960, write: 560, hit: 99.9, since: 8e3, advisor: true, status: "kept", cause: null });
-var SAMPLE_LOW = Object.freeze({ model: "claude-opus-5-5", read: 22634, write: 78515, hit: 22.3, since: 75e4, advisor: false, status: "low", cause: { kind: "expired", gapMs: 75e4, lifetimeMs: 3e5 } });
-var SAMPLE_BROKE = Object.freeze({ model: "claude-opus-5-5", read: 4e3, write: 2e5, hit: 1.9, since: 95e3, advisor: false, status: "broke", cause: { kind: "effort", from: "xhigh", to: "high" } });
+var SAMPLE_KEPT = Object.freeze({ model: "claude-opus-5-5", read: 751960, write: 560, ttl: 36e5, hit: 99.9, since: 8e3, advisor: true, status: "kept", cause: null });
+var SAMPLE_LOW = Object.freeze({ model: "claude-opus-5-5", read: 22634, write: 78515, ttl: 3e5, hit: 22.3, since: 75e4, advisor: false, status: "low", cause: { kind: "expired", gapMs: 75e4, lifetimeMs: 3e5 } });
+var SAMPLE_BROKE = Object.freeze({ model: "claude-opus-5-5", read: 4e3, write: 2e5, ttl: 36e5, hit: 1.9, since: 95e3, advisor: false, status: "broke", cause: { kind: "effort", from: "xhigh", to: "high" } });
 var SAMPLE_RUNNING = Object.freeze({ responses: 3, read: 22e5, write: 21e4, hit: 91.2, status: "kept", broke: 1, duration: 95e3 });
 var SAMPLE_TURN = Object.freeze({ responses: 7, read: 63e5, write: 245e3, hit: 96.3, status: "kept", broke: 1, duration: 252e3 });
 
@@ -12443,7 +12546,7 @@ function createExposure({ paths, identity, port: port2, lanPort: lanPort2, lanHo
 }
 
 // src/gateway-causes.mjs
-var EXPLAINED_BY_GATEWAY = /* @__PURE__ */ new Set(["unknown", "first"]);
+var EXPLAINED_BY_GATEWAY = /* @__PURE__ */ new Set(["unknown", "first", "unchanged"]);
 var REQUEST_LEAD_MS = 60 * 6e4;
 var prefixFields = ({ prefixChanges }) => typeof prefixChanges === "string" ? prefixChanges.split(",").filter(Boolean) : [];
 var systemPromptField = (field) => field === "system" || Number(/^system\.(\d+)$/.exec(field)?.[1] ?? 0) >= 1;

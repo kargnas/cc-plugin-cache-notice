@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { translator } from "../src/i18n.mjs";
-import { causeTable, describeBreak, gatewayFacts, gatewayLine, hiddenKinds, reportTotals, toggleHidden, uncoveredText } from "../web/src/report.mjs";
+import { causeTable, describeBreak, deviceTable, gatewayFacts, gatewayLine, hiddenKinds, reportTotals, toggleHidden, uncoveredText } from "../web/src/report.mjs";
 
 const t = translator("en");
 const entry = (cause, gateway) => ({ at: "2026-12-11T04:27:26.000Z", device: "d", responseId: "msg_1", write: 192_635, cause, ...(gateway ? { gateway } : {}) });
@@ -41,9 +41,11 @@ test("gateway facts list the model, the cache lifetime, and the account change",
   assert.deepEqual(gatewayFacts(gateway([], { accountChanged: true, prevAccount: "#20f3", account: "#9640" }), t), [
     { label: "Gateway model", value: "opus-5-5" },
     { label: "Cache lifetime", value: "5m" },
+    { label: "Account", value: "#9640" },
     { label: "Account changed", value: "#20f3 → #9640" },
   ]);
   assert.deepEqual(gatewayFacts(gateway([], { accountChanged: null }), t).map(({ label }) => label), ["Gateway model", "Cache lifetime"]);
+  assert.deepEqual(gatewayFacts(gateway([], { accountChanged: null, account: "dev-1@example.com", prevAccount: null }), t).slice(2), [{ label: "Account", value: "dev-1@example.com" }], "the account shows even when the gateway does not know the previous request");
   assert.deepEqual(gatewayFacts(undefined, t), []);
 });
 
@@ -69,6 +71,16 @@ test("the cause table groups by the shown cause", () => {
   assert.deepEqual(causeTable(rows), [
     { kind: "expired", count: 1, written: 192_635, fromGateway: 0 },
     { kind: "account", count: 2, written: 385_270, fromGateway: 2 },
+  ]);
+});
+
+test("the device table counts breaks and written tokens per device, most breaks first", () => {
+  const on = (device, deviceName, write) => ({ ...entry({ kind: "unknown" }), device, deviceName, write });
+  const rows = [on("b", "mbp-b", 100), on("a", "mbp-a", 10), on("b", "mbp-b", null), on("c", "mbp-c", 5)].map((item) => ({ entry: item, ...describeBreak(item, t) }));
+  assert.deepEqual(deviceTable(rows), [
+    { device: "b", name: "mbp-b", count: 2, written: 100 },
+    { device: "a", name: "mbp-a", count: 1, written: 10 },
+    { device: "c", name: "mbp-c", count: 1, written: 5 },
   ]);
 });
 

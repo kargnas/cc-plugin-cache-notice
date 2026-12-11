@@ -1,5 +1,5 @@
 import { findCause } from "./causes.mjs";
-import { cacheLifetimeMs, cachedPromptTokens, isCacheReuseBreak, promptTokens, reachesShare } from "./rule.mjs";
+import { cacheLifetimeMs, cachedPromptTokens, isCacheReuseBreak, promptTokens, reachesShare, writtenCacheTtlMs } from "./rule.mjs";
 
 const hitPercent = (read, prompt) => Math.floor((read * 1000) / prompt) / 10;
 
@@ -11,7 +11,7 @@ export function cacheReuse(pair, settings) {
   if (prompt === null) return null;
   const model = String(latest.model ?? "");
   if (settings.ignoreModels.some((pattern) => model.toLowerCase().includes(pattern.toLowerCase()))) return null;
-  const stats = { model, read, write: write ?? 0, input, prompt, hit: hitPercent(read, prompt), since: pair.previous ? latest.at - pair.previous.at : null, advisor: latest.advisor, reusable: null, broken: false };
+  const stats = { model, read, write: write ?? 0, input, prompt, hit: hitPercent(read, prompt), ttl: writtenCacheTtlMs(latest.firstRequest), since: pair.previous ? latest.at - pair.previous.at : null, advisor: latest.advisor, reusable: null, broken: false };
   const previousCached = sameModel ? cachedPromptTokens(sameModel.lastRequest) : 0;
   const reusable = Math.min(previousCached, prompt);
   const gap = sameModel ? latest.at - sameModel.at : -1;

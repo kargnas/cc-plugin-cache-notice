@@ -5,7 +5,7 @@ import path from "node:path";
 import test from "node:test";
 import { historySince } from "../src/history.mjs";
 import { runNotice } from "../src/notice.mjs";
-import { MINUTE, ROOT, T0, entry, synthetic, tempData, toolsRecord, transcript, userLine } from "./helpers.mjs";
+import { MINUTE, ROOT, T0, apiRequest, entry, requestShape, synthetic, tempData, transcript, userLine } from "./helpers.mjs";
 
 const HOOK = path.join(ROOT, "src", "hook.mjs");
 
@@ -31,7 +31,7 @@ test("the hook writes the response line and the turn summary in the chosen langu
     entry("msg_b", T0 + MINUTE, { read: 10_000, write: 195_000 }, { effort: "high", content: [{ type: "text", text: "done" }] }),
   ]);
   const { lines } = runHook(paths, { responseLines: "all", turnSummary: "end", language: "ko" }, { hook_event_name: "Stop", transcript_path: file, prompt_id: "p1", session_id: "session-1", cwd: "/tmp/project-x" });
-  assert.deepEqual(lines, ["🔴 4.8% ｜ 📥 10,000 ｜ ✍️ 195,000 ｜ ⏱ 1분 ｜ opus-5-5 ｜ 캐시 깨짐: effort xhigh→high", "📊 응답 2 ｜ 🟡 2.4% ｜ 📥 10,000 ｜ ✍️ 395,000 ｜ 🔴 1 ｜ ⏱ 1분 30초"]);
+  assert.deepEqual(lines, ["🔴 4.8% ｜ 📥 10,000 ｜ ✍️ 195,000 ｜ ⏳ 1시간 ｜ ⏱ 1분 ｜ opus-5-5 ｜ 캐시 깨짐: effort xhigh→high", "📊 응답 2 ｜ 🟡 2.4% ｜ 📥 10,000 ｜ ✍️ 395,000 ｜ 🔴 1 ｜ ⏱ 1분 30초"]);
   const device = JSON.parse(fs.readFileSync(paths.device, "utf8"));
   assert.deepEqual(historySince(paths.history, null, device.id), [
     {
@@ -96,13 +96,15 @@ test("prompt text, response text, and tool output never reach the hook's output 
   const paths = tempData();
   const file = transcript([
     userLine("p1", T0 - 30_000, `prompt with ${marker}`),
-    toolsRecord(T0 - 10_000, ["SendMessage"], { description: marker }),
+    requestShape("s1", { system: ["billing header", `prompt ${marker}`], tools: ["SendMessage"], description: marker }),
+    apiRequest("r1", { shape: "s1", tail: ["h1"] }),
     entry("msg_a", T0, { read: 0, write: 200_000 }, { content: [{ type: "thinking", thinking: marker }, { type: "text", text: marker }, { type: "tool_use", id: "toolu_a", input: { command: marker } }, { type: "server_tool_use", id: "srvtoolu_a", name: "advisor", input: { note: marker } }, { type: "advisor_tool_result", tool_use_id: "srvtoolu_a", content: { type: "advisor_result", text: marker } }] }),
   ]);
   const settings = { responseLines: "all", turnSummary: "every", history: true };
   const outputs = [runHook(paths, settings, { hook_event_name: "PostToolBatch", transcript_path: file, prompt_id: "p1", cwd: "/tmp/p", tool_calls: [{ tool_use_id: "toolu_a", tool_input: { command: marker }, tool_response: marker }] }).out];
   fs.appendFileSync(file, `${userLine("p1", T0 + 10_000, [{ type: "tool_result", tool_use_id: "toolu_a", content: `output ${marker}` }])}\n`);
-  fs.appendFileSync(file, `${toolsRecord(T0 + 20_000, ["Monitor"], { description: marker })}\n`);
+  fs.appendFileSync(file, `${requestShape("s2", { system: ["billing header", `prompt ${marker}`], tools: ["SendMessage", "Monitor"], description: marker })}\n`);
+  fs.appendFileSync(file, `${apiRequest("r2", { shape: "s2", base: "r1", keep: 1, tail: ["h2"] })}\n`);
   fs.appendFileSync(file, `${entry("msg_b", T0 + MINUTE, { read: 10_000, write: 195_000 }, { content: [{ type: "text", text: `answer ${marker}` }] })}\n`);
   outputs.push(runHook(paths, settings, { hook_event_name: "Stop", transcript_path: file, prompt_id: "p1", cwd: "/tmp/p", last_assistant_message: `answer ${marker}` }).out);
   assert.ok(outputs.every(Boolean), "the hook produced lines to check");

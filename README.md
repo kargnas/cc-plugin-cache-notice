@@ -3,9 +3,9 @@
 A Claude Code plugin that tells you, right after each response, whether the prompt cache was reused or broke, and why.
 
 ```text
-🟢 99.9% ｜ 📥 751,960 ｜ ✍️ 560 ｜ ⏱ 8s ｜ opus-5-5
-🟡 22.3% ｜ 📥 22,634 ｜ ✍️ 78,515 ｜ ⏱ 12m 30s ｜ opus-5-5 ｜ low hit: expired 12m 30s > 5m
-🔴 1.9% ｜ 📥 4,000 ｜ ✍️ 200,000 ｜ ⏱ 1m 35s ｜ opus-5-5 ｜ cache broke: effort xhigh→high
+🟢 99.9% ｜ 📥 751,960 ｜ ✍️ 560 ｜ ⏳ 1h ｜ ⏱ 8s ｜ opus-5-5
+🟡 22.3% ｜ 📥 22,634 ｜ ✍️ 78,515 ｜ ⏳ 5m ｜ ⏱ 12m 30s ｜ opus-5-5 ｜ low hit: expired 12m 30s > 5m
+🔴 1.9% ｜ 📥 4,000 ｜ ✍️ 200,000 ｜ ⏳ 1h ｜ ⏱ 1m 35s ｜ opus-5-5 ｜ cache broke: effort xhigh→high
 📈 3 responses ｜ 🟢 91.2% ｜ 📥 2,200,000 ｜ ✍️ 210,000 ｜ 🔴 1 ｜ ⏱ 1m 35s
 📊 7 responses ｜ 🟢 96.3% ｜ 📥 6,300,000 ｜ ✍️ 245,000 ｜ 🔴 1 ｜ ⏱ 4m 12s
 ```
@@ -29,6 +29,7 @@ Start a new session. Notices appear from the first response, and the dashboard s
 |---|---|
 | 🟢 🟡 🔴 and `%` | Status and hit rate. The hit rate is the share of the whole prompt (`input + cache read + cache write`) read from the cache, rounded down to one decimal |
 | 📥 / ✍️ | Tokens read from the cache / written to the cache |
+| ⏳ | Lifetime of the cache this response wrote, in the first request when it called the advisor: 1 hour or 5 minutes, from `cache_creation`. Left out when the response wrote nothing to the cache, because the response then does not say which lifetime the cache has |
 | ⏱ | Time since the previous main response. In a turn summary, the time from your prompt to the last response |
 | Model | The model ID without a leading `anthropic/` and without `claude-` |
 | 🔍 advisor | The response called the advisor tool, which Claude Code offers when `advisorModel` is set in its settings. Shown only on those responses |
@@ -48,17 +49,21 @@ A 🟡 or 🔴 line names a cause only when the transcript shows it. The first m
 
 1. **expired**: more time passed since the previous main response than its cache lifetime (`expired 12m 30s > 5m`).
 2. **conversation compacted**: the conversation was compacted between the two responses.
-3. **tools**: Claude Code loaded or removed tools between the two responses, which rewrites the cached prompt (`tools +SendMessage`). Added tools get `+`, removed tools get `−`. The line lists 3 names and then the count of the rest (`+2`); history and push `{cause}` keep the same text, and history keeps every name.
-4. **model**: the previous main response used another model (`model haiku-5-5→opus-5-5`).
-5. **effort**: the two responses used different effort levels (`effort xhigh→high`).
-6. **no earlier cache**: there is no previous main response, or it cached nothing.
-7. **cause unknown**: none of the above.
+3. **system prompt changed**: the system prompt of this request differs from the previous request's.
+4. **tools**: the request has tools that the previous request did not have, or lacks some it had (`tools +SendMessage`). Added tools get `+`, removed tools get `−`. The line lists 3 names and then the count of the rest (`+2`); history and push `{cause}` keep the same text, and history keeps every name.
+5. **model**: the previous main response used another model (`model haiku-5-5→opus-5-5`).
+6. **effort**: the two responses used different effort levels (`effort xhigh→high`).
+7. **no earlier cache**: there is no previous main response, or it cached nothing.
+8. **request unchanged**: Claude Code sent the same tools, system prompt, request settings, and earlier messages as in the previous request, so the cache was lost outside Claude Code, for example when a gateway switched accounts.
+9. **cause unknown**: none of the above.
+
+Causes 3, 4, and 8 compare the request records that Claude Code writes into the transcript for each API request (`api-request` and `api-request-shape`). A transcript without them, from an older Claude Code, gets none of these three.
 
 When you route Claude Code through a ZGAP gateway and connect it, the dashboard's break history can explain some 🔴 breaks that the transcript cannot. See "Causes from the gateway".
 
 ## Privacy
 
-What the hook reads from the local transcript: token usage, model, effort level, timestamps, prompt IDs, message IDs, tool call IDs, the types of content blocks (text, thinking, tool call), the name of a server tool call (to see an advisor call), the token usage of each request inside a response, stop reasons, compaction markers, and the names of tools that Claude Code loaded or removed. It never reads or stores prompt text, response text, thinking, or tool input and output.
+What the hook reads from the local transcript: token usage, model, effort level, timestamps, prompt IDs, message IDs, tool call IDs, the types of content blocks (text, thinking, tool call), the name of a server tool call (to see an advisor call), the token usage of each request inside a response, stop reasons, compaction markers, and, from the records of each API request, the tool names, the request settings, and hashes of the system prompt and the messages. It compares the system prompt only as a hash and keeps the hash in memory while the hook runs. It never reads or stores prompt text, response text, thinking, or tool input and output.
 
 What it stores, all in the plugin's data directory (`~/.claude/plugins/data/cache-notice-cc-plugin-cache-notice/`): your settings, the ntfy access token if you set one, the device ID and dashboard URL key, a history of breaks, hourly counters, and the paired devices (`peers.json`: ID, name, addresses, and the token shared with each). A history entry holds the time, device ID, session ID, message ID, model, token counts, hit rate, whether the response called the advisor, cause (with tool names for a tools cause), the project folder name, and the push result. The counters (`counts.json`) hold, per UTC hour, how many main responses were judged and how many of them broke, so a break rate can be shown for any time window. They count every judged response whether or not history is kept, and drop hours older than 90 days. After a ZGAP connection, `zgap.json` holds the gateway address and the sign-in tokens, and `device.json` also holds the random device ID that the gateway knows this device by. Both files are readable only by you (mode 0600).
 
@@ -105,10 +110,10 @@ Open the dashboard with `/cache-notice:dashboard`. A change is saved as soon as 
 
 The push title, body, ntfy tags, and priority (1 to 5) are configurable. The body has two modes:
 
-- **chips**: pick and order the parts of the chat line: `status`, `hit`, `read`, `write`, `since`, `model`, `advisor`, `cause`, `project`, `host`. The default is the detailed chat line.
+- **chips**: pick and order the parts of the chat line: `status`, `hit`, `read`, `write`, `ttl`, `since`, `model`, `advisor`, `cause`, `project`, `host`. The default is the detailed chat line.
 - **template**: write the body yourself with placeholders.
 
-Placeholders, in the title and in a template body: `{status}` (emoji), `{statusText}` (word in your language), `{hit}`, `{read}`, `{write}`, `{since}`, `{model}`, `{advisor}` (the word for advisor when the response called it, otherwise `—`), `{cause}`, `{project}`, `{host}`, `{line}` (the whole chat line). A title or body with an unknown placeholder is not saved, and the field says why. An empty title uses `Prompt cache broke · {project}` in your language. Pushes use ntfy's JSON publishing, so titles can use any language.
+Placeholders, in the title and in a template body: `{status}` (emoji), `{statusText}` (word in your language), `{hit}`, `{read}`, `{write}`, `{ttl}` (`—` when the response wrote no cache), `{since}`, `{model}`, `{advisor}` (the word for advisor when the response called it, otherwise `—`), `{cause}`, `{project}`, `{host}`, `{line}` (the whole chat line). A title or body with an unknown placeholder is not saved, and the field says why. An empty title uses `Prompt cache broke · {project}` in your language. Pushes use ntfy's JSON publishing, so titles can use any language.
 
 ## Dashboard
 
@@ -127,7 +132,7 @@ The server listens on `127.0.0.1:47830`. Every page sits under a random key in t
 |---|---|
 | Settings | The settings above for the devices chosen at the top: this device, one paired device, or all devices. Search finds a setting by name or by a word people use for it, and a preview shows the chat lines with your changes |
 | Push notifications | When to push, the ntfy server, topic, and token, and the push format, with a notification preview and a test push. The token and the test push work on this device only |
-| Report | Breaks of the last 6 hours, 24 hours, or 7 days from this device and every reachable paired device: the break count from the history, and the response count and break rate when every device has counted responses for the whole window (otherwise the report says which device started counting later); a chart of breaks over time with one shape and color per cause (drag across it to zoom); a table of causes; and each break with what changed, such as `+SendMessage`, and an Advisor badge on breaks of responses that called the advisor. Click a cause in the legend to hide it from the chart until you reopen the report, click a row of the table to show only that cause, point at a break in the list to mark it in the chart, and click the totals or **Show all** to go back to every break of the window |
+| Report | Breaks of the last 6 hours, 24 hours, or 7 days from this device and every reachable paired device: the break count from the history, and the response count and break rate when every device has counted responses for the whole window (otherwise the report says which device started counting later); a chart of breaks over time with one shape and color per cause (drag across it to zoom); a table of causes; a table of devices, when the breaks came from more than one device; and each break with what changed, such as `+SendMessage`, and an Advisor badge on breaks of responses that called the advisor. Click a cause in the legend to hide it from the chart until you reopen the report, click a row of the cause table or the device table to show only that cause or device (the cause table then counts only the chosen device, and the device table only the chosen cause), point at a break in the list to mark it in the chart, and click the totals or **Show all** to go back to every break of the window |
 | Devices | Found and paired devices, Discover, Pair and Unpair, this device's pairing code, and the Tailnet and LAN switches |
 
 On Settings and Push notifications, a change is saved as soon as you make it, and a text field saves when you leave it or press Enter. The ntfy access token is the exception: it has its own buttons to save or clear it. The picker at the top chooses where changes go: this device, one paired device, or all devices. When the chosen devices disagree on a setting, the setting shows Mixed and lists each device's value, and a value you choose goes to every device. Only the setting you change is sent, also inside a group such as the push format, so every other setting keeps each device's own value. When a device refuses a change or cannot be reached, the setting names that device and the reason, and offers to try again when a device could not be reached. Resetting a setting to its default offers Undo for a few seconds.
@@ -177,7 +182,7 @@ The report shows the gateway mode in one line under the totals: connected, off, 
 
 The connection is read-only: it can read your own request records on the gateway and cannot send model requests. It stays signed in until about 30 days after you last opened the break history. After that, the dashboard asks you to connect again.
 
-The gateway can add these causes, and only to breaks whose cause in the transcript is "no earlier cache" or "cause unknown". A cause that the transcript shows always wins. Each one is marked as coming from the gateway.
+The gateway can add these causes, and only to breaks whose cause in the transcript is "no earlier cache", "request unchanged", or "cause unknown". A cause that the transcript shows always wins. Each one is marked as coming from the gateway.
 
 | Cause | Gateway fact |
 |---|---|
@@ -186,6 +191,8 @@ The gateway can add these causes, and only to breaks whose cause in the transcri
 | system prompt changed | A system prompt block differs. The first block is skipped, because Claude Code changes it on every request |
 | conversation edited | An earlier part of the conversation differs from the previous request, for example after a rewind |
 | effort changed | The request's effort level differs from the previous request's |
+
+A break's details also show the gateway's model, the cache lifetime it saw, and the upstream account that served the request, when the gateway gives them. The gateway gives an account label, not an organization.
 
 The history covers paired devices too, so the dashboard asks about their breaks with this device's connection. When ZGAP is not connected, has expired, or cannot be reached, the history shows the causes from the transcript only and says why.
 

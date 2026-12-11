@@ -11,10 +11,12 @@
   "cause": {
     "expired": "已过期 {{gap}} > {{lifetime}}",
     "compaction": "对话已压缩",
+    "system": "系统提示已变化",
     "tools": "工具 {{names}}",
     "model": "模型 {{from}}→{{to}}",
     "effort": "effort {{from}}→{{to}}",
     "first": "此前没有缓存",
+    "unchanged": "请求未变",
     "unknown": "原因不明"
   },
   "status": {
@@ -314,6 +316,7 @@
         "hit": "命中率",
         "read": "读取的 token",
         "write": "写入的 token",
+        "ttl": "缓存有效期",
         "since": "距上次的时间",
         "model": "模型",
         "advisor": "顾问调用",
@@ -327,6 +330,7 @@
         "hit": "命中率",
         "read": "从缓存读取的 token",
         "write": "写入缓存的 token",
+        "ttl": "本次响应写入的缓存有效期",
         "since": "距上一次响应的时间",
         "model": "模型",
         "advisor": "响应调用了顾问时为“顾问”",
@@ -421,6 +425,9 @@
         "written": "写入的 token",
         "fromGateway_other": "{{count}} 次由网关解释"
       },
+      "devices": {
+        "title": "设备"
+      },
       "list": {
         "title_other": "{{count}} 次失效",
         "details": "详情",
@@ -447,6 +454,7 @@
         "responseId": "响应 ID",
         "responseModel": "网关模型",
         "cacheTtl": "缓存有效期",
+        "account": "账号",
         "accountChanged": "账号已切换"
       },
       "cause": {
@@ -485,6 +493,10 @@
         "first": {
           "label": "此前没有缓存",
           "description": "之前没有响应缓存过这段提示。"
+        },
+        "unchanged": {
+          "label": "请求未变",
+          "description": "Claude Code 发送的工具、系统提示、设置和之前的消息都与上次相同，但缓存已经不在了。缓存是在 Claude Code 之外丢失的，例如网关切换了账号。"
         },
         "unknown": {
           "label": "原因不明",

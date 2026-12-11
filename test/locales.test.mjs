@@ -55,7 +55,7 @@ test("every kind of chat line starts with an emoji from the T3 wrapper's prefix 
     for (const format of Object.keys(CHAT_CHIPS)) {
       const settings = { format, language };
       for (const status of ["kept", "low", "broke"]) {
-        for (const cause of causes) lines.push(responseLine({ model: "m", read: 1, write: 1, hit: 50, since: null, status, cause }, settings));
+        for (const cause of causes) lines.push(responseLine({ model: "m", read: 1, write: 1, ttl: 300_000, hit: 50, since: null, status, cause }, settings));
       }
       for (const running of [false, true]) {
         for (const status of ["kept", "low"]) lines.push(summaryLine({ responses: 2, read: 1, write: 1, hit: 50, status, broke: 1, duration: 1_000 }, settings, { running }));

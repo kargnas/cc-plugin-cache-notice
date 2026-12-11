@@ -17,9 +17,14 @@ export function cachedPromptTokens(usage) {
   return write == null ? promptTokens(usage.input_tokens, usage.cache_read_input_tokens, write) : cached;
 }
 
-export function cacheLifetimeMs(usage) {
-  return (usage.cache_creation?.ephemeral_1h_input_tokens ?? 0) > 0 ? ONE_HOUR_MS : FIVE_MINUTES_MS;
+export function writtenCacheTtlMs(usage) {
+  const written = usage.cache_creation;
+  if ((written?.ephemeral_1h_input_tokens ?? 0) > 0) return ONE_HOUR_MS;
+  if ((written?.ephemeral_5m_input_tokens ?? 0) > 0) return FIVE_MINUTES_MS;
+  return null;
 }
+
+export const cacheLifetimeMs = (usage) => writtenCacheTtlMs(usage) ?? FIVE_MINUTES_MS;
 
 export const reachesShare = (part, whole, percent) => part * 100 >= whole * percent;
 

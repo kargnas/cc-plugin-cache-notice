@@ -12,10 +12,12 @@
   "cause": {
     "expired": "expiré {{gap}} > {{lifetime}}",
     "compaction": "conversation compactée",
+    "system": "prompt système modifié",
     "tools": "outils {{names}}",
     "model": "modèle {{from}}→{{to}}",
     "effort": "effort {{from}}→{{to}}",
     "first": "aucun cache antérieur",
+    "unchanged": "requête inchangée",
     "unknown": "cause inconnue"
   },
   "status": {
@@ -317,6 +319,7 @@
         "hit": "Taux de succès",
         "read": "Tokens lus",
         "write": "Tokens écrits",
+        "ttl": "Durée de vie du cache",
         "since": "Temps depuis la précédente",
         "model": "Modèle",
         "advisor": "Appel au conseiller",
@@ -330,6 +333,7 @@
         "hit": "Taux de succès",
         "read": "Tokens lus dans le cache",
         "write": "Tokens écrits dans le cache",
+        "ttl": "Durée de vie du cache écrit par cette réponse",
         "since": "Temps depuis la réponse précédente",
         "model": "Modèle",
         "advisor": "« conseiller » quand la réponse a appelé le conseiller",
@@ -428,6 +432,9 @@
         "fromGateway_one": "{{count}} expliqué par la passerelle",
         "fromGateway_other": "{{count}} expliqués par la passerelle"
       },
+      "devices": {
+        "title": "Appareils"
+      },
       "list": {
         "title_one": "{{count}} cache perdu",
         "title_other": "{{count}} caches perdus",
@@ -455,6 +462,7 @@
         "responseId": "ID de réponse",
         "responseModel": "Modèle de la passerelle",
         "cacheTtl": "Durée de vie du cache",
+        "account": "Compte",
         "accountChanged": "Compte changé"
       },
       "cause": {
@@ -493,6 +501,10 @@
         "first": {
           "label": "Aucun cache antérieur",
           "description": "Aucune réponse précédente n’avait mis le prompt en cache."
+        },
+        "unchanged": {
+          "label": "Requête inchangée",
+          "description": "Claude Code a envoyé les mêmes outils, le même prompt système, les mêmes réglages et les mêmes messages précédents, mais le cache avait disparu. Il a été perdu en dehors de Claude Code, par exemple quand une passerelle a changé de compte."
         },
         "unknown": {
           "label": "Cause inconnue",

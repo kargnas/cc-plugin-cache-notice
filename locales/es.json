@@ -12,10 +12,12 @@
   "cause": {
     "expired": "caducada {{gap}} > {{lifetime}}",
     "compaction": "conversación compactada",
+    "system": "prompt de sistema cambiado",
     "tools": "herramientas {{names}}",
     "model": "modelo {{from}}→{{to}}",
     "effort": "effort {{from}}→{{to}}",
     "first": "sin caché previa",
+    "unchanged": "solicitud sin cambios",
     "unknown": "causa desconocida"
   },
   "status": {
@@ -317,6 +319,7 @@
         "hit": "Tasa de aciertos",
         "read": "Tokens leídos",
         "write": "Tokens escritos",
+        "ttl": "Duración de la caché",
         "since": "Tiempo desde la anterior",
         "model": "Modelo",
         "advisor": "Llamada al asesor",
@@ -330,6 +333,7 @@
         "hit": "Tasa de aciertos",
         "read": "Tokens leídos de la caché",
         "write": "Tokens escritos en la caché",
+        "ttl": "Duración de la caché que escribió esta respuesta",
         "since": "Tiempo desde la respuesta anterior",
         "model": "Modelo",
         "advisor": "«asesor» cuando la respuesta llamó al asesor",
@@ -428,6 +432,9 @@
         "fromGateway_one": "{{count}} explicada por la pasarela",
         "fromGateway_other": "{{count}} explicadas por la pasarela"
       },
+      "devices": {
+        "title": "Dispositivos"
+      },
       "list": {
         "title_one": "{{count}} pérdida",
         "title_other": "{{count}} pérdidas",
@@ -455,6 +462,7 @@
         "responseId": "ID de respuesta",
         "responseModel": "Modelo de la pasarela",
         "cacheTtl": "Duración de la caché",
+        "account": "Cuenta",
         "accountChanged": "Cuenta cambiada"
       },
       "cause": {
@@ -493,6 +501,10 @@
         "first": {
           "label": "Sin caché previa",
           "description": "Ninguna respuesta anterior había guardado el prompt en caché."
+        },
+        "unchanged": {
+          "label": "Solicitud sin cambios",
+          "description": "Claude Code envió las mismas herramientas, el mismo prompt de sistema, los mismos ajustes y los mismos mensajes anteriores, pero la caché ya no estaba. Se perdió fuera de Claude Code, por ejemplo cuando una pasarela cambió de cuenta."
         },
         "unknown": {
           "label": "Causa desconocida",

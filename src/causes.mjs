@@ -25,8 +25,13 @@ export const CAUSES = Object.freeze([
     params: () => ({}),
   },
   {
+    kind: "system",
+    fact: ({ request }) => (request?.()?.system ? {} : null),
+    params: () => ({}),
+  },
+  {
     kind: "tools",
-    fact: ({ previous, tools }) => (previous ? tools : null),
+    fact: ({ request }) => request?.()?.tools ?? null,
     params: (cause) => ({ names: toolNames(cause) }),
   },
   {
@@ -42,6 +47,14 @@ export const CAUSES = Object.freeze([
   {
     kind: "first",
     fact: ({ previous }) => (!previous || cachedPromptTokens(previous.lastRequest) === 0 ? {} : null),
+    params: () => ({}),
+  },
+  {
+    kind: "unchanged",
+    fact: ({ request }) => {
+      const change = request?.();
+      return change?.sameShape && change.sameSettings && change.keptMessages === true ? {} : null;
+    },
     params: () => ({}),
   },
 ]);

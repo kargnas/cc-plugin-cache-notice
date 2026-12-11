@@ -12,10 +12,12 @@
   "cause": {
     "expired": "abgelaufen {{gap}} > {{lifetime}}",
     "compaction": "Unterhaltung komprimiert",
+    "system": "System-Prompt geändert",
     "tools": "Tools {{names}}",
     "model": "Modell {{from}}→{{to}}",
     "effort": "Effort {{from}}→{{to}}",
     "first": "kein früherer Cache",
+    "unchanged": "Anfrage unverändert",
     "unknown": "Ursache unbekannt"
   },
   "status": {
@@ -317,6 +319,7 @@
         "hit": "Trefferquote",
         "read": "Gelesene Tokens",
         "write": "Geschriebene Tokens",
+        "ttl": "Cache-Lebensdauer",
         "since": "Zeit seit letzter Antwort",
         "model": "Modell",
         "advisor": "Advisor-Aufruf",
@@ -330,6 +333,7 @@
         "hit": "Trefferquote",
         "read": "Aus dem Cache gelesene Tokens",
         "write": "In den Cache geschriebene Tokens",
+        "ttl": "Lebensdauer des Caches, den diese Antwort geschrieben hat",
         "since": "Zeit seit der vorherigen Antwort",
         "model": "Modell",
         "advisor": "„Advisor“, wenn die Antwort den Advisor aufgerufen hat",
@@ -428,6 +432,9 @@
         "fromGateway_one": "{{count}} vom Gateway erklärt",
         "fromGateway_other": "{{count}} vom Gateway erklärt"
       },
+      "devices": {
+        "title": "Geräte"
+      },
       "list": {
         "title_one": "{{count}} verlorener Cache",
         "title_other": "{{count}} verlorene Caches",
@@ -455,6 +462,7 @@
         "responseId": "Antwort-ID",
         "responseModel": "Gateway-Modell",
         "cacheTtl": "Cache-Lebensdauer",
+        "account": "Konto",
         "accountChanged": "Konto gewechselt"
       },
       "cause": {
@@ -493,6 +501,10 @@
         "first": {
           "label": "Kein früherer Cache",
           "description": "Keine vorherige Antwort hatte den Prompt im Cache gespeichert."
+        },
+        "unchanged": {
+          "label": "Anfrage unverändert",
+          "description": "Claude Code hat dieselben Tools, denselben System-Prompt, dieselben Einstellungen und dieselben früheren Nachrichten gesendet, aber der Cache war weg. Er ging außerhalb von Claude Code verloren, zum Beispiel weil ein Gateway das Konto gewechselt hat."
         },
         "unknown": {
           "label": "Ursache unbekannt",

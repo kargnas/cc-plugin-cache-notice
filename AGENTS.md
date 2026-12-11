@@ -46,7 +46,7 @@ A hook runs inside every Claude Code turn. A slow hook delays every user, and a 
 
 ### Read the minimum, send nothing by default
 
-- The hook reads `usage`, `model`, `effort`, response IDs, stop reasons, content block types, the name of a server tool call, tool call IDs, timestamps, prompt IDs, compaction markers, and the tool names in `deferred_tools_record` and `deferred_tools_delta` attachments. It never reads or stores prompt text, response text, or tool output. A test feeds a transcript with secret marker text and asserts that the marker appears in no output and no file.
+- The hook reads `usage`, `model`, `effort`, response IDs, stop reasons, content block types, the name of a server tool call, tool call IDs, timestamps, prompt IDs, compaction markers, and from `api-request` and `api-request-shape` records the shape hash, a hash of the request settings, the message-block hashes, the tool names, and a hash of the system prompt. It never reads or stores prompt text, response text, or tool output. A test feeds a transcript with secret marker text and asserts that the marker appears in no output and no file.
 - Nothing leaves the machine unless the user turns it on: ntfy push, network exposure of the dashboard server, or a ZGAP login. A ZGAP lookup sends response IDs and a time, never content.
 - The hook never calls the network except the ntfy push. Gateway lookups run in the dashboard server.
 - The ntfy token, the ZGAP tokens, and peer tokens are returned by no API and are sent to no peer.
@@ -132,6 +132,8 @@ Report each command with its exit code. If you could not run a check, say which 
 ## Releases
 
 `version` in `.claude-plugin/plugin.json` pins every install to that version. A change to `dist/`, `hooks/`, or `commands/` that ships without a version bump never reaches users. Bump `version` in the same pull request.
+
+A change that the maintainer asks for is already approved for merge and deploy. When its pull request passes `npm run check`, squash-merge it and deploy it in the same task, without asking again. Say in the pull request and in your reply which checks from "Done means proven on the real thing" you could not run, and why.
 
 After every merge into `main`, deploy to the maintainer's devices with `npm run deploy -- <ssh-host>...`. The maintainer names the hosts. Ask when you do not know them.
 

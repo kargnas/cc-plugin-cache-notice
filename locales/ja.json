@@ -11,10 +11,12 @@
   "cause": {
     "expired": "期限切れ {{gap}} > {{lifetime}}",
     "compaction": "会話を圧縮",
+    "system": "システムプロンプト変更",
     "tools": "ツール {{names}}",
     "model": "モデル {{from}}→{{to}}",
     "effort": "effort {{from}}→{{to}}",
     "first": "以前のキャッシュなし",
+    "unchanged": "リクエスト変化なし",
     "unknown": "原因不明"
   },
   "status": {
@@ -314,6 +316,7 @@
         "hit": "ヒット率",
         "read": "読み込んだトークン",
         "write": "書き込んだトークン",
+        "ttl": "キャッシュの有効期間",
         "since": "前回からの時間",
         "model": "モデル",
         "advisor": "アドバイザー呼び出し",
@@ -327,6 +330,7 @@
         "hit": "ヒット率",
         "read": "キャッシュから読み込んだトークン",
         "write": "キャッシュに書き込んだトークン",
+        "ttl": "この応答が書き込んだキャッシュの有効期間",
         "since": "前の応答からの時間",
         "model": "モデル",
         "advisor": "応答がアドバイザーを呼んだときは「アドバイザー」",
@@ -421,6 +425,9 @@
         "written": "書き込んだトークン",
         "fromGateway_other": "ゲートウェイが説明したもの {{count}} 件"
       },
+      "devices": {
+        "title": "デバイス"
+      },
       "list": {
         "title_other": "キャッシュ切れ {{count}} 件",
         "details": "詳細",
@@ -447,6 +454,7 @@
         "responseId": "応答 ID",
         "responseModel": "ゲートウェイのモデル",
         "cacheTtl": "キャッシュの有効期間",
+        "account": "アカウント",
         "accountChanged": "アカウント変更"
       },
       "cause": {
@@ -485,6 +493,10 @@
         "first": {
           "label": "以前のキャッシュなし",
           "description": "このプロンプトをキャッシュした以前の応答がありませんでした。"
+        },
+        "unchanged": {
+          "label": "リクエスト変化なし",
+          "description": "Claude Code は前回と同じツール、システムプロンプト、設定、過去のメッセージを送りましたが、キャッシュがありませんでした。ゲートウェイがアカウントを切り替えたときのように、Claude Code の外でキャッシュが失われました。"
         },
         "unknown": {
           "label": "原因不明",

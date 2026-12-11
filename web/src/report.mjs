@@ -2,11 +2,11 @@ import { durationText, shortModel } from "../../src/lines.mjs";
 
 const HOUR_MS = 3_600_000;
 
-export const CAUSE_KINDS = Object.freeze(["expired", "compaction", "tools", "model", "effort", "account", "system", "edited", "first", "unknown"]);
+export const CAUSE_KINDS = Object.freeze(["expired", "compaction", "tools", "model", "effort", "account", "system", "edited", "first", "unchanged", "unknown"]);
 export const WINDOWS = Object.freeze({ "6h": 6 * HOUR_MS, "24h": 24 * HOUR_MS, "7d": 7 * 24 * HOUR_MS });
 export const DEFAULT_WINDOW = "24h";
 
-const GATEWAY_EXPLAINS = new Set(["unknown", "first"]);
+const GATEWAY_EXPLAINS = new Set(["unknown", "first", "unchanged"]);
 
 const knownKind = (cause) => typeof cause?.kind === "string" && CAUSE_KINDS.includes(cause.kind);
 
@@ -65,6 +65,7 @@ export function gatewayFacts(gateway, t) {
   const facts = [];
   if (gateway.responseModel) facts.push({ label: t("dash.report.detail.responseModel"), value: shortModel(gateway.responseModel) });
   if (gateway.cacheTtl) facts.push({ label: t("dash.report.detail.cacheTtl"), value: String(gateway.cacheTtl) });
+  if (gateway.account) facts.push({ label: t("dash.report.detail.account"), value: gateway.account });
   if (gateway.accountChanged !== null && gateway.accountChanged !== undefined) {
     const value = gateway.accountChanged ? arrow(gateway.prevAccount, gateway.account) || t("dash.common.yes") : t("dash.common.no");
     facts.push({ label: t("dash.report.detail.accountChanged"), value });
@@ -114,4 +115,15 @@ export function causeTable(rows) {
     groups.set(row.kind, group);
   }
   return CAUSE_KINDS.filter((kind) => groups.has(kind)).map((kind) => groups.get(kind));
+}
+
+export function deviceTable(rows) {
+  const groups = new Map();
+  for (const row of rows) {
+    const group = groups.get(row.entry.device) ?? { device: row.entry.device, name: row.entry.deviceName, count: 0, written: 0 };
+    group.count += 1;
+    group.written += Number.isFinite(row.entry.write) ? row.entry.write : 0;
+    groups.set(row.entry.device, group);
+  }
+  return [...groups.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
 }
