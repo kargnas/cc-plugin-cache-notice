@@ -7612,6 +7612,11 @@ await i18n.init({
 });
 var translator = (language) => i18n.getFixedT(language);
 
+// src/service.mjs
+import { execFile, spawn, spawnSync } from "node:child_process";
+import fs5 from "node:fs";
+import path4 from "node:path";
+
 // src/launchers.mjs
 import fs4 from "node:fs";
 
@@ -7696,11 +7701,6 @@ function writeCurrentRoot(paths, root) {
 `, 420);
   return { root, changed: true };
 }
-
-// src/service.mjs
-import { execFile, spawn, spawnSync } from "node:child_process";
-import fs5 from "node:fs";
-import path4 from "node:path";
 
 // src/tailscale.mjs
 var TAILSCALE_COMMANDS = Object.freeze(["tailscale", "/Applications/Tailscale.app/Contents/MacOS/Tailscale", "/opt/homebrew/bin/tailscale", "/usr/local/bin/tailscale"]);
@@ -8110,6 +8110,10 @@ function runningServer(paths) {
   const state = readServerState(paths);
   return state && Number.isInteger(state.pid) && isAlive(state.pid) ? state : null;
 }
+function runsOldCode(paths, running) {
+  const root = readCurrentRoot(paths);
+  return running.root !== root || running.version !== pluginVersion(root);
+}
 function refreshInstall({ paths, root, platform, node = process.execPath }) {
   const current = writeCurrentRoot(paths, root);
   if (SERVICE_PLATFORMS.includes(platform)) writeLaunchers({ paths, node });
@@ -8118,7 +8122,7 @@ function refreshInstall({ paths, root, platform, node = process.execPath }) {
 function startService({ paths, service }) {
   const result = service.ensure();
   const running = runningServer(paths);
-  if (running && running.root !== readCurrentRoot(paths)) {
+  if (running && runsOldCode(paths, running)) {
     service.restart();
     return "restarted";
   }
@@ -8286,7 +8290,7 @@ function dashboard(sub, { paths, root, system, settings, t: t2, out, port, waitM
     out(t2("cli.status.autoStart", { value: t2(settings.server.autoStart ? "cli.on" : "cli.off") }));
     out(t2("cli.status.service", { value: t2(service.registered() ? "cli.status.registered" : "cli.status.notRegistered") }));
     if (!running) out(t2("cli.status.server", { value: t2("cli.status.stopped") }));
-    else if (running.root !== readCurrentRoot(paths)) out(t2("cli.status.server", { value: t2("cli.status.runningOld", { pid: running.pid }) }));
+    else if (runsOldCode(paths, running)) out(t2("cli.status.server", { value: t2("cli.status.runningOld", { pid: running.pid }) }));
     else out(t2("cli.status.server", { value: t2("cli.status.running", { pid: running.pid, version: running.version }) }));
     if (url) out(t2("cli.status.address", { url }));
     return 0;

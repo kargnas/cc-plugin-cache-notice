@@ -6,7 +6,7 @@ import test from "node:test";
 import { setTimeout as sleep } from "node:timers/promises";
 import { dataPaths } from "../src/data.mjs";
 import { readCurrentRoot, shQuote, writeCurrentRoot, writeLaunchers } from "../src/launchers.mjs";
-import { compareVersions } from "../src/plugin.mjs";
+import { compareVersions, pluginVersion } from "../src/plugin.mjs";
 import { createService, launchAgentPlist, SERVER_PORT, systemdUnit } from "../src/service.mjs";
 import { startServer } from "../src/server/run.mjs";
 import { sessionStart } from "../src/session.mjs";
@@ -191,7 +191,11 @@ test("SessionStart restarts a server that runs an older root, and unregisters th
   launchd.calls.length = 0;
   assert.equal(sessionStart({ paths, root: ROOT, system: sys }), "restarted");
   assert.ok(launchd.calls.includes("launchctl kickstart -k gui/501/as.kargn.cache-notice"));
-  fs.writeFileSync(paths.serverState, JSON.stringify({ pid: process.pid, root: ROOT }));
+  fs.writeFileSync(paths.serverState, JSON.stringify({ pid: process.pid, root: ROOT, version: "0.0.1" }));
+  launchd.calls.length = 0;
+  assert.equal(sessionStart({ paths, root: ROOT, system: sys }), "restarted", "same root, updated in place");
+  assert.ok(launchd.calls.includes("launchctl kickstart -k gui/501/as.kargn.cache-notice"));
+  fs.writeFileSync(paths.serverState, JSON.stringify({ pid: process.pid, root: ROOT, version: pluginVersion(ROOT) }));
   assert.equal(sessionStart({ paths, root: ROOT, system: sys }), "unchanged");
 
   fs.writeFileSync(paths.settings, JSON.stringify({ server: { autoStart: false } }));
