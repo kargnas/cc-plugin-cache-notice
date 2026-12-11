@@ -1,10 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
-import { readJsonFile, writeFileAtomic, writeFileIfChanged } from "./files.mjs";
+import { readJsonFile, stageFile, writeFileAtomic, writeFileIfChanged } from "./files.mjs";
 import { shQuote } from "./launchers.mjs";
 
 export const T3_WRAPPER_NAME = "cache-notice-t3";
 const DEFAULT_BINARIES = [undefined, "", "claude"];
+const T3_WRITE_ATTEMPTS = 5;
 
 export const t3Paths = (home) => ({
   settings: path.join(home, ".t3", "userdata", "settings.json"),
@@ -51,37 +52,53 @@ export function withoutWrapper(t3Settings, wrapperPath, previous) {
   return { settings: { ...t3Settings, providerInstances: instances }, restored };
 }
 
-function writeT3Settings(file, settings) {
-  writeFileAtomic(file, `${JSON.stringify(settings, null, 2)}\n`, fs.statSync(file).mode & 0o777);
+function updateT3Settings(file, change) {
+  const target = fs.realpathSync(file);
+  const mode = fs.statSync(target).mode & 0o777;
+  for (let attempt = 0; attempt < T3_WRITE_ATTEMPTS; attempt += 1) {
+    const before = fs.readFileSync(target, "utf8");
+    const result = change(JSON.parse(before));
+    if (!result.write) return result;
+    const temporary = stageFile(target, `${JSON.stringify(result.settings, null, 2)}\n`, mode);
+    if (fs.readFileSync(target, "utf8") === before) {
+      fs.renameSync(temporary, target);
+      return result;
+    }
+    fs.rmSync(temporary, { force: true });
+  }
+  throw new Error(`${file} kept changing while cache-notice tried to update it`);
+}
+
+function recordPrevious(paths, changed) {
+  const state = readJsonFile(paths.t3State) ?? { previous: {} };
+  for (const { id, previous } of changed) state.previous[id] = previous;
+  writeFileAtomic(paths.t3State, `${JSON.stringify(state, null, 2)}\n`);
 }
 
 export function installT3({ home, paths }) {
   const files = t3Paths(home);
-  const t3Settings = readJsonFile(files.settings);
-  if (!t3Settings) return { found: false, settingsPath: files.settings };
+  if (!fs.existsSync(files.settings)) return { found: false, settingsPath: files.settings };
   writeFileIfChanged(files.wrapper, t3WrapperScript(paths), 0o755);
-  const { settings, changed, skipped } = withWrapper(t3Settings, files.wrapper);
-  if (changed.length) {
-    const state = readJsonFile(paths.t3State) ?? { previous: {} };
-    for (const { id, previous } of changed) state.previous[id] = previous;
-    writeFileAtomic(paths.t3State, `${JSON.stringify(state, null, 2)}\n`);
-    writeT3Settings(files.settings, settings);
-  }
+  const { changed, skipped } = updateT3Settings(files.settings, (t3Settings) => {
+    const result = withWrapper(t3Settings, files.wrapper);
+    if (result.changed.length) recordPrevious(paths, result.changed);
+    return { ...result, write: result.changed.length > 0 };
+  });
   return { found: true, settingsPath: files.settings, wrapper: files.wrapper, changed: changed.map(({ id }) => id), skipped };
 }
 
 export function uninstallT3({ home, paths }) {
   const files = t3Paths(home);
-  const t3Settings = readJsonFile(files.settings);
-  let restored = [];
-  if (t3Settings) {
-    const result = withoutWrapper(t3Settings, files.wrapper, readJsonFile(paths.t3State)?.previous ?? {});
-    if (result.restored.length) writeT3Settings(files.settings, result.settings);
-    restored = result.restored;
-  }
+  const found = fs.existsSync(files.settings);
+  const { restored } = found
+    ? updateT3Settings(files.settings, (t3Settings) => {
+        const result = withoutWrapper(t3Settings, files.wrapper, readJsonFile(paths.t3State)?.previous ?? {});
+        return { ...result, write: result.restored.length > 0 };
+      })
+    : { restored: [] };
   fs.rmSync(files.wrapper, { force: true });
   fs.rmSync(paths.t3State, { force: true });
-  return { found: Boolean(t3Settings), settingsPath: files.settings, restored };
+  return { found, settingsPath: files.settings, restored };
 }
 
 export function t3Status({ home }) {
