@@ -120,7 +120,7 @@ function ensureDevice(paths) {
   return readJsonFile(paths.device);
 }
 
-// node_modules/i18next/dist/esm/i18next.js
+// ../../../Volumes/Projects-4TB/projects/cc-plugin-cache-notice/node_modules/i18next/dist/esm/i18next.js
 var isString = (obj) => typeof obj === "string";
 var defer = () => {
   let res;
@@ -3071,10 +3071,12 @@ var de_default = {
         cause: "Ursache",
         written: "Geschrieben",
         device: "Gerät",
-        change: "Was sich geändert hat"
+        change: "Was sich geändert hat",
+        pluginVersion: "cache-notice {{version}}"
       },
       detail: {
         device: "Gerät",
+        pluginVersion: "cache-notice-Version",
         model: "Modell",
         tokens: "Tokens",
         tokensValue: "{{read}} gelesen · {{write}} geschrieben",
@@ -3089,6 +3091,7 @@ var de_default = {
         responseId: "Antwort-ID",
         responseModel: "Gateway-Modell",
         cacheTtl: "Cache-Lebensdauer",
+        client: "Client",
         account: "Konto",
         accountChanged: "Konto gewechselt"
       },
@@ -3796,10 +3799,12 @@ var en_default = {
         cause: "Cause",
         written: "Written",
         device: "Device",
-        change: "What changed"
+        change: "What changed",
+        pluginVersion: "cache-notice {{version}}"
       },
       detail: {
         device: "Device",
+        pluginVersion: "cache-notice version",
         model: "Model",
         tokens: "Tokens",
         tokensValue: "{{read}} read · {{write}} written",
@@ -3814,6 +3819,7 @@ var en_default = {
         responseId: "Response ID",
         responseModel: "Gateway model",
         cacheTtl: "Cache lifetime",
+        client: "Client",
         account: "Account",
         accountChanged: "Account changed"
       },
@@ -4521,10 +4527,12 @@ var es_default = {
         cause: "Causa",
         written: "Escritos",
         device: "Dispositivo",
-        change: "Qué cambió"
+        change: "Qué cambió",
+        pluginVersion: "cache-notice {{version}}"
       },
       detail: {
         device: "Dispositivo",
+        pluginVersion: "Versión de cache-notice",
         model: "Modelo",
         tokens: "Tokens",
         tokensValue: "{{read}} leídos · {{write}} escritos",
@@ -4539,6 +4547,7 @@ var es_default = {
         responseId: "ID de respuesta",
         responseModel: "Modelo de la pasarela",
         cacheTtl: "Duración de la caché",
+        client: "Cliente",
         account: "Cuenta",
         accountChanged: "Cuenta cambiada"
       },
@@ -5246,10 +5255,12 @@ var fr_default = {
         cause: "Cause",
         written: "Écrits",
         device: "Appareil",
-        change: "Ce qui a changé"
+        change: "Ce qui a changé",
+        pluginVersion: "cache-notice {{version}}"
       },
       detail: {
         device: "Appareil",
+        pluginVersion: "Version de cache-notice",
         model: "Modèle",
         tokens: "Tokens",
         tokensValue: "{{read}} lus · {{write}} écrits",
@@ -5264,6 +5275,7 @@ var fr_default = {
         responseId: "ID de réponse",
         responseModel: "Modèle de la passerelle",
         cacheTtl: "Durée de vie du cache",
+        client: "Client",
         account: "Compte",
         accountChanged: "Compte changé"
       },
@@ -5963,10 +5975,12 @@ var ja_default = {
         cause: "原因",
         written: "書き込み",
         device: "デバイス",
-        change: "変わったもの"
+        change: "変わったもの",
+        pluginVersion: "cache-notice {{version}}"
       },
       detail: {
         device: "デバイス",
+        pluginVersion: "cache-notice のバージョン",
         model: "モデル",
         tokens: "トークン",
         tokensValue: "読み込み {{read}} · 書き込み {{write}}",
@@ -5981,6 +5995,7 @@ var ja_default = {
         responseId: "応答 ID",
         responseModel: "ゲートウェイのモデル",
         cacheTtl: "キャッシュの有効期間",
+        client: "クライアント",
         account: "アカウント",
         accountChanged: "アカウント変更"
       },
@@ -6679,10 +6694,12 @@ var ko_default = {
         cause: "원인",
         written: "쓴 토큰",
         device: "기기",
-        change: "바뀐 것"
+        change: "바뀐 것",
+        pluginVersion: "cache-notice {{version}}"
       },
       detail: {
         device: "기기",
+        pluginVersion: "cache-notice 버전",
         model: "모델",
         tokens: "토큰",
         tokensValue: "{{read}} 읽음 · {{write}} 씀",
@@ -6697,6 +6714,7 @@ var ko_default = {
         responseId: "응답 ID",
         responseModel: "게이트웨이 모델",
         cacheTtl: "캐시 수명",
+        client: "클라이언트",
         account: "계정",
         accountChanged: "계정 바뀜"
       },
@@ -7395,10 +7413,12 @@ var zh_CN_default = {
         cause: "原因",
         written: "写入",
         device: "设备",
-        change: "变化内容"
+        change: "变化内容",
+        pluginVersion: "cache-notice {{version}}"
       },
       detail: {
         device: "设备",
+        pluginVersion: "cache-notice 版本",
         model: "模型",
         tokens: "Token",
         tokensValue: "读取 {{read}} · 写入 {{write}}",
@@ -7413,6 +7433,7 @@ var zh_CN_default = {
         responseId: "响应 ID",
         responseModel: "网关模型",
         cacheTtl: "缓存有效期",
+        client: "客户端",
         account: "账号",
         accountChanged: "账号已切换"
       },

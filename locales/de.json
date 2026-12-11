@@ -444,10 +444,12 @@
         "cause": "Ursache",
         "written": "Geschrieben",
         "device": "Gerät",
-        "change": "Was sich geändert hat"
+        "change": "Was sich geändert hat",
+        "pluginVersion": "cache-notice {{version}}"
       },
       "detail": {
         "device": "Gerät",
+        "pluginVersion": "cache-notice-Version",
         "model": "Modell",
         "tokens": "Tokens",
         "tokensValue": "{{read}} gelesen · {{write}} geschrieben",
@@ -462,6 +464,7 @@
         "responseId": "Antwort-ID",
         "responseModel": "Gateway-Modell",
         "cacheTtl": "Cache-Lebensdauer",
+        "client": "Client",
         "account": "Konto",
         "accountChanged": "Konto gewechselt"
       },

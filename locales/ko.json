@@ -436,10 +436,12 @@
         "cause": "원인",
         "written": "쓴 토큰",
         "device": "기기",
-        "change": "바뀐 것"
+        "change": "바뀐 것",
+        "pluginVersion": "cache-notice {{version}}"
       },
       "detail": {
         "device": "기기",
+        "pluginVersion": "cache-notice 버전",
         "model": "모델",
         "tokens": "토큰",
         "tokensValue": "{{read}} 읽음 · {{write}} 씀",
@@ -454,6 +456,7 @@
         "responseId": "응답 ID",
         "responseModel": "게이트웨이 모델",
         "cacheTtl": "캐시 수명",
+        "client": "클라이언트",
         "account": "계정",
         "accountChanged": "계정 바뀜"
       },

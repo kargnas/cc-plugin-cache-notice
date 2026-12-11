@@ -323,7 +323,14 @@ test("gateway facts become causes only for a cause the transcript could not find
     causes: [{ kind: "account", from: "#20f3", to: "#9640" }],
     responseModel: "claude-opus-5-5",
     cacheTtl: "1h",
+    clientTool: null,
+    clientVersion: null,
   });
+  assert.deepEqual(
+    (({ clientTool, clientVersion }) => ({ clientTool, clientVersion }))(gatewayDetail(event({ clientTool: "magpie", clientVersion: "0.11.2" }), { kind: "tools", added: ["advisor"], removed: [] })),
+    { clientTool: "magpie", clientVersion: "0.11.2" },
+    "the client shows whatever cause won",
+  );
   assert.deepEqual(gatewayDetail(switched, { kind: "first" }).causes, [{ kind: "account", from: "#20f3", to: "#9640" }]);
   for (const local of [{ kind: "expired", gapMs: 1, lifetimeMs: 1 }, { kind: "compaction" }, { kind: "tools", added: ["SendMessage"], removed: [] }, { kind: "a-newer-cause" }]) {
     assert.deepEqual(gatewayDetail(switched, local).causes, [], `local cause ${local.kind} wins`);

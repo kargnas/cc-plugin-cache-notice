@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { translator } from "../src/i18n.mjs";
-import { causeTable, describeBreak, deviceTable, gatewayFacts, gatewayLine, hiddenKinds, reportTotals, toggleHidden, uncoveredText } from "../web/src/report.mjs";
+import { causeTable, describeBreak, deviceTable, gatewayFacts, gatewayLine, hiddenKinds, reportTotals, toggleHidden, uncoveredText, versionsText } from "../web/src/report.mjs";
 
 const t = translator("en");
 const entry = (cause, gateway) => ({ at: "2026-12-11T04:27:26.000Z", device: "d", responseId: "msg_1", write: 192_635, cause, ...(gateway ? { gateway } : {}) });
@@ -47,6 +47,15 @@ test("gateway facts list the model, the cache lifetime, and the account change",
   assert.deepEqual(gatewayFacts(gateway([], { accountChanged: null }), t).map(({ label }) => label), ["Gateway model", "Cache lifetime"]);
   assert.deepEqual(gatewayFacts(gateway([], { accountChanged: null, account: "dev-1@example.com", prevAccount: null }), t).slice(2), [{ label: "Account", value: "dev-1@example.com" }], "the account shows even when the gateway does not know the previous request");
   assert.deepEqual(gatewayFacts(undefined, t), []);
+  assert.deepEqual(gatewayFacts(gateway([], { accountChanged: null, clientTool: "magpie", clientVersion: "0.11.2" }), t).slice(2), [{ label: "Client", value: "magpie 0.11.2" }]);
+  assert.deepEqual(gatewayFacts(gateway([], { accountChanged: null, clientTool: "claude", clientVersion: null }), t).slice(2), [{ label: "Client", value: "claude" }]);
+});
+
+test("a break shows the cache-notice version that recorded it and the client the gateway saw", () => {
+  assert.equal(versionsText({ pluginVersion: "0.2.5", gateway: gateway([], { clientTool: "magpie", clientVersion: "0.11.2" }) }, t), "cache-notice 0.2.5 · magpie 0.11.2");
+  assert.equal(versionsText({ pluginVersion: "0.2.5" }, t), "cache-notice 0.2.5");
+  assert.equal(versionsText({ gateway: gateway([], { clientTool: "magpie", clientVersion: "0.12.0" }) }, t), "magpie 0.12.0", "entries recorded before versions were kept show only the client");
+  assert.equal(versionsText({ pluginVersion: null, gateway: gateway([]) }, t), "");
 });
 
 test("the totals count breaks from the history and show responses and a rate only when every device counted the whole window", () => {

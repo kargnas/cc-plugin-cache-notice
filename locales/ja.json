@@ -436,10 +436,12 @@
         "cause": "原因",
         "written": "書き込み",
         "device": "デバイス",
-        "change": "変わったもの"
+        "change": "変わったもの",
+        "pluginVersion": "cache-notice {{version}}"
       },
       "detail": {
         "device": "デバイス",
+        "pluginVersion": "cache-notice のバージョン",
         "model": "モデル",
         "tokens": "トークン",
         "tokensValue": "読み込み {{read}} · 書き込み {{write}}",
@@ -454,6 +456,7 @@
         "responseId": "応答 ID",
         "responseModel": "ゲートウェイのモデル",
         "cacheTtl": "キャッシュの有効期間",
+        "client": "クライアント",
         "account": "アカウント",
         "accountChanged": "アカウント変更"
       },

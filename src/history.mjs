@@ -5,7 +5,7 @@ import { ensureParent, writeFileAtomic } from "./files.mjs";
 export const HISTORY_VERSION = 1;
 export const HISTORY_LIMIT = 200;
 
-export function historyEntry({ pair, stats, input, device, push }) {
+export function historyEntry({ pair, stats, input, device, push, pluginVersion = null }) {
   return {
     v: HISTORY_VERSION,
     at: new Date(pair.latest.at).toISOString(),
@@ -21,6 +21,7 @@ export function historyEntry({ pair, stats, input, device, push }) {
     cause: stats.cause,
     project: input.cwd ? path.basename(input.cwd) : null,
     push,
+    pluginVersion,
   };
 }
 

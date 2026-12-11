@@ -8,7 +8,7 @@ import { pushContent } from "./push-content.mjs";
 import { readNtfyToken, readSettings } from "./settings.mjs";
 import { turnPairs, waitForResponse } from "./transcript.mjs";
 
-export async function runNotice(input, { paths, send = sendPush, hostname } = {}) {
+export async function runNotice(input, { paths, send = sendPush, hostname, pluginVersion = null } = {}) {
   const settings = readSettings(paths.settings);
   if (!settings.enabled || input.agent_id) return null;
   const finalResponse = input.hook_event_name === "Stop";
@@ -32,7 +32,7 @@ export async function runNotice(input, { paths, send = sendPush, hostname } = {}
     }
     if (settings.history) {
       const device = ensureDevice(paths).id;
-      appendHistory(paths.history, historyEntry({ pair, stats, input, device, push }), device);
+      appendHistory(paths.history, historyEntry({ pair, stats, input, device, push, pluginVersion }), device);
     }
   }
   return lines.length ? { systemMessage: lines.join("\n") } : null;

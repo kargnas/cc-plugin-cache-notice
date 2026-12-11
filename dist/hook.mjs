@@ -189,7 +189,7 @@ import fs3 from "node:fs";
 import path3 from "node:path";
 var HISTORY_VERSION = 1;
 var HISTORY_LIMIT = 200;
-function historyEntry({ pair, stats, input, device, push }) {
+function historyEntry({ pair, stats, input, device, push, pluginVersion: pluginVersion2 = null }) {
   return {
     v: HISTORY_VERSION,
     at: new Date(pair.latest.at).toISOString(),
@@ -204,7 +204,8 @@ function historyEntry({ pair, stats, input, device, push }) {
     advisor: stats.advisor,
     cause: stats.cause,
     project: input.cwd ? path3.basename(input.cwd) : null,
-    push
+    push,
+    pluginVersion: pluginVersion2
   };
 }
 var SEED_CAUSES = {
@@ -389,7 +390,7 @@ function turnSummary({ startedAt, pairs }, settings) {
   };
 }
 
-// node_modules/i18next/dist/esm/i18next.js
+// ../../../Volumes/Projects-4TB/projects/cc-plugin-cache-notice/node_modules/i18next/dist/esm/i18next.js
 var isString = (obj) => typeof obj === "string";
 var defer = () => {
   let res;
@@ -416,8 +417,8 @@ var copy = (a, s, t2) => {
 var lastOfPathSeparatorRegExp = /###/g;
 var cleanKey = (key) => key && key.includes("###") ? key.replace(lastOfPathSeparatorRegExp, ".") : key;
 var canNotTraverseDeeper = (object) => !object || typeof object !== "object" && typeof object !== "function";
-var getLastOfPath = (object, path5, Empty) => {
-  const stack = !isString(path5) ? path5 : path5.split(".");
+var getLastOfPath = (object, path6, Empty) => {
+  const stack = !isString(path6) ? path6 : path6.split(".");
   let stackIndex = 0;
   while (stackIndex < stack.length - 1) {
     if (canNotTraverseDeeper(object)) return {};
@@ -436,17 +437,17 @@ var getLastOfPath = (object, path5, Empty) => {
     k: cleanKey(stack[stackIndex])
   };
 };
-var setPath = (object, path5, newValue) => {
+var setPath = (object, path6, newValue) => {
   const {
     obj,
     k
-  } = getLastOfPath(object, path5, Object);
-  if (obj !== void 0 && !(Array.isArray(obj) && k === "length") || path5.length === 1) {
+  } = getLastOfPath(object, path6, Object);
+  if (obj !== void 0 && !(Array.isArray(obj) && k === "length") || path6.length === 1) {
     obj[k] = newValue;
     return;
   }
-  let e = path5[path5.length - 1];
-  let p = path5.slice(0, path5.length - 1);
+  let e = path6[path6.length - 1];
+  let p = path6.slice(0, path6.length - 1);
   let last = getLastOfPath(object, p, Object);
   while (last.obj === void 0 && p.length) {
     e = `${p[p.length - 1]}.${e}`;
@@ -458,19 +459,19 @@ var setPath = (object, path5, newValue) => {
   }
   last.obj[`${last.k}.${e}`] = newValue;
 };
-var pushPath = (object, path5, newValue, concat) => {
+var pushPath = (object, path6, newValue, concat) => {
   const {
     obj,
     k
-  } = getLastOfPath(object, path5, Object);
+  } = getLastOfPath(object, path6, Object);
   if (!Object.prototype.hasOwnProperty.call(obj, k) || !obj[k]) obj[k] = [];
   obj[k].push(newValue);
 };
-var getPath = (object, path5) => {
+var getPath = (object, path6) => {
   const {
     obj,
     k
-  } = getLastOfPath(object, path5);
+  } = getLastOfPath(object, path6);
   if (!obj) return void 0;
   if (!Object.prototype.hasOwnProperty.call(obj, k)) return void 0;
   return obj[k];
@@ -550,16 +551,16 @@ var looksLikeObjectPath = (key, nsSeparator, keySeparator) => {
   }
   return matched;
 };
-var deepFind = (obj, path5, keySeparator = ".") => {
+var deepFind = (obj, path6, keySeparator = ".") => {
   if (!obj) return void 0;
-  if (obj[path5]) {
-    if (!Object.prototype.hasOwnProperty.call(obj, path5)) return void 0;
-    return obj[path5];
+  if (obj[path6]) {
+    if (!Object.prototype.hasOwnProperty.call(obj, path6)) return void 0;
+    return obj[path6];
   }
   if (!keySeparator) {
-    return Object.prototype.hasOwnProperty.call(obj, path5) ? obj[path5] : void 0;
+    return Object.prototype.hasOwnProperty.call(obj, path6) ? obj[path6] : void 0;
   }
-  const tokens = path5.split(keySeparator);
+  const tokens = path6.split(keySeparator);
   let current = obj;
   for (let i = 0; i < tokens.length; ) {
     if (!current || typeof current !== "object") {
@@ -746,17 +747,17 @@ var ResourceStore = class extends EventEmitter {
   getResource(lng, ns, key, options = {}) {
     const keySeparator = options.keySeparator !== void 0 ? options.keySeparator : this.options.keySeparator;
     const ignoreJSONStructure = options.ignoreJSONStructure !== void 0 ? options.ignoreJSONStructure : this.options.ignoreJSONStructure;
-    const path5 = [lng, ns];
+    const path6 = [lng, ns];
     if (key) {
       if (Array.isArray(key)) {
-        path5.push(...key);
+        path6.push(...key);
       } else if (isString(key) && keySeparator) {
-        path5.push(...key.split(keySeparator));
+        path6.push(...key.split(keySeparator));
       } else {
-        path5.push(key);
+        path6.push(key);
       }
     }
-    const result = getPath(this.data, path5);
+    const result = getPath(this.data, path6);
     if (result != null || !ignoreJSONStructure || !isString(key)) return result;
     return deepFind(this.data?.[lng]?.[ns], key, keySeparator);
   }
@@ -765,10 +766,10 @@ var ResourceStore = class extends EventEmitter {
   }) {
     assertSeparateArguments("addResource", lng, ns, key);
     const keySeparator = options.keySeparator !== void 0 ? options.keySeparator : this.options.keySeparator;
-    let path5 = [lng, ns];
-    if (key) path5 = path5.concat(keySeparator ? key.split(keySeparator) : key);
+    let path6 = [lng, ns];
+    if (key) path6 = path6.concat(keySeparator ? key.split(keySeparator) : key);
     this.addNamespaces(ns);
-    setPath(this.data, path5, value);
+    setPath(this.data, path6, value);
     if (!options.silent) this.emit("added", lng, ns, key, value);
   }
   addResources(lng, ns, resources, options = {
@@ -788,9 +789,9 @@ var ResourceStore = class extends EventEmitter {
     skipCopy: false
   }) {
     assertSeparateArguments("addResourceBundle", lng, ns);
-    const path5 = [lng, ns];
+    const path6 = [lng, ns];
     this.addNamespaces(ns);
-    let pack = getPath(this.data, path5) || {};
+    let pack = getPath(this.data, path6) || {};
     if (!options.skipCopy) resources = JSON.parse(JSON.stringify(resources));
     if (deep) {
       deepExtend(pack, resources, overwrite);
@@ -800,7 +801,7 @@ var ResourceStore = class extends EventEmitter {
         ...resources
       };
     }
-    setPath(this.data, path5, pack);
+    setPath(this.data, path6, pack);
     if (!options.silent) this.emit("added", lng, ns, resources);
   }
   removeResourceBundle(lng, ns) {
@@ -851,22 +852,22 @@ function createProxy() {
 }
 function keysFromSelector(selector, opts) {
   const {
-    [PATH_KEY]: path5
+    [PATH_KEY]: path6
   } = selector(createProxy());
   const keySeparator = opts?.keySeparator || ".";
   const nsSeparator = opts?.nsSeparator ?? ":";
   const strict = opts?.enableSelector === "strict";
-  if (path5.length > 1 && nsSeparator) {
+  if (path6.length > 1 && nsSeparator) {
     const ns = opts?.ns;
     const nsList = strict ? Array.isArray(ns) ? ns : ns ? [ns] : null : Array.isArray(ns) ? ns : null;
     if (nsList) {
       const candidates = strict ? nsList : nsList.length > 1 ? nsList.slice(1) : [];
-      if (candidates.includes(path5[0])) {
-        return `${path5[0]}${nsSeparator}${path5.slice(1).join(keySeparator)}`;
+      if (candidates.includes(path6[0])) {
+        return `${path6[0]}${nsSeparator}${path6.slice(1).join(keySeparator)}`;
       }
     }
   }
-  return path5.join(keySeparator);
+  return path6.join(keySeparator);
 }
 var isZeroCount = (count2) => count2 === 0 || typeof count2 === "bigint" && !count2;
 var shouldHandleAsObject = (res) => !isString(res) && typeof res !== "boolean" && typeof res !== "number";
@@ -1560,12 +1561,12 @@ var PluralResolver = class {
   }
 };
 var deepFindWithDefaults = (data2, defaultData, key, keySeparator = ".", ignoreJSONStructure = true) => {
-  let path5 = getPathWithDefaults(data2, defaultData, key);
-  if (path5 == null && ignoreJSONStructure && isString(key)) {
-    path5 = deepFind(data2, key, keySeparator);
-    if (path5 === void 0) path5 = deepFind(defaultData, key, keySeparator);
+  let path6 = getPathWithDefaults(data2, defaultData, key);
+  if (path6 == null && ignoreJSONStructure && isString(key)) {
+    path6 = deepFind(data2, key, keySeparator);
+    if (path6 === void 0) path6 = deepFind(defaultData, key, keySeparator);
   }
-  return path5;
+  return path6;
 };
 var escapeNestingOptionsValue = (value) => makeString(value).replace(/["'\\&<>\u0000-\u001f]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`);
 var Interpolator = class {
@@ -1634,12 +1635,12 @@ var Interpolator = class {
     const defaultData = this.options && this.options.interpolation && this.options.interpolation.defaultVariables || {};
     const handleFormat = (key) => {
       if (!key.includes(this.formatSeparator)) {
-        const path5 = deepFindWithDefaults(data2, defaultData, key, this.options.keySeparator, this.options.ignoreJSONStructure);
-        return this.alwaysFormat ? this.format(path5, void 0, lng, {
+        const path6 = deepFindWithDefaults(data2, defaultData, key, this.options.keySeparator, this.options.ignoreJSONStructure);
+        return this.alwaysFormat ? this.format(path6, void 0, lng, {
           ...options,
           ...data2,
           interpolationkey: key
-        }) : path5;
+        }) : path6;
       }
       const p = key.split(this.formatSeparator);
       const k = p.shift().trim();
@@ -3340,10 +3341,12 @@ var de_default = {
         cause: "Ursache",
         written: "Geschrieben",
         device: "Gerät",
-        change: "Was sich geändert hat"
+        change: "Was sich geändert hat",
+        pluginVersion: "cache-notice {{version}}"
       },
       detail: {
         device: "Gerät",
+        pluginVersion: "cache-notice-Version",
         model: "Modell",
         tokens: "Tokens",
         tokensValue: "{{read}} gelesen · {{write}} geschrieben",
@@ -3358,6 +3361,7 @@ var de_default = {
         responseId: "Antwort-ID",
         responseModel: "Gateway-Modell",
         cacheTtl: "Cache-Lebensdauer",
+        client: "Client",
         account: "Konto",
         accountChanged: "Konto gewechselt"
       },
@@ -4065,10 +4069,12 @@ var en_default = {
         cause: "Cause",
         written: "Written",
         device: "Device",
-        change: "What changed"
+        change: "What changed",
+        pluginVersion: "cache-notice {{version}}"
       },
       detail: {
         device: "Device",
+        pluginVersion: "cache-notice version",
         model: "Model",
         tokens: "Tokens",
         tokensValue: "{{read}} read · {{write}} written",
@@ -4083,6 +4089,7 @@ var en_default = {
         responseId: "Response ID",
         responseModel: "Gateway model",
         cacheTtl: "Cache lifetime",
+        client: "Client",
         account: "Account",
         accountChanged: "Account changed"
       },
@@ -4790,10 +4797,12 @@ var es_default = {
         cause: "Causa",
         written: "Escritos",
         device: "Dispositivo",
-        change: "Qué cambió"
+        change: "Qué cambió",
+        pluginVersion: "cache-notice {{version}}"
       },
       detail: {
         device: "Dispositivo",
+        pluginVersion: "Versión de cache-notice",
         model: "Modelo",
         tokens: "Tokens",
         tokensValue: "{{read}} leídos · {{write}} escritos",
@@ -4808,6 +4817,7 @@ var es_default = {
         responseId: "ID de respuesta",
         responseModel: "Modelo de la pasarela",
         cacheTtl: "Duración de la caché",
+        client: "Cliente",
         account: "Cuenta",
         accountChanged: "Cuenta cambiada"
       },
@@ -5515,10 +5525,12 @@ var fr_default = {
         cause: "Cause",
         written: "Écrits",
         device: "Appareil",
-        change: "Ce qui a changé"
+        change: "Ce qui a changé",
+        pluginVersion: "cache-notice {{version}}"
       },
       detail: {
         device: "Appareil",
+        pluginVersion: "Version de cache-notice",
         model: "Modèle",
         tokens: "Tokens",
         tokensValue: "{{read}} lus · {{write}} écrits",
@@ -5533,6 +5545,7 @@ var fr_default = {
         responseId: "ID de réponse",
         responseModel: "Modèle de la passerelle",
         cacheTtl: "Durée de vie du cache",
+        client: "Client",
         account: "Compte",
         accountChanged: "Compte changé"
       },
@@ -6232,10 +6245,12 @@ var ja_default = {
         cause: "原因",
         written: "書き込み",
         device: "デバイス",
-        change: "変わったもの"
+        change: "変わったもの",
+        pluginVersion: "cache-notice {{version}}"
       },
       detail: {
         device: "デバイス",
+        pluginVersion: "cache-notice のバージョン",
         model: "モデル",
         tokens: "トークン",
         tokensValue: "読み込み {{read}} · 書き込み {{write}}",
@@ -6250,6 +6265,7 @@ var ja_default = {
         responseId: "応答 ID",
         responseModel: "ゲートウェイのモデル",
         cacheTtl: "キャッシュの有効期間",
+        client: "クライアント",
         account: "アカウント",
         accountChanged: "アカウント変更"
       },
@@ -6948,10 +6964,12 @@ var ko_default = {
         cause: "원인",
         written: "쓴 토큰",
         device: "기기",
-        change: "바뀐 것"
+        change: "바뀐 것",
+        pluginVersion: "cache-notice {{version}}"
       },
       detail: {
         device: "기기",
+        pluginVersion: "cache-notice 버전",
         model: "모델",
         tokens: "토큰",
         tokensValue: "{{read}} 읽음 · {{write}} 씀",
@@ -6966,6 +6984,7 @@ var ko_default = {
         responseId: "응답 ID",
         responseModel: "게이트웨이 모델",
         cacheTtl: "캐시 수명",
+        client: "클라이언트",
         account: "계정",
         accountChanged: "계정 바뀜"
       },
@@ -7664,10 +7683,12 @@ var zh_CN_default = {
         cause: "原因",
         written: "写入",
         device: "设备",
-        change: "变化内容"
+        change: "变化内容",
+        pluginVersion: "cache-notice {{version}}"
       },
       detail: {
         device: "设备",
+        pluginVersion: "cache-notice 版本",
         model: "模型",
         tokens: "Token",
         tokensValue: "读取 {{read}} · 写入 {{write}}",
@@ -7682,6 +7703,7 @@ var zh_CN_default = {
         responseId: "响应 ID",
         responseModel: "网关模型",
         cacheTtl: "缓存有效期",
+        client: "客户端",
         account: "账号",
         accountChanged: "账号已切换"
       },
@@ -8529,7 +8551,7 @@ async function waitForResponse(transcriptPath, input, { waitMs = RECORD_WAIT_MS 
 }
 
 // src/notice.mjs
-async function runNotice(input, { paths, send = sendPush, hostname } = {}) {
+async function runNotice(input, { paths, send = sendPush, hostname, pluginVersion: pluginVersion2 = null } = {}) {
   const settings = readSettings(paths.settings);
   if (!settings.enabled || input.agent_id) return null;
   const finalResponse = input.hook_event_name === "Stop";
@@ -8553,10 +8575,27 @@ async function runNotice(input, { paths, send = sendPush, hostname } = {}) {
     }
     if (settings.history) {
       const device = ensureDevice(paths).id;
-      appendHistory(paths.history, historyEntry({ pair, stats, input, device, push }), device);
+      appendHistory(paths.history, historyEntry({ pair, stats, input, device, push, pluginVersion: pluginVersion2 }), device);
     }
   }
   return lines.length ? { systemMessage: lines.join("\n") } : null;
+}
+
+// src/plugin.mjs
+import fs6 from "node:fs";
+import path5 from "node:path";
+import { fileURLToPath } from "node:url";
+var moduleDir = (url) => path5.dirname(fileURLToPath(url));
+var manifestPath = (root) => path5.join(root, ".claude-plugin", "plugin.json");
+function findPluginRoot(startDir) {
+  for (let dir2 = startDir; ; dir2 = path5.dirname(dir2)) {
+    if (fs6.existsSync(manifestPath(dir2))) return dir2;
+    if (path5.dirname(dir2) === dir2) throw new Error(`no .claude-plugin/plugin.json above ${startDir}`);
+  }
+}
+function pluginVersion(root) {
+  const file = manifestPath(root);
+  return fs6.existsSync(file) ? JSON.parse(fs6.readFileSync(file, "utf8")).version ?? null : null;
 }
 
 // src/hook.mjs
@@ -8569,7 +8608,7 @@ if (data === null) {
   try {
     const input = parseHookInput(await readStdin());
     event = input.hook_event_name ?? event;
-    const output = await runNotice(input, { paths });
+    const output = await runNotice(input, { paths, pluginVersion: pluginVersion(findPluginRoot(moduleDir(import.meta.url))) });
     if (output) process.stdout.write(`${JSON.stringify(output)}
 `);
   } catch (error) {
