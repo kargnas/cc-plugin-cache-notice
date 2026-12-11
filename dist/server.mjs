@@ -36,9 +36,9 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
   mod
 ));
 
-// node_modules/bonjour-service/dist/lib/utils/dns-equal.js
+// ../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/bonjour-service/dist/lib/utils/dns-equal.js
 var require_dns_equal = __commonJS({
-  "node_modules/bonjour-service/dist/lib/utils/dns-equal.js"(exports) {
+  "../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/bonjour-service/dist/lib/utils/dns-equal.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.default = dnsEqual;
@@ -54,9 +54,9 @@ var require_dns_equal = __commonJS({
   }
 });
 
-// node_modules/bonjour-service/dist/lib/dns-txt.js
+// ../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/bonjour-service/dist/lib/dns-txt.js
 var require_dns_txt = __commonJS({
-  "node_modules/bonjour-service/dist/lib/dns-txt.js"(exports) {
+  "../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/bonjour-service/dist/lib/dns-txt.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.DnsTxt = void 0;
@@ -97,9 +97,9 @@ var require_dns_txt = __commonJS({
   }
 });
 
-// node_modules/bonjour-service/dist/lib/service-types.js
+// ../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/bonjour-service/dist/lib/service-types.js
 var require_service_types = __commonJS({
-  "node_modules/bonjour-service/dist/lib/service-types.js"(exports) {
+  "../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/bonjour-service/dist/lib/service-types.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.toType = exports.toString = void 0;
@@ -152,9 +152,9 @@ var require_service_types = __commonJS({
   }
 });
 
-// node_modules/bonjour-service/dist/lib/service.js
+// ../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/bonjour-service/dist/lib/service.js
 var require_service = __commonJS({
-  "node_modules/bonjour-service/dist/lib/service.js"(exports) {
+  "../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/bonjour-service/dist/lib/service.js"(exports) {
     "use strict";
     var __importDefault = exports && exports.__importDefault || function(mod) {
       return mod && mod.__esModule ? mod : { "default": mod };
@@ -287,9 +287,9 @@ var require_service = __commonJS({
   }
 });
 
-// node_modules/bonjour-service/dist/lib/registry.js
+// ../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/bonjour-service/dist/lib/registry.js
 var require_registry = __commonJS({
-  "node_modules/bonjour-service/dist/lib/registry.js"(exports) {
+  "../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/bonjour-service/dist/lib/registry.js"(exports) {
     "use strict";
     var __importDefault = exports && exports.__importDefault || function(mod) {
       return mod && mod.__esModule ? mod : { "default": mod };
@@ -434,9 +434,9 @@ var require_registry = __commonJS({
   }
 });
 
-// node_modules/dns-packet/types.js
+// ../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/dns-packet/types.js
 var require_types = __commonJS({
-  "node_modules/dns-packet/types.js"(exports) {
+  "../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/dns-packet/types.js"(exports) {
     "use strict";
     exports.toString = function(type) {
       switch (type) {
@@ -630,9 +630,9 @@ var require_types = __commonJS({
   }
 });
 
-// node_modules/dns-packet/rcodes.js
+// ../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/dns-packet/rcodes.js
 var require_rcodes = __commonJS({
-  "node_modules/dns-packet/rcodes.js"(exports) {
+  "../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/dns-packet/rcodes.js"(exports) {
     "use strict";
     exports.toString = function(rcode) {
       switch (rcode) {
@@ -711,9 +711,9 @@ var require_rcodes = __commonJS({
   }
 });
 
-// node_modules/dns-packet/opcodes.js
+// ../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/dns-packet/opcodes.js
 var require_opcodes = __commonJS({
-  "node_modules/dns-packet/opcodes.js"(exports) {
+  "../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/dns-packet/opcodes.js"(exports) {
     "use strict";
     exports.toString = function(opcode) {
       switch (opcode) {
@@ -792,9 +792,9 @@ var require_opcodes = __commonJS({
   }
 });
 
-// node_modules/dns-packet/classes.js
+// ../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/dns-packet/classes.js
 var require_classes = __commonJS({
-  "node_modules/dns-packet/classes.js"(exports) {
+  "../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/dns-packet/classes.js"(exports) {
     "use strict";
     exports.toString = function(klass) {
       switch (klass) {
@@ -829,9 +829,9 @@ var require_classes = __commonJS({
   }
 });
 
-// node_modules/dns-packet/optioncodes.js
+// ../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/dns-packet/optioncodes.js
 var require_optioncodes = __commonJS({
-  "node_modules/dns-packet/optioncodes.js"(exports) {
+  "../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/dns-packet/optioncodes.js"(exports) {
     "use strict";
     exports.toString = function(type) {
       switch (type) {
@@ -923,9 +923,9 @@ var require_optioncodes = __commonJS({
   }
 });
 
-// node_modules/@leichtgewicht/ip-codec/index.cjs
+// ../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/@leichtgewicht/ip-codec/index.cjs
 var require_ip_codec = __commonJS({
-  "node_modules/@leichtgewicht/ip-codec/index.cjs"(exports, module) {
+  "../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/@leichtgewicht/ip-codec/index.cjs"(exports, module) {
     var ipCodec = (function(exports2) {
       "use strict";
       Object.defineProperty(exports2, "__esModule", {
@@ -1116,9 +1116,9 @@ var require_ip_codec = __commonJS({
   }
 });
 
-// node_modules/dns-packet/index.js
+// ../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/dns-packet/index.js
 var require_dns_packet = __commonJS({
-  "node_modules/dns-packet/index.js"(exports) {
+  "../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/dns-packet/index.js"(exports) {
     "use strict";
     var Buffer2 = __require("buffer").Buffer;
     var types = require_types();
@@ -2544,9 +2544,9 @@ var require_dns_packet = __commonJS({
   }
 });
 
-// node_modules/thunky/index.js
+// ../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/thunky/index.js
 var require_thunky = __commonJS({
-  "node_modules/thunky/index.js"(exports, module) {
+  "../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/thunky/index.js"(exports, module) {
     "use strict";
     var nextTick = nextTickArgs;
     process.nextTick(upgrade, 42);
@@ -2593,9 +2593,9 @@ var require_thunky = __commonJS({
   }
 });
 
-// node_modules/multicast-dns/index.js
+// ../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/multicast-dns/index.js
 var require_multicast_dns = __commonJS({
-  "node_modules/multicast-dns/index.js"(exports, module) {
+  "../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/multicast-dns/index.js"(exports, module) {
     var packet = require_dns_packet();
     var dgram = __require("dgram");
     var thunky = require_thunky();
@@ -2766,9 +2766,9 @@ var require_multicast_dns = __commonJS({
   }
 });
 
-// node_modules/fast-deep-equal/es6/index.js
+// ../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/fast-deep-equal/es6/index.js
 var require_es6 = __commonJS({
-  "node_modules/fast-deep-equal/es6/index.js"(exports, module) {
+  "../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/fast-deep-equal/es6/index.js"(exports, module) {
     "use strict";
     module.exports = function equal(a, b) {
       if (a === b) return true;
@@ -2822,9 +2822,9 @@ var require_es6 = __commonJS({
   }
 });
 
-// node_modules/bonjour-service/dist/lib/mdns-server.js
+// ../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/bonjour-service/dist/lib/mdns-server.js
 var require_mdns_server = __commonJS({
-  "node_modules/bonjour-service/dist/lib/mdns-server.js"(exports) {
+  "../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/bonjour-service/dist/lib/mdns-server.js"(exports) {
     "use strict";
     var __importDefault = exports && exports.__importDefault || function(mod) {
       return mod && mod.__esModule ? mod : { "default": mod };
@@ -2933,9 +2933,9 @@ var require_mdns_server = __commonJS({
   }
 });
 
-// node_modules/bonjour-service/dist/lib/utils/filter-service.js
+// ../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/bonjour-service/dist/lib/utils/filter-service.js
 var require_filter_service = __commonJS({
-  "node_modules/bonjour-service/dist/lib/utils/filter-service.js"(exports) {
+  "../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/bonjour-service/dist/lib/utils/filter-service.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.default = (service, txtQuery) => {
@@ -2959,9 +2959,9 @@ var require_filter_service = __commonJS({
   }
 });
 
-// node_modules/bonjour-service/dist/lib/utils/filter-txt.js
+// ../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/bonjour-service/dist/lib/utils/filter-txt.js
 var require_filter_txt = __commonJS({
-  "node_modules/bonjour-service/dist/lib/utils/filter-txt.js"(exports) {
+  "../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/bonjour-service/dist/lib/utils/filter-txt.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.default = (data2) => Object.keys(data2).filter((key) => !key.includes("binary")).reduce((cur, key) => {
@@ -2970,9 +2970,9 @@ var require_filter_txt = __commonJS({
   }
 });
 
-// node_modules/bonjour-service/dist/lib/utils/equal-txt.js
+// ../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/bonjour-service/dist/lib/utils/equal-txt.js
 var require_equal_txt = __commonJS({
-  "node_modules/bonjour-service/dist/lib/utils/equal-txt.js"(exports) {
+  "../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/bonjour-service/dist/lib/utils/equal-txt.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.default = equalTxt;
@@ -2992,9 +2992,9 @@ var require_equal_txt = __commonJS({
   }
 });
 
-// node_modules/bonjour-service/dist/lib/browser.js
+// ../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/bonjour-service/dist/lib/browser.js
 var require_browser = __commonJS({
-  "node_modules/bonjour-service/dist/lib/browser.js"(exports) {
+  "../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/bonjour-service/dist/lib/browser.js"(exports) {
     "use strict";
     var __importDefault = exports && exports.__importDefault || function(mod) {
       return mod && mod.__esModule ? mod : { "default": mod };
@@ -3191,9 +3191,9 @@ var require_browser = __commonJS({
   }
 });
 
-// node_modules/bonjour-service/dist/lib/bonjour.js
+// ../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/bonjour-service/dist/lib/bonjour.js
 var require_bonjour = __commonJS({
-  "node_modules/bonjour-service/dist/lib/bonjour.js"(exports) {
+  "../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/bonjour-service/dist/lib/bonjour.js"(exports) {
     "use strict";
     var __importDefault = exports && exports.__importDefault || function(mod) {
       return mod && mod.__esModule ? mod : { "default": mod };
@@ -3246,9 +3246,9 @@ var require_bonjour = __commonJS({
   }
 });
 
-// node_modules/bonjour-service/dist/index.js
+// ../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/bonjour-service/dist/index.js
 var require_dist = __commonJS({
-  "node_modules/bonjour-service/dist/index.js"(exports, module) {
+  "../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/bonjour-service/dist/index.js"(exports, module) {
     "use strict";
     var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
       if (k2 === void 0) k2 = k;
@@ -3808,7 +3808,7 @@ import os from "node:os";
 // src/settings.mjs
 import fs5 from "node:fs";
 
-// node_modules/i18next/dist/esm/i18next.js
+// ../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/i18next/dist/esm/i18next.js
 var isString = (obj) => typeof obj === "string";
 var defer = () => {
   let res;
@@ -6745,6 +6745,9 @@ var de_default = {
         fromGateway_one: "{{count}} vom Gateway erklärt",
         fromGateway_other: "{{count}} vom Gateway erklärt"
       },
+      devices: {
+        title: "Geräte"
+      },
       list: {
         title_one: "{{count}} verlorener Cache",
         title_other: "{{count}} verlorene Caches",
@@ -7459,6 +7462,9 @@ var en_default = {
         written: "Tokens written",
         fromGateway_one: "{{count}} explained by the gateway",
         fromGateway_other: "{{count}} explained by the gateway"
+      },
+      devices: {
+        title: "Devices"
       },
       list: {
         title_one: "{{count}} break",
@@ -8175,6 +8181,9 @@ var es_default = {
         fromGateway_one: "{{count}} explicada por la pasarela",
         fromGateway_other: "{{count}} explicadas por la pasarela"
       },
+      devices: {
+        title: "Dispositivos"
+      },
       list: {
         title_one: "{{count}} pérdida",
         title_other: "{{count}} pérdidas",
@@ -8890,6 +8899,9 @@ var fr_default = {
         fromGateway_one: "{{count}} expliqué par la passerelle",
         fromGateway_other: "{{count}} expliqués par la passerelle"
       },
+      devices: {
+        title: "Appareils"
+      },
       list: {
         title_one: "{{count}} cache perdu",
         title_other: "{{count}} caches perdus",
@@ -9598,6 +9610,9 @@ var ja_default = {
         written: "書き込んだトークン",
         fromGateway_other: "ゲートウェイが説明したもの {{count}} 件"
       },
+      devices: {
+        title: "デバイス"
+      },
       list: {
         title_other: "キャッシュ切れ {{count}} 件",
         details: "詳細",
@@ -10304,6 +10319,9 @@ var ko_default = {
         written: "쓴 토큰",
         fromGateway_other: "게이트웨이가 설명한 깨짐 {{count}}개"
       },
+      devices: {
+        title: "기기"
+      },
       list: {
         title_other: "깨짐 {{count}}개",
         details: "자세히",
@@ -11009,6 +11027,9 @@ var zh_CN_default = {
         count: "失效次数",
         written: "写入的 token",
         fromGateway_other: "{{count}} 次由网关解释"
+      },
+      devices: {
+        title: "设备"
       },
       list: {
         title_other: "{{count}} 次失效",

@@ -423,6 +423,9 @@
         "written": "쓴 토큰",
         "fromGateway_other": "게이트웨이가 설명한 깨짐 {{count}}개"
       },
+      "devices": {
+        "title": "기기"
+      },
       "list": {
         "title_other": "깨짐 {{count}}개",
         "details": "자세히",

@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { api, errorText } from "../api";
 import { CauseMark, Scatter, type Point } from "../components/Scatter";
 import { Badge, Button, Card, CardHeader, cn, endsTextSelection, Notice, Segmented, Spinner } from "../components/ui";
-import { causeTable, DEFAULT_WINDOW, describeBreak, gatewayFacts, gatewayLine, hiddenKinds, reportTotals, toggleHidden, uncoveredText, WINDOWS } from "../report.mjs";
+import { causeTable, DEFAULT_WINDOW, describeBreak, deviceTable, gatewayFacts, gatewayLine, hiddenKinds, reportTotals, toggleHidden, uncoveredText, WINDOWS } from "../report.mjs";
 import { href, navigate, type Route } from "../router";
 
 type Gateway = { accountChanged: boolean | null; account?: string | null; prevAccount?: string | null; causes: { kind: string; from?: string; to?: string }[]; responseModel: string | null; cacheTtl: string | null };
@@ -71,7 +71,7 @@ export function Report({ route }: { route: Route }) {
     };
   }, [windowKey, generation]);
 
-  const setParams = (params: Record<string, string | null>, replace = false) => navigate(href(["report"], { window: windowKey === DEFAULT_WINDOW ? null : windowKey, from: route.params.get("from"), to: route.params.get("to"), cause: route.params.get("cause"), hide: hideParam, ...params }), { replace });
+  const setParams = (params: Record<string, string | null>, replace = false) => navigate(href(["report"], { window: windowKey === DEFAULT_WINDOW ? null : windowKey, from: route.params.get("from"), to: route.params.get("to"), cause: route.params.get("cause"), device: route.params.get("device"), hide: hideParam, ...params }), { replace });
 
   const header = (
     <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -123,10 +123,16 @@ export function Report({ route }: { route: Route }) {
   const kinds = [...new Set(rows.map((row) => row.kind))];
   const causeParam = route.params.get("cause");
   const cause = causeParam !== null && kinds.includes(causeParam) ? causeParam : null;
-  const shown = inRange.filter((row) => cause === null || row.kind === cause);
-  const narrowed = zoomed || cause !== null;
-  const showAll = () => setParams({ from: null, to: null, cause: null });
+  const devices = new Set(rows.map((row) => row.entry.device));
+  const deviceParam = route.params.get("device");
+  const device = deviceParam !== null && devices.has(deviceParam) ? deviceParam : null;
+  const ofCause = (row: { kind: string }) => cause === null || row.kind === cause;
+  const ofDevice = (row: { entry: Entry }) => device === null || row.entry.device === device;
+  const shown = inRange.filter((row) => ofCause(row) && ofDevice(row));
+  const narrowed = zoomed || cause !== null || device !== null;
+  const showAll = () => setParams({ from: null, to: null, cause: null, device: null });
   const filterCause = (kind: string) => setParams({ cause: kind === cause ? null : kind, hide: kind !== cause && hidden.includes(kind) ? toggleHidden(hidden, kind) : hideParam });
+  const filterDevice = (id: string) => setParams({ device: id === device ? null : id });
   const totals = reportTotals(counts, since, rows.length);
   const number = new Intl.NumberFormat(language);
   const percent = new Intl.NumberFormat(language, { style: "percent", maximumFractionDigits: 2 });
@@ -134,9 +140,8 @@ export function Report({ route }: { route: Route }) {
   const uncovered = totals.uncovered.map((device: Counts["devices"][number]) => uncoveredText(device, t, (time: number) => timeFormat.format(time))).join(" ");
   const unreachable = [...new Map([...history.unreachable, ...counts.unreachable].map((device) => [device.id, device])).values()];
   const gateway = gatewayLine(history.gateway, t);
-  const devices = new Set(rows.map((row) => row.entry.device));
   const points: Point[] = rows
-    .filter((row) => Number.isFinite(row.entry.write) && (cause === null || row.kind === cause) && !hidden.includes(row.kind))
+    .filter((row) => Number.isFinite(row.entry.write) && ofCause(row) && ofDevice(row) && !hidden.includes(row.kind))
     .map((row) => ({
       id: row.id,
       x: row.time,
@@ -144,7 +149,8 @@ export function Report({ route }: { route: Route }) {
       kind: row.kind,
       title: [row.label, timeFormat.format(row.time), t("dash.report.tokensWritten", { value: number.format(row.entry.write as number) }), ...(devices.size > 1 ? [row.entry.deviceName] : [])].join("\n"),
     }));
-  const table = causeTable(inRange);
+  const table = causeTable(inRange.filter(ofDevice));
+  const byDevice = deviceTable(inRange.filter(ofCause));
   const allHidden = kinds.every((kind) => (cause !== null && kind !== cause) || hidden.includes(kind));
   const drawn = points.filter((point) => point.x >= domain[0] && point.x <= domain[1]).length;
   const select = (id: string) => {
@@ -299,6 +305,49 @@ export function Report({ route }: { route: Route }) {
                       <p className="mt-0.5 text-caption text-muted-foreground">{t(`dash.report.cause.${group.kind}.description`)}</p>
                       {group.fromGateway > 0 && <p className="mt-0.5 text-caption text-muted-foreground">{t("dash.report.causes.fromGateway", { count: group.fromGateway })}</p>}
                     </td>
+                    <td className="px-4 py-2 text-right font-mono tabular-nums">{number.format(group.count)}</td>
+                    <td className="px-4 py-2 text-right font-mono tabular-nums">{number.format(group.written)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      )}
+
+      {devices.size > 1 && (
+        <Card aria-labelledby="devices-title">
+          <CardHeader id="devices-title" title={t("dash.report.devices.title")} />
+          <div className="relative overflow-x-auto overscroll-x-contain">
+            <table className="w-full text-body">
+              <thead>
+                <tr className="border-b text-left text-caption text-muted-foreground">
+                  <th scope="col" className="px-4 py-2 font-medium">
+                    {t("dash.report.list.device")}
+                  </th>
+                  <th scope="col" className="px-4 py-2 text-right font-medium">
+                    {t("dash.report.causes.count")}
+                  </th>
+                  <th scope="col" className="px-4 py-2 text-right font-medium">
+                    {t("dash.report.causes.written")}
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y">
+                {byDevice.length === 0 && (
+                  <tr>
+                    <td colSpan={3} className="px-4 py-3 text-muted-foreground">
+                      {t("dash.report.emptyRange")}
+                    </td>
+                  </tr>
+                )}
+                {byDevice.map((group) => (
+                  <tr
+                    key={group.device}
+                    onClick={(event) => !endsTextSelection(event.currentTarget) && filterDevice(group.device)}
+                    className={cn("align-top transition-colors", device === group.device ? "bg-primary/10 dark:bg-primary/14" : "hover:bg-accent")}
+                  >
+                    <td className="px-4 py-2 font-medium">{group.name}</td>
                     <td className="px-4 py-2 text-right font-mono tabular-nums">{number.format(group.count)}</td>
                     <td className="px-4 py-2 text-right font-mono tabular-nums">{number.format(group.written)}</td>
                   </tr>

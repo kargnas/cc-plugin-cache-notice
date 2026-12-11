@@ -115,3 +115,14 @@ export function causeTable(rows) {
   }
   return CAUSE_KINDS.filter((kind) => groups.has(kind)).map((kind) => groups.get(kind));
 }
+
+export function deviceTable(rows) {
+  const groups = new Map();
+  for (const row of rows) {
+    const group = groups.get(row.entry.device) ?? { device: row.entry.device, name: row.entry.deviceName, count: 0, written: 0 };
+    group.count += 1;
+    group.written += Number.isFinite(row.entry.write) ? row.entry.write : 0;
+    groups.set(row.entry.device, group);
+  }
+  return [...groups.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+}

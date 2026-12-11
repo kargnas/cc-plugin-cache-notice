@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { translator } from "../src/i18n.mjs";
-import { causeTable, describeBreak, gatewayFacts, gatewayLine, hiddenKinds, reportTotals, toggleHidden, uncoveredText } from "../web/src/report.mjs";
+import { causeTable, describeBreak, deviceTable, gatewayFacts, gatewayLine, hiddenKinds, reportTotals, toggleHidden, uncoveredText } from "../web/src/report.mjs";
 
 const t = translator("en");
 const entry = (cause, gateway) => ({ at: "2026-12-11T04:27:26.000Z", device: "d", responseId: "msg_1", write: 192_635, cause, ...(gateway ? { gateway } : {}) });
@@ -69,6 +69,16 @@ test("the cause table groups by the shown cause", () => {
   assert.deepEqual(causeTable(rows), [
     { kind: "expired", count: 1, written: 192_635, fromGateway: 0 },
     { kind: "account", count: 2, written: 385_270, fromGateway: 2 },
+  ]);
+});
+
+test("the device table counts breaks and written tokens per device, most breaks first", () => {
+  const on = (device, deviceName, write) => ({ ...entry({ kind: "unknown" }), device, deviceName, write });
+  const rows = [on("b", "mbp-b", 100), on("a", "mbp-a", 10), on("b", "mbp-b", null), on("c", "mbp-c", 5)].map((item) => ({ entry: item, ...describeBreak(item, t) }));
+  assert.deepEqual(deviceTable(rows), [
+    { device: "b", name: "mbp-b", count: 2, written: 100 },
+    { device: "a", name: "mbp-a", count: 1, written: 10 },
+    { device: "c", name: "mbp-c", count: 1, written: 5 },
   ]);
 });
 

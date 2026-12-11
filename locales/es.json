@@ -430,6 +430,9 @@
         "fromGateway_one": "{{count}} explicada por la pasarela",
         "fromGateway_other": "{{count}} explicadas por la pasarela"
       },
+      "devices": {
+        "title": "Dispositivos"
+      },
       "list": {
         "title_one": "{{count}} pérdida",
         "title_other": "{{count}} pérdidas",

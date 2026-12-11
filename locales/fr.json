@@ -430,6 +430,9 @@
         "fromGateway_one": "{{count}} expliqué par la passerelle",
         "fromGateway_other": "{{count}} expliqués par la passerelle"
       },
+      "devices": {
+        "title": "Appareils"
+      },
       "list": {
         "title_one": "{{count}} cache perdu",
         "title_other": "{{count}} caches perdus",

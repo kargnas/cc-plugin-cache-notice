@@ -107,7 +107,7 @@ function ensureDevice(paths) {
   return readJsonFile(paths.device);
 }
 
-// node_modules/i18next/dist/esm/i18next.js
+// ../../../../Users/kargnas/.t3/worktrees/cc-plugin-cache-notice/t3-c55dadb6-9938b022a5a82181/node_modules/i18next/dist/esm/i18next.js
 var isString = (obj) => typeof obj === "string";
 var defer = () => {
   let res;
@@ -3044,6 +3044,9 @@ var de_default = {
         fromGateway_one: "{{count}} vom Gateway erklärt",
         fromGateway_other: "{{count}} vom Gateway erklärt"
       },
+      devices: {
+        title: "Geräte"
+      },
       list: {
         title_one: "{{count}} verlorener Cache",
         title_other: "{{count}} verlorene Caches",
@@ -3758,6 +3761,9 @@ var en_default = {
         written: "Tokens written",
         fromGateway_one: "{{count}} explained by the gateway",
         fromGateway_other: "{{count}} explained by the gateway"
+      },
+      devices: {
+        title: "Devices"
       },
       list: {
         title_one: "{{count}} break",
@@ -4474,6 +4480,9 @@ var es_default = {
         fromGateway_one: "{{count}} explicada por la pasarela",
         fromGateway_other: "{{count}} explicadas por la pasarela"
       },
+      devices: {
+        title: "Dispositivos"
+      },
       list: {
         title_one: "{{count}} pérdida",
         title_other: "{{count}} pérdidas",
@@ -5189,6 +5198,9 @@ var fr_default = {
         fromGateway_one: "{{count}} expliqué par la passerelle",
         fromGateway_other: "{{count}} expliqués par la passerelle"
       },
+      devices: {
+        title: "Appareils"
+      },
       list: {
         title_one: "{{count}} cache perdu",
         title_other: "{{count}} caches perdus",
@@ -5897,6 +5909,9 @@ var ja_default = {
         written: "書き込んだトークン",
         fromGateway_other: "ゲートウェイが説明したもの {{count}} 件"
       },
+      devices: {
+        title: "デバイス"
+      },
       list: {
         title_other: "キャッシュ切れ {{count}} 件",
         details: "詳細",
@@ -6603,6 +6618,9 @@ var ko_default = {
         written: "쓴 토큰",
         fromGateway_other: "게이트웨이가 설명한 깨짐 {{count}}개"
       },
+      devices: {
+        title: "기기"
+      },
       list: {
         title_other: "깨짐 {{count}}개",
         details: "자세히",
@@ -7308,6 +7326,9 @@ var zh_CN_default = {
         count: "失效次数",
         written: "写入的 token",
         fromGateway_other: "{{count}} 次由网关解释"
+      },
+      devices: {
+        title: "设备"
       },
       list: {
         title_other: "{{count}} 次失效",

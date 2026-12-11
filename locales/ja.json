@@ -423,6 +423,9 @@
         "written": "書き込んだトークン",
         "fromGateway_other": "ゲートウェイが説明したもの {{count}} 件"
       },
+      "devices": {
+        "title": "デバイス"
+      },
       "list": {
         "title_other": "キャッシュ切れ {{count}} 件",
         "details": "詳細",

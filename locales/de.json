@@ -430,6 +430,9 @@
         "fromGateway_one": "{{count}} vom Gateway erklärt",
         "fromGateway_other": "{{count}} vom Gateway erklärt"
       },
+      "devices": {
+        "title": "Geräte"
+      },
       "list": {
         "title_one": "{{count}} verlorener Cache",
         "title_other": "{{count}} verlorene Caches",

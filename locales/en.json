@@ -430,6 +430,9 @@
         "fromGateway_one": "{{count}} explained by the gateway",
         "fromGateway_other": "{{count}} explained by the gateway"
       },
+      "devices": {
+        "title": "Devices"
+      },
       "list": {
         "title_one": "{{count}} break",
         "title_other": "{{count}} breaks",

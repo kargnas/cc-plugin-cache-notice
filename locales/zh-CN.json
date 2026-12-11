@@ -423,6 +423,9 @@
         "written": "写入的 token",
         "fromGateway_other": "{{count}} 次由网关解释"
       },
+      "devices": {
+        "title": "设备"
+      },
       "list": {
         "title_other": "{{count}} 次失效",
         "details": "详情",
