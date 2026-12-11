@@ -1,0 +1,4547 @@
+// src/args.mjs
+function optionValue(argv, name) {
+  const index = argv.indexOf(name);
+  return index === -1 ? null : argv[index + 1] ?? null;
+}
+
+// src/data.mjs
+import fs2 from "node:fs";
+import path2 from "node:path";
+
+// src/files.mjs
+import { randomBytes } from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+var ensureParent = (file) => fs.mkdirSync(path.dirname(file), { recursive: true });
+function writeFileAtomic(file, content, mode = 384) {
+  ensureParent(file);
+  const temporary = `${file}.${process.pid}.${randomBytes(4).toString("hex")}.tmp`;
+  fs.writeFileSync(temporary, content, { mode });
+  fs.chmodSync(temporary, mode);
+  fs.renameSync(temporary, file);
+}
+function writeFileIfChanged(file, content, mode) {
+  const current = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : null;
+  const modeMatches = current !== null && (fs.statSync(file).mode & 511) === mode;
+  if (current === content && modeMatches) return false;
+  writeFileAtomic(file, content, mode);
+  return true;
+}
+var readJsonFile = (file) => fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : null;
+
+// src/data.mjs
+function dataPaths(data2) {
+  const bin = path2.join(data2, "bin");
+  return Object.freeze({
+    data: data2,
+    settings: path2.join(data2, "settings.json"),
+    history: path2.join(data2, "history.jsonl"),
+    ntfyToken: path2.join(data2, "ntfy.token"),
+    device: path2.join(data2, "device.json"),
+    currentRoot: path2.join(data2, "current-root"),
+    bin,
+    serverLauncher: path2.join(bin, "server"),
+    t3Launcher: path2.join(bin, "t3-claude"),
+    log: path2.join(data2, "server.log"),
+    serverState: path2.join(data2, "server.json"),
+    t3State: path2.join(data2, "t3.json")
+  });
+}
+var errorText = (error) => error instanceof Error ? error.stack ?? error.message : String(error);
+function appendLog(paths, message) {
+  fs2.mkdirSync(paths.data, { recursive: true });
+  fs2.appendFileSync(paths.log, `${(/* @__PURE__ */ new Date()).toISOString()} ${message}
+`, { mode: 384 });
+}
+
+// src/plugin.mjs
+import fs3 from "node:fs";
+import path3 from "node:path";
+import { fileURLToPath } from "node:url";
+var moduleDir = (url) => path3.dirname(fileURLToPath(url));
+var manifestPath = (root) => path3.join(root, ".claude-plugin", "plugin.json");
+function findPluginRoot(startDir) {
+  for (let dir2 = startDir; ; dir2 = path3.dirname(dir2)) {
+    if (fs3.existsSync(manifestPath(dir2))) return dir2;
+    if (path3.dirname(dir2) === dir2) throw new Error(`no .claude-plugin/plugin.json above ${startDir}`);
+  }
+}
+function pluginVersion(root) {
+  const file = manifestPath(root);
+  return fs3.existsSync(file) ? JSON.parse(fs3.readFileSync(file, "utf8")).version ?? null : null;
+}
+var versionParts = (version) => String(version ?? "").split(/[.-]/).map((part) => /^\d+$/.test(part) ? Number(part) : part);
+function compareVersions(a, b) {
+  const left = versionParts(a);
+  const right = versionParts(b);
+  for (let index = 0; index < Math.max(left.length, right.length); index += 1) {
+    const x = left[index] ?? 0;
+    const y = right[index] ?? 0;
+    if (x === y) continue;
+    if (typeof x === "number" && typeof y === "number") return x - y;
+    return String(x) < String(y) ? -1 : 1;
+  }
+  return 0;
+}
+
+// src/session.mjs
+import os from "node:os";
+
+// src/launchers.mjs
+import fs4 from "node:fs";
+var shQuote = (value) => `'${String(value).replaceAll("'", `'\\''`)}'`;
+function serverLauncher({ paths, node }) {
+  return `#!/bin/sh
+root=$(cat ${shQuote(paths.currentRoot)} 2>/dev/null)
+if [ -z "$root" ] || [ ! -f "$root/dist/server.mjs" ]; then
+  echo "cache-notice: no usable plugin root in" ${shQuote(paths.currentRoot)} >&2
+  exit 78
+fi
+exec ${shQuote(node)} "$root/dist/server.mjs" --data ${shQuote(paths.data)} "$@"
+`;
+}
+function t3Launcher({ paths, node }) {
+  return `#!/bin/sh
+root=$(cat ${shQuote(paths.currentRoot)} 2>/dev/null)
+if [ -n "$root" ] && [ -f "$root/dist/t3-claude.mjs" ] && [ -x ${shQuote(node)} ]; then
+  exec ${shQuote(node)} "$root/dist/t3-claude.mjs" claude "$@"
+fi
+exec claude "$@"
+`;
+}
+function writeLaunchers({ paths, node }) {
+  return [
+    writeFileIfChanged(paths.serverLauncher, serverLauncher({ paths, node }), 493) && paths.serverLauncher,
+    writeFileIfChanged(paths.t3Launcher, t3Launcher({ paths, node }), 493) && paths.t3Launcher
+  ].filter(Boolean);
+}
+var readCurrentRoot = (paths) => fs4.existsSync(paths.currentRoot) ? fs4.readFileSync(paths.currentRoot, "utf8").trim() || null : null;
+function writeCurrentRoot(paths, root) {
+  const recorded = readCurrentRoot(paths);
+  if (recorded === root) return { root, changed: false };
+  const recordedVersion = recorded ? pluginVersion(recorded) : null;
+  if (recordedVersion !== null && compareVersions(recordedVersion, pluginVersion(root)) > 0) return { root: recorded, changed: false };
+  writeFileAtomic(paths.currentRoot, `${root}
+`, 420);
+  return { root, changed: true };
+}
+
+// src/service.mjs
+import { spawn, spawnSync } from "node:child_process";
+import fs5 from "node:fs";
+import path4 from "node:path";
+var SERVICE_LABEL = "as.kargn.cache-notice";
+var SYSTEMD_UNIT = "cache-notice.service";
+var SERVICE_PLATFORMS = Object.freeze(["darwin", "linux"]);
+function runCommand(command, args, { detached = false } = {}) {
+  if (detached) {
+    const child = spawn(command, args, { detached: true, stdio: "ignore" });
+    child.on("error", () => {
+    });
+    child.unref();
+    return { status: 0, stdout: "", stderr: "" };
+  }
+  const result = spawnSync(command, args, { encoding: "utf8" });
+  if (result.error) return { status: null, stdout: "", stderr: result.error.message };
+  return { status: result.status, stdout: result.stdout, stderr: result.stderr };
+}
+var sleepSync = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+function must(result, step) {
+  if (result.status === 0) return result;
+  throw new Error(`${step} failed (exit ${result.status}): ${(result.stderr || result.stdout).trim()}`);
+}
+var readText = (file) => fs5.existsSync(file) ? fs5.readFileSync(file, "utf8") : null;
+var xmlString = (value) => `<string>${value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")}</string>`;
+function launchAgentPlist(paths) {
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>${xmlString(SERVICE_LABEL)}
+  <key>ProgramArguments</key>
+  <array>${xmlString(paths.serverLauncher)}</array>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>StandardOutPath</key>${xmlString(paths.log)}
+  <key>StandardErrorPath</key>${xmlString(paths.log)}
+</dict>
+</plist>
+`;
+}
+var systemdQuote = (value) => `"${value.replaceAll("\\", "\\\\").replaceAll('"', '\\"').replaceAll("%", "%%")}"`;
+function systemdUnit(paths) {
+  const log = paths.log.replaceAll("%", "%%");
+  return `[Unit]
+Description=cache-notice dashboard for Claude Code
+
+[Service]
+ExecStart=${systemdQuote(paths.serverLauncher)}
+Restart=always
+RestartSec=10
+StandardOutput=append:${log}
+StandardError=append:${log}
+
+[Install]
+WantedBy=default.target
+`;
+}
+function launchdService({ home, uid, paths, run, wait }) {
+  const file = path4.join(home, "Library", "LaunchAgents", `${SERVICE_LABEL}.plist`);
+  const domain = `gui/${uid}`;
+  const target = `${domain}/${SERVICE_LABEL}`;
+  const loaded = () => run("launchctl", ["print", target]).status === 0;
+  return {
+    file,
+    registered: loaded,
+    ensure() {
+      const want = launchAgentPlist(paths);
+      const same = readText(file) === want;
+      const wasLoaded = loaded();
+      if (same && wasLoaded) return "unchanged";
+      if (!same) writeFileAtomic(file, want, 420);
+      if (wasLoaded) {
+        must(run("launchctl", ["bootout", target]), "launchctl bootout");
+        for (let waited = 0; loaded() && waited < 5e3; waited += 100) wait(100);
+      }
+      must(run("launchctl", ["bootstrap", domain, file]), "launchctl bootstrap");
+      return wasLoaded ? "reloaded" : "registered";
+    },
+    restart() {
+      must(run("launchctl", ["kickstart", "-k", target]), "launchctl kickstart");
+    },
+    unregister({ self = false } = {}) {
+      fs5.rmSync(file, { force: true });
+      if (!loaded()) return;
+      if (self) run("launchctl", ["bootout", target], { detached: true });
+      else must(run("launchctl", ["bootout", target]), "launchctl bootout");
+    }
+  };
+}
+function systemdService({ home, env, paths, run }) {
+  const file = path4.join(env.XDG_CONFIG_HOME || path4.join(home, ".config"), "systemd", "user", SYSTEMD_UNIT);
+  const systemctl = (...args) => run("systemctl", ["--user", ...args]);
+  const enabled = () => systemctl("is-enabled", SYSTEMD_UNIT).status === 0;
+  const active = () => systemctl("is-active", SYSTEMD_UNIT).status === 0;
+  return {
+    file,
+    registered: enabled,
+    ensure() {
+      const changed = readText(file) !== systemdUnit(paths);
+      if (changed) {
+        writeFileAtomic(file, systemdUnit(paths), 420);
+        must(systemctl("daemon-reload"), "systemctl daemon-reload");
+      }
+      if (!enabled() || !active()) {
+        must(systemctl("enable", "--now", SYSTEMD_UNIT), "systemctl enable");
+        return "registered";
+      }
+      if (!changed) return "unchanged";
+      must(systemctl("restart", SYSTEMD_UNIT), "systemctl restart");
+      return "reloaded";
+    },
+    restart() {
+      must(systemctl("restart", SYSTEMD_UNIT), "systemctl restart");
+    },
+    unregister({ self = false } = {}) {
+      if (enabled()) must(systemctl("disable", SYSTEMD_UNIT), "systemctl disable");
+      if (fs5.existsSync(file)) {
+        fs5.rmSync(file, { force: true });
+        must(systemctl("daemon-reload"), "systemctl daemon-reload");
+      }
+      if (!active()) return;
+      if (self) run("systemctl", ["--user", "stop", SYSTEMD_UNIT], { detached: true });
+      else must(systemctl("stop", SYSTEMD_UNIT), "systemctl stop");
+    }
+  };
+}
+function createService({ platform, home, env, uid, paths, run = runCommand, wait = sleepSync }) {
+  if (platform === "darwin") return launchdService({ home, uid, paths, run, wait });
+  if (platform === "linux") return systemdService({ home, env, paths, run });
+  return null;
+}
+
+// src/settings.mjs
+import fs6 from "node:fs";
+
+// node_modules/i18next/dist/esm/i18next.js
+var isString = (obj) => typeof obj === "string";
+var defer = () => {
+  let res;
+  let rej;
+  const promise = new Promise((resolve, reject) => {
+    res = resolve;
+    rej = reject;
+  });
+  promise.resolve = res;
+  promise.reject = rej;
+  return promise;
+};
+var makeString = (object) => {
+  if (object == null) return "";
+  return String(object);
+};
+var isSafeLanguageCode = (code) => isString(code) && /^[A-Za-z0-9_@.-]{1,128}$/.test(code) && !code.includes("..") && !["__proto__", "constructor", "prototype"].includes(code);
+var callbackApiOf = (plugin) => plugin?.callbackApi ?? plugin?.constructor?.callbackApi;
+var copy = (a, s, t2) => {
+  a.forEach((m) => {
+    if (s[m]) t2[m] = s[m];
+  });
+};
+var lastOfPathSeparatorRegExp = /###/g;
+var cleanKey = (key) => key && key.includes("###") ? key.replace(lastOfPathSeparatorRegExp, ".") : key;
+var canNotTraverseDeeper = (object) => !object || typeof object !== "object" && typeof object !== "function";
+var getLastOfPath = (object, path5, Empty) => {
+  const stack = !isString(path5) ? path5 : path5.split(".");
+  let stackIndex = 0;
+  while (stackIndex < stack.length - 1) {
+    if (canNotTraverseDeeper(object)) return {};
+    const key = cleanKey(stack[stackIndex]);
+    if (!object[key] && Empty) object[key] = new Empty();
+    if (Object.prototype.hasOwnProperty.call(object, key)) {
+      object = object[key];
+    } else {
+      object = {};
+    }
+    ++stackIndex;
+  }
+  if (canNotTraverseDeeper(object)) return {};
+  return {
+    obj: object,
+    k: cleanKey(stack[stackIndex])
+  };
+};
+var setPath = (object, path5, newValue) => {
+  const {
+    obj,
+    k
+  } = getLastOfPath(object, path5, Object);
+  if (obj !== void 0 && !(Array.isArray(obj) && k === "length") || path5.length === 1) {
+    obj[k] = newValue;
+    return;
+  }
+  let e = path5[path5.length - 1];
+  let p = path5.slice(0, path5.length - 1);
+  let last = getLastOfPath(object, p, Object);
+  while (last.obj === void 0 && p.length) {
+    e = `${p[p.length - 1]}.${e}`;
+    p = p.slice(0, p.length - 1);
+    last = getLastOfPath(object, p, Object);
+    if (last?.obj && typeof last.obj[`${last.k}.${e}`] !== "undefined") {
+      last.obj = void 0;
+    }
+  }
+  last.obj[`${last.k}.${e}`] = newValue;
+};
+var pushPath = (object, path5, newValue, concat) => {
+  const {
+    obj,
+    k
+  } = getLastOfPath(object, path5, Object);
+  if (!Object.prototype.hasOwnProperty.call(obj, k) || !obj[k]) obj[k] = [];
+  obj[k].push(newValue);
+};
+var getPath = (object, path5) => {
+  const {
+    obj,
+    k
+  } = getLastOfPath(object, path5);
+  if (!obj) return void 0;
+  if (!Object.prototype.hasOwnProperty.call(obj, k)) return void 0;
+  return obj[k];
+};
+var getPathWithDefaults = (data2, defaultData, key) => {
+  const value = getPath(data2, key);
+  if (value !== void 0) {
+    return value;
+  }
+  return getPath(defaultData, key);
+};
+var isLeaf = (value) => value === null || typeof value !== "object" || value instanceof String;
+var deepExtend = (target, source, overwrite) => {
+  for (const prop in source) {
+    if (prop !== "__proto__" && prop !== "constructor") {
+      if (Object.prototype.hasOwnProperty.call(target, prop)) {
+        if (isLeaf(target[prop]) || isLeaf(source[prop])) {
+          if (overwrite) target[prop] = source[prop];
+        } else {
+          deepExtend(target[prop], source[prop], overwrite);
+        }
+      } else {
+        target[prop] = source[prop];
+      }
+    }
+  }
+  return target;
+};
+var regexEscape = (str) => str.replace(/[\-\[\]\/\{\}\(\)\*\+\?\.\\\^\$\|]/g, "\\$&");
+var _entityMap = {
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#39;"
+};
+var escape = (data2) => {
+  if (isString(data2)) {
+    return data2.replace(/[&<>"']/g, (s) => _entityMap[s]);
+  }
+  return data2;
+};
+var RegExpCache = class {
+  constructor(capacity) {
+    this.capacity = capacity;
+    this.regExpMap = /* @__PURE__ */ new Map();
+    this.regExpQueue = [];
+  }
+  getRegExp(pattern) {
+    const regExpFromCache = this.regExpMap.get(pattern);
+    if (regExpFromCache !== void 0) {
+      return regExpFromCache;
+    }
+    const regExpNew = new RegExp(pattern);
+    if (this.regExpQueue.length === this.capacity) {
+      this.regExpMap.delete(this.regExpQueue.shift());
+    }
+    this.regExpMap.set(pattern, regExpNew);
+    this.regExpQueue.push(pattern);
+    return regExpNew;
+  }
+};
+var chars = [" ", ",", "?", "!", ";"];
+var looksLikeObjectPathRegExpCache = new RegExpCache(20);
+var looksLikeObjectPath = (key, nsSeparator, keySeparator) => {
+  nsSeparator = nsSeparator || "";
+  keySeparator = keySeparator || "";
+  const possibleChars = chars.filter((c) => !nsSeparator.includes(c) && !keySeparator.includes(c));
+  if (possibleChars.length === 0) return true;
+  const r = looksLikeObjectPathRegExpCache.getRegExp(`(${possibleChars.map((c) => c === "?" ? "\\?" : c).join("|")})`);
+  let matched = !r.test(key);
+  if (!matched) {
+    const ki = key.indexOf(keySeparator);
+    if (ki > 0 && !r.test(key.substring(0, ki))) {
+      matched = true;
+    }
+  }
+  return matched;
+};
+var deepFind = (obj, path5, keySeparator = ".") => {
+  if (!obj) return void 0;
+  if (obj[path5]) {
+    if (!Object.prototype.hasOwnProperty.call(obj, path5)) return void 0;
+    return obj[path5];
+  }
+  if (!keySeparator) {
+    return Object.prototype.hasOwnProperty.call(obj, path5) ? obj[path5] : void 0;
+  }
+  const tokens = path5.split(keySeparator);
+  let current = obj;
+  for (let i = 0; i < tokens.length; ) {
+    if (!current || typeof current !== "object") {
+      return void 0;
+    }
+    let next;
+    let nextPath = "";
+    for (let j = i; j < tokens.length; ++j) {
+      if (j !== i) {
+        nextPath += keySeparator;
+      }
+      nextPath += tokens[j];
+      next = current[nextPath];
+      if ((typeof next === "function" || nextPath === "__proto__") && !Object.prototype.hasOwnProperty.call(current, nextPath)) {
+        next = void 0;
+      }
+      if (next !== void 0) {
+        if (["string", "number", "boolean"].includes(typeof next) && j < tokens.length - 1) {
+          continue;
+        }
+        i += j - i + 1;
+        break;
+      }
+    }
+    current = next;
+  }
+  return current;
+};
+var getCleanedCode = (code) => code?.replace(/_/g, "-");
+var consoleLogger = {
+  type: "logger",
+  log(args) {
+    this.output("log", args);
+  },
+  warn(args) {
+    this.output("warn", args);
+  },
+  error(args) {
+    this.output("error", args);
+  },
+  output(type, args) {
+    console?.[type]?.apply?.(console, args);
+  }
+};
+var Logger = class _Logger {
+  constructor(concreteLogger, options = {}) {
+    this.init(concreteLogger, options);
+  }
+  init(concreteLogger, options = {}) {
+    this.prefix = options.prefix || "i18next:";
+    this.logger = concreteLogger || consoleLogger;
+    this.options = options;
+    this.debug = options.debug;
+    this.seen = /* @__PURE__ */ new Set();
+  }
+  log(...args) {
+    return this.forward(args, "log", "", true);
+  }
+  warn(...args) {
+    return this.forward(args, "warn", "", true);
+  }
+  error(...args) {
+    return this.forward(args, "error", "");
+  }
+  deprecate(...args) {
+    return this.forward(args, "warn", "WARNING DEPRECATED: ", true);
+  }
+  once(key, lvl, ...args) {
+    if (!this.debug || this.seen.has(key) || this.seen.size >= 1e3) return null;
+    this.seen.add(key);
+    return this[lvl](...args);
+  }
+  forward(args, lvl, prefix, debugOnly) {
+    if (debugOnly && !this.debug) return null;
+    args = args.map((a) => isString(a) ? a.replace(/[\r\n\x00-\x1F\x7F]/g, " ") : a);
+    if (isString(args[0])) args[0] = `${prefix}${this.prefix} ${args[0]}`;
+    return this.logger[lvl](args);
+  }
+  create(moduleName) {
+    return new _Logger(this.logger, {
+      ...{
+        prefix: `${this.prefix}:${moduleName}:`
+      },
+      ...this.options
+    });
+  }
+  clone(options) {
+    options = options || this.options;
+    options.prefix = options.prefix || this.prefix;
+    return new _Logger(this.logger, options);
+  }
+};
+var baseLogger = new Logger();
+var onceListeners = /* @__PURE__ */ new WeakSet();
+var EventEmitter = class {
+  constructor() {
+    this.observers = {};
+  }
+  on(events, listener) {
+    events.split(" ").forEach((event) => {
+      if (!this.observers[event]) this.observers[event] = /* @__PURE__ */ new Map();
+      const numListeners = this.observers[event].get(listener) || 0;
+      this.observers[event].set(listener, numListeners + 1);
+    });
+    return this;
+  }
+  off(events, listener) {
+    (typeof events === "string" ? events.split(" ") : [events]).forEach((event) => {
+      if (!this.observers[event]) return;
+      if (!listener) {
+        delete this.observers[event];
+        return;
+      }
+      this.observers[event].delete(listener);
+      if (onceListeners.has(listener)) {
+        this.observers[event].forEach((_, observer) => {
+          if (observer.listener === listener) this.observers[event].delete(observer);
+        });
+      }
+    });
+  }
+  once(event, listener) {
+    const wrapper = (...args) => {
+      this.off(event, wrapper);
+      listener(...args);
+    };
+    wrapper.listener = listener;
+    onceListeners.add(listener);
+    this.on(event, wrapper);
+    return this;
+  }
+  emit(event, ...args) {
+    if (this.observers[event]) {
+      const cloned = Array.from(this.observers[event].entries());
+      cloned.forEach(([observer, numTimesAdded]) => {
+        for (let i = 0; i < numTimesAdded; i++) {
+          observer(...args);
+        }
+      });
+    }
+    if (this.observers["*"]) {
+      const cloned = Array.from(this.observers["*"].entries());
+      cloned.forEach(([observer, numTimesAdded]) => {
+        for (let i = 0; i < numTimesAdded; i++) {
+          observer(event, ...args);
+        }
+      });
+    }
+  }
+};
+var nonEmptyBundles = /* @__PURE__ */ new WeakSet();
+var assertSeparateArguments = (method, ...args) => {
+  if (args.some((a) => !isString(a))) {
+    throw new TypeError(`${method}: pass language, namespace${method === "addResource" ? " and key" : ""} as separate strings; the dotted form ('en.translation.key') was removed in i18next v27`);
+  }
+};
+var ResourceStore = class extends EventEmitter {
+  constructor(data2, options = {
+    ns: ["translation"],
+    defaultNS: "translation"
+  }, logger = baseLogger) {
+    super();
+    this.data = data2 || {};
+    this.options = options;
+    this.logger = logger.create("resourceStore");
+    if (this.options.keySeparator === void 0) {
+      this.options.keySeparator = ".";
+    }
+    if (this.options.ignoreJSONStructure === void 0) {
+      this.options.ignoreJSONStructure = true;
+    }
+  }
+  addNamespaces(ns) {
+    if (!this.options.ns.includes(ns)) {
+      this.options.ns.push(ns);
+    }
+  }
+  removeNamespaces(ns) {
+    const index = this.options.ns.indexOf(ns);
+    if (index > -1) {
+      this.options.ns.splice(index, 1);
+    }
+  }
+  getResource(lng, ns, key, options = {}) {
+    const keySeparator = options.keySeparator !== void 0 ? options.keySeparator : this.options.keySeparator;
+    const ignoreJSONStructure = options.ignoreJSONStructure !== void 0 ? options.ignoreJSONStructure : this.options.ignoreJSONStructure;
+    const path5 = [lng, ns];
+    if (key) {
+      if (Array.isArray(key)) {
+        path5.push(...key);
+      } else if (isString(key) && keySeparator) {
+        path5.push(...key.split(keySeparator));
+      } else {
+        path5.push(key);
+      }
+    }
+    const result = getPath(this.data, path5);
+    if (result != null || !ignoreJSONStructure || !isString(key)) return result;
+    return deepFind(this.data?.[lng]?.[ns], key, keySeparator);
+  }
+  addResource(lng, ns, key, value, options = {
+    silent: false
+  }) {
+    assertSeparateArguments("addResource", lng, ns, key);
+    const keySeparator = options.keySeparator !== void 0 ? options.keySeparator : this.options.keySeparator;
+    let path5 = [lng, ns];
+    if (key) path5 = path5.concat(keySeparator ? key.split(keySeparator) : key);
+    this.addNamespaces(ns);
+    setPath(this.data, path5, value);
+    if (!options.silent) this.emit("added", lng, ns, key, value);
+  }
+  addResources(lng, ns, resources, options = {
+    silent: false
+  }) {
+    assertSeparateArguments("addResources", lng, ns);
+    Object.keys(resources || {}).forEach((m) => {
+      if (m === "__proto__" || m === "constructor") return;
+      this.addResource(lng, ns, m, resources[m], {
+        silent: true
+      });
+    });
+    if (!options.silent) this.emit("added", lng, ns, resources);
+  }
+  addResourceBundle(lng, ns, resources, deep, overwrite, options = {
+    silent: false,
+    skipCopy: false
+  }) {
+    assertSeparateArguments("addResourceBundle", lng, ns);
+    const path5 = [lng, ns];
+    this.addNamespaces(ns);
+    let pack = getPath(this.data, path5) || {};
+    if (!options.skipCopy) resources = JSON.parse(JSON.stringify(resources));
+    if (deep) {
+      deepExtend(pack, resources, overwrite);
+    } else {
+      pack = {
+        ...pack,
+        ...resources
+      };
+    }
+    setPath(this.data, path5, pack);
+    if (!options.silent) this.emit("added", lng, ns, resources);
+  }
+  removeResourceBundle(lng, ns) {
+    if (this.hasResourceBundle(lng, ns)) {
+      delete this.data[lng][ns];
+    }
+    this.removeNamespaces(ns);
+    this.emit("removed", lng, ns);
+  }
+  hasResourceBundle(lng, ns) {
+    return this.getResource(lng, ns) !== void 0;
+  }
+  getResourceBundle(lng, ns) {
+    if (!ns) ns = this.options.defaultNS;
+    return this.getResource(lng, ns);
+  }
+  getDataByLanguage(lng) {
+    return this.data[lng];
+  }
+  hasLanguageSomeTranslations(lng) {
+    const data2 = this.getDataByLanguage(lng);
+    const n = data2 && Object.keys(data2) || [];
+    return !!n.find((v) => {
+      const bundle = data2[v];
+      if (nonEmptyBundles.has(bundle)) return true;
+      if (!bundle || Object.keys(bundle).length === 0) return false;
+      if (typeof bundle === "object") nonEmptyBundles.add(bundle);
+      return true;
+    });
+  }
+  toJSON() {
+    return this.data;
+  }
+};
+var PATH_KEY = /* @__PURE__ */ Symbol("i18next/PATH_KEY");
+function createProxy() {
+  const state = [];
+  const handler = /* @__PURE__ */ Object.create(null);
+  let proxy;
+  handler.get = (target, key) => {
+    proxy?.revoke?.();
+    if (key === PATH_KEY) return state;
+    state.push(key);
+    proxy = Proxy.revocable(target, handler);
+    return proxy.proxy;
+  };
+  return Proxy.revocable(/* @__PURE__ */ Object.create(null), handler).proxy;
+}
+function keysFromSelector(selector, opts) {
+  const {
+    [PATH_KEY]: path5
+  } = selector(createProxy());
+  const keySeparator = opts?.keySeparator || ".";
+  const nsSeparator = opts?.nsSeparator ?? ":";
+  const strict = opts?.enableSelector === "strict";
+  if (path5.length > 1 && nsSeparator) {
+    const ns = opts?.ns;
+    const nsList = strict ? Array.isArray(ns) ? ns : ns ? [ns] : null : Array.isArray(ns) ? ns : null;
+    if (nsList) {
+      const candidates = strict ? nsList : nsList.length > 1 ? nsList.slice(1) : [];
+      if (candidates.includes(path5[0])) {
+        return `${path5[0]}${nsSeparator}${path5.slice(1).join(keySeparator)}`;
+      }
+    }
+  }
+  return path5.join(keySeparator);
+}
+var isZeroCount = (count2) => count2 === 0 || typeof count2 === "bigint" && !count2;
+var shouldHandleAsObject = (res) => !isString(res) && typeof res !== "boolean" && typeof res !== "number";
+var Translator = class _Translator extends EventEmitter {
+  constructor(services, options = {}) {
+    super();
+    copy(["resourceStore", "languageUtils", "pluralResolver", "interpolator", "backendConnector", "i18nFormat", "utils", "postProcessors"], services, this);
+    this.options = options;
+    if (this.options.keySeparator === void 0) {
+      this.options.keySeparator = ".";
+    }
+    this.logger = (services.logger || baseLogger).create("translator");
+    this.checkedLoadedFor = {};
+  }
+  changeLanguage(lng) {
+    if (lng) this.language = lng;
+  }
+  exists(key, o = {
+    interpolation: {}
+  }) {
+    const opt = {
+      ...o
+    };
+    if (key == null) return false;
+    const resolved = this.resolve(key, opt);
+    if (resolved?.res === void 0) return false;
+    const isObject = shouldHandleAsObject(resolved.res);
+    if (opt.returnObjects === false && isObject) {
+      return false;
+    }
+    return true;
+  }
+  extractFromKey(key, opt) {
+    let nsSeparator = opt.nsSeparator !== void 0 ? opt.nsSeparator : this.options.nsSeparator;
+    if (nsSeparator === void 0) nsSeparator = ":";
+    const keySeparator = opt.keySeparator !== void 0 ? opt.keySeparator : this.options.keySeparator;
+    let namespaces = opt.ns || this.options.defaultNS || [];
+    const wouldCheckForNsInKey = nsSeparator && key.includes(nsSeparator);
+    const seemsNaturalLanguage = wouldCheckForNsInKey && !this.options.userDefinedKeySeparator && !opt.keySeparator && !this.options.userDefinedNsSeparator && !opt.nsSeparator && !looksLikeObjectPath(key, nsSeparator, keySeparator);
+    if (wouldCheckForNsInKey && !seemsNaturalLanguage) {
+      const m = key.match(this.interpolator.nestingRegexp);
+      if (m && m.length > 0) {
+        return {
+          key,
+          namespaces: isString(namespaces) ? [namespaces] : namespaces
+        };
+      }
+      const parts = key.split(nsSeparator);
+      if (nsSeparator !== keySeparator || nsSeparator === keySeparator && this.options.ns.includes(parts[0])) namespaces = parts.shift();
+      key = parts.join(keySeparator === false ? nsSeparator : keySeparator);
+    }
+    return {
+      key,
+      namespaces: isString(namespaces) ? [namespaces] : namespaces
+    };
+  }
+  translate(keys, o, lastKey) {
+    let opt = typeof o === "object" ? {
+      ...o
+    } : o;
+    if (typeof opt !== "object" && this.options.overloadTranslationOptionHandler) {
+      opt = this.options.overloadTranslationOptionHandler(arguments);
+    }
+    if (typeof opt === "object") opt = {
+      ...opt
+    };
+    if (!opt) opt = {};
+    if (keys == null) return "";
+    if (typeof keys === "function") keys = keysFromSelector(keys, {
+      ...this.options,
+      ...opt
+    });
+    if (!Array.isArray(keys)) keys = [String(keys)];
+    keys = keys.map((k) => typeof k === "function" ? keysFromSelector(k, {
+      ...this.options,
+      ...opt
+    }) : String(k));
+    const returnDetails = opt.returnDetails !== void 0 ? opt.returnDetails : this.options.returnDetails;
+    const keySeparator = opt.keySeparator !== void 0 ? opt.keySeparator : this.options.keySeparator;
+    const {
+      key,
+      namespaces
+    } = this.extractFromKey(keys[keys.length - 1], opt);
+    const namespace = namespaces[namespaces.length - 1];
+    let nsSeparator = opt.nsSeparator !== void 0 ? opt.nsSeparator : this.options.nsSeparator;
+    if (nsSeparator === void 0) nsSeparator = ":";
+    const lng = opt.lng || this.language;
+    const appendNamespaceToCIMode = opt.appendNamespaceToCIMode || this.options.appendNamespaceToCIMode;
+    if (lng?.toLowerCase() === "cimode") {
+      if (appendNamespaceToCIMode) {
+        if (returnDetails) {
+          return {
+            res: `${namespace}${nsSeparator}${key}`,
+            usedKey: key,
+            exactUsedKey: key,
+            usedLng: lng,
+            usedNS: namespace,
+            usedParams: this.getUsedParamsDetails(opt)
+          };
+        }
+        return `${namespace}${nsSeparator}${key}`;
+      }
+      if (returnDetails) {
+        return {
+          res: key,
+          usedKey: key,
+          exactUsedKey: key,
+          usedLng: lng,
+          usedNS: namespace,
+          usedParams: this.getUsedParamsDetails(opt)
+        };
+      }
+      return key;
+    }
+    const resolved = this.resolve(keys, opt);
+    let res = resolved?.res;
+    const resUsedKey = resolved?.usedKey || key;
+    const resExactUsedKey = resolved?.exactUsedKey || key;
+    const noObject = ["[object Number]", "[object Function]", "[object RegExp]"];
+    const joinArrays = opt.joinArrays !== void 0 ? opt.joinArrays : this.options.joinArrays;
+    const handleAsObjectInI18nFormat = !this.i18nFormat || this.i18nFormat.handleAsObject;
+    const needsPluralHandling = opt.count !== void 0 && !isString(opt.count);
+    const hasDefaultValue = _Translator.hasDefaultValue(opt);
+    const defaultValueSuffix = needsPluralHandling ? this.pluralResolver.getSuffix(lng, opt.count, opt) : "";
+    const defaultValueSuffixOrdinalFallback = opt.ordinal && needsPluralHandling ? this.pluralResolver.getSuffix(lng, opt.count, {
+      ordinal: false
+    }) : "";
+    const needsZeroSuffixLookup = needsPluralHandling && !opt.ordinal && isZeroCount(opt.count);
+    const sep = this.options.pluralSeparator;
+    const otherDefaultValue = opt.defaultValue ?? (needsPluralHandling ? opt[`defaultValue${opt.ordinal ? `${sep}ordinal${sep}` : sep}other`] : void 0);
+    const countDefaultValue = opt[`defaultValue${defaultValueSuffix}`] ?? opt[`defaultValue${defaultValueSuffixOrdinalFallback}`] ?? otherDefaultValue;
+    const defaultValue = (needsZeroSuffixLookup ? opt[`defaultValue${sep}zero`] : void 0) ?? countDefaultValue;
+    let resForObjHndl = res;
+    if (handleAsObjectInI18nFormat && !res && hasDefaultValue) {
+      resForObjHndl = defaultValue;
+    }
+    const handleAsObject = shouldHandleAsObject(resForObjHndl);
+    const resType = Object.prototype.toString.apply(resForObjHndl);
+    const isObjectHit = handleAsObjectInI18nFormat && resForObjHndl && handleAsObject && !noObject.includes(resType) && !(isString(joinArrays) && Array.isArray(resForObjHndl));
+    const objectNotReturned = isObjectHit && !opt.returnObjects && !this.options.returnObjects;
+    if (objectNotReturned && this.options.returnedObjectHandler) {
+      const r = this.options.returnedObjectHandler(resUsedKey, resForObjHndl, {
+        ...opt,
+        ns: namespaces
+      });
+      if (returnDetails) {
+        resolved.res = r;
+        resolved.usedParams = this.getUsedParamsDetails(opt);
+        return resolved;
+      }
+      return r;
+    }
+    if (objectNotReturned) {
+      this.logger.warn("accessing an object - but returnObjects options is not enabled!");
+    }
+    if (isObjectHit && !objectNotReturned) {
+      if (keySeparator) {
+        const resTypeIsArray = Array.isArray(resForObjHndl);
+        const copy2 = resTypeIsArray ? [] : {};
+        const newKeyToUse = resTypeIsArray ? resExactUsedKey : resUsedKey;
+        for (const m in resForObjHndl) {
+          if (Object.prototype.hasOwnProperty.call(resForObjHndl, m)) {
+            const deepKey = `${newKeyToUse}${keySeparator}${m}`;
+            if (hasDefaultValue && !res) {
+              copy2[m] = this.translate(deepKey, {
+                ...opt,
+                defaultValue: shouldHandleAsObject(defaultValue) ? defaultValue[m] : void 0,
+                ...{
+                  joinArrays: false,
+                  ns: namespaces
+                }
+              });
+            } else {
+              copy2[m] = this.translate(deepKey, {
+                ...opt,
+                ...{
+                  joinArrays: false,
+                  ns: namespaces
+                }
+              });
+            }
+            if (copy2[m] === deepKey) copy2[m] = resForObjHndl[m];
+          }
+        }
+        res = copy2;
+      }
+    } else if (handleAsObjectInI18nFormat && isString(joinArrays) && Array.isArray(res)) {
+      res = res.join(joinArrays);
+      if (res) res = this.extendTranslation(res, keys, opt, resolved, lastKey);
+    } else {
+      let usedDefault = false;
+      let usedKey = false;
+      if (objectNotReturned) res = void 0;
+      if (!this.isValidLookup(res) && hasDefaultValue && !(objectNotReturned && shouldHandleAsObject(defaultValue))) {
+        usedDefault = true;
+        res = defaultValue;
+      }
+      if (!this.isValidLookup(res) && !(usedDefault && res === "")) {
+        usedKey = true;
+        res = key;
+      }
+      const missingKeyNoValueFallbackToKey = opt.missingKeyNoValueFallbackToKey || this.options.missingKeyNoValueFallbackToKey;
+      const resForMissing = missingKeyNoValueFallbackToKey && usedKey ? void 0 : res;
+      const updateMissing = hasDefaultValue && defaultValue !== res && this.options.updateMissing;
+      if (!objectNotReturned && (usedKey || usedDefault || updateMissing)) {
+        this.logger.log(updateMissing ? "updateKey" : "missingKey", lng, namespace, needsPluralHandling && !updateMissing ? `${key}${this.pluralResolver.getSuffix(lng, opt.count, opt)}` : key, updateMissing ? defaultValue : res);
+        if (keySeparator && this.logger.debug) {
+          const fk = this.resolve(key, {
+            ...opt,
+            keySeparator: false
+          });
+          if (fk && fk.res) this.logger.warn("Seems the loaded translations were in flat JSON format instead of nested. Either set keySeparator: false on init or make sure your translations are published in nested format.");
+        }
+        let lngs = [];
+        const fallbackLngs = this.languageUtils.getFallbackCodes(this.options.fallbackLng, opt.lng || this.language);
+        if (this.options.saveMissingTo === "fallback" && fallbackLngs && fallbackLngs[0]) {
+          for (let i = 0; i < fallbackLngs.length; i++) {
+            lngs.push(fallbackLngs[i]);
+          }
+        } else if (this.options.saveMissingTo === "all") {
+          lngs = this.languageUtils.toResolveHierarchy(opt.lng || this.language);
+        } else {
+          lngs.push(opt.lng || this.language);
+        }
+        const send = (l, k, specificDefaultValue) => {
+          const defaultForMissing = hasDefaultValue && specificDefaultValue !== res ? specificDefaultValue : resForMissing;
+          if (this.options.missingKeyHandler) {
+            this.options.missingKeyHandler(l, namespace, k, defaultForMissing, updateMissing, opt);
+          } else if (this.backendConnector?.saveMissing) {
+            this.backendConnector.saveMissing(l, namespace, k, defaultForMissing, updateMissing, opt, void 0, this.utils?.hasLoadedNamespace);
+          }
+          this.emit("missingKey", l, namespace, k, res);
+        };
+        if (this.options.saveMissing) {
+          if (this.options.saveMissingPlurals && needsPluralHandling) {
+            lngs.forEach((language) => {
+              const suffixes = this.pluralResolver.getSuffixes(language, opt);
+              const zeroDefaultValue = opt[`defaultValue${sep}zero`];
+              if (needsZeroSuffixLookup && zeroDefaultValue !== void 0 && zeroDefaultValue !== null && !suffixes.includes(`${sep}zero`)) {
+                suffixes.push(`${sep}zero`);
+              }
+              suffixes.forEach((suffix) => {
+                send([language], key + suffix, opt[`defaultValue${suffix}`] ?? (suffix === defaultValueSuffix ? countDefaultValue : otherDefaultValue) ?? defaultValue);
+              });
+            });
+          } else {
+            send(lngs, key, defaultValue);
+          }
+        }
+      }
+      res = this.extendTranslation(res, keys, opt, resolved, lastKey);
+      if (usedKey && res === key && this.options.appendNamespaceToMissingKey) {
+        res = `${namespace}${nsSeparator}${key}`;
+      }
+      if ((usedKey || usedDefault) && this.options.parseMissingKeyHandler) {
+        res = this.options.parseMissingKeyHandler(this.options.appendNamespaceToMissingKey ? `${namespace}${nsSeparator}${key}` : key, usedDefault ? res : void 0, opt);
+      }
+    }
+    if (returnDetails) {
+      resolved.res = res;
+      resolved.usedParams = this.getUsedParamsDetails(opt);
+      return resolved;
+    }
+    return res;
+  }
+  extendTranslation(res, key, opt, resolved, lastKey) {
+    if (this.i18nFormat?.parse) {
+      res = this.i18nFormat.parse(res, {
+        ...this.options.interpolation.defaultVariables,
+        ...opt
+      }, opt.lng || this.language || resolved.usedLng, resolved.usedNS, resolved.usedKey, {
+        resolved
+      });
+    } else if (!opt.skipInterpolation) {
+      if (opt.interpolation) this.interpolator.init({
+        ...opt,
+        ...{
+          interpolation: {
+            ...this.options.interpolation,
+            ...opt.interpolation
+          }
+        }
+      });
+      const skipOnVariables = isString(res) && (opt?.interpolation?.skipOnVariables !== void 0 ? opt.interpolation.skipOnVariables : this.options.interpolation.skipOnVariables);
+      let nestBef;
+      if (skipOnVariables) {
+        const nb = res.includes(this.interpolator.nestingPrefixText) ? res.match(this.interpolator.nestingRegexp) : null;
+        nestBef = nb && nb.length;
+      }
+      let data2 = opt.replace && !isString(opt.replace) ? opt.replace : opt;
+      if (this.options.interpolation.defaultVariables) data2 = {
+        ...this.options.interpolation.defaultVariables,
+        ...data2
+      };
+      res = this.interpolator.interpolate(res, data2, opt.lng || this.language || resolved.usedLng, opt);
+      if (skipOnVariables) {
+        const na = res.includes(this.interpolator.nestingPrefixText) ? res.match(this.interpolator.nestingRegexp) : null;
+        const nestAft = na && na.length;
+        if (nestBef < nestAft) opt.nest = false;
+      }
+      if (!opt.lng && resolved && resolved.res) opt.lng = this.language || resolved.usedLng;
+      if (opt.nest !== false) res = this.interpolator.nest(res, (...args) => {
+        if (lastKey?.[0] === args[0] && !opt.context) {
+          this.logger.warn(`It seems you are nesting recursively key: ${args[0]} in key: ${key[0]}`);
+          return null;
+        }
+        return this.translate(...args, key);
+      }, opt);
+      if (opt.interpolation) this.interpolator.reset();
+    }
+    const postProcess = opt.postProcess || this.options.postProcess;
+    const postProcessorNames = isString(postProcess) ? [postProcess] : postProcess;
+    if (res != null && postProcessorNames?.length && opt.applyPostProcessor !== false) {
+      const ppOptions = this.options?.postProcessPassResolved ? {
+        i18nResolved: {
+          ...resolved,
+          usedParams: this.getUsedParamsDetails(opt)
+        },
+        ...opt
+      } : opt;
+      postProcessorNames.forEach((name) => {
+        const processor = this.postProcessors?.[name];
+        if (!processor) {
+          this.logger.once(`postProcess:${name}`, "warn", `postProcess: '${name}' is not registered on this i18next instance; call use() with it on this instance`);
+          return;
+        }
+        res = processor.process(res, key, ppOptions, this) ?? res;
+      });
+    }
+    return res;
+  }
+  resolve(keys, opt = {}) {
+    let found;
+    let usedKey;
+    let exactUsedKey;
+    let usedLng;
+    let usedNS;
+    if (isString(keys)) keys = [keys];
+    if (Array.isArray(keys)) keys = keys.map((k) => typeof k === "function" ? keysFromSelector(k, {
+      ...this.options,
+      ...opt
+    }) : k);
+    keys.forEach((k) => {
+      if (this.isValidLookup(found)) return;
+      const extracted = this.extractFromKey(k, opt);
+      const key = extracted.key;
+      usedKey = key;
+      let namespaces = extracted.namespaces;
+      if (this.options.fallbackNS) namespaces = namespaces.concat(this.options.fallbackNS);
+      const needsPluralHandling = opt.count !== void 0 && !isString(opt.count);
+      const needsZeroSuffixLookup = needsPluralHandling && !opt.ordinal && isZeroCount(opt.count);
+      const needsContextHandling = opt.context !== void 0 && (isString(opt.context) || typeof opt.context === "number") && opt.context !== "";
+      const codes = opt.lngs ? opt.lngs : this.languageUtils.toResolveHierarchy(opt.lng || this.language, opt.fallbackLng);
+      namespaces.forEach((ns) => {
+        if (this.isValidLookup(found)) return;
+        usedNS = ns;
+        if (!this.checkedLoadedFor[`${codes[0]}-${ns}`] && this.utils?.hasLoadedNamespace && !this.utils?.hasLoadedNamespace(usedNS)) {
+          this.checkedLoadedFor[`${codes[0]}-${ns}`] = true;
+          this.logger.warn(`key "${usedKey}" for languages "${codes.join(", ")}" won't get resolved as namespace "${usedNS}" was not yet loaded`, "This means something IS WRONG in your setup. You access the t function before i18next.init / i18next.loadNamespace / i18next.changeLanguage was done. Wait for the callback or Promise to resolve before accessing it!!!");
+        }
+        codes.forEach((code) => {
+          if (this.isValidLookup(found)) return;
+          usedLng = code;
+          const finalKeys = [key];
+          if (this.i18nFormat?.addLookupKeys) {
+            this.i18nFormat.addLookupKeys(finalKeys, key, code, ns, opt);
+          } else {
+            let pluralSuffix;
+            if (needsPluralHandling) pluralSuffix = this.pluralResolver.getSuffix(code, opt.count, opt);
+            const zeroSuffix = `${this.options.pluralSeparator}zero`;
+            const ordinalPrefix = `${this.options.pluralSeparator}ordinal${this.options.pluralSeparator}`;
+            if (needsPluralHandling) {
+              if (opt.ordinal && pluralSuffix.startsWith(ordinalPrefix)) {
+                finalKeys.push(key + pluralSuffix.replace(ordinalPrefix, this.options.pluralSeparator));
+              }
+              finalKeys.push(key + pluralSuffix);
+              if (needsZeroSuffixLookup) {
+                finalKeys.push(key + zeroSuffix);
+              }
+            }
+            if (needsContextHandling) {
+              const contextKey = `${key}${this.options.contextSeparator || "_"}${opt.context}`;
+              finalKeys.push(contextKey);
+              if (needsPluralHandling) {
+                if (opt.ordinal && pluralSuffix.startsWith(ordinalPrefix)) {
+                  finalKeys.push(contextKey + pluralSuffix.replace(ordinalPrefix, this.options.pluralSeparator));
+                }
+                finalKeys.push(contextKey + pluralSuffix);
+                if (needsZeroSuffixLookup) {
+                  finalKeys.push(contextKey + zeroSuffix);
+                }
+              }
+            }
+            if (needsPluralHandling) {
+              const otherSuffix = `${opt.ordinal ? ordinalPrefix : this.options.pluralSeparator}other`;
+              if (pluralSuffix !== otherSuffix) {
+                if (needsContextHandling) {
+                  finalKeys.unshift(`${key}${this.options.contextSeparator || "_"}${opt.context}${otherSuffix}`);
+                }
+                finalKeys.unshift(key + otherSuffix);
+              }
+            }
+          }
+          let possibleKey;
+          while (possibleKey = finalKeys.pop()) {
+            if (!this.isValidLookup(found)) {
+              exactUsedKey = possibleKey;
+              found = this.getResource(code, ns, possibleKey, opt);
+            }
+          }
+        });
+      });
+    });
+    return {
+      res: found,
+      usedKey,
+      exactUsedKey,
+      usedLng,
+      usedNS
+    };
+  }
+  isValidLookup(res) {
+    return res !== void 0 && !(!this.options.returnNull && res === null) && !(!this.options.returnEmptyString && res === "");
+  }
+  getResource(code, ns, key, options = {}) {
+    if (this.i18nFormat?.getResource) return this.i18nFormat.getResource(code, ns, key, options);
+    return this.resourceStore.getResource(code, ns, key, options);
+  }
+  getUsedParamsDetails(options = {}) {
+    const optionsKeys = ["defaultValue", "ordinal", "context", "replace", "lng", "lngs", "fallbackLng", "ns", "keySeparator", "nsSeparator", "returnObjects", "returnDetails", "joinArrays", "postProcess", "interpolation"];
+    const useOptionsReplaceForData = options.replace && !isString(options.replace);
+    let data2 = useOptionsReplaceForData ? options.replace : options;
+    if (useOptionsReplaceForData && typeof options.count !== "undefined") {
+      data2 = {
+        ...data2,
+        count: options.count
+      };
+    }
+    if (this.options.interpolation.defaultVariables) {
+      data2 = {
+        ...this.options.interpolation.defaultVariables,
+        ...data2
+      };
+    }
+    if (!useOptionsReplaceForData) {
+      data2 = {
+        ...data2
+      };
+      for (const key of optionsKeys) {
+        delete data2[key];
+      }
+    }
+    return data2;
+  }
+  static hasDefaultValue(options) {
+    const prefix = "defaultValue";
+    for (const option in options) {
+      if (Object.prototype.hasOwnProperty.call(options, option) && option.startsWith(prefix) && void 0 !== options[option]) {
+        return true;
+      }
+    }
+    return false;
+  }
+};
+var LanguageUtil = class {
+  constructor(options, logger = baseLogger) {
+    this.options = options;
+    this.supportedLngs = this.options.supportedLngs || false;
+    this.logger = logger.create("languageUtils");
+    this.resolveHierarchyCache = {};
+    this.formattedCodes = /* @__PURE__ */ new Map();
+  }
+  clearCache() {
+    this.resolveHierarchyCache = {};
+    this.formattedCodes.clear();
+  }
+  getScriptPartFromCode(code) {
+    code = getCleanedCode(code);
+    if (!code || !code.includes("-")) return null;
+    const p = code.split("-");
+    if (p.length === 2) return null;
+    p.pop();
+    if (p[p.length - 1].toLowerCase() === "x") return null;
+    return this.formatLanguageCode(p.join("-"));
+  }
+  getLanguagePartFromCode(code) {
+    code = getCleanedCode(code);
+    if (!code) return code;
+    if (!code.includes("-")) return this.formatLanguageCode(code);
+    const p = code.split("-");
+    return this.formatLanguageCode(p[0]);
+  }
+  formatLanguageCode(code) {
+    if (!isString(code)) return code;
+    let formatted = this.formattedCodes.get(code);
+    if (formatted !== void 0) return formatted;
+    formatted = this.formatUncached(code);
+    if (this.formattedCodes.size >= 1e3) this.formattedCodes.clear();
+    this.formattedCodes.set(code, formatted);
+    return formatted;
+  }
+  formatUncached(code) {
+    const hasSubtags = code.includes("-");
+    if (hasSubtags || this.options.cleanCode !== false) {
+      let canonical;
+      try {
+        canonical = Intl.getCanonicalLocales(code)[0];
+      } catch (e) {
+      }
+      if (canonical && (hasSubtags || canonical.toLowerCase() === code.toLowerCase())) {
+        return this.options.lowerCaseLng ? canonical.toLowerCase() : canonical;
+      }
+      if (canonical) return code.toLowerCase();
+    }
+    return this.options.lowerCaseLng || this.options.cleanCode && !hasSubtags ? code.toLowerCase() : code;
+  }
+  isSupportedCode(code) {
+    if (this.options.load === "languageOnly" || this.options.nonExplicitSupportedLngs) {
+      code = this.getLanguagePartFromCode(code);
+    }
+    if (!this.supportedLngs || !this.supportedLngs.length) return true;
+    if (!Array.isArray(this.supportedLngs)) return this.supportedLngs.includes(code);
+    const formatted = this.formatLanguageCode(code);
+    return this.supportedLngs.some((supportedLng) => this.formatLanguageCode(supportedLng) === formatted);
+  }
+  getBestMatchFromCodes(codes) {
+    if (!codes) return null;
+    let found;
+    codes.forEach((code) => {
+      if (found) return;
+      const cleanedLng = this.formatLanguageCode(code);
+      if (!this.options.supportedLngs || this.isSupportedCode(cleanedLng)) found = cleanedLng;
+    });
+    if (!found && this.options.supportedLngs) {
+      codes.forEach((code) => {
+        if (found) return;
+        const lngScOnly = this.getScriptPartFromCode(code);
+        if (this.isSupportedCode(lngScOnly)) return found = lngScOnly;
+        const lngOnly = this.getLanguagePartFromCode(code);
+        if (this.isSupportedCode(lngOnly)) return found = lngOnly;
+        found = this.options.supportedLngs.map((supportedLng) => this.formatLanguageCode(supportedLng)).find((supportedLng) => {
+          if (supportedLng === lngOnly) return true;
+          if (!supportedLng.includes("-") && !lngOnly.includes("-")) return false;
+          if (supportedLng.includes("-") && !lngOnly.includes("-") && supportedLng.slice(0, supportedLng.indexOf("-")) === lngOnly) return true;
+          return false;
+        });
+      });
+    }
+    if (!found) found = this.getFallbackCodes(this.options.fallbackLng)[0];
+    return found;
+  }
+  getFallbackCodes(fallbacks, code) {
+    if (!fallbacks) return [];
+    if (typeof fallbacks === "function") fallbacks = fallbacks(code);
+    if (isString(fallbacks)) fallbacks = [fallbacks];
+    if (Array.isArray(fallbacks)) return fallbacks;
+    const getOwnFallback = (key) => Object.prototype.hasOwnProperty.call(fallbacks, key) ? fallbacks[key] : void 0;
+    if (!code) return getOwnFallback("default") || [];
+    let found = getOwnFallback(code);
+    if (!found) found = getOwnFallback(this.getScriptPartFromCode(code));
+    if (!found) found = getOwnFallback(this.formatLanguageCode(code));
+    if (!found) found = getOwnFallback(this.getLanguagePartFromCode(code));
+    if (!found) found = getOwnFallback("default");
+    return found || [];
+  }
+  toResolveHierarchy(code, fallbackCode) {
+    const fallbackLng = this.options.fallbackLng;
+    const fallbackLngKey = Array.isArray(fallbackLng) ? fallbackLng.join("|") : fallbackLng;
+    if (fallbackLngKey !== this._cachedFallbackLng) {
+      this.resolveHierarchyCache = {};
+      this._cachedFallbackLng = fallbackLngKey;
+    }
+    const hasCacheableFallback = fallbackCode === void 0 || fallbackCode === false || isString(fallbackCode);
+    const usesUncacheableOptionsFallback = fallbackCode === void 0 && typeof this.options.fallbackLng === "function";
+    const cacheable = isString(code) && hasCacheableFallback && !usesUncacheableOptionsFallback;
+    let cacheKey = null;
+    if (cacheable) {
+      let fallbackCacheKey;
+      if (fallbackCode === void 0) fallbackCacheKey = "undefined";
+      else if (fallbackCode === false) fallbackCacheKey = "boolean:false";
+      else fallbackCacheKey = `string:${fallbackCode}`;
+      cacheKey = `${code.length}:${code}|${fallbackCacheKey}`;
+    }
+    if (cacheKey !== null) {
+      const cached = this.resolveHierarchyCache[cacheKey];
+      if (cached !== void 0) return cached.slice();
+    }
+    const fallbackCodes = this.getFallbackCodes((fallbackCode === false ? [] : fallbackCode) || this.options.fallbackLng || [], code);
+    const codes = [];
+    const addCode = (c) => {
+      if (!c) return;
+      if (this.isSupportedCode(c)) {
+        codes.push(c);
+      } else {
+        this.logger.warn(`rejecting language code not found in supportedLngs: ${c}`);
+      }
+    };
+    if (isString(code) && (code.includes("-") || code.includes("_"))) {
+      if (this.options.load !== "languageOnly") addCode(this.formatLanguageCode(code));
+      if (this.options.load !== "languageOnly" && this.options.load !== "currentOnly") addCode(this.getScriptPartFromCode(code));
+      if (this.options.load !== "currentOnly") addCode(this.getLanguagePartFromCode(code));
+    } else if (isString(code)) {
+      addCode(this.formatLanguageCode(code));
+    }
+    fallbackCodes.forEach((fc) => {
+      const formattedFc = this.formatLanguageCode(fc);
+      if (!codes.includes(formattedFc)) addCode(formattedFc);
+    });
+    if (cacheKey !== null) {
+      if (Object.keys(this.resolveHierarchyCache).length >= 1e3) this.resolveHierarchyCache = {};
+      this.resolveHierarchyCache[cacheKey] = codes;
+      return codes.slice();
+    }
+    return codes;
+  }
+};
+var suffixesOrder = {
+  zero: 0,
+  one: 1,
+  two: 2,
+  few: 3,
+  many: 4,
+  other: 5
+};
+var dummyRule = {
+  select: (count2) => count2 === 1 ? "one" : "other",
+  resolvedOptions: () => ({
+    pluralCategories: ["one", "other"]
+  })
+};
+var PluralResolver = class {
+  constructor(languageUtils, options = {}, logger = baseLogger) {
+    this.languageUtils = languageUtils;
+    this.options = options;
+    this.logger = logger.create("pluralResolver");
+    this.pluralRulesCache = {};
+  }
+  clearCache() {
+    this.pluralRulesCache = {};
+  }
+  getRule(code, options = {}) {
+    const cleanedCode = getCleanedCode(code === "dev" ? "en" : code);
+    const type = options.ordinal ? "ordinal" : "cardinal";
+    const cacheKey = JSON.stringify({
+      cleanedCode,
+      type
+    });
+    if (cacheKey in this.pluralRulesCache) {
+      return this.pluralRulesCache[cacheKey];
+    }
+    let rule;
+    try {
+      rule = new Intl.PluralRules(cleanedCode, {
+        type
+      });
+    } catch (err) {
+      if (typeof Intl === "undefined") {
+        this.logger.error("No Intl support, please use an Intl polyfill!");
+        return dummyRule;
+      }
+      if (!code.match(/-|_/)) return dummyRule;
+      const lngPart = this.languageUtils.getLanguagePartFromCode(code);
+      rule = this.getRule(lngPart, options);
+    }
+    if (Object.keys(this.pluralRulesCache).length >= 1e3) this.pluralRulesCache = {};
+    this.pluralRulesCache[cacheKey] = rule;
+    return rule;
+  }
+  needsPlural(code, options = {}) {
+    let rule = this.getRule(code, options);
+    if (!rule) rule = this.getRule("dev", options);
+    return rule?.resolvedOptions().pluralCategories.length > 1;
+  }
+  getPluralFormsOfKey(code, key, options = {}) {
+    return this.getSuffixes(code, options).map((suffix) => `${key}${suffix}`);
+  }
+  getSuffixes(code, options = {}) {
+    let rule = this.getRule(code, options);
+    if (!rule) rule = this.getRule("dev", options);
+    if (!rule) return [];
+    return rule.resolvedOptions().pluralCategories.sort((pluralCategory1, pluralCategory2) => suffixesOrder[pluralCategory1] - suffixesOrder[pluralCategory2]).map((pluralCategory) => `${this.options.prepend}${options.ordinal ? `ordinal${this.options.prepend}` : ""}${pluralCategory}`);
+  }
+  getSuffix(code, count2, options = {}) {
+    const rule = this.getRule(code, options);
+    if (rule) {
+      const n = typeof count2 === "bigint" ? Number(count2) : count2;
+      return `${this.options.prepend}${options.ordinal ? `ordinal${this.options.prepend}` : ""}${rule.select(n)}`;
+    }
+    this.logger.warn(`no plural rule found for: ${code}`);
+    return this.getSuffix("dev", count2, options);
+  }
+};
+var deepFindWithDefaults = (data2, defaultData, key, keySeparator = ".", ignoreJSONStructure = true) => {
+  let path5 = getPathWithDefaults(data2, defaultData, key);
+  if (path5 == null && ignoreJSONStructure && isString(key)) {
+    path5 = deepFind(data2, key, keySeparator);
+    if (path5 === void 0) path5 = deepFind(defaultData, key, keySeparator);
+  }
+  return path5;
+};
+var escapeNestingOptionsValue = (value) => makeString(value).replace(/["'\\&<>\u0000-\u001f]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`);
+var Interpolator = class {
+  constructor(options = {}, logger = baseLogger) {
+    this.logger = logger.create("interpolator");
+    this.options = options;
+    this.format = options?.interpolation?.format || ((value) => value);
+    this.init(options);
+  }
+  init(options = {}) {
+    if (!options.interpolation) options.interpolation = {
+      escapeValue: true
+    };
+    const {
+      escape: escape$1,
+      escapeValue,
+      useRawValueToEscape,
+      prefix,
+      suffix,
+      formatSeparator,
+      unescapeSuffix,
+      unescapePrefix,
+      nestingPrefix,
+      nestingSuffix,
+      nestingOptionsSeparator,
+      maxReplaces,
+      alwaysFormat
+    } = options.interpolation;
+    this.escape = escape$1 !== void 0 ? escape$1 : escape;
+    this.escapeValue = escapeValue !== void 0 ? escapeValue : true;
+    this.useRawValueToEscape = useRawValueToEscape !== void 0 ? useRawValueToEscape : false;
+    this.prefix = prefix ? regexEscape(prefix) : "{{";
+    this.suffix = suffix ? regexEscape(suffix) : "}}";
+    this.formatSeparator = formatSeparator || ",";
+    this.unescapePrefix = unescapeSuffix ? "" : unescapePrefix ? regexEscape(unescapePrefix) : "-";
+    this.unescapeSuffix = this.unescapePrefix ? "" : unescapeSuffix ? regexEscape(unescapeSuffix) : "";
+    this.prefixText = prefix || "{{";
+    this.nestingPrefixText = nestingPrefix || "$t(";
+    this.nestingPrefix = regexEscape(nestingPrefix || "$t(");
+    this.nestingSuffix = regexEscape(nestingSuffix || ")");
+    this.nestingOptionsSeparator = nestingOptionsSeparator || ",";
+    this.maxReplaces = maxReplaces || 1e3;
+    this.alwaysFormat = alwaysFormat !== void 0 ? alwaysFormat : false;
+    this.resetRegExp();
+  }
+  reset() {
+    if (this.options) this.init(this.options);
+  }
+  resetRegExp() {
+    const getOrResetRegExp = (existingRegExp, pattern) => {
+      if (existingRegExp?.source === pattern) {
+        existingRegExp.lastIndex = 0;
+        return existingRegExp;
+      }
+      return new RegExp(pattern, "g");
+    };
+    this.regexp = getOrResetRegExp(this.regexp, `${this.prefix}(.+?)${this.suffix}`);
+    this.regexpUnescape = getOrResetRegExp(this.regexpUnescape, `${this.prefix}${this.unescapePrefix}(.+?)${this.unescapeSuffix}${this.suffix}`);
+    this.nestingRegexp = getOrResetRegExp(this.nestingRegexp, `${this.nestingPrefix}((?:[^()"']|"[^"]*"|'[^']*'|\\((?:[^()"']|"[^"]*"|'[^']*')*\\))*?)${this.nestingSuffix}`);
+  }
+  interpolate(str, data2, lng, options, escape2) {
+    let match;
+    let value;
+    let replaces;
+    const original = str;
+    const defaultData = this.options && this.options.interpolation && this.options.interpolation.defaultVariables || {};
+    const handleFormat = (key) => {
+      if (!key.includes(this.formatSeparator)) {
+        const path5 = deepFindWithDefaults(data2, defaultData, key, this.options.keySeparator, this.options.ignoreJSONStructure);
+        return this.alwaysFormat ? this.format(path5, void 0, lng, {
+          ...options,
+          ...data2,
+          interpolationkey: key
+        }) : path5;
+      }
+      const p = key.split(this.formatSeparator);
+      const k = p.shift().trim();
+      const f = p.join(this.formatSeparator).trim();
+      return this.format(deepFindWithDefaults(data2, defaultData, k, this.options.keySeparator, this.options.ignoreJSONStructure), f, lng, {
+        ...options,
+        ...data2,
+        interpolationkey: k
+      });
+    };
+    this.resetRegExp();
+    if (typeof str === "string" && /\$t\([^)]*\{[^}]*\{\{-/.test(str)) {
+      this.logger.warn("nesting options string contains a variable inserted unescaped with {{- }}: if its value is attacker-controlled it can inject additional nesting options (e.g. redirect lng/ns). Use {{var}} there, which is escaped for the options, or sanitise untrusted input before passing it to t().");
+    }
+    const missingInterpolationHandler = options?.missingInterpolationHandler || this.options.missingInterpolationHandler;
+    const skipOnVariables = options?.interpolation?.skipOnVariables !== void 0 ? options.interpolation.skipOnVariables : this.options.interpolation.skipOnVariables;
+    if (isString(str) && !str.includes(this.prefixText)) return str;
+    if (!escape2) {
+      escape2 = (val) => this.escapeValue ? this.escape(val) : val;
+      if (isString(str) && str.includes(this.nestingPrefixText)) {
+        const nestingRegexp = new RegExp(this.nestingRegexp);
+        const optionsRegexp = new RegExp(`${regexEscape(this.nestingOptionsSeparator)}[ ]*{`);
+        let out = "";
+        let lastEnd = 0;
+        let nesting;
+        while (nesting = nestingRegexp.exec(str)) {
+          const inner = nesting.index + this.nestingPrefixText.length;
+          const opts = optionsRegexp.exec(nesting[1]);
+          const start = opts ? inner + opts.index + opts[0].length - 1 : -1;
+          const end = inner + nesting[1].lastIndexOf("}") + 1;
+          if (start !== -1 && end > start && !str.startsWith(this.prefixText, start)) {
+            out += this.interpolate(str.slice(lastEnd, start), data2, lng, options, escape2) + str.slice(start, end);
+            lastEnd = end;
+          }
+        }
+        if (lastEnd) return out + this.interpolate(str.slice(lastEnd), data2, lng, options, escape2);
+      }
+    }
+    const todos = [{
+      regex: this.regexpUnescape,
+      safeValue: (val) => val
+    }, {
+      regex: this.regexp,
+      safeValue: escape2
+    }];
+    const unescapedValues = [];
+    let shift = 0;
+    todos.forEach((todo) => {
+      replaces = 0;
+      while (match = todo.regex.exec(str)) {
+        const at = match.index - shift;
+        const written = unescapedValues.find(([start, end]) => at >= start && at < end);
+        if (written) {
+          todo.regex.lastIndex = written[1] + shift;
+          continue;
+        }
+        const matchedVar = match[1].trim();
+        value = handleFormat(matchedVar);
+        if (value === void 0) {
+          if (typeof missingInterpolationHandler === "function") {
+            const temp = missingInterpolationHandler(str, match, options);
+            value = isString(temp) ? temp : "";
+          } else if (options && Object.prototype.hasOwnProperty.call(options, matchedVar.split(this.formatSeparator)[0].trim())) {
+            value = "";
+          } else if (skipOnVariables) {
+            if (this.logger.debug) {
+              this.logger.once(`${original}\0${match[0]}`, "warn", `missed to pass in variable ${matchedVar} for interpolating ${original}`);
+            }
+            value = match[0];
+            continue;
+          } else {
+            this.logger.warn(`missed to pass in variable ${matchedVar} for interpolating ${str}`);
+            value = "";
+          }
+        } else if (!isString(value) && !this.useRawValueToEscape) {
+          value = makeString(value);
+        }
+        const safeValue = makeString(todo.safeValue(value));
+        str = str.slice(0, match.index) + safeValue + str.slice(match.index + match[0].length);
+        if (skipOnVariables) {
+          if (todo.regex === this.regexpUnescape) {
+            unescapedValues.push([match.index, match.index + safeValue.length]);
+          } else {
+            shift += safeValue.length - match[0].length;
+          }
+          todo.regex.lastIndex += safeValue.length;
+          todo.regex.lastIndex -= match[0].length;
+        } else {
+          todo.regex.lastIndex = 0;
+        }
+        replaces++;
+        if (replaces >= this.maxReplaces) {
+          break;
+        }
+      }
+    });
+    return str;
+  }
+  nest(str, fc, options = {}) {
+    let match;
+    let value;
+    let clonedOptions;
+    const handleHasOptions = (key, inheritedOptions) => {
+      const sep = this.nestingOptionsSeparator;
+      if (!key.includes(sep)) return key;
+      const c = key.split(new RegExp(`${regexEscape(sep)}[ ]*{`));
+      const template2 = `{${c[1]}`;
+      key = c[0];
+      let optionsString;
+      const parse = (escape2) => {
+        optionsString = this.interpolate(template2, inheritedOptions, options.lng, options, escape2);
+        const matchedSingleQuotes = optionsString.match(/'/g);
+        const matchedDoubleQuotes = optionsString.match(/"/g);
+        if ((matchedSingleQuotes?.length ?? 0) % 2 === 0 && !matchedDoubleQuotes || (matchedDoubleQuotes?.length ?? 0) % 2 !== 0) {
+          optionsString = optionsString.replace(/'/g, '"');
+        }
+        return JSON.parse(optionsString);
+      };
+      try {
+        const parsed = parse(escapeNestingOptionsValue);
+        const verbatim = this.escapeValue ? Object.keys(parsed).filter((k) => k.startsWith("defaultValue") || k === "joinArrays") : [];
+        if (verbatim.length) {
+          const escaped = parse((val) => escapeNestingOptionsValue(this.escape(val)));
+          verbatim.forEach((k) => {
+            parsed[k] = escaped[k];
+          });
+        }
+        clonedOptions = inheritedOptions ? {
+          ...inheritedOptions,
+          ...parsed
+        } : parsed;
+      } catch (e) {
+        this.logger.warn(`failed parsing options string in nesting for key ${key}`, e);
+        return `${key}${sep}${optionsString}`;
+      }
+      if (clonedOptions.defaultValue && clonedOptions.defaultValue.includes(this.prefix)) delete clonedOptions.defaultValue;
+      return key;
+    };
+    if (isString(str) && !str.includes(this.nestingPrefixText)) return str;
+    const nestingRegexp = new RegExp(this.nestingRegexp);
+    let out = "";
+    let lastEnd = 0;
+    while (match = nestingRegexp.exec(str)) {
+      let formatters = [];
+      clonedOptions = {
+        ...options
+      };
+      clonedOptions = clonedOptions.replace && !isString(clonedOptions.replace) ? clonedOptions.replace : clonedOptions;
+      clonedOptions.applyPostProcessor = false;
+      delete clonedOptions.defaultValue;
+      const keyEndIndex = /{.*}/s.test(match[1]) ? match[1].lastIndexOf("}") + 1 : match[1].indexOf(this.formatSeparator);
+      if (keyEndIndex !== -1) {
+        formatters = match[1].slice(keyEndIndex).split(this.formatSeparator).map((elem) => elem.trim()).filter(Boolean);
+        match[1] = match[1].slice(0, keyEndIndex);
+      }
+      value = fc(handleHasOptions.call(this, match[1].trim(), clonedOptions), clonedOptions);
+      if (value && match[0] === str && !isString(value)) return value;
+      if (!isString(value)) value = makeString(value);
+      if (!value) {
+        this.logger.warn(`missed to resolve ${match[1]} for nesting ${str}`);
+        value = "";
+      }
+      if (formatters.length) {
+        value = formatters.reduce((v, f) => this.format(v, f, options.lng, {
+          ...options,
+          interpolationkey: match[1].trim()
+        }), value.trim());
+      }
+      out += str.slice(lastEnd, match.index) + makeString(value);
+      lastEnd = nestingRegexp.lastIndex;
+      this.regexp.lastIndex = 0;
+    }
+    return lastEnd ? out + str.slice(lastEnd) : str;
+  }
+};
+var parseFormatStr = (formatStr) => {
+  let formatName = formatStr.toLowerCase().trim();
+  const formatOptions = {};
+  if (formatStr.includes("(")) {
+    const p = formatStr.split("(");
+    formatName = p[0].toLowerCase().trim();
+    const optStr = p[1].slice(0, -1);
+    if (formatName === "currency" && !optStr.includes(":")) {
+      if (!formatOptions.currency) formatOptions.currency = optStr.trim();
+    } else if (formatName === "relativetime" && !optStr.includes(":")) {
+      if (!formatOptions.range) formatOptions.range = optStr.trim();
+    } else {
+      const opts = optStr.split(";");
+      opts.forEach((opt) => {
+        if (opt) {
+          const [key, ...rest] = opt.split(":");
+          const val = rest.join(":").trim().replace(/^'+|'+$/g, "");
+          const trimmedKey = key.trim();
+          if (!formatOptions[trimmedKey]) formatOptions[trimmedKey] = val;
+          if (val === "false") formatOptions[trimmedKey] = false;
+          if (val === "true") formatOptions[trimmedKey] = true;
+          if (!isNaN(val) && val.trim() !== "") formatOptions[trimmedKey] = parseFloat(val);
+        }
+      });
+    }
+  }
+  return {
+    formatName,
+    formatOptions
+  };
+};
+var cachedFormattersLimit = 1e3;
+var createCachedFormatter = (fn) => {
+  const cache = /* @__PURE__ */ new Map();
+  return (v, l, o) => {
+    let optForCache = o;
+    if (o && o.interpolationkey && o.formatParams && o.formatParams[o.interpolationkey] && o[o.interpolationkey]) {
+      optForCache = {
+        ...optForCache,
+        [o.interpolationkey]: void 0
+      };
+    }
+    let key;
+    try {
+      key = l + JSON.stringify(optForCache);
+    } catch (e) {
+      return fn(getCleanedCode(l), o)(v);
+    }
+    let frm = cache.get(key);
+    if (!frm) {
+      frm = fn(getCleanedCode(l), o);
+      if (cache.size >= cachedFormattersLimit) cache.delete(cache.keys().next().value);
+      cache.set(key, frm);
+    }
+    return frm(v);
+  };
+};
+var createNonCachedFormatter = (fn) => (v, l, o) => fn(getCleanedCode(l), o)(v);
+var Formatter = class {
+  constructor(options = {}) {
+    this.logger = baseLogger.create("formatter");
+    this.options = options;
+    this.init(options);
+  }
+  init(services, options = {
+    interpolation: {}
+  }) {
+    if (services?.logger?.create) this.logger = services.logger.create("formatter");
+    this.formatSeparator = options.interpolation.formatSeparator || ",";
+    const cf = options.cacheInBuiltFormats ? createCachedFormatter : createNonCachedFormatter;
+    this.formats = {
+      number: cf((lng, opt) => {
+        const formatter = new Intl.NumberFormat(lng, {
+          ...opt
+        });
+        return (val) => formatter.format(val);
+      }),
+      currency: cf((lng, opt) => {
+        const formatter = new Intl.NumberFormat(lng, {
+          ...opt,
+          style: "currency"
+        });
+        return (val) => formatter.format(val);
+      }),
+      datetime: cf((lng, opt) => {
+        const formatter = new Intl.DateTimeFormat(lng, {
+          ...opt
+        });
+        return (val) => formatter.format(val);
+      }),
+      relativetime: cf((lng, opt) => {
+        const formatter = new Intl.RelativeTimeFormat(lng, {
+          ...opt
+        });
+        return (val) => formatter.format(val, opt.range || "day");
+      }),
+      list: cf((lng, opt) => {
+        const formatter = new Intl.ListFormat(lng, {
+          ...opt
+        });
+        return (val) => formatter.format(val);
+      })
+    };
+  }
+  add(name, fc) {
+    this.formats[name.toLowerCase().trim()] = fc;
+  }
+  addCached(name, fc) {
+    this.formats[name.toLowerCase().trim()] = createCachedFormatter(fc);
+  }
+  format(value, format, lng, options = {}) {
+    if (!format) return value;
+    if (value == null) return value;
+    const rawFormats = format.split(this.formatSeparator);
+    const formats = [];
+    for (let i = 0; i < rawFormats.length; i++) {
+      let f = rawFormats[i];
+      while (f.indexOf("(") > -1 && !f.includes(")") && i + 1 < rawFormats.length) {
+        f = `${f}${this.formatSeparator}${rawFormats[++i]}`;
+      }
+      formats.push(f);
+    }
+    const result = formats.reduce((mem, f) => {
+      const {
+        formatName,
+        formatOptions
+      } = parseFormatStr(f);
+      if (this.formats[formatName]) {
+        let formatted = mem;
+        try {
+          const valOptions = options?.formatParams?.[options.interpolationkey] || {};
+          const l = valOptions.locale || valOptions.lng || options.locale || options.lng || lng;
+          formatted = this.formats[formatName](mem, l, {
+            ...formatOptions,
+            ...options,
+            ...valOptions
+          });
+        } catch (error) {
+          this.logger.warn(error);
+        }
+        return formatted;
+      } else {
+        this.logger.warn(`there was no format function for ${formatName}`);
+      }
+      return mem;
+    }, value);
+    return result;
+  }
+};
+var maxFailedLoads = 1e3;
+var removePending = (q, name) => {
+  if (q.pending[name] !== void 0) {
+    delete q.pending[name];
+    q.pendingCount--;
+  }
+};
+var Connector = class extends EventEmitter {
+  constructor(backend, store, services, options = {}) {
+    super();
+    this.backend = backend;
+    this.store = store;
+    this.services = services;
+    this.languageUtils = services.languageUtils;
+    this.options = options;
+    this.logger = (services.logger || baseLogger).create("backendConnector");
+    this.waitingReads = [];
+    this.maxParallelReads = options.maxParallelReads || 10;
+    this.readingCalls = 0;
+    this.maxRetries = options.maxRetries >= 0 ? options.maxRetries : 5;
+    this.retryTimeout = options.retryTimeout >= 1 ? options.retryTimeout : 350;
+    this.state = {};
+    this.failed = /* @__PURE__ */ new Set();
+    this.queue = [];
+    this.backend?.init?.(services, options.backend, options);
+    this.callbackApi = callbackApiOf(this.backend);
+    if (this.backend && this.callbackApi === void 0 && (this.backend.read || this.backend.create)) {
+      this.logger.deprecate("backend: set callbackApi to declare the calling convention (true: read(language, namespace, callback) and create(languages, namespace, key, fallbackValue, callback, options); false: both return a promise or a value); guessing it from the number of parameters is deprecated");
+    }
+  }
+  queueLoad(languages, namespaces, options, callback) {
+    const toLoad = {};
+    const pending = {};
+    const toLoadLanguages = {};
+    const toLoadNamespaces = {};
+    languages.forEach((lng) => {
+      let hasAllNamespaces = true;
+      namespaces.forEach((ns) => {
+        const name = `${lng}|${ns}`;
+        if (!options.reload && this.store.hasResourceBundle(lng, ns)) {
+          this.state[name] = 2;
+        } else if (!options.reload && this.state[name] < 0) ;
+        else if (this.state[name] === 1) {
+          if (pending[name] === void 0) pending[name] = true;
+        } else {
+          this.state[name] = 1;
+          hasAllNamespaces = false;
+          if (pending[name] === void 0) pending[name] = true;
+          if (toLoad[name] === void 0) toLoad[name] = true;
+          if (toLoadNamespaces[ns] === void 0) toLoadNamespaces[ns] = true;
+        }
+      });
+      if (!hasAllNamespaces) toLoadLanguages[lng] = true;
+    });
+    if (Object.keys(toLoad).length || Object.keys(pending).length) {
+      this.queue.push({
+        pending,
+        pendingCount: Object.keys(pending).length,
+        loaded: {},
+        errors: [],
+        callback
+      });
+    }
+    return {
+      toLoad: Object.keys(toLoad),
+      pending: Object.keys(pending),
+      toLoadLanguages: Object.keys(toLoadLanguages),
+      toLoadNamespaces: Object.keys(toLoadNamespaces)
+    };
+  }
+  loaded(name, err, data2) {
+    const s = name.split("|");
+    const lng = s[0];
+    const ns = s[1];
+    if (err) this.emit("failedLoading", lng, ns, err);
+    if (!err && data2) {
+      this.store.addResourceBundle(lng, ns, data2, void 0, void 0, {
+        skipCopy: true
+      });
+    }
+    this.state[name] = err ? -1 : 2;
+    if (err && data2) this.state[name] = 0;
+    this.failed.delete(name);
+    if (err) {
+      this.failed.add(name);
+      if (this.failed.size > maxFailedLoads) {
+        const oldest = this.failed.values().next().value;
+        this.failed.delete(oldest);
+        if (this.state[oldest] < 1) delete this.state[oldest];
+      }
+    }
+    const loaded = {};
+    const thrown = [];
+    this.queue.forEach((q) => {
+      pushPath(q.loaded, [lng], ns);
+      removePending(q, name);
+      if (err) q.errors.push(err);
+      if (q.pendingCount === 0 && !q.done) {
+        Object.keys(q.loaded).forEach((l) => {
+          if (!Object.prototype.hasOwnProperty.call(loaded, l)) loaded[l] = {};
+          const loadedKeys = q.loaded[l];
+          if (loadedKeys.length) {
+            loadedKeys.forEach((n) => {
+              if (loaded[l][n] === void 0) loaded[l][n] = true;
+            });
+          }
+        });
+        q.done = true;
+        try {
+          if (q.errors.length) {
+            q.callback(q.errors);
+          } else {
+            q.callback();
+          }
+        } catch (e) {
+          thrown.push(e);
+        }
+      }
+    });
+    this.queue = this.queue.filter((q) => !q.done);
+    this.emit("loaded", loaded);
+    if (thrown.length) throw thrown[0];
+  }
+  read(lng, ns, fcName, tried = 0, wait = this.retryTimeout, callback) {
+    if (!lng.length) return callback(null, {});
+    if (this.readingCalls >= this.maxParallelReads) {
+      this.waitingReads.push({
+        lng,
+        ns,
+        fcName,
+        tried,
+        wait,
+        callback
+      });
+      return;
+    }
+    this.readingCalls++;
+    const resolver = (err, data2) => {
+      this.readingCalls--;
+      if (this.waitingReads.length > 0) {
+        const next = this.waitingReads.shift();
+        this.read(next.lng, next.ns, next.fcName, next.tried, next.wait, next.callback);
+      }
+      if (err && data2 && tried < this.maxRetries) {
+        setTimeout(() => {
+          this.read(lng, ns, fcName, tried + 1, wait * 2, callback);
+        }, wait);
+        return;
+      }
+      callback(err, data2);
+    };
+    const fc = this.backend[fcName].bind(this.backend);
+    if (this.callbackApi === false || this.callbackApi === void 0 && fc.length === 2) {
+      let r;
+      try {
+        r = fc(lng, ns);
+      } catch (err) {
+        resolver(err);
+        return;
+      }
+      if (r && typeof r.then === "function") {
+        r.then((data2) => resolver(null, data2), resolver);
+      } else {
+        resolver(null, r);
+      }
+      return;
+    }
+    return fc(lng, ns, resolver);
+  }
+  prepareLoading(languages, namespaces, options = {}, callback) {
+    if (!this.backend) {
+      this.logger.warn("No backend was added via i18next.use. Will not load resources.");
+      return callback && callback();
+    }
+    if (isString(languages)) languages = this.languageUtils.toResolveHierarchy(languages);
+    if (isString(namespaces)) namespaces = [namespaces];
+    const toLoad = this.queueLoad(languages, namespaces, options, callback);
+    if (!toLoad.toLoad.length) {
+      if (!toLoad.pending.length) callback();
+      return null;
+    }
+    toLoad.toLoad.forEach((name) => {
+      this.loadOne(name);
+    });
+  }
+  load(languages, namespaces, callback) {
+    this.prepareLoading(languages, namespaces, {}, callback);
+  }
+  reload(languages, namespaces, callback) {
+    this.prepareLoading(languages, namespaces, {
+      reload: true
+    }, callback);
+  }
+  loadOne(name, prefix = "") {
+    const s = name.split("|");
+    const lng = s[0];
+    const ns = s[1];
+    this.read(lng, ns, "read", void 0, void 0, (err, data2) => {
+      if (err) this.logger.warn(`${prefix}loading namespace ${ns} for language ${lng} failed`, err);
+      if (!err && data2) this.logger.log(`${prefix}loaded namespace ${ns} for language ${lng}`, data2);
+      this.loaded(name, err, data2);
+    });
+  }
+  saveMissing(languages, namespace, key, fallbackValue, isUpdate, options = {}, clb = () => {
+  }, hasLoadedNamespace2 = this.newestCloneHasLoadedNamespace || this.services?.utils?.hasLoadedNamespace) {
+    if (hasLoadedNamespace2 && !hasLoadedNamespace2(namespace)) {
+      this.logger.warn(`did not save key "${key}" as the namespace "${namespace}" was not yet loaded`, "This means something IS WRONG in your setup. You access the t function before i18next.init / i18next.loadNamespace / i18next.changeLanguage was done. Wait for the callback or Promise to resolve before accessing it!!!");
+      return;
+    }
+    if (key === void 0 || key === null || key === "") return;
+    if (this.backend?.create) {
+      const opts = {
+        ...options,
+        isUpdate
+      };
+      const fc = this.backend.create.bind(this.backend);
+      if (this.callbackApi === false || this.callbackApi === void 0 && fc.length < 6) {
+        try {
+          let r;
+          if (this.callbackApi === false || fc.length === 5) {
+            r = fc(languages, namespace, key, fallbackValue, opts);
+          } else {
+            r = fc(languages, namespace, key, fallbackValue);
+          }
+          if (r && typeof r.then === "function") {
+            r.then((data2) => clb(null, data2)).catch(clb);
+          } else {
+            clb(null, r);
+          }
+        } catch (err) {
+          clb(err);
+        }
+      } else {
+        fc(languages, namespace, key, fallbackValue, clb, opts);
+      }
+    }
+    if (!languages || !languages[0]) return;
+    this.store.addResource(languages[0], namespace, key, fallbackValue);
+  }
+};
+var get = () => ({
+  debug: false,
+  initAsync: true,
+  ns: ["translation"],
+  defaultNS: ["translation"],
+  fallbackLng: false,
+  fallbackNS: false,
+  supportedLngs: false,
+  nonExplicitSupportedLngs: false,
+  load: "all",
+  preload: false,
+  keySeparator: ".",
+  nsSeparator: ":",
+  pluralSeparator: "_",
+  contextSeparator: "_",
+  enableSelector: false,
+  partialBundledLanguages: false,
+  saveMissing: false,
+  updateMissing: false,
+  saveMissingTo: "fallback",
+  saveMissingPlurals: true,
+  missingKeyHandler: false,
+  missingInterpolationHandler: false,
+  postProcess: false,
+  postProcessPassResolved: false,
+  returnNull: false,
+  returnEmptyString: false,
+  returnObjects: false,
+  joinArrays: false,
+  returnedObjectHandler: false,
+  parseMissingKeyHandler: false,
+  appendNamespaceToMissingKey: false,
+  appendNamespaceToCIMode: false,
+  overloadTranslationOptionHandler: (args) => {
+    let ret = {};
+    if (typeof args[1] === "object") ret = args[1];
+    if (isString(args[1])) ret.defaultValue = args[1];
+    if (isString(args[2])) ret.tDescription = args[2];
+    if (typeof args[2] === "object" || typeof args[3] === "object") {
+      const options = args[3] || args[2];
+      Object.keys(options).forEach((key) => {
+        ret[key] = options[key];
+      });
+    }
+    return ret;
+  },
+  interpolation: {
+    escapeValue: true,
+    prefix: "{{",
+    suffix: "}}",
+    formatSeparator: ",",
+    unescapePrefix: "-",
+    nestingPrefix: "$t(",
+    nestingSuffix: ")",
+    nestingOptionsSeparator: ",",
+    maxReplaces: 1e3,
+    skipOnVariables: true
+  },
+  cacheInBuiltFormats: true
+});
+var transformOptions = (options) => {
+  if (isString(options.ns)) options.ns = [options.ns];
+  if (isString(options.fallbackLng)) options.fallbackLng = [options.fallbackLng];
+  if (isString(options.fallbackNS)) options.fallbackNS = [options.fallbackNS];
+  if (options.supportedLngs && !options.supportedLngs.includes("cimode")) {
+    options.supportedLngs = options.supportedLngs.concat(["cimode"]);
+  }
+  return options;
+};
+var noop = () => {
+};
+var withDefaults = (options) => {
+  const defOpts = get();
+  const merged = {
+    ...defOpts,
+    ...options
+  };
+  merged.interpolation = {
+    ...defOpts.interpolation,
+    ...options.interpolation
+  };
+  if (typeof merged.overloadTranslationOptionHandler !== "function") {
+    merged.overloadTranslationOptionHandler = defOpts.overloadTranslationOptionHandler;
+  }
+  return merged;
+};
+var configuredLanguageCodes = (options) => {
+  const codes = [].concat(options.supportedLngs || [], options.preload || []);
+  codes.push(...Object.keys(options.resources || {}));
+  const fallbackLng = options.fallbackLng;
+  if (isString(fallbackLng) || Array.isArray(fallbackLng)) codes.push(...[].concat(fallbackLng));
+  else if (fallbackLng && typeof fallbackLng === "object") {
+    Object.keys(fallbackLng).forEach((code) => {
+      if (code !== "default") codes.push(code);
+      codes.push(...[].concat(fallbackLng[code]));
+    });
+  }
+  return codes;
+};
+var isRefusedLanguageCode = (i18n2, code) => {
+  if (!isString(code) || isSafeLanguageCode(code) || i18n2.configuredLngs?.has(code)) return false;
+  i18n2.logger.once(`lng:${code}`, "warn", `refused the language code '${code.slice(0, 64)}' from lng, changeLanguage(), the language detector or loadLanguages(): it is not configured and has other characters than letters, digits, '-', '_', '@' and '.' (or '..', or more than 128). List it in supportedLngs to use it`);
+  return true;
+};
+var bindMemberFunctions = (inst) => {
+  const mems = Object.getOwnPropertyNames(Object.getPrototypeOf(inst));
+  mems.forEach((mem) => {
+    if (typeof inst[mem] === "function") {
+      inst[mem] = inst[mem].bind(inst);
+    }
+  });
+};
+var I18n = class _I18n extends EventEmitter {
+  constructor(options = {}, callback) {
+    super();
+    this.userOptions = transformOptions(options);
+    this.options = withDefaults(this.userOptions);
+    this.services = {
+      postProcessors: /* @__PURE__ */ Object.create(null)
+    };
+    this.logger = new Logger(null, this.options);
+    this.modules = {
+      external: []
+    };
+    bindMemberFunctions(this);
+    if (callback && !this.isInitialized && !options.isClone) {
+      if (!this.userOptions.initAsync) {
+        this.init(options, callback);
+        return this;
+      }
+      setTimeout(() => {
+        this.init(options, callback);
+      }, 0);
+    }
+  }
+  init(options = {}, callback) {
+    this.isInitializing = true;
+    if (typeof options === "function") {
+      callback = options;
+      options = {};
+    }
+    if (options.defaultNS == null && options.ns) {
+      if (isString(options.ns)) {
+        options.defaultNS = options.ns;
+      } else if (!options.ns.includes("translation")) {
+        options.defaultNS = options.ns[0];
+      }
+    }
+    transformOptions(options);
+    const userOptions = {
+      ...this.userOptions,
+      ...options
+    };
+    this.options = withDefaults({
+      ...this.options,
+      ...options
+    });
+    if (userOptions.keySeparator !== void 0) {
+      this.options.userDefinedKeySeparator = userOptions.keySeparator;
+    }
+    if (userOptions.nsSeparator !== void 0) {
+      this.options.userDefinedNsSeparator = userOptions.nsSeparator;
+    }
+    if (!this.options.isClone) {
+      this.configuredLngs = /* @__PURE__ */ new Set([...this.configuredLngs || [], ...configuredLanguageCodes(userOptions)]);
+    }
+    const createClassOnDemand = (ClassOrObject) => {
+      if (!ClassOrObject) return null;
+      if (typeof ClassOrObject === "function") return new ClassOrObject();
+      return ClassOrObject;
+    };
+    if (!this.options.isClone) {
+      this.logger.init(createClassOnDemand(this.modules.logger), this.options);
+      const {
+        logger
+      } = this;
+      this.pendingWarnings?.forEach((msg) => this.logger.warn(msg));
+      this.pendingWarnings = void 0;
+      let formatter;
+      if (this.modules.formatter) {
+        formatter = this.modules.formatter;
+      } else {
+        formatter = Formatter;
+      }
+      const lu = new LanguageUtil(this.options, logger);
+      this.store = new ResourceStore(this.options.resources, this.options, logger);
+      const s = this.services;
+      s.logger = logger;
+      s.resourceStore = this.store;
+      s.languageUtils = lu;
+      s.pluralResolver = new PluralResolver(lu, {
+        prepend: this.options.pluralSeparator
+      }, logger);
+      if (formatter) {
+        s.formatter = createClassOnDemand(formatter);
+        if (s.formatter.init) s.formatter.init(s, this.options);
+        this.options.interpolation.format = s.formatter.format.bind(s.formatter);
+      }
+      s.interpolator = new Interpolator(this.options, logger);
+      s.utils = {
+        hasLoadedNamespace: this.hasLoadedNamespace.bind(this),
+        reloadResources: this.reloadResources.bind(this)
+      };
+      s.backendConnector = new Connector(createClassOnDemand(this.modules.backend), s.resourceStore, s, this.options);
+      s.backendConnector.on("*", (event, ...args) => {
+        this.emit(event, ...args);
+      });
+      if (this.modules.languageDetector) {
+        s.languageDetector = createClassOnDemand(this.modules.languageDetector);
+        if (s.languageDetector.init) s.languageDetector.init(s, this.options.detection, this.options);
+        if (s.languageDetector.async && callbackApiOf(s.languageDetector) === void 0) {
+          this.logger.deprecate("languageDetector: set callbackApi to declare how the async detect() answers (true: detect(callback); false: detect() returns a promise); guessing it from the number of parameters is deprecated");
+        }
+      }
+      if (this.modules.i18nFormat) {
+        s.i18nFormat = createClassOnDemand(this.modules.i18nFormat);
+        if (s.i18nFormat.init) s.i18nFormat.init(this);
+      }
+      this.translator = new Translator(this.services, this.options);
+      this.translator.on("*", (event, ...args) => {
+        this.emit(event, ...args);
+      });
+      this.modules.external.forEach((m) => {
+        if (m.init) m.init(this);
+      });
+    }
+    this.format = this.options.interpolation.format;
+    if (!callback) callback = noop;
+    if (this.options.fallbackLng && !this.services.languageDetector && !this.options.lng) {
+      const codes = this.services.languageUtils.getFallbackCodes(this.options.fallbackLng);
+      if (codes.length > 0 && codes[0] !== "dev") this.options.lng = codes[0];
+    }
+    if (!this.services.languageDetector && !this.options.lng) {
+      this.logger.warn("init: no languageDetector is used and no lng is defined");
+    }
+    const storeApi = ["getResource", "hasResourceBundle", "getResourceBundle", "getDataByLanguage"];
+    storeApi.forEach((fcName) => {
+      this[fcName] = (...args) => this.store[fcName](...args);
+    });
+    const storeApiChained = ["addResource", "addResources", "addResourceBundle", "removeResourceBundle"];
+    storeApiChained.forEach((fcName) => {
+      this[fcName] = (...args) => {
+        this.store[fcName](...args);
+        return this;
+      };
+    });
+    const deferred = defer();
+    const load = () => {
+      const finish = (err, t2) => {
+        this.isInitializing = false;
+        if (this.isInitialized && !this.initializedStoreOnce) this.logger.warn("init: i18next is already initialized. You should call init just once!");
+        this.isInitialized = true;
+        if (!this.options.isClone) this.logger.log("initialized", this.options);
+        this.emit("initialized", this.options);
+        deferred.resolve(t2);
+        callback(err, t2);
+      };
+      if ((this.languages || this.isLanguageChangingTo) && !this.isInitialized) return finish(null, this.t.bind(this));
+      this.changeLanguage(this.options.lng, finish);
+    };
+    if (this.options.resources || !this.options.initAsync) {
+      load();
+    } else {
+      setTimeout(load, 0);
+    }
+    return deferred;
+  }
+  loadResources(language, callback = noop) {
+    let usedCallback = callback;
+    const usedLng = isString(language) ? language : this.language;
+    if (typeof language === "function") usedCallback = language;
+    if (!this.options.resources || this.options.partialBundledLanguages) {
+      if (usedLng?.toLowerCase() === "cimode" && (!this.options.preload || this.options.preload.length === 0)) return usedCallback();
+      const toLoad = [];
+      const append = (lng) => {
+        if (!lng) return;
+        if (lng === "cimode") return;
+        const lngs = this.services.languageUtils.toResolveHierarchy(lng);
+        lngs.forEach((l) => {
+          if (l === "cimode") return;
+          if (!toLoad.includes(l)) toLoad.push(l);
+        });
+      };
+      if (!usedLng) {
+        const fallbacks = this.services.languageUtils.getFallbackCodes(this.options.fallbackLng);
+        fallbacks.forEach((l) => append(l));
+      } else {
+        append(usedLng);
+      }
+      this.options.preload?.forEach?.((l) => append(l));
+      this.services.backendConnector.load(toLoad, this.options.ns, (e) => {
+        if (!e && !this.resolvedLanguage && this.language) this.setResolvedLanguage(this.language);
+        usedCallback(e);
+      });
+    } else {
+      usedCallback(null);
+    }
+  }
+  reloadResources(lngs, ns, callback) {
+    const deferred = defer();
+    if (typeof lngs === "function") {
+      callback = lngs;
+      lngs = void 0;
+    }
+    if (typeof ns === "function") {
+      callback = ns;
+      ns = void 0;
+    }
+    if (!lngs) {
+      const requested = Object.keys(this.services.backendConnector.state).map((name) => name.split("|")[0]);
+      lngs = [.../* @__PURE__ */ new Set([...this.languages || [], ...requested])].filter((l) => l !== "cimode");
+    }
+    if (!ns) ns = this.options.ns;
+    if (!callback) callback = noop;
+    this.services.backendConnector.reload(lngs, ns, (err) => {
+      deferred.resolve();
+      callback(err);
+    });
+    return deferred;
+  }
+  use(module) {
+    if (!module) throw new Error("You are passing an undefined module! Please check the object you are passing to i18next.use()");
+    if (!module.type) throw new Error("You are passing a wrong module! Please check the object you are passing to i18next.use()");
+    const setModule = (type) => {
+      if (this.modules[type] && this.modules[type] !== module) {
+        const msg = `use: this ${type} replaces the ${type} passed to an earlier use() call; only one ${type} is used per instance`;
+        if (this.isInitializing || this.isInitialized) this.logger.warn(msg);
+        else (this.pendingWarnings = this.pendingWarnings || []).push(msg);
+      }
+      this.modules[type] = module;
+    };
+    if (module.type === "backend") {
+      setModule("backend");
+    }
+    if (module.type === "logger" || module.log && module.warn && module.error) {
+      this.modules.logger = module;
+    }
+    if (module.type === "languageDetector") {
+      setModule("languageDetector");
+    }
+    if (module.type === "i18nFormat") {
+      setModule("i18nFormat");
+    }
+    if (module.type === "postProcessor") {
+      this.services.postProcessors[module.name] = module;
+    }
+    if (module.type === "formatter") {
+      setModule("formatter");
+    }
+    if (module.type === "3rdParty") {
+      this.modules.external.push(module);
+    }
+    return this;
+  }
+  hydrate(resources, lng) {
+    if (this.options.isClone) return this;
+    if (!this.services.resourceStore) {
+      this.logger.warn("hydrate: call init() first, the instance has no resource store yet");
+      return this;
+    }
+    if (resources && !this.initializedStoreOnce) {
+      this.services.resourceStore.data = resources;
+      Object.values(resources).forEach((lngResources) => {
+        Object.keys(lngResources).forEach((ns) => {
+          if (!this.options.ns.includes(ns)) this.options.ns.push(ns);
+        });
+      });
+      this.initializedStoreOnce = true;
+      this.isInitialized = true;
+    }
+    if (lng && !this.initializedLanguageOnce) {
+      this.changeLanguage(lng);
+      this.initializedLanguageOnce = true;
+    }
+    return this;
+  }
+  setResolvedLanguage(l) {
+    if (!l || !this.languages) return;
+    if (["cimode", "dev"].includes(l)) return;
+    for (let li = 0; li < this.languages.length; li++) {
+      const lngInLngs = this.languages[li];
+      if (["cimode", "dev"].includes(lngInLngs)) continue;
+      if (this.store.hasLanguageSomeTranslations(lngInLngs)) {
+        this.resolvedLanguage = lngInLngs;
+        break;
+      }
+    }
+    if (!this.resolvedLanguage && !this.languages.includes(l) && this.store.hasLanguageSomeTranslations(l)) {
+      this.resolvedLanguage = l;
+      this.languages.unshift(l);
+    }
+  }
+  changeLanguage(lng, callback) {
+    this.isLanguageChangingTo = lng;
+    const deferred = defer();
+    this.emit("languageChanging", lng);
+    const setLngProps = (l) => {
+      this.language = l;
+      this.languages = this.services.languageUtils.toResolveHierarchy(l);
+      this.resolvedLanguage = void 0;
+      this.setResolvedLanguage(l);
+    };
+    const done = (err, l) => {
+      if (l) {
+        if (this.isLanguageChangingTo === lng) {
+          setLngProps(l);
+          this.translator.changeLanguage(l);
+          this.isLanguageChangingTo = void 0;
+          this.emit("languageChanged", l);
+          this.logger.log("languageChanged", l);
+        }
+      } else {
+        this.isLanguageChangingTo = void 0;
+      }
+      deferred.resolve((...args) => this.t(...args));
+      if (callback) callback(err, (...args) => this.t(...args));
+    };
+    const setLng = (lngs) => {
+      if (!lng && !lngs && this.services.languageDetector) lngs = [];
+      const {
+        supportedLngs
+      } = this.options;
+      if (lngs && !supportedLngs) {
+        const accepted = [].concat(lngs).filter((c) => !isRefusedLanguageCode(this, c));
+        if (accepted.length < [].concat(lngs).length) lngs = accepted;
+      }
+      const fl = isString(lngs) ? lngs : lngs && lngs[0];
+      let l = this.store.hasLanguageSomeTranslations(fl) ? fl : this.services.languageUtils.getBestMatchFromCodes(isString(lngs) ? [lngs] : lngs);
+      if (supportedLngs && isRefusedLanguageCode(this, l)) l = this.services.languageUtils.getBestMatchFromCodes([]);
+      if (l) {
+        if (!this.language) {
+          setLngProps(l);
+        }
+        if (!this.translator.language) this.translator.changeLanguage(l);
+        this.services.languageDetector?.cacheUserLanguage?.(l);
+      }
+      this.loadResources(l, (err) => {
+        done(err, l);
+      });
+    };
+    if (!lng && this.services.languageDetector && !this.services.languageDetector.async) {
+      setLng(this.services.languageDetector.detect());
+    } else if (!lng && this.services.languageDetector && this.services.languageDetector.async) {
+      const callbackApi = callbackApiOf(this.services.languageDetector);
+      if (callbackApi === false || callbackApi === void 0 && this.services.languageDetector.detect.length === 0) {
+        this.services.languageDetector.detect().then(setLng);
+      } else {
+        this.services.languageDetector.detect(setLng);
+      }
+    } else {
+      setLng(lng);
+    }
+    return deferred;
+  }
+  getFixedT(lng, ns, keyPrefix, fixedOpts) {
+    const scopeNs = fixedOpts?.scopeNs;
+    const fixedT = (key, opts, ...rest) => {
+      let o;
+      if (typeof opts !== "object") {
+        o = this.options.overloadTranslationOptionHandler([key, opts].concat(rest));
+      } else {
+        o = {
+          ...opts
+        };
+      }
+      o.lng = o.lng || fixedT.lng;
+      o.lngs = o.lngs || fixedT.lngs;
+      const explicitCallNs = o.ns !== void 0 && o.ns !== null;
+      o.ns = o.ns || fixedT.ns;
+      if (o.keyPrefix !== "") o.keyPrefix = o.keyPrefix || keyPrefix || fixedT.keyPrefix;
+      const selectorOpts = {
+        ...this.options,
+        ...o
+      };
+      if (Array.isArray(scopeNs) && !explicitCallNs) selectorOpts.ns = scopeNs;
+      if (typeof o.keyPrefix === "function") o.keyPrefix = keysFromSelector(o.keyPrefix, selectorOpts);
+      const keySeparator = this.options.keySeparator || ".";
+      let resultKey;
+      if (o.keyPrefix && Array.isArray(key)) {
+        resultKey = key.map((k) => {
+          if (typeof k === "function") k = keysFromSelector(k, selectorOpts);
+          return `${o.keyPrefix}${keySeparator}${k}`;
+        });
+      } else {
+        if (typeof key === "function") key = keysFromSelector(key, selectorOpts);
+        resultKey = o.keyPrefix ? `${o.keyPrefix}${keySeparator}${key}` : key;
+      }
+      return this.t(resultKey, o);
+    };
+    if (isString(lng)) {
+      fixedT.lng = lng;
+    } else {
+      fixedT.lngs = lng;
+    }
+    fixedT.ns = ns;
+    fixedT.keyPrefix = keyPrefix;
+    return fixedT;
+  }
+  t(...args) {
+    if (!this.translator) {
+      this.logger.warn("t: called before init(); returning an empty string");
+      return "";
+    }
+    return this.translator.translate(...args);
+  }
+  exists(...args) {
+    return this.translator?.exists(...args);
+  }
+  setDefaultNamespace(ns) {
+    this.options.defaultNS = ns;
+    if (this.translator?.options) this.translator.options.defaultNS = ns;
+  }
+  hasLoadedNamespace(ns, options = {}) {
+    if (!this.isInitialized) {
+      this.logger.warn("hasLoadedNamespace: i18next was not initialized", this.languages);
+      return false;
+    }
+    if (!this.languages || !this.languages.length) {
+      this.logger.warn("hasLoadedNamespace: i18n.languages were undefined or empty", this.languages);
+      return false;
+    }
+    const lng = options.lng || this.resolvedLanguage || this.languages[0];
+    const fallbackLng = this.options ? this.options.fallbackLng : false;
+    const lastLng = this.languages[this.languages.length - 1];
+    if (lng.toLowerCase() === "cimode") return true;
+    const loadNotPending = (l, n) => {
+      const loadState = this.services.backendConnector.state[`${l}|${n}`];
+      return loadState === -1 || loadState === 0 || loadState === 2;
+    };
+    if (options.precheck) {
+      const preResult = options.precheck(this, loadNotPending);
+      if (preResult !== void 0) return preResult;
+    }
+    if (this.hasResourceBundle(lng, ns)) return true;
+    if (!this.services.backendConnector.backend || this.options.resources && !this.options.partialBundledLanguages) return true;
+    const {
+      languageUtils
+    } = this.services;
+    const loadLng = !options.lng ? lng : languageUtils.isSupportedCode(lng) && languageUtils.toResolveHierarchy(lng, false)[0];
+    if ((!loadLng || loadNotPending(loadLng, ns)) && (!fallbackLng || loadNotPending(lastLng, ns))) return true;
+    return false;
+  }
+  loadNamespaces(ns, callback) {
+    const deferred = defer();
+    if (!this.options.ns || !this.services.backendConnector) {
+      if (callback) callback();
+      return Promise.resolve();
+    }
+    if (isString(ns)) ns = [ns];
+    ns.forEach((n) => {
+      if (!this.options.ns.includes(n)) this.options.ns.push(n);
+    });
+    this.loadResources((err) => {
+      deferred.resolve();
+      if (callback) callback(err);
+    });
+    return deferred;
+  }
+  loadLanguages(lngs, callback) {
+    const deferred = defer();
+    if (isString(lngs)) lngs = [lngs];
+    const preloaded = this.options.preload || [];
+    const newLngs = lngs.filter((lng) => !preloaded.includes(lng) && !isRefusedLanguageCode(this, lng) && this.services.languageUtils.isSupportedCode(lng));
+    if (!newLngs.length) {
+      if (callback) callback();
+      return Promise.resolve();
+    }
+    this.options.preload = preloaded.concat(newLngs);
+    this.loadResources((err) => {
+      deferred.resolve();
+      if (callback) callback(err);
+    });
+    return deferred;
+  }
+  dir(lng) {
+    if (!lng) lng = this.resolvedLanguage || (this.languages?.length > 0 ? this.languages[0] : this.language);
+    if (!lng) return "ltr";
+    try {
+      const l = new Intl.Locale(lng);
+      if (l && l.getTextInfo) {
+        const ti = l.getTextInfo();
+        if (ti && ti.direction) return ti.direction;
+      }
+    } catch (e) {
+    }
+    const rtlLngs = ["ar", "shu", "sqr", "ssh", "xaa", "yhd", "yud", "aao", "abh", "abv", "acm", "acq", "acw", "acx", "acy", "adf", "ads", "aeb", "aec", "afb", "ajp", "apc", "apd", "arb", "arq", "ars", "ary", "arz", "auz", "avl", "ayh", "ayl", "ayn", "ayp", "bbz", "pga", "he", "iw", "ps", "pbt", "pbu", "pst", "prp", "prd", "ug", "ur", "ydd", "yds", "yih", "ji", "yi", "hbo", "men", "xmn", "fa", "jpr", "peo", "pes", "prs", "dv", "sam", "ckb"];
+    const languageUtils = this.services?.languageUtils || new LanguageUtil(get());
+    if (lng.toLowerCase().indexOf("-latn") > 1) return "ltr";
+    return rtlLngs.includes(languageUtils.getLanguagePartFromCode(lng)?.toLowerCase()) || lng.toLowerCase().indexOf("-arab") > 1 ? "rtl" : "ltr";
+  }
+  static createInstance(options = {}, callback) {
+    const instance2 = new _I18n(options, callback);
+    instance2.createInstance = _I18n.createInstance;
+    return instance2;
+  }
+  cloneInstance(options = {}, callback = noop) {
+    const forkResourceStore = options.forkResourceStore;
+    if (forkResourceStore) {
+      options = {
+        ...options
+      };
+      delete options.forkResourceStore;
+    }
+    const mergedOptions = {
+      ...this.options,
+      preload: false,
+      ...options,
+      ...{
+        isClone: true
+      }
+    };
+    const clone = new _I18n(mergedOptions);
+    clone.logger = options.debug !== void 0 || options.prefix !== void 0 ? this.logger.clone(options) : this.logger;
+    const membersToCopy = ["store", "language"];
+    membersToCopy.forEach((m) => {
+      clone[m] = this[m];
+    });
+    clone.services = {
+      ...this.services
+    };
+    clone.services.postProcessors = Object.create(this.services.postProcessors);
+    clone.services.utils = {
+      ...clone.services.utils,
+      hasLoadedNamespace: clone.hasLoadedNamespace.bind(clone),
+      reloadResources: clone.reloadResources.bind(clone)
+    };
+    if (forkResourceStore) {
+      const copyData = (obj) => {
+        const copied = Array.isArray(obj) ? [...obj] : {
+          ...obj
+        };
+        Object.keys(copied).forEach((k) => {
+          if (copied[k] && typeof copied[k] === "object") copied[k] = copyData(copied[k]);
+        });
+        return copied;
+      };
+      const clonedData = copyData(this.store.data);
+      clone.store = new ResourceStore(clonedData, mergedOptions, this.logger);
+      clone.services.resourceStore = clone.store;
+    }
+    if (options.interpolation) {
+      const defOpts = get();
+      const mergedInterpolation = {
+        ...defOpts.interpolation,
+        ...this.options.interpolation,
+        ...options.interpolation
+      };
+      const mergedForInterpolator = {
+        ...mergedOptions,
+        interpolation: mergedInterpolation
+      };
+      clone.services.interpolator = new Interpolator(mergedForInterpolator, this.logger);
+    }
+    clone.configuredLngs = /* @__PURE__ */ new Set([...this.configuredLngs || [], ...configuredLanguageCodes(options)]);
+    clone.translator = new Translator(clone.services, mergedOptions);
+    clone.translator.on("*", (event, ...args) => {
+      clone.emit(event, ...args);
+    });
+    clone.init(mergedOptions, callback);
+    clone.translator.options = mergedOptions;
+    clone.translator.backendConnector.newestCloneHasLoadedNamespace = clone.hasLoadedNamespace.bind(clone);
+    return clone;
+  }
+  toJSON() {
+    return {
+      options: this.options,
+      store: this.store,
+      language: this.language,
+      languages: this.languages,
+      resolvedLanguage: this.resolvedLanguage
+    };
+  }
+};
+var instance = I18n.createInstance();
+var createInstance = instance.createInstance;
+var dir = instance.dir;
+var init = instance.init;
+var loadResources = instance.loadResources;
+var reloadResources = instance.reloadResources;
+var use = instance.use;
+var changeLanguage = instance.changeLanguage;
+var getFixedT = instance.getFixedT;
+var t = instance.t;
+var exists = instance.exists;
+var setDefaultNamespace = instance.setDefaultNamespace;
+var hasLoadedNamespace = instance.hasLoadedNamespace;
+var loadNamespaces = instance.loadNamespaces;
+var loadLanguages = instance.loadLanguages;
+
+// locales/de.json
+var de_default = {
+  language: {
+    name: "Deutsch"
+  },
+  line: {
+    broke: "Cache verloren: {{cause}}",
+    low: "wenig Treffer: {{cause}}",
+    responses_one: "{{count}} Antwort",
+    responses_other: "{{count}} Antworten"
+  },
+  cause: {
+    expired: "abgelaufen {{gap}} > {{lifetime}}",
+    compaction: "Unterhaltung komprimiert",
+    model: "Modell {{from}}→{{to}}",
+    effort: "Effort {{from}}→{{to}}",
+    first: "kein früherer Cache",
+    unknown: "Ursache unbekannt"
+  },
+  status: {
+    kept: "Cache gehalten",
+    low: "wenig Treffer",
+    broke: "Cache verloren"
+  },
+  duration: {
+    d: "{{value}} T.",
+    h: "{{value}} Std.",
+    m: "{{value}} Min.",
+    s: "{{value}} Sek.",
+    pair: "{{first}} {{second}}"
+  },
+  push: {
+    defaultTitle: "Prompt-Cache verloren · {project}",
+    testProject: "Testnachricht"
+  },
+  error: {
+    notObject: "Die Einstellungen müssen ein Objekt sein",
+    unknownKeys: "Unbekannte Einstellungen: {{keys}}",
+    boolean: "{{key}}: muss true oder false sein",
+    oneOf: "{{key}}: muss einer dieser Werte sein: {{allowed}}",
+    integerRange: "{{key}}: muss eine ganze Zahl von {{min}} bis {{max}} sein",
+    httpUrl: "{{key}}: muss eine http(s)-Serveradresse sein",
+    ntfyTopic: "{{key}}: 1 bis 64 Buchstaben, Ziffern, - oder _",
+    ignoreModels: "{{key}}: bis zu 50 Einträge mit je höchstens 200 Zeichen",
+    ntfyToken: "ntfyToken: muss ein Token ohne Leerzeichen mit höchstens 200 Zeichen sein",
+    bodyTooLarge: "Der Anfrageinhalt ist zu groß",
+    bodyNotJson: "Der Anfrageinhalt ist kein JSON",
+    pushFailed: "ntfy-Push fehlgeschlagen: {{reason}}",
+    text: "{{key}}: muss Text sein",
+    required: "{{key}}: darf nicht leer sein",
+    textLength: "{{key}}: höchstens {{max}} Zeichen",
+    unknownPlaceholder: "{{key}}: unbekannter Platzhalter {{name}}",
+    chips: "{{key}}: wähle mindestens einen dieser Einträge, jeden höchstens einmal: {{allowed}}",
+    unknownChip: "{{key}}: unbekannter Eintrag {{name}}",
+    tags: "{{key}}: bis zu 10 Tags mit je höchstens 64 Zeichen, ohne Leerzeichen oder Kommas",
+    group: "{{key}}: muss ein Objekt sein",
+    ntfyTopicRequired: "Lege ein ntfy-Thema fest, bevor du Push-Benachrichtigungen einschaltest"
+  },
+  page: {
+    title: "Einstellungen für Cache-Hinweise",
+    heading: "Cache-Hinweise",
+    subtitle: "Claude Code zeigt im Chat für jede Antwort den Zustand des Prompt-Caches. Änderungen werden sofort gespeichert.",
+    reset: "Auf Standard zurücksetzen",
+    notices: "Hinweise",
+    enabled: {
+      label: "Hinweise anzeigen",
+      help: "Schaltet alle Cache-Hinweise ein oder aus."
+    },
+    responseLines: {
+      label: "Chatzeile pro Antwort",
+      help: "Legt fest, welche Antworten eine Zeile im Chat bekommen. Bei allen Antworten kommt mit jedem Werkzeugaufruf eine Zeile hinzu, und T3 zeigt jede Zeile als Warnung.",
+      breaks: "Nur wenn der Cache verloren ging",
+      all: "Alle Antworten",
+      off: "Aus"
+    },
+    notifyOnToolResponses: {
+      label: "Antworten mit Werkzeugaufrufen",
+      help: "Die Zeile erscheint, nachdem die Werkzeuge fertig sind (PostToolBatch-Hook)."
+    },
+    notifyOnFinalResponse: {
+      label: "Letzte Antwort des Durchgangs",
+      help: "Die Zeile erscheint direkt nach der Antwort (Stop-Hook)."
+    },
+    turnSummary: {
+      label: "Zusammenfassung des Durchgangs",
+      help: "Eine Zeile über den ganzen Durchgang: Anzahl der Antworten, Cache-Trefferquote des ganzen Durchgangs, aus dem Cache gelesene und in den Cache geschriebene Tokens, Antworten mit verlorenem Cache und die Dauer des Durchgangs. 📊 kennzeichnet die Zusammenfassung am Ende des Durchgangs, 📈 den bisherigen Stand nach jedem Tool-Aufruf. Diese Einstellung hängt nicht von „Chatzeile pro Antwort“ oder den beiden Antwort-Schaltern oben ab.",
+      off: "Aus",
+      end: "Am Ende des Durchgangs",
+      every: "Auch nach jedem Tool-Aufruf"
+    },
+    push: {
+      label: "Push-Benachrichtigung (ntfy)",
+      help: "Schickt den Hinweis auch an dein Handy. Abonniere {{topic}} in der ntfy-App.",
+      off: "Aus",
+      final: "Nur letzte Antwort",
+      all: "Alle Antworten",
+      test: "Testen",
+      noTopic: "Schickt den Hinweis auch an dein Telefon. Lege zuerst ein ntfy-Thema fest."
+    },
+    ntfyServer: {
+      label: "ntfy-Server",
+      help: "Wenn du einen eigenen Server betreibst, gib seine Adresse ein."
+    },
+    ntfyTopic: {
+      label: "ntfy-Thema",
+      help: "Auf einem öffentlichen Server kann jeder mitlesen, der den Namen des Themas kennt."
+    },
+    ntfyToken: {
+      label: "ntfy-Zugriffstoken",
+      help: "Wird gebraucht, wenn der Server eine Anmeldung verlangt (ein <code>tk_…</code>-Token aus <code>ntfy token add</code>). Es liegt nur in einer 0600-Datei auf diesem Gerät und wird nie wieder angezeigt.",
+      save: "Speichern",
+      clear: "Löschen",
+      set: "Gesetzt",
+      none: "Keins"
+    },
+    format: {
+      label: "Format",
+      help: "Ausführlich zeigt die ganze Zeile. Kompakt zeigt nur Status, Trefferquote, geschriebene Tokens und die Ursache.",
+      detailed: "Ausführlich",
+      compact: "Kompakt"
+    },
+    language: {
+      label: "Sprache",
+      help: "Sprache dieser Seite, der Chatzeilen und der Push-Benachrichtigungen."
+    },
+    previewEmpty: "Im Chat erscheint nichts.",
+    criteria: "Regel für verlorenen Cache",
+    breakBelowPercent: {
+      label: "Schwelle für Wiederverwendung (%)",
+      help: "Liest eine Antwort weniger als diesen Anteil des wiederverwendbaren Caches, gilt der Cache als verloren. Ist er nicht verloren, liegen aber Wiederverwendung und Trefferquote des ganzen Prompts beide unter diesem Anteil, erscheint 🟡. Standard des Gateways: {{value}}."
+    },
+    minReusableTokens: {
+      label: "Mindestens wiederverwendbare Tokens",
+      help: "Kleine Prompts werden nicht bewertet. Standard des Gateways: {{value}}."
+    },
+    minRewrittenTokens: {
+      label: "Mindestens neu geschriebene Tokens",
+      help: "Meldet nur, wenn die Antwort mindestens so viel in den Cache geschrieben hat."
+    },
+    ignoreModels: {
+      label: "Ignorierte Modelle",
+      help: "Eines pro Zeile. Kein Hinweis, wenn die Modell-ID diesen Text enthält."
+    },
+    history: {
+      title: "Zuletzt verlorene Caches",
+      keep: "Verlauf speichern",
+      refresh: "Aktualisieren",
+      loading: "Wird geladen…",
+      empty: "Noch kein verlorener Cache aufgezeichnet.",
+      failed: "Verlauf konnte nicht geladen werden: {{error}}",
+      time: "Zeit",
+      model: "Modell",
+      hit: "Treffer (gelesen)",
+      written: "Geschrieben",
+      reason: "Ursache",
+      project: "Projekt",
+      push: "Push"
+    },
+    status: {
+      title: "Installationsstatus",
+      plugin: "Plugin {{version}}",
+      t3: "T3 „{{name}}“",
+      t3Off: "T3 „{{name}}“ (aus)",
+      t3Missing: "Die Einstellungen von T3 Code wurden nicht gefunden.",
+      failed: "Installationsstatus konnte nicht gelesen werden: {{error}}"
+    },
+    settingsFile: "Einstellungsdatei:",
+    toast: {
+      saved: "Gespeichert",
+      saveFailed: "Speichern fehlgeschlagen: {{error}}",
+      tokenSaved: "Token gespeichert",
+      tokenCleared: "Token gelöscht",
+      tokenFailed: "Token konnte nicht gespeichert werden: {{error}}",
+      testSent: "Test-Push an {{url}} gesendet"
+    }
+  },
+  cli: {
+    usage: "Aufruf: /cache-notice:dashboard [stop | status | url] oder /cache-notice:t3 install | uninstall | status",
+    unsupported: "Der Dashboard-Server läuft nur unter macOS und Linux. Die Hinweise im Chat funktionieren auf diesem System trotzdem.",
+    on: "an",
+    off: "aus",
+    dashboard: {
+      url: "Dashboard: {{url}}",
+      notAnswering: "Der Dashboard-Server hat nicht innerhalb von {{seconds}} Sekunden geantwortet. Siehe {{log}}.",
+      openFailed: "Der Browser ließ sich nicht öffnen. Öffne die Adresse oben selbst.",
+      stopped: "Der Dashboard-Server wurde gestoppt. Er startet mit der nächsten Claude-Code-Sitzung wieder.",
+      stoppedManual: "Der Dashboard-Server wurde gestoppt. Der automatische Start ist aus, also bleibt er gestoppt.",
+      noAddress: "Das Dashboard hat noch keine Adresse. Starte es mit /cache-notice:dashboard."
+    },
+    status: {
+      autoStart: "Automatischer Start: {{value}}",
+      service: "Dienst: {{value}}",
+      server: "Server: {{value}}",
+      address: "Adresse: {{url}}",
+      registered: "registriert",
+      notRegistered: "nicht registriert",
+      running: "läuft (Version {{version}}, Prozess {{pid}})",
+      runningOld: "läuft mit einer älteren Plugin-Version (Prozess {{pid}}); startet in der nächsten Sitzung neu",
+      stopped: "läuft nicht"
+    },
+    t3: {
+      notFound: "Die Einstellungen von T3 Code wurden unter {{path}} nicht gefunden.",
+      installed: "T3 Code startet Claude jetzt über {{wrapper}} für: {{instances}}.",
+      unchanged: "Alle Claude-Instanzen in T3 Code, die den Wrapper nutzen können, verwenden bereits {{wrapper}}.",
+      custom: "Unverändert, weil sie ein anderes Programm verwenden: {{instances}}.",
+      uninstalled: "Der Pfad zur Claude-Programmdatei wurde wiederhergestellt für: {{instances}}.",
+      nothing: "Keine Claude-Instanz in T3 Code verwendet den Wrapper.",
+      wrapper: "Wrapper {{path}}: {{state}}",
+      present: "installiert",
+      absent: "nicht installiert"
+    }
+  }
+};
+
+// locales/en.json
+var en_default = {
+  language: {
+    name: "English"
+  },
+  line: {
+    broke: "cache broke: {{cause}}",
+    low: "low hit: {{cause}}",
+    responses_one: "{{count}} response",
+    responses_other: "{{count}} responses"
+  },
+  cause: {
+    expired: "expired {{gap}} > {{lifetime}}",
+    compaction: "conversation compacted",
+    model: "model {{from}}→{{to}}",
+    effort: "effort {{from}}→{{to}}",
+    first: "no earlier cache",
+    unknown: "cause unknown"
+  },
+  status: {
+    kept: "cache kept",
+    low: "low hit",
+    broke: "cache broke"
+  },
+  duration: {
+    d: "{{value}}d",
+    h: "{{value}}h",
+    m: "{{value}}m",
+    s: "{{value}}s",
+    pair: "{{first}} {{second}}"
+  },
+  push: {
+    defaultTitle: "Prompt cache broke · {project}",
+    testProject: "test push"
+  },
+  error: {
+    notObject: "Settings must be an object",
+    unknownKeys: "Unknown settings: {{keys}}",
+    boolean: "{{key}}: must be true or false",
+    oneOf: "{{key}}: must be one of {{allowed}}",
+    integerRange: "{{key}}: must be a whole number from {{min}} to {{max}}",
+    httpUrl: "{{key}}: must be an http(s) server address",
+    ntfyTopic: "{{key}}: use 1 to 64 letters, digits, - or _",
+    ignoreModels: "{{key}}: up to 50 entries of at most 200 characters each",
+    ntfyToken: "ntfyToken: must be a token of up to 200 characters without spaces",
+    bodyTooLarge: "The request body is too large",
+    bodyNotJson: "The request body is not JSON",
+    pushFailed: "ntfy push failed: {{reason}}",
+    text: "{{key}}: must be text",
+    required: "{{key}}: must not be empty",
+    textLength: "{{key}}: use at most {{max}} characters",
+    unknownPlaceholder: "{{key}}: unknown placeholder {{name}}",
+    chips: "{{key}}: choose one or more of {{allowed}}, each at most once",
+    unknownChip: "{{key}}: unknown item {{name}}",
+    tags: "{{key}}: up to 10 tags of at most 64 characters, without spaces or commas",
+    group: "{{key}}: must be an object",
+    ntfyTopicRequired: "Set an ntfy topic before you turn on push notifications"
+  },
+  page: {
+    title: "Cache notice settings",
+    heading: "Cache notices",
+    subtitle: "Claude Code shows the prompt cache state of each response in the chat. Changes are saved right away.",
+    reset: "Reset to defaults",
+    notices: "Notices",
+    enabled: {
+      label: "Show notices",
+      help: "Turns every cache notice on or off."
+    },
+    responseLines: {
+      label: "Chat line per response",
+      help: "Choose which responses get a line in the chat. With every response, each tool call adds a line, and T3 shows every line as a warning.",
+      breaks: "Only when the cache broke",
+      all: "Every response",
+      off: "Off"
+    },
+    notifyOnToolResponses: {
+      label: "Responses that call tools",
+      help: "The line appears after the tools finish (PostToolBatch hook)."
+    },
+    notifyOnFinalResponse: {
+      label: "Final response of the turn",
+      help: "The line appears right after the answer (Stop hook)."
+    },
+    turnSummary: {
+      label: "Turn summary",
+      help: "A line about the whole turn: the number of responses, the cache hit rate of the whole turn, tokens read from and written to the cache, broken responses, and how long the turn took. 📊 marks the summary at the end of the turn, and 📈 marks the summary so far after each tool call. This setting does not depend on “Chat line per response” or the two response switches above.",
+      off: "Off",
+      end: "At the end of the turn",
+      every: "After every tool call too"
+    },
+    push: {
+      label: "Push notification (ntfy)",
+      help: "Also sends the notice to your phone. Subscribe to {{topic}} in the ntfy app.",
+      off: "Off",
+      final: "Final response only",
+      all: "Every response",
+      test: "Test",
+      noTopic: "Also sends the notice to your phone. Set an ntfy topic first."
+    },
+    ntfyServer: {
+      label: "ntfy server",
+      help: "If you run your own server, enter its address."
+    },
+    ntfyTopic: {
+      label: "ntfy topic",
+      help: "On a public server, anyone who knows the topic name can read it."
+    },
+    ntfyToken: {
+      label: "ntfy access token",
+      help: "Enter it when the server requires sign-in (a <code>tk_…</code> token made with <code>ntfy token add</code>). It is stored only in a 0600 file on this device and is never shown again.",
+      save: "Save",
+      clear: "Clear",
+      set: "Set",
+      none: "None"
+    },
+    format: {
+      label: "Format",
+      help: "Detailed shows every part of the line. Compact shows only the status, hit rate, tokens written, and the reason.",
+      detailed: "Detailed",
+      compact: "Compact"
+    },
+    language: {
+      label: "Language",
+      help: "Language of this page, the chat lines, and push notifications."
+    },
+    previewEmpty: "Nothing appears in the chat.",
+    criteria: "Break rule",
+    breakBelowPercent: {
+      label: "Reuse threshold (%)",
+      help: "A response that reads less than this share of the cache it could reuse counts as a break. A response that is not a break shows 🟡 when both its reuse and its whole-prompt hit rate stay below this share. Gateway default: {{value}}."
+    },
+    minReusableTokens: {
+      label: "Minimum reusable tokens",
+      help: "Small prompts are not judged. Gateway default: {{value}}."
+    },
+    minRewrittenTokens: {
+      label: "Minimum rewritten tokens",
+      help: "Notifies only when the response wrote at least this much to the cache."
+    },
+    ignoreModels: {
+      label: "Ignore models",
+      help: "One per line. No notice when the model ID contains the text."
+    },
+    history: {
+      title: "Recent cache breaks",
+      keep: "Keep history",
+      refresh: "Refresh",
+      loading: "Loading…",
+      empty: "No cache breaks recorded yet.",
+      failed: "Could not load the history: {{error}}",
+      time: "Time",
+      model: "Model",
+      hit: "Hit (read)",
+      written: "Written",
+      reason: "Reason",
+      project: "Project",
+      push: "Push"
+    },
+    status: {
+      title: "Install status",
+      plugin: "Plugin {{version}}",
+      t3: "T3 “{{name}}”",
+      t3Off: "T3 “{{name}}” (off)",
+      t3Missing: "T3 Code settings were not found.",
+      failed: "Could not read the install status: {{error}}"
+    },
+    settingsFile: "Settings file:",
+    toast: {
+      saved: "Saved",
+      saveFailed: "Could not save: {{error}}",
+      tokenSaved: "Token saved",
+      tokenCleared: "Token cleared",
+      tokenFailed: "Could not save the token: {{error}}",
+      testSent: "Sent a test push to {{url}}"
+    }
+  },
+  cli: {
+    usage: "Usage: /cache-notice:dashboard [stop | status | url], or /cache-notice:t3 install | uninstall | status",
+    unsupported: "The dashboard server runs only on macOS and Linux. Chat notices still work on this system.",
+    on: "on",
+    off: "off",
+    dashboard: {
+      url: "Dashboard: {{url}}",
+      notAnswering: "The dashboard server did not answer within {{seconds}} seconds. See {{log}}.",
+      openFailed: "Could not open a browser. Open the address above yourself.",
+      stopped: "Stopped the dashboard server. It starts again with the next Claude Code session.",
+      stoppedManual: "Stopped the dashboard server. Automatic start is off, so it stays stopped.",
+      noAddress: "The dashboard has no address yet. Run /cache-notice:dashboard to start it."
+    },
+    status: {
+      autoStart: "Automatic start: {{value}}",
+      service: "Service: {{value}}",
+      server: "Server: {{value}}",
+      address: "Address: {{url}}",
+      registered: "registered",
+      notRegistered: "not registered",
+      running: "running (version {{version}}, process {{pid}})",
+      runningOld: "running an older plugin version (process {{pid}}); it restarts at the next session",
+      stopped: "not running"
+    },
+    t3: {
+      notFound: "T3 Code settings were not found at {{path}}.",
+      installed: "T3 Code now starts Claude through {{wrapper}} for: {{instances}}.",
+      unchanged: "Every Claude instance in T3 Code that can use the wrapper already uses {{wrapper}}.",
+      custom: "Left unchanged because they use another program: {{instances}}.",
+      uninstalled: "Restored the Claude binary path for: {{instances}}.",
+      nothing: "No Claude instance in T3 Code uses the wrapper.",
+      wrapper: "Wrapper {{path}}: {{state}}",
+      present: "installed",
+      absent: "not installed"
+    }
+  }
+};
+
+// locales/es.json
+var es_default = {
+  language: {
+    name: "Español"
+  },
+  line: {
+    broke: "caché perdida: {{cause}}",
+    low: "pocos aciertos: {{cause}}",
+    responses_one: "{{count}} respuesta",
+    responses_other: "{{count}} respuestas"
+  },
+  cause: {
+    expired: "caducada {{gap}} > {{lifetime}}",
+    compaction: "conversación compactada",
+    model: "modelo {{from}}→{{to}}",
+    effort: "effort {{from}}→{{to}}",
+    first: "sin caché previa",
+    unknown: "causa desconocida"
+  },
+  status: {
+    kept: "caché conservada",
+    low: "pocos aciertos",
+    broke: "caché perdida"
+  },
+  duration: {
+    d: "{{value}} d",
+    h: "{{value}} h",
+    m: "{{value}} min",
+    s: "{{value}} s",
+    pair: "{{first}} {{second}}"
+  },
+  push: {
+    defaultTitle: "Caché del prompt perdida · {project}",
+    testProject: "envío de prueba"
+  },
+  error: {
+    notObject: "Los ajustes deben ser un objeto",
+    unknownKeys: "Ajustes desconocidos: {{keys}}",
+    boolean: "{{key}}: debe ser true o false",
+    oneOf: "{{key}}: debe ser uno de {{allowed}}",
+    integerRange: "{{key}}: debe ser un número entero entre {{min}} y {{max}}",
+    httpUrl: "{{key}}: debe ser la dirección de un servidor http(s)",
+    ntfyTopic: "{{key}}: usa de 1 a 64 letras, dígitos, - o _",
+    ignoreModels: "{{key}}: hasta 50 entradas de 200 caracteres como máximo",
+    ntfyToken: "ntfyToken: debe ser un token sin espacios de hasta 200 caracteres",
+    bodyTooLarge: "El cuerpo de la solicitud es demasiado grande",
+    bodyNotJson: "El cuerpo de la solicitud no es JSON",
+    pushFailed: "Falló el envío a ntfy: {{reason}}",
+    text: "{{key}}: debe ser texto",
+    required: "{{key}}: no puede estar vacío",
+    textLength: "{{key}}: usa como máximo {{max}} caracteres",
+    unknownPlaceholder: "{{key}}: marcador desconocido {{name}}",
+    chips: "{{key}}: elige uno o más de {{allowed}}, cada uno una sola vez",
+    unknownChip: "{{key}}: elemento desconocido {{name}}",
+    tags: "{{key}}: hasta 10 etiquetas de 64 caracteres como máximo, sin espacios ni comas",
+    group: "{{key}}: debe ser un objeto",
+    ntfyTopicRequired: "Define un tema de ntfy antes de activar las notificaciones push"
+  },
+  page: {
+    title: "Ajustes de avisos de caché",
+    heading: "Avisos de caché",
+    subtitle: "Claude Code muestra en el chat el estado de la caché de prompts de cada respuesta. Los cambios se guardan al instante.",
+    reset: "Restablecer valores predeterminados",
+    notices: "Avisos",
+    enabled: {
+      label: "Mostrar avisos",
+      help: "Activa o desactiva todos los avisos de caché."
+    },
+    responseLines: {
+      label: "Línea de chat por respuesta",
+      help: "Elige qué respuestas muestran una línea en el chat. Con todas las respuestas, cada llamada a herramienta añade una línea y T3 muestra todas las líneas como advertencia.",
+      breaks: "Solo cuando se pierde la caché",
+      all: "Todas las respuestas",
+      off: "Desactivado"
+    },
+    notifyOnToolResponses: {
+      label: "Respuestas que llaman a herramientas",
+      help: "La línea aparece cuando terminan las herramientas (hook PostToolBatch)."
+    },
+    notifyOnFinalResponse: {
+      label: "Última respuesta del turno",
+      help: "La línea aparece justo después de la respuesta (hook Stop)."
+    },
+    turnSummary: {
+      label: "Resumen del turno",
+      help: "Una línea sobre todo el turno: número de respuestas, tasa de aciertos de caché de todo el turno, tokens leídos y escritos en la caché, respuestas con la caché perdida y la duración del turno. 📊 marca el resumen al final del turno y 📈 el resumen hasta ese momento después de cada llamada a herramientas. Este ajuste no depende de «Línea de chat por respuesta» ni de los dos interruptores de respuesta de arriba.",
+      off: "Desactivado",
+      end: "Al final del turno",
+      every: "También tras cada llamada a herramientas"
+    },
+    push: {
+      label: "Notificación push (ntfy)",
+      help: "También envía el aviso a tu teléfono. Suscríbete a {{topic}} en la app de ntfy.",
+      off: "Desactivado",
+      final: "Solo la última respuesta",
+      all: "Todas las respuestas",
+      test: "Probar",
+      noTopic: "También envía el aviso a tu teléfono. Primero define un tema de ntfy."
+    },
+    ntfyServer: {
+      label: "Servidor ntfy",
+      help: "Si tienes tu propio servidor, escribe su dirección."
+    },
+    ntfyTopic: {
+      label: "Tema de ntfy",
+      help: "En un servidor público, cualquiera que conozca el nombre del tema puede leerlo."
+    },
+    ntfyToken: {
+      label: "Token de acceso de ntfy",
+      help: "Introdúcelo cuando el servidor pida iniciar sesión (un token <code>tk_…</code> creado con <code>ntfy token add</code>). Solo se guarda en un archivo 0600 de este dispositivo y no vuelve a mostrarse.",
+      save: "Guardar",
+      clear: "Borrar",
+      set: "Configurado",
+      none: "Ninguno"
+    },
+    format: {
+      label: "Formato",
+      help: "Detallado muestra la línea completa. Compacto muestra solo el estado, la tasa de aciertos, los tokens escritos y la causa.",
+      detailed: "Detallado",
+      compact: "Compacto"
+    },
+    language: {
+      label: "Idioma",
+      help: "Idioma de esta página, de las líneas del chat y de las notificaciones push."
+    },
+    previewEmpty: "No aparece nada en el chat.",
+    criteria: "Criterio de pérdida",
+    breakBelowPercent: {
+      label: "Umbral de reutilización (%)",
+      help: "Una respuesta que lee menos de este porcentaje de la caché que podía reutilizar cuenta como caché perdida. Si no se pierde pero tanto la reutilización como la tasa de aciertos de todo el prompt quedan por debajo de este porcentaje, se muestra 🟡. Valor predeterminado de la pasarela: {{value}}."
+    },
+    minReusableTokens: {
+      label: "Mínimo de tokens reutilizables",
+      help: "Los prompts pequeños no se evalúan. Valor predeterminado de la pasarela: {{value}}."
+    },
+    minRewrittenTokens: {
+      label: "Mínimo de tokens reescritos",
+      help: "Solo avisa cuando la respuesta escribió al menos esta cantidad en la caché."
+    },
+    ignoreModels: {
+      label: "Modelos ignorados",
+      help: "Uno por línea. No hay aviso cuando el ID del modelo contiene el texto."
+    },
+    history: {
+      title: "Pérdidas de caché recientes",
+      keep: "Guardar historial",
+      refresh: "Actualizar",
+      loading: "Cargando…",
+      empty: "Todavía no hay pérdidas de caché registradas.",
+      failed: "No se pudo cargar el historial: {{error}}",
+      time: "Hora",
+      model: "Modelo",
+      hit: "Aciertos (leídos)",
+      written: "Escritos",
+      reason: "Causa",
+      project: "Proyecto",
+      push: "Push"
+    },
+    status: {
+      title: "Estado de la instalación",
+      plugin: "Plugin {{version}}",
+      t3: "T3 “{{name}}”",
+      t3Off: "T3 “{{name}}” (desactivado)",
+      t3Missing: "No se encontraron los ajustes de T3 Code.",
+      failed: "No se pudo leer el estado de la instalación: {{error}}"
+    },
+    settingsFile: "Archivo de ajustes:",
+    toast: {
+      saved: "Guardado",
+      saveFailed: "No se pudo guardar: {{error}}",
+      tokenSaved: "Token guardado",
+      tokenCleared: "Token borrado",
+      tokenFailed: "No se pudo guardar el token: {{error}}",
+      testSent: "Se envió un push de prueba a {{url}}"
+    }
+  },
+  cli: {
+    usage: "Uso: /cache-notice:dashboard [stop | status | url], o /cache-notice:t3 install | uninstall | status",
+    unsupported: "El servidor del panel solo funciona en macOS y Linux. Los avisos en el chat siguen funcionando en este sistema.",
+    on: "activado",
+    off: "desactivado",
+    dashboard: {
+      url: "Panel: {{url}}",
+      notAnswering: "El servidor del panel no respondió en {{seconds}} segundos. Revisa {{log}}.",
+      openFailed: "No se pudo abrir el navegador. Abre tú mismo la dirección de arriba.",
+      stopped: "Se detuvo el servidor del panel. Volverá a iniciarse con la próxima sesión de Claude Code.",
+      stoppedManual: "Se detuvo el servidor del panel. El inicio automático está desactivado, así que seguirá detenido.",
+      noAddress: "El panel todavía no tiene dirección. Ejecuta /cache-notice:dashboard para iniciarlo."
+    },
+    status: {
+      autoStart: "Inicio automático: {{value}}",
+      service: "Servicio: {{value}}",
+      server: "Servidor: {{value}}",
+      address: "Dirección: {{url}}",
+      registered: "registrado",
+      notRegistered: "sin registrar",
+      running: "en marcha (versión {{version}}, proceso {{pid}})",
+      runningOld: "en marcha con una versión anterior del plugin (proceso {{pid}}); se reinicia en la próxima sesión",
+      stopped: "detenido"
+    },
+    t3: {
+      notFound: "No se encontraron los ajustes de T3 Code en {{path}}.",
+      installed: "T3 Code ahora inicia Claude a través de {{wrapper}} para: {{instances}}.",
+      unchanged: "Todas las instancias de Claude en T3 Code que pueden usar el wrapper ya usan {{wrapper}}.",
+      custom: "Sin cambios porque usan otro programa: {{instances}}.",
+      uninstalled: "Se restauró la ruta del ejecutable de Claude para: {{instances}}.",
+      nothing: "Ninguna instancia de Claude en T3 Code usa el wrapper.",
+      wrapper: "Wrapper {{path}}: {{state}}",
+      present: "instalado",
+      absent: "no instalado"
+    }
+  }
+};
+
+// locales/fr.json
+var fr_default = {
+  language: {
+    name: "Français"
+  },
+  line: {
+    broke: "cache perdu : {{cause}}",
+    low: "peu de succès : {{cause}}",
+    responses_one: "{{count}} réponse",
+    responses_other: "{{count}} réponses"
+  },
+  cause: {
+    expired: "expiré {{gap}} > {{lifetime}}",
+    compaction: "conversation compactée",
+    model: "modèle {{from}}→{{to}}",
+    effort: "effort {{from}}→{{to}}",
+    first: "aucun cache antérieur",
+    unknown: "cause inconnue"
+  },
+  status: {
+    kept: "cache conservé",
+    low: "peu de succès",
+    broke: "cache perdu"
+  },
+  duration: {
+    d: "{{value}} j",
+    h: "{{value}} h",
+    m: "{{value}} min",
+    s: "{{value}} s",
+    pair: "{{first}} {{second}}"
+  },
+  push: {
+    defaultTitle: "Cache du prompt perdu · {project}",
+    testProject: "envoi de test"
+  },
+  error: {
+    notObject: "Les réglages doivent être un objet",
+    unknownKeys: "Réglages inconnus : {{keys}}",
+    boolean: "{{key}} : doit valoir true ou false",
+    oneOf: "{{key}} : doit être l’une des valeurs {{allowed}}",
+    integerRange: "{{key}} : doit être un nombre entier de {{min}} à {{max}}",
+    httpUrl: "{{key}} : doit être l’adresse d’un serveur http(s)",
+    ntfyTopic: "{{key}} : utilisez de 1 à 64 lettres, chiffres, - ou _",
+    ignoreModels: "{{key}} : jusqu’à 50 entrées de 200 caractères au plus",
+    ntfyToken: "ntfyToken : doit être un jeton sans espace de 200 caractères au plus",
+    bodyTooLarge: "Le corps de la requête est trop volumineux",
+    bodyNotJson: "Le corps de la requête n’est pas du JSON",
+    pushFailed: "Échec de l’envoi ntfy : {{reason}}",
+    text: "{{key}} : doit être du texte",
+    required: "{{key}} : ne peut pas être vide",
+    textLength: "{{key}} : {{max}} caractères au plus",
+    unknownPlaceholder: "{{key}} : espace réservé inconnu {{name}}",
+    chips: "{{key}} : choisissez un ou plusieurs éléments parmi {{allowed}}, chacun une seule fois",
+    unknownChip: "{{key}} : élément inconnu {{name}}",
+    tags: "{{key}} : jusqu’à 10 étiquettes de 64 caractères au plus, sans espace ni virgule",
+    group: "{{key}} : doit être un objet",
+    ntfyTopicRequired: "Définissez un sujet ntfy avant d’activer les notifications push"
+  },
+  page: {
+    title: "Réglages des alertes de cache",
+    heading: "Alertes de cache",
+    subtitle: "Claude Code affiche dans le chat l’état du cache de prompt de chaque réponse. Les modifications sont enregistrées aussitôt.",
+    reset: "Rétablir les valeurs par défaut",
+    notices: "Alertes",
+    enabled: {
+      label: "Afficher les alertes",
+      help: "Active ou désactive toutes les alertes de cache."
+    },
+    responseLines: {
+      label: "Ligne de chat par réponse",
+      help: "Choisissez les réponses qui affichent une ligne dans le chat. Avec toutes les réponses, chaque appel d’outil ajoute une ligne, et T3 affiche chaque ligne comme un avertissement.",
+      breaks: "Seulement quand le cache est perdu",
+      all: "Toutes les réponses",
+      off: "Désactivé"
+    },
+    notifyOnToolResponses: {
+      label: "Réponses qui appellent des outils",
+      help: "La ligne apparaît une fois les outils terminés (hook PostToolBatch)."
+    },
+    notifyOnFinalResponse: {
+      label: "Dernière réponse du tour",
+      help: "La ligne apparaît juste après la réponse (hook Stop)."
+    },
+    turnSummary: {
+      label: "Résumé du tour",
+      help: "Une ligne sur tout le tour : nombre de réponses, taux de succès du cache sur tout le tour, tokens lus dans le cache et écrits dans le cache, réponses avec cache perdu et durée du tour. 📊 marque le résumé de fin de tour, et 📈 le résumé jusqu’ici après chaque appel d’outil. Ce réglage ne dépend pas de « Ligne de chat par réponse » ni des deux interrupteurs de réponse ci-dessus.",
+      off: "Désactivé",
+      end: "À la fin du tour",
+      every: "Aussi après chaque appel d’outil"
+    },
+    push: {
+      label: "Notification push (ntfy)",
+      help: "Envoie aussi l’alerte sur votre téléphone. Abonnez-vous à {{topic}} dans l’app ntfy.",
+      off: "Désactivé",
+      final: "Dernière réponse seulement",
+      all: "Toutes les réponses",
+      test: "Tester",
+      noTopic: "Envoie aussi l’alerte sur votre téléphone. Définissez d’abord un sujet ntfy."
+    },
+    ntfyServer: {
+      label: "Serveur ntfy",
+      help: "Si vous gérez votre propre serveur, saisissez son adresse."
+    },
+    ntfyTopic: {
+      label: "Sujet ntfy",
+      help: "Sur un serveur public, toute personne qui connaît le nom du sujet peut le lire."
+    },
+    ntfyToken: {
+      label: "Jeton d’accès ntfy",
+      help: "À saisir quand le serveur demande une connexion (un jeton <code>tk_…</code> créé avec <code>ntfy token add</code>). Il n’est enregistré que dans un fichier 0600 sur cet appareil et n’est plus jamais affiché.",
+      save: "Enregistrer",
+      clear: "Effacer",
+      set: "Défini",
+      none: "Aucun"
+    },
+    format: {
+      label: "Format",
+      help: "Détaillé affiche toute la ligne. Compact n’affiche que l’état, le taux de succès, les tokens écrits et la cause.",
+      detailed: "Détaillé",
+      compact: "Compact"
+    },
+    language: {
+      label: "Langue",
+      help: "Langue de cette page, des lignes du chat et des notifications push."
+    },
+    previewEmpty: "Rien n’apparaît dans le chat.",
+    criteria: "Règle de perte",
+    breakBelowPercent: {
+      label: "Seuil de réutilisation (%)",
+      help: "Une réponse qui lit moins que cette part du cache réutilisable compte comme un cache perdu. Si le cache n’est pas perdu mais que la réutilisation et le taux de succès sur tout le prompt restent tous deux sous cette part, la réponse s’affiche en 🟡. Valeur par défaut de la passerelle : {{value}}."
+    },
+    minReusableTokens: {
+      label: "Tokens réutilisables minimum",
+      help: "Les petits prompts ne sont pas évalués. Valeur par défaut de la passerelle : {{value}}."
+    },
+    minRewrittenTokens: {
+      label: "Tokens réécrits minimum",
+      help: "N’alerte que si la réponse a écrit au moins cette quantité dans le cache."
+    },
+    ignoreModels: {
+      label: "Modèles ignorés",
+      help: "Un par ligne. Pas d’alerte quand l’ID du modèle contient ce texte."
+    },
+    history: {
+      title: "Caches perdus récemment",
+      keep: "Garder l’historique",
+      refresh: "Actualiser",
+      loading: "Chargement…",
+      empty: "Aucun cache perdu enregistré pour l’instant.",
+      failed: "Impossible de charger l’historique : {{error}}",
+      time: "Heure",
+      model: "Modèle",
+      hit: "Succès (lus)",
+      written: "Écrits",
+      reason: "Cause",
+      project: "Projet",
+      push: "Push"
+    },
+    status: {
+      title: "État de l’installation",
+      plugin: "Plugin {{version}}",
+      t3: "T3 « {{name}} »",
+      t3Off: "T3 « {{name}} » (désactivé)",
+      t3Missing: "Les réglages de T3 Code sont introuvables.",
+      failed: "Impossible de lire l’état de l’installation : {{error}}"
+    },
+    settingsFile: "Fichier de réglages :",
+    toast: {
+      saved: "Enregistré",
+      saveFailed: "Échec de l’enregistrement : {{error}}",
+      tokenSaved: "Jeton enregistré",
+      tokenCleared: "Jeton effacé",
+      tokenFailed: "Impossible d’enregistrer le jeton : {{error}}",
+      testSent: "Push de test envoyé à {{url}}"
+    }
+  },
+  cli: {
+    usage: "Utilisation : /cache-notice:dashboard [stop | status | url], ou /cache-notice:t3 install | uninstall | status",
+    unsupported: "Le serveur du tableau de bord ne fonctionne que sous macOS et Linux. Les alertes dans le chat fonctionnent quand même sur ce système.",
+    on: "activé",
+    off: "désactivé",
+    dashboard: {
+      url: "Tableau de bord : {{url}}",
+      notAnswering: "Le serveur du tableau de bord n’a pas répondu en {{seconds}} secondes. Voir {{log}}.",
+      openFailed: "Impossible d’ouvrir le navigateur. Ouvrez vous-même l’adresse ci-dessus.",
+      stopped: "Le serveur du tableau de bord est arrêté. Il redémarre avec la prochaine session Claude Code.",
+      stoppedManual: "Le serveur du tableau de bord est arrêté. Le démarrage automatique est désactivé, il reste donc arrêté.",
+      noAddress: "Le tableau de bord n’a pas encore d’adresse. Lancez /cache-notice:dashboard pour le démarrer."
+    },
+    status: {
+      autoStart: "Démarrage automatique : {{value}}",
+      service: "Service : {{value}}",
+      server: "Serveur : {{value}}",
+      address: "Adresse : {{url}}",
+      registered: "enregistré",
+      notRegistered: "non enregistré",
+      running: "en cours d’exécution (version {{version}}, processus {{pid}})",
+      runningOld: "tourne avec une ancienne version du plugin (processus {{pid}}) ; il redémarre à la prochaine session",
+      stopped: "arrêté"
+    },
+    t3: {
+      notFound: "Les réglages de T3 Code sont introuvables à {{path}}.",
+      installed: "T3 Code lance désormais Claude via {{wrapper}} pour : {{instances}}.",
+      unchanged: "Toutes les instances Claude de T3 Code qui peuvent utiliser le wrapper utilisent déjà {{wrapper}}.",
+      custom: "Inchangées, car elles utilisent un autre programme : {{instances}}.",
+      uninstalled: "Chemin de l’exécutable Claude rétabli pour : {{instances}}.",
+      nothing: "Aucune instance Claude de T3 Code n’utilise le wrapper.",
+      wrapper: "Wrapper {{path}} : {{state}}",
+      present: "installé",
+      absent: "non installé"
+    }
+  }
+};
+
+// locales/ja.json
+var ja_default = {
+  language: {
+    name: "日本語"
+  },
+  line: {
+    broke: "キャッシュ切れ: {{cause}}",
+    low: "ヒット率低め: {{cause}}",
+    responses_other: "応答 {{count}} 件"
+  },
+  cause: {
+    expired: "期限切れ {{gap}} > {{lifetime}}",
+    compaction: "会話を圧縮",
+    model: "モデル {{from}}→{{to}}",
+    effort: "effort {{from}}→{{to}}",
+    first: "以前のキャッシュなし",
+    unknown: "原因不明"
+  },
+  status: {
+    kept: "キャッシュ維持",
+    low: "ヒット率低め",
+    broke: "キャッシュ切れ"
+  },
+  duration: {
+    d: "{{value}}日",
+    h: "{{value}}時間",
+    m: "{{value}}分",
+    s: "{{value}}秒",
+    pair: "{{first}}{{second}}"
+  },
+  push: {
+    defaultTitle: "プロンプトキャッシュ切れ · {project}",
+    testProject: "テスト送信"
+  },
+  error: {
+    notObject: "設定はオブジェクトである必要があります",
+    unknownKeys: "不明な設定: {{keys}}",
+    boolean: "{{key}}: true か false を指定してください",
+    oneOf: "{{key}}: {{allowed}} のいずれかを指定してください",
+    integerRange: "{{key}}: {{min}}〜{{max}} の整数を指定してください",
+    httpUrl: "{{key}}: http(s) のサーバーアドレスを指定してください",
+    ntfyTopic: "{{key}}: 英数字・-・_ で 1〜64 文字にしてください",
+    ignoreModels: "{{key}}: 200 文字以内の項目を 50 個まで指定できます",
+    ntfyToken: "ntfyToken: 空白を含まない 200 文字以内のトークンを指定してください",
+    bodyTooLarge: "リクエスト本文が大きすぎます",
+    bodyNotJson: "リクエスト本文が JSON ではありません",
+    pushFailed: "ntfy への送信に失敗しました: {{reason}}",
+    text: "{{key}}: 文字列を指定してください",
+    required: "{{key}}: 空にはできません",
+    textLength: "{{key}}: {{max}} 文字以内にしてください",
+    unknownPlaceholder: "{{key}}: 不明なプレースホルダー {{name}}",
+    chips: "{{key}}: {{allowed}} から 1 つ以上を、それぞれ 1 回だけ選んでください",
+    unknownChip: "{{key}}: 不明な項目 {{name}}",
+    tags: "{{key}}: 空白とカンマを含まない 64 文字以内のタグを 10 個まで指定できます",
+    group: "{{key}}: オブジェクトである必要があります",
+    ntfyTopicRequired: "プッシュ通知をオンにする前に ntfy のトピックを設定してください"
+  },
+  page: {
+    title: "キャッシュ通知の設定",
+    heading: "キャッシュ通知",
+    subtitle: "Claude Code が応答ごとのプロンプトキャッシュの状態をチャットに表示します。変更はすぐに保存されます。",
+    reset: "初期設定に戻す",
+    notices: "通知",
+    enabled: {
+      label: "通知を表示",
+      help: "すべてのキャッシュ通知をオン・オフします。"
+    },
+    responseLines: {
+      label: "応答ごとのチャット行",
+      help: "どの応答でチャットに行を出すかを選びます。すべての応答を選ぶとツール呼び出しのたびに 1 行増え、T3 ではすべての行が警告として表示されます。",
+      breaks: "キャッシュが切れたときだけ",
+      all: "すべての応答",
+      off: "オフ"
+    },
+    notifyOnToolResponses: {
+      label: "ツールを呼んだ応答",
+      help: "ツールの実行が終わった後に表示します（PostToolBatch フック）。"
+    },
+    notifyOnFinalResponse: {
+      label: "ターン最後の応答",
+      help: "回答の直後に表示します（Stop フック）。"
+    },
+    turnSummary: {
+      label: "ターンのまとめ",
+      help: "ターン全体をまとめる 1 行です。応答数、ターン全体のキャッシュヒット率、キャッシュから読んだ量と書き込んだ量、切れた応答の数、ターンにかかった時間です。📊 はターン終了時のまとめ、📈 はツール呼び出しごとのその時点までのまとめです。この設定は「応答ごとのチャット行」と上の 2 つの応答スイッチに関係なく動きます。",
+      off: "オフ",
+      end: "ターンの終わりに",
+      every: "ツール呼び出しごとにも"
+    },
+    push: {
+      label: "プッシュ通知（ntfy）",
+      help: "スマートフォンにも送ります。ntfy アプリで {{topic}} を購読してください。",
+      off: "オフ",
+      final: "最後の応答のみ",
+      all: "すべての応答",
+      test: "テスト",
+      noTopic: "通知をスマートフォンにも送ります。先に ntfy のトピックを設定してください。"
+    },
+    ntfyServer: {
+      label: "ntfy サーバー",
+      help: "自分で運用しているサーバーがあれば、そのアドレスを入力します。"
+    },
+    ntfyTopic: {
+      label: "ntfy トピック",
+      help: "公開サーバーでは、トピック名を知っている人なら誰でも読めます。"
+    },
+    ntfyToken: {
+      label: "ntfy アクセストークン",
+      help: "サーバーが認証を求めるときに入力します（<code>ntfy token add</code> で作った <code>tk_…</code>）。このデバイスの 0600 ファイルにだけ保存し、再表示はしません。",
+      save: "保存",
+      clear: "削除",
+      set: "設定済み",
+      none: "未設定"
+    },
+    format: {
+      label: "表示形式",
+      help: "詳細は行のすべての項目を、簡潔は状態・ヒット率・書き込み量・原因だけを表示します。",
+      detailed: "詳細",
+      compact: "簡潔"
+    },
+    language: {
+      label: "言語",
+      help: "このページ、チャット行、プッシュ通知の言語です。"
+    },
+    previewEmpty: "チャットには何も表示されません。",
+    criteria: "判定基準",
+    breakBelowPercent: {
+      label: "再利用率のしきい値（%）",
+      help: "再利用できたキャッシュのうち、この割合より少なくしか読まなかった応答をキャッシュ切れとみなします。キャッシュ切れでなくても、再利用率とプロンプト全体のヒット率がどちらもこの割合を下回ると 🟡 で表示します。ゲートウェイの既定値: {{value}}。"
+    },
+    minReusableTokens: {
+      label: "最小の再利用可能トークン数",
+      help: "小さなプロンプトは判定しません。ゲートウェイの既定値: {{value}}。"
+    },
+    minRewrittenTokens: {
+      label: "最小の再書き込みトークン数",
+      help: "キャッシュに書き直した量がこの値以上のときだけ通知します。"
+    },
+    ignoreModels: {
+      label: "除外するモデル",
+      help: "1 行に 1 つずつ書きます。モデル ID にこの文字列が含まれると通知しません。"
+    },
+    history: {
+      title: "最近のキャッシュ切れ",
+      keep: "履歴を保存",
+      refresh: "再読み込み",
+      loading: "読み込み中…",
+      empty: "記録されたキャッシュ切れはまだありません。",
+      failed: "履歴を読み込めませんでした: {{error}}",
+      time: "日時",
+      model: "モデル",
+      hit: "ヒット率（読み込み）",
+      written: "書き込み",
+      reason: "原因",
+      project: "プロジェクト",
+      push: "プッシュ"
+    },
+    status: {
+      title: "インストール状態",
+      plugin: "プラグイン {{version}}",
+      t3: "T3 “{{name}}”",
+      t3Off: "T3 “{{name}}”（オフ）",
+      t3Missing: "T3 Code の設定が見つかりませんでした。",
+      failed: "インストール状態を読み取れませんでした: {{error}}"
+    },
+    settingsFile: "設定ファイル:",
+    toast: {
+      saved: "保存しました",
+      saveFailed: "保存できませんでした: {{error}}",
+      tokenSaved: "トークンを保存しました",
+      tokenCleared: "トークンを削除しました",
+      tokenFailed: "トークンを保存できませんでした: {{error}}",
+      testSent: "{{url}} にテストプッシュを送りました"
+    }
+  },
+  cli: {
+    usage: "使い方: /cache-notice:dashboard [stop | status | url]、または /cache-notice:t3 install | uninstall | status",
+    unsupported: "ダッシュボードサーバーは macOS と Linux でのみ動作します。チャットの通知はこのシステムでも使えます。",
+    on: "オン",
+    off: "オフ",
+    dashboard: {
+      url: "ダッシュボード: {{url}}",
+      notAnswering: "ダッシュボードサーバーが {{seconds}} 秒以内に応答しませんでした。{{log}} を確認してください。",
+      openFailed: "ブラウザを開けませんでした。上のアドレスを自分で開いてください。",
+      stopped: "ダッシュボードサーバーを停止しました。次の Claude Code セッションの開始時に再び起動します。",
+      stoppedManual: "ダッシュボードサーバーを停止しました。自動起動がオフなので、停止したままです。",
+      noAddress: "ダッシュボードのアドレスはまだありません。/cache-notice:dashboard で起動してください。"
+    },
+    status: {
+      autoStart: "自動起動: {{value}}",
+      service: "サービス: {{value}}",
+      server: "サーバー: {{value}}",
+      address: "アドレス: {{url}}",
+      registered: "登録済み",
+      notRegistered: "未登録",
+      running: "実行中（バージョン {{version}}、プロセス {{pid}}）",
+      runningOld: "古いプラグインのバージョンで実行中（プロセス {{pid}}）。次のセッションで再起動します",
+      stopped: "停止中"
+    },
+    t3: {
+      notFound: "{{path}} に T3 Code の設定が見つかりませんでした。",
+      installed: "T3 Code は次のインスタンスで Claude を {{wrapper}} 経由で起動します: {{instances}}。",
+      unchanged: "ラッパーを使える T3 Code の Claude インスタンスは、すべてすでに {{wrapper}} を使っています。",
+      custom: "別のプログラムを使っているため変更しませんでした: {{instances}}。",
+      uninstalled: "次のインスタンスの Claude 実行ファイルのパスを元に戻しました: {{instances}}。",
+      nothing: "ラッパーを使っている T3 Code の Claude インスタンスはありません。",
+      wrapper: "ラッパー {{path}}: {{state}}",
+      present: "インストール済み",
+      absent: "未インストール"
+    }
+  }
+};
+
+// locales/ko.json
+var ko_default = {
+  language: {
+    name: "한국어"
+  },
+  line: {
+    broke: "캐시 깨짐: {{cause}}",
+    low: "적중 낮음: {{cause}}",
+    responses_other: "응답 {{count}}"
+  },
+  cause: {
+    expired: "만료 {{gap}} > {{lifetime}}",
+    compaction: "대화 압축됨",
+    model: "모델 {{from}}→{{to}}",
+    effort: "effort {{from}}→{{to}}",
+    first: "이전 캐시 없음",
+    unknown: "원인 모름"
+  },
+  status: {
+    kept: "캐시 유지",
+    low: "적중 낮음",
+    broke: "캐시 깨짐"
+  },
+  duration: {
+    d: "{{value}}일",
+    h: "{{value}}시간",
+    m: "{{value}}분",
+    s: "{{value}}초",
+    pair: "{{first}} {{second}}"
+  },
+  push: {
+    defaultTitle: "프롬프트 캐시 깨짐 · {project}",
+    testProject: "테스트 푸시"
+  },
+  error: {
+    notObject: "설정은 객체여야 합니다",
+    unknownKeys: "알 수 없는 설정: {{keys}}",
+    boolean: "{{key}}: true 또는 false여야 합니다",
+    oneOf: "{{key}}: {{allowed}} 중 하나여야 합니다",
+    integerRange: "{{key}}: {{min}}~{{max}} 사이의 정수여야 합니다",
+    httpUrl: "{{key}}: http(s) 서버 주소여야 합니다",
+    ntfyTopic: "{{key}}: 영문·숫자·-·_로 된 1~64자여야 합니다",
+    ignoreModels: "{{key}}: 200자 이하 글을 50개까지 넣을 수 있습니다",
+    ntfyToken: "ntfyToken: 공백 없는 200자 이하 토큰이어야 합니다",
+    bodyTooLarge: "요청 본문이 너무 큽니다",
+    bodyNotJson: "요청 본문이 JSON이 아닙니다",
+    pushFailed: "ntfy 푸시 실패: {{reason}}",
+    text: "{{key}}: 글이어야 합니다",
+    required: "{{key}}: 비워 둘 수 없습니다",
+    textLength: "{{key}}: {{max}}자 이하로 입력하세요",
+    unknownPlaceholder: "{{key}}: 알 수 없는 자리 표시 {{name}}",
+    chips: "{{key}}: {{allowed}} 중 하나 이상을 한 번씩만 고르세요",
+    unknownChip: "{{key}}: 알 수 없는 항목 {{name}}",
+    tags: "{{key}}: 공백과 쉼표 없이 64자 이하 태그를 10개까지 넣을 수 있습니다",
+    group: "{{key}}: 객체여야 합니다",
+    ntfyTopicRequired: "푸시 알림을 켜기 전에 ntfy 토픽을 정하세요"
+  },
+  page: {
+    title: "캐시 알림 설정",
+    heading: "캐시 알림",
+    subtitle: "Claude Code가 응답마다 프롬프트 캐시 상태를 채팅에 보여 줍니다. 바꾼 값은 바로 저장됩니다.",
+    reset: "기본값으로 되돌리기",
+    notices: "알림",
+    enabled: {
+      label: "알림 켜기",
+      help: "모든 캐시 알림을 켜고 끕니다."
+    },
+    responseLines: {
+      label: "응답마다 채팅 줄",
+      help: "어떤 응답에 채팅 줄을 낼지 고릅니다. 모든 응답을 고르면 도구 호출마다 한 줄씩 생기고, T3에서는 모든 줄이 경고 모양으로 보입니다.",
+      breaks: "캐시가 깨졌을 때만",
+      all: "모든 응답",
+      off: "끄기"
+    },
+    notifyOnToolResponses: {
+      label: "도구를 부른 응답",
+      help: "도구 실행이 끝난 뒤에 줄이 뜹니다(PostToolBatch 훅)."
+    },
+    notifyOnFinalResponse: {
+      label: "턴의 마지막 응답",
+      help: "답변 바로 뒤에 줄이 뜹니다(Stop 훅)."
+    },
+    turnSummary: {
+      label: "턴 요약",
+      help: "턴 전체를 요약하는 줄입니다. 응답 수, 턴 전체의 캐시 적중률, 캐시에서 읽은 양과 캐시에 쓴 양, 깨진 응답 수, 턴에 걸린 시간입니다. 📊는 턴이 끝날 때의 요약이고, 📈는 도구 호출마다 그때까지의 요약입니다. 이 설정은 ‘응답마다 채팅 줄’과 위의 두 응답 스위치와 상관없이 동작합니다.",
+      off: "끄기",
+      end: "턴이 끝날 때",
+      every: "도구 호출마다도"
+    },
+    push: {
+      label: "푸시 알림 (ntfy)",
+      help: "휴대폰으로도 보냅니다. ntfy 앱에서 {{topic}}을 구독하세요.",
+      off: "끄기",
+      final: "마지막 응답만",
+      all: "모든 응답",
+      test: "테스트",
+      noTopic: "알림을 휴대폰으로도 보냅니다. 먼저 ntfy 토픽을 정하세요."
+    },
+    ntfyServer: {
+      label: "ntfy 서버",
+      help: "직접 운영하는 서버가 있으면 그 주소를 넣습니다."
+    },
+    ntfyTopic: {
+      label: "ntfy 토픽",
+      help: "공개 서버에서는 토픽 이름을 아는 누구나 읽을 수 있습니다."
+    },
+    ntfyToken: {
+      label: "ntfy 액세스 토큰",
+      help: "서버가 인증을 요구할 때 넣습니다(<code>ntfy token add</code>로 만든 <code>tk_…</code>). 이 기기의 0600 파일에만 저장하고 다시 보여 주지 않습니다.",
+      save: "저장",
+      clear: "지우기",
+      set: "설정됨",
+      none: "없음"
+    },
+    format: {
+      label: "표시 형식",
+      help: "알림 줄의 모양입니다. 자세히는 모든 칸을, 간단히는 상태·적중률·캐시에 쓴 양·원인만 보입니다.",
+      detailed: "자세히",
+      compact: "간단히"
+    },
+    language: {
+      label: "언어",
+      help: "이 페이지와 채팅 줄, 푸시 알림의 언어입니다."
+    },
+    previewEmpty: "채팅에 아무것도 보이지 않습니다.",
+    criteria: "판정 기준",
+    breakBelowPercent: {
+      label: "재사용률 기준 (%)",
+      help: "다시 읽을 수 있던 캐시 중 이 비율보다 적게 읽으면 깨짐으로 봅니다. 깨짐이 아니어도 재사용률과 전체 프롬프트 적중률이 모두 이 비율보다 낮으면 🟡로 보입니다. 게이트웨이 기본값: {{value}}."
+    },
+    minReusableTokens: {
+      label: "최소 재사용 가능 토큰",
+      help: "작은 프롬프트는 판정하지 않습니다. 게이트웨이 기본값: {{value}}."
+    },
+    minRewrittenTokens: {
+      label: "최소 재기록 토큰",
+      help: "캐시에 다시 쓴 양이 이 값 이상일 때만 알립니다."
+    },
+    ignoreModels: {
+      label: "제외할 모델",
+      help: "한 줄에 하나씩 적습니다. 모델 ID에 이 글이 들어 있으면 알리지 않습니다."
+    },
+    history: {
+      title: "최근 캐시 깨짐",
+      keep: "기록 보관",
+      refresh: "새로고침",
+      loading: "불러오는 중…",
+      empty: "아직 기록된 캐시 깨짐이 없습니다.",
+      failed: "기록을 불러오지 못했습니다: {{error}}",
+      time: "시각",
+      model: "모델",
+      hit: "적중 (읽음)",
+      written: "씀",
+      reason: "원인",
+      project: "프로젝트",
+      push: "푸시"
+    },
+    status: {
+      title: "설치 상태",
+      plugin: "플러그인 {{version}}",
+      t3: "T3 “{{name}}”",
+      t3Off: "T3 “{{name}}” (꺼짐)",
+      t3Missing: "T3 Code 설정을 찾지 못했습니다.",
+      failed: "설치 상태를 읽지 못했습니다: {{error}}"
+    },
+    settingsFile: "설정 파일:",
+    toast: {
+      saved: "저장했습니다",
+      saveFailed: "저장하지 못했습니다: {{error}}",
+      tokenSaved: "토큰을 저장했습니다",
+      tokenCleared: "토큰을 지웠습니다",
+      tokenFailed: "토큰을 저장하지 못했습니다: {{error}}",
+      testSent: "{{url}}로 테스트 푸시를 보냈습니다"
+    }
+  },
+  cli: {
+    usage: "사용법: /cache-notice:dashboard [stop | status | url] 또는 /cache-notice:t3 install | uninstall | status",
+    unsupported: "대시보드 서버는 macOS와 Linux에서만 실행됩니다. 채팅 알림은 이 시스템에서도 동작합니다.",
+    on: "켜짐",
+    off: "꺼짐",
+    dashboard: {
+      url: "대시보드: {{url}}",
+      notAnswering: "대시보드 서버가 {{seconds}}초 안에 응답하지 않았습니다. {{log}}를 확인하세요.",
+      openFailed: "브라우저를 열지 못했습니다. 위 주소를 직접 여세요.",
+      stopped: "대시보드 서버를 멈췄습니다. 다음 Claude Code 세션이 시작될 때 다시 켜집니다.",
+      stoppedManual: "대시보드 서버를 멈췄습니다. 자동 시작이 꺼져 있으므로 계속 멈춰 있습니다.",
+      noAddress: "대시보드 주소가 아직 없습니다. /cache-notice:dashboard로 서버를 시작하세요."
+    },
+    status: {
+      autoStart: "자동 시작: {{value}}",
+      service: "서비스: {{value}}",
+      server: "서버: {{value}}",
+      address: "주소: {{url}}",
+      registered: "등록됨",
+      notRegistered: "등록되지 않음",
+      running: "실행 중(버전 {{version}}, 프로세스 {{pid}})",
+      runningOld: "이전 플러그인 버전으로 실행 중(프로세스 {{pid}}). 다음 세션에서 다시 시작합니다",
+      stopped: "실행 중이 아님"
+    },
+    t3: {
+      notFound: "T3 Code 설정을 {{path}}에서 찾지 못했습니다.",
+      installed: "이제 T3 Code가 다음 인스턴스에서 Claude를 {{wrapper}}로 실행합니다: {{instances}}.",
+      unchanged: "wrapper를 쓸 수 있는 T3 Code의 Claude 인스턴스는 모두 이미 {{wrapper}}를 씁니다.",
+      custom: "다른 프로그램을 쓰고 있어 바꾸지 않았습니다: {{instances}}.",
+      uninstalled: "다음 인스턴스의 Claude 실행 파일 경로를 되돌렸습니다: {{instances}}.",
+      nothing: "wrapper를 쓰는 T3 Code의 Claude 인스턴스가 없습니다.",
+      wrapper: "wrapper {{path}}: {{state}}",
+      present: "설치됨",
+      absent: "설치되지 않음"
+    }
+  }
+};
+
+// locales/zh-CN.json
+var zh_CN_default = {
+  language: {
+    name: "简体中文"
+  },
+  line: {
+    broke: "缓存失效：{{cause}}",
+    low: "命中率低：{{cause}}",
+    responses_other: "{{count}} 次响应"
+  },
+  cause: {
+    expired: "已过期 {{gap}} > {{lifetime}}",
+    compaction: "对话已压缩",
+    model: "模型 {{from}}→{{to}}",
+    effort: "effort {{from}}→{{to}}",
+    first: "此前没有缓存",
+    unknown: "原因不明"
+  },
+  status: {
+    kept: "缓存保持",
+    low: "命中率低",
+    broke: "缓存失效"
+  },
+  duration: {
+    d: "{{value}}天",
+    h: "{{value}}小时",
+    m: "{{value}}分钟",
+    s: "{{value}}秒",
+    pair: "{{first}}{{second}}"
+  },
+  push: {
+    defaultTitle: "提示缓存失效 · {project}",
+    testProject: "测试推送"
+  },
+  error: {
+    notObject: "设置必须是一个对象",
+    unknownKeys: "未知设置：{{keys}}",
+    boolean: "{{key}}：必须是 true 或 false",
+    oneOf: "{{key}}：必须是 {{allowed}} 之一",
+    integerRange: "{{key}}：必须是 {{min}} 到 {{max}} 之间的整数",
+    httpUrl: "{{key}}：必须是 http(s) 服务器地址",
+    ntfyTopic: "{{key}}：只能使用 1 到 64 个字母、数字、- 或 _",
+    ignoreModels: "{{key}}：最多 50 项，每项不超过 200 个字符",
+    ntfyToken: "ntfyToken：必须是不含空格、不超过 200 个字符的令牌",
+    bodyTooLarge: "请求正文过大",
+    bodyNotJson: "请求正文不是 JSON",
+    pushFailed: "ntfy 推送失败：{{reason}}",
+    text: "{{key}}：必须是文本",
+    required: "{{key}}：不能为空",
+    textLength: "{{key}}：最多 {{max}} 个字符",
+    unknownPlaceholder: "{{key}}：未知占位符 {{name}}",
+    chips: "{{key}}：从 {{allowed}} 中选择一项或多项，每项最多一次",
+    unknownChip: "{{key}}：未知项目 {{name}}",
+    tags: "{{key}}：最多 10 个标签，每个不超过 64 个字符，不能含空格或逗号",
+    group: "{{key}}：必须是一个对象",
+    ntfyTopicRequired: "开启推送通知前，请先设置 ntfy 主题"
+  },
+  page: {
+    title: "缓存提醒设置",
+    heading: "缓存提醒",
+    subtitle: "Claude Code 会在聊天中显示每次响应的提示缓存状态。修改会立即保存。",
+    reset: "恢复默认值",
+    notices: "提醒",
+    enabled: {
+      label: "显示提醒",
+      help: "开启或关闭所有缓存提醒。"
+    },
+    responseLines: {
+      label: "每次响应的聊天行",
+      help: "选择哪些响应要在聊天中显示一行。选择所有响应时，每次工具调用都会多一行，T3 会把每一行都显示为警告样式。",
+      breaks: "仅在缓存失效时",
+      all: "所有响应",
+      off: "关闭"
+    },
+    notifyOnToolResponses: {
+      label: "调用工具的响应",
+      help: "在工具执行完成后显示（PostToolBatch 钩子）。"
+    },
+    notifyOnFinalResponse: {
+      label: "本轮的最后一次响应",
+      help: "紧跟在回答之后显示（Stop 钩子）。"
+    },
+    turnSummary: {
+      label: "本轮摘要",
+      help: "汇总整轮的一行：响应次数、整轮的缓存命中率、从缓存读取和写入缓存的量、失效的响应数，以及本轮耗时。📊 是本轮结束时的摘要，📈 是每次工具调用后截至当时的摘要。此设置不受“每次响应的聊天行”和上面两个响应开关的影响。",
+      off: "关闭",
+      end: "本轮结束时",
+      every: "每次工具调用后也显示"
+    },
+    push: {
+      label: "推送通知（ntfy）",
+      help: "同时推送到手机。请在 ntfy 应用中订阅 {{topic}}。",
+      off: "关闭",
+      final: "仅最后一次响应",
+      all: "所有响应",
+      test: "测试",
+      noTopic: "同时把提醒发送到手机。请先设置 ntfy 主题。"
+    },
+    ntfyServer: {
+      label: "ntfy 服务器",
+      help: "如果你自己运行服务器，请填写它的地址。"
+    },
+    ntfyTopic: {
+      label: "ntfy 主题",
+      help: "在公共服务器上，任何知道主题名称的人都能读取。"
+    },
+    ntfyToken: {
+      label: "ntfy 访问令牌",
+      help: "服务器要求登录时填写（用 <code>ntfy token add</code> 生成的 <code>tk_…</code> 令牌）。它只保存在这台设备上权限为 0600 的文件中，之后不会再显示。",
+      save: "保存",
+      clear: "清除",
+      set: "已设置",
+      none: "未设置"
+    },
+    format: {
+      label: "显示格式",
+      help: "详细会显示整行内容；简洁只显示状态、命中率、写入量和原因。",
+      detailed: "详细",
+      compact: "简洁"
+    },
+    language: {
+      label: "语言",
+      help: "本页面、聊天行和推送通知使用的语言。"
+    },
+    previewEmpty: "聊天中不会显示任何内容。",
+    criteria: "判定规则",
+    breakBelowPercent: {
+      label: "复用率阈值（%）",
+      help: "如果响应读取的缓存少于可复用缓存的这个比例，就视为缓存失效。未失效的响应，如果复用率和整段提示的命中率都低于这个比例，会显示为 🟡。网关默认值：{{value}}。"
+    },
+    minReusableTokens: {
+      label: "最小可复用 token 数",
+      help: "较小的提示不做判定。网关默认值：{{value}}。"
+    },
+    minRewrittenTokens: {
+      label: "最小重写 token 数",
+      help: "只有写入缓存的量不少于此值时才提醒。"
+    },
+    ignoreModels: {
+      label: "忽略的模型",
+      help: "每行一个。模型 ID 包含这段文字时不提醒。"
+    },
+    history: {
+      title: "最近的缓存失效",
+      keep: "保留记录",
+      refresh: "刷新",
+      loading: "加载中…",
+      empty: "还没有记录到缓存失效。",
+      failed: "无法加载记录：{{error}}",
+      time: "时间",
+      model: "模型",
+      hit: "命中率（读取）",
+      written: "写入",
+      reason: "原因",
+      project: "项目",
+      push: "推送"
+    },
+    status: {
+      title: "安装状态",
+      plugin: "插件 {{version}}",
+      t3: "T3 “{{name}}”",
+      t3Off: "T3 “{{name}}”（已关闭）",
+      t3Missing: "未找到 T3 Code 设置。",
+      failed: "无法读取安装状态：{{error}}"
+    },
+    settingsFile: "设置文件：",
+    toast: {
+      saved: "已保存",
+      saveFailed: "保存失败：{{error}}",
+      tokenSaved: "令牌已保存",
+      tokenCleared: "令牌已清除",
+      tokenFailed: "令牌保存失败：{{error}}",
+      testSent: "已向 {{url}} 发送测试推送"
+    }
+  },
+  cli: {
+    usage: "用法：/cache-notice:dashboard [stop | status | url]，或 /cache-notice:t3 install | uninstall | status",
+    unsupported: "仪表板服务器只能在 macOS 和 Linux 上运行。在这个系统上，聊天提醒仍然可用。",
+    on: "开",
+    off: "关",
+    dashboard: {
+      url: "仪表板：{{url}}",
+      notAnswering: "仪表板服务器在 {{seconds}} 秒内没有响应。请查看 {{log}}。",
+      openFailed: "无法打开浏览器。请自行打开上面的地址。",
+      stopped: "已停止仪表板服务器。下一个 Claude Code 会话开始时会再次启动。",
+      stoppedManual: "已停止仪表板服务器。自动启动已关闭，所以它会保持停止。",
+      noAddress: "仪表板还没有地址。请运行 /cache-notice:dashboard 启动它。"
+    },
+    status: {
+      autoStart: "自动启动：{{value}}",
+      service: "服务：{{value}}",
+      server: "服务器：{{value}}",
+      address: "地址：{{url}}",
+      registered: "已注册",
+      notRegistered: "未注册",
+      running: "运行中（版本 {{version}}，进程 {{pid}}）",
+      runningOld: "正在运行较旧的插件版本（进程 {{pid}}），下一个会话开始时会重新启动",
+      stopped: "未运行"
+    },
+    t3: {
+      notFound: "在 {{path}} 未找到 T3 Code 设置。",
+      installed: "T3 Code 现在通过 {{wrapper}} 为以下实例启动 Claude：{{instances}}。",
+      unchanged: "T3 Code 中所有可以使用包装器的 Claude 实例都已在使用 {{wrapper}}。",
+      custom: "这些实例使用其他程序，因此未更改：{{instances}}。",
+      uninstalled: "已恢复以下实例的 Claude 可执行文件路径：{{instances}}。",
+      nothing: "T3 Code 中没有使用包装器的 Claude 实例。",
+      wrapper: "包装器 {{path}}：{{state}}",
+      present: "已安装",
+      absent: "未安装"
+    }
+  }
+};
+
+// src/i18n.mjs
+var LOCALES = Object.freeze({ en: en_default, ko: ko_default, "zh-CN": zh_CN_default, ja: ja_default, es: es_default, de: de_default, fr: fr_default });
+var LANGUAGES = Object.freeze(Object.keys(LOCALES));
+var DEFAULT_LANGUAGE = "en";
+var i18n = instance.createInstance();
+await i18n.init({
+  resources: Object.fromEntries(LANGUAGES.map((language) => [language, { translation: LOCALES[language] }])),
+  lng: DEFAULT_LANGUAGE,
+  fallbackLng: false,
+  initAsync: false,
+  interpolation: { escapeValue: false }
+});
+var translator = (language) => i18n.getFixedT(language);
+
+// src/rule.mjs
+var CACHE_REUSE_RULE = Object.freeze({ minReusableTokens: 5e4, minReusePercent: 50 });
+var FIVE_MINUTES_MS = 5 * 6e4;
+var ONE_HOUR_MS = 60 * 6e4;
+var isTokenCount = (value) => Number.isSafeInteger(value) && value >= 0;
+function promptTokens(input, read, write) {
+  const tokens = [input, read, write ?? 0];
+  return tokens.every(isTokenCount) ? tokens[0] + tokens[1] + tokens[2] : null;
+}
+function cachedPromptTokens(usage) {
+  const write = usage.cache_creation_input_tokens;
+  const cached = (usage.cache_read_input_tokens ?? 0) + (write ?? 0);
+  if (cached === 0) return 0;
+  return write == null ? promptTokens(usage.input_tokens, usage.cache_read_input_tokens, write) : cached;
+}
+function cacheLifetimeMs(usage) {
+  return (usage.cache_creation?.ephemeral_1h_input_tokens ?? 0) > 0 ? ONE_HOUR_MS : FIVE_MINUTES_MS;
+}
+
+// src/causes.mjs
+var CAUSES = Object.freeze([
+  {
+    kind: "expired",
+    fact: ({ latest, previous }) => {
+      if (!previous) return null;
+      const gapMs = latest.at - previous.at;
+      const lifetimeMs = cacheLifetimeMs(previous.usage);
+      return gapMs > lifetimeMs ? { gapMs, lifetimeMs } : null;
+    },
+    params: (cause, { duration }) => ({ gap: duration(cause.gapMs), lifetime: duration(cause.lifetimeMs) })
+  },
+  {
+    kind: "compaction",
+    fact: ({ compacted }) => compacted ? {} : null,
+    params: () => ({})
+  },
+  {
+    kind: "model",
+    fact: ({ latest, previous }) => previous && previous.model !== latest.model ? { from: previous.model, to: latest.model } : null,
+    params: (cause, { model }) => ({ from: model(cause.from), to: model(cause.to) })
+  },
+  {
+    kind: "effort",
+    fact: ({ latest, previous }) => previous?.effort && latest.effort && previous.effort !== latest.effort ? { from: previous.effort, to: latest.effort } : null,
+    params: (cause) => ({ from: cause.from, to: cause.to })
+  },
+  {
+    kind: "first",
+    fact: ({ previous }) => !previous || cachedPromptTokens(previous.usage) === 0 ? {} : null,
+    params: () => ({})
+  }
+]);
+var UNKNOWN_CAUSE = Object.freeze({ kind: "unknown", params: () => ({}) });
+
+// src/marks.mjs
+var STATUS_MARKS = Object.freeze({ kept: "🟢", low: "🟡", broke: "🔴" });
+var TURN_MARKS = Object.freeze({ final: "📊", running: "📈" });
+var LINE_PREFIXES = Object.freeze([...Object.values(STATUS_MARKS), ...Object.values(TURN_MARKS)]);
+
+// src/lines.mjs
+var CHIP_IDS = Object.freeze(["status", "hit", "read", "write", "since", "model", "cause", "project", "host"]);
+var CHAT_CHIPS = Object.freeze({
+  detailed: Object.freeze(["status", "hit", "read", "write", "since", "model", "cause"]),
+  compact: Object.freeze(["status", "hit", "write", "cause"])
+});
+var count = new Intl.NumberFormat("en-US");
+var compactCount = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
+
+// src/template.mjs
+var PLACEHOLDERS = Object.freeze(["status", "statusText", "hit", "read", "write", "since", "model", "cause", "project", "host", "line"]);
+var PLACEHOLDER = /\{([A-Za-z]+)\}/g;
+var placeholderNames = (template2) => [...template2.matchAll(PLACEHOLDER)].map((match) => match[1]);
+var unknownPlaceholders = (template2) => [...new Set(placeholderNames(template2).filter((name) => !PLACEHOLDERS.includes(name)))];
+
+// src/settings.mjs
+var FORMATS = Object.freeze(["detailed", "compact"]);
+var PUSH_NOTIFICATIONS = Object.freeze(["off", "final", "all"]);
+var RESPONSE_LINES = Object.freeze(["breaks", "all", "off"]);
+var TURN_SUMMARIES = Object.freeze(["off", "end", "every"]);
+var PUSH_MODES = Object.freeze(["chips", "template"]);
+var NTFY_TOPIC = /^[A-Za-z0-9_-]{1,64}$/;
+var NTFY_TAG = /^[^,\s]{1,64}$/;
+var MAX_TOKENS = 1e8;
+var TITLE_MAX = 250;
+var BODY_MAX = 2e3;
+var deepFreeze = (value) => {
+  if (typeof value === "object" && value !== null) for (const child of Object.values(Object.freeze(value))) deepFreeze(child);
+  return value;
+};
+var DEFAULT_SETTINGS = deepFreeze({
+  enabled: true,
+  notifyOnToolResponses: true,
+  notifyOnFinalResponse: true,
+  responseLines: "breaks",
+  turnSummary: "off",
+  breakBelowPercent: CACHE_REUSE_RULE.minReusePercent,
+  minReusableTokens: CACHE_REUSE_RULE.minReusableTokens,
+  minRewrittenTokens: 0,
+  ignoreModels: [],
+  format: "detailed",
+  language: DEFAULT_LANGUAGE,
+  pushNotification: "off",
+  ntfyServer: "https://ntfy.sh",
+  ntfyTopic: "",
+  history: true,
+  pushFormat: { mode: "chips", chips: [...CHAT_CHIPS.detailed], title: "", body: "{line}", tags: ["warning"], priority: 3 },
+  server: { autoStart: true, tailnet: false, lan: false }
+});
+var SettingsError = class extends Error {
+  constructor(code, params = {}, { unknownKeys = null } = {}) {
+    super(translator(DEFAULT_LANGUAGE)(code, params));
+    this.name = "SettingsError";
+    this.code = code;
+    this.params = params;
+    this.unknownKeys = unknownKeys;
+  }
+};
+var isPlainObject = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
+function boolean(value, key) {
+  if (typeof value !== "boolean") throw new SettingsError("error.boolean", { key });
+  return value;
+}
+var oneOf = (allowed) => (value, key) => {
+  if (!allowed.includes(value)) throw new SettingsError("error.oneOf", { key, allowed: allowed.join(", ") });
+  return value;
+};
+var integerIn = (min, max) => (value, key) => {
+  if (!Number.isInteger(value) || value < min || value > max) throw new SettingsError("error.integerRange", { key, min, max });
+  return value;
+};
+var template = ({ min, max }) => (value, key) => {
+  if (typeof value !== "string") throw new SettingsError("error.text", { key });
+  if (value.trim().length < min) throw new SettingsError("error.required", { key });
+  if (value.length > max) throw new SettingsError("error.textLength", { key, max });
+  const [unknown] = unknownPlaceholders(value);
+  if (unknown) throw new SettingsError("error.unknownPlaceholder", { key, name: `{${unknown}}` });
+  return value;
+};
+function chips(value, key) {
+  if (!Array.isArray(value)) throw new SettingsError("error.chips", { key, allowed: CHIP_IDS.join(", ") });
+  const unknown = value.find((id) => !CHIP_IDS.includes(id));
+  if (unknown !== void 0) throw new SettingsError("error.unknownChip", { key, name: String(unknown) });
+  if (value.length === 0 || new Set(value).size !== value.length) throw new SettingsError("error.chips", { key, allowed: CHIP_IDS.join(", ") });
+  return [...value];
+}
+function tags(value, key) {
+  if (!Array.isArray(value) || value.length > 10 || !value.every((tag) => typeof tag === "string" && NTFY_TAG.test(tag))) {
+    throw new SettingsError("error.tags", { key });
+  }
+  return [...value];
+}
+var group = (validators) => (value, key) => {
+  if (!isPlainObject(value)) throw new SettingsError("error.group", { key });
+  const unknown = Object.keys(value).filter((name) => !(name in validators)).map((name) => `${key}.${name}`);
+  if (unknown.length) throw new SettingsError("error.unknownKeys", { keys: unknown.join(", ") }, { unknownKeys: unknown });
+  const defaults = DEFAULT_SETTINGS[key];
+  return Object.fromEntries(Object.entries(validators).map(([name, validate]) => [name, validate(value[name] ?? defaults[name], `${key}.${name}`)]));
+};
+var VALIDATORS = {
+  enabled: boolean,
+  notifyOnToolResponses: boolean,
+  notifyOnFinalResponse: boolean,
+  responseLines: oneOf(RESPONSE_LINES),
+  turnSummary: oneOf(TURN_SUMMARIES),
+  breakBelowPercent: integerIn(1, 100),
+  minReusableTokens: integerIn(0, MAX_TOKENS),
+  minRewrittenTokens: integerIn(0, MAX_TOKENS),
+  ignoreModels: (value, key) => {
+    if (!Array.isArray(value) || value.length > 50 || !value.every((item) => typeof item === "string" && item.length <= 200)) {
+      throw new SettingsError("error.ignoreModels", { key });
+    }
+    return [...new Set(value.map((item) => item.trim()).filter(Boolean))];
+  },
+  format: oneOf(FORMATS),
+  language: oneOf(LANGUAGES),
+  pushNotification: oneOf(PUSH_NOTIFICATIONS),
+  ntfyServer: (value, key) => {
+    let url = null;
+    try {
+      url = typeof value === "string" ? new URL(value.trim()) : null;
+    } catch {
+      url = null;
+    }
+    if (!url || !["http:", "https:"].includes(url.protocol) || url.search || url.hash) throw new SettingsError("error.httpUrl", { key });
+    return url.href.replace(/\/+$/, "");
+  },
+  ntfyTopic: (value, key) => {
+    if (typeof value !== "string" || value.trim() !== "" && !NTFY_TOPIC.test(value.trim())) throw new SettingsError("error.ntfyTopic", { key });
+    return value.trim();
+  },
+  history: boolean,
+  pushFormat: group({
+    mode: oneOf(PUSH_MODES),
+    chips,
+    title: template({ min: 0, max: TITLE_MAX }),
+    body: template({ min: 1, max: BODY_MAX }),
+    tags,
+    priority: integerIn(1, 5)
+  }),
+  server: group({ autoStart: boolean, tailnet: boolean, lan: boolean })
+};
+function normalizeSettings(input) {
+  if (!isPlainObject(input)) throw new SettingsError("error.notObject");
+  const unknown = Object.keys(input).filter((key) => !(key in VALIDATORS));
+  if (unknown.length) throw new SettingsError("error.unknownKeys", { keys: unknown.join(", ") }, { unknownKeys: unknown });
+  const settings = Object.fromEntries(Object.entries(VALIDATORS).map(([key, validate]) => [key, validate(input[key] ?? DEFAULT_SETTINGS[key], key)]));
+  if (settings.pushNotification !== "off" && settings.ntfyTopic === "") throw new SettingsError("error.ntfyTopicRequired");
+  return settings;
+}
+function readSettings(file) {
+  if (!fs6.existsSync(file)) return normalizeSettings({});
+  return normalizeSettings(JSON.parse(fs6.readFileSync(file, "utf8")));
+}
+
+// src/session.mjs
+function isAlive(pid) {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (error) {
+    return error.code === "EPERM";
+  }
+}
+var readServerState = (paths) => readJsonFile(paths.serverState);
+function runningServer(paths) {
+  const state = readServerState(paths);
+  return state && Number.isInteger(state.pid) && isAlive(state.pid) ? state : null;
+}
+function refreshInstall({ paths, root, platform, node = process.execPath }) {
+  const current = writeCurrentRoot(paths, root);
+  if (SERVICE_PLATFORMS.includes(platform)) writeLaunchers({ paths, node });
+  return current.root;
+}
+function startService({ paths, service }) {
+  const result = service.ensure();
+  if (result !== "unchanged") return result;
+  const running = runningServer(paths);
+  if (running && running.root !== readCurrentRoot(paths)) {
+    service.restart();
+    return "restarted";
+  }
+  return "unchanged";
+}
+function systemContext({ platform = process.platform, home = os.homedir(), env = process.env, uid = process.getuid?.(), run, wait, node } = {}) {
+  return { platform, home, env, uid, run, wait, node };
+}
+function sessionStart({ paths, root, system = systemContext() }) {
+  refreshInstall({ paths, root, platform: system.platform, node: system.node });
+  const service = createService({ ...system, paths });
+  if (!service) return "unsupported";
+  if (!readSettings(paths.settings).server.autoStart) {
+    service.unregister();
+    return "unregistered";
+  }
+  return startService({ paths, service });
+}
+
+// src/session-start.mjs
+var data = optionValue(process.argv, "--data");
+if (data === null) {
+  process.stderr.write("cache-notice SessionStart: --data is missing\n");
+} else {
+  const paths = dataPaths(data);
+  try {
+    sessionStart({ paths, root: findPluginRoot(moduleDir(import.meta.url)) });
+  } catch (error) {
+    appendLog(paths, `SessionStart hook: ${errorText(error)}`);
+  }
+}

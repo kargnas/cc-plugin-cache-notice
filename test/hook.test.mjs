@@ -112,7 +112,7 @@ test("an internal error exits 0, prints nothing, and is logged in server.log", (
 
 test("every hook runs a dist entry in exec form with the data directory and a timeout", () => {
   const { hooks } = JSON.parse(fs.readFileSync(path.join(ROOT, "hooks", "hooks.json"), "utf8"));
-  assert.deepEqual(Object.keys(hooks).sort(), ["PostToolBatch", "Stop"]);
+  assert.deepEqual(Object.keys(hooks).sort(), ["PostToolBatch", "SessionStart", "Stop"]);
   for (const [event, groups] of Object.entries(hooks)) {
     for (const hook of groups.flatMap((group) => group.hooks)) {
       assert.equal(hook.command, "node", event);

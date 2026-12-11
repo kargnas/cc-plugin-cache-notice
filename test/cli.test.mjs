@@ -1,0 +1,95 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import http from "node:http";
+import path from "node:path";
+import test from "node:test";
+import { runCli } from "../src/commands.mjs";
+import { readCurrentRoot } from "../src/launchers.mjs";
+import { createService } from "../src/service.mjs";
+import { startServer } from "../src/server/run.mjs";
+import { t3Paths } from "../src/t3.mjs";
+import { ROOT, fakeRunner, tempData, tempDir } from "./helpers.mjs";
+
+function darwin() {
+  const state = { loaded: false };
+  const runner = fakeRunner((command, args) => {
+    if (args[0] === "print") return { status: state.loaded ? 0 : 113 };
+    if (args[0] === "bootstrap") state.loaded = true;
+    if (args[0] === "bootout") state.loaded = false;
+    return { status: 0 };
+  });
+  return { state, runner, system: { platform: "darwin", home: tempDir("cache-notice-home-"), env: {}, uid: 501, run: runner.run, wait: () => {}, node: process.execPath } };
+}
+
+async function cli(args, options) {
+  const lines = [];
+  const code = await runCli(args, { root: ROOT, out: (line) => lines.push(line), ...options });
+  return { code, lines };
+}
+
+async function freePort() {
+  const server = http.createServer();
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const { port } = server.address();
+  await new Promise((resolve) => server.close(resolve));
+  return port;
+}
+
+test("dashboard registers the service, waits for the server, prints the address, and opens it", async () => {
+  const paths = tempData();
+  const { state, system } = darwin();
+  const running = await startServer({ paths, root: ROOT, port: 0, system });
+  const opened = [];
+  try {
+    const shown = await cli(["dashboard"], { paths, system, port: running.port, open: (url) => opened.push(url) });
+    const url = `http://127.0.0.1:${running.port}/${running.urlKey}/`;
+    assert.deepEqual(shown, { code: 0, lines: [`Dashboard: ${url}`] });
+    assert.deepEqual(opened, [url]);
+    assert.equal(readCurrentRoot(paths), ROOT);
+    assert.ok(fs.existsSync(paths.serverLauncher));
+    assert.ok(state.loaded);
+    assert.deepEqual(await cli(["dashboard", "url"], { paths, system, port: running.port }), { code: 0, lines: [url] });
+    assert.deepEqual((await cli(["dashboard", "status"], { paths, system, port: running.port })).lines, [
+      "Automatic start: on",
+      "Service: registered",
+      `Server: running (version ${running.version}, process ${process.pid})`,
+      `Address: ${url}`,
+    ]);
+    const failedOpen = await cli(["dashboard"], { paths, system, port: running.port, open: () => false });
+    assert.deepEqual(failedOpen.lines, [`Dashboard: ${url}`, "Could not open a browser. Open the address above yourself."]);
+    assert.deepEqual(await cli(["dashboard", "stop"], { paths, system, port: running.port }), { code: 0, lines: ["Stopped the dashboard server. It starts again with the next Claude Code session."] });
+    assert.equal(state.loaded, false);
+    assert.equal(fs.existsSync(createService({ ...system, paths }).file), false);
+  } finally {
+    await running.stop();
+  }
+});
+
+test("dashboard reports a server that does not answer, other platforms, and wrong arguments", async () => {
+  const paths = tempData();
+  const { system } = darwin();
+  const port = await freePort();
+  const silent = await cli(["dashboard"], { paths, system, port, waitMs: 300, open: () => assert.fail("nothing to open") });
+  assert.deepEqual(silent, { code: 1, lines: [`The dashboard server did not answer within 0.3 seconds. See ${paths.log}.`] });
+  assert.deepEqual(await cli(["dashboard", "url"], { paths: tempData(), system, port }), { code: 1, lines: ["The dashboard has no address yet. Run /cache-notice:dashboard to start it."] });
+  const windows = await cli(["dashboard"], { paths, system: { ...system, platform: "win32" }, port });
+  assert.deepEqual(windows, { code: 1, lines: ["The dashboard server runs only on macOS and Linux. Chat notices still work on this system."] });
+  for (const args of [[], ["dashboard", "start"], ["t3"], ["pair"], ["t3", "status", "extra"]]) assert.equal((await cli(args, { paths, system, port })).code, 2, args.join(" "));
+  fs.writeFileSync(paths.settings, JSON.stringify({ server: { autoStart: false }, language: "ko" }));
+  assert.deepEqual((await cli(["dashboard", "stop"], { paths, system, port })).lines, ["대시보드 서버를 멈췄습니다. 자동 시작이 꺼져 있으므로 계속 멈춰 있습니다."]);
+});
+
+test("t3 install, status, and uninstall report what changed", async () => {
+  const paths = tempData();
+  const { system } = darwin();
+  const settingsFile = t3Paths(system.home).settings;
+  assert.deepEqual(await cli(["t3", "install"], { paths, system }), { code: 1, lines: [`T3 Code settings were not found at ${settingsFile}.`] });
+  fs.mkdirSync(path.dirname(settingsFile), { recursive: true });
+  fs.writeFileSync(settingsFile, JSON.stringify({ providerInstances: { claude: { driver: "claudeAgent", config: {} }, other: { driver: "claudeAgent", config: { binaryPath: "/opt/other" } } } }));
+  const wrapper = t3Paths(system.home).wrapper;
+  assert.deepEqual((await cli(["t3", "install"], { paths, system })).lines, [`T3 Code now starts Claude through ${wrapper} for: claude.`, "Left unchanged because they use another program: other."]);
+  assert.equal((await cli(["t3", "install"], { paths, system })).lines[0], `Every Claude instance in T3 Code that can use the wrapper already uses ${wrapper}.`);
+  assert.deepEqual((await cli(["t3", "status"], { paths, system })).lines, [`Wrapper ${wrapper}: installed`, `✓ T3 “claude”: ${wrapper}`, "✗ T3 “other”: /opt/other"]);
+  assert.deepEqual((await cli(["t3", "uninstall"], { paths, system })).lines, ["Restored the Claude binary path for: claude."]);
+  assert.deepEqual((await cli(["t3", "uninstall"], { paths, system })).lines, ["No Claude instance in T3 Code uses the wrapper."]);
+});

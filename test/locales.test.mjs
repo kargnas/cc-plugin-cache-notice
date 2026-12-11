@@ -1,9 +1,12 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 import test from "node:test";
 import { LANGUAGES, LOCALES, translator } from "../src/i18n.mjs";
 import { CHAT_CHIPS, responseLine, summaryLine } from "../src/lines.mjs";
 import { LINE_PREFIXES } from "../src/marks.mjs";
 import { PLACEHOLDERS, placeholderNames } from "../src/template.mjs";
+import { ROOT } from "./helpers.mjs";
 
 const PLURAL_SUFFIX = /_(zero|one|two|few|many|other)$/;
 const flatKeys = (object, prefix = "") => Object.entries(object).flatMap(([key, value]) => (typeof value === "object" ? flatKeys(value, `${prefix}${key}.`) : [[`${prefix}${key}`, value]]));
@@ -34,6 +37,14 @@ test("each language's default push title uses only whitelisted placeholders", ()
     assert.deepEqual(names, ["project"], language);
     assert.ok(names.every((name) => PLACEHOLDERS.includes(name)));
   }
+});
+
+test("every translation key the page uses exists in the language files", () => {
+  const page = fs.readFileSync(path.join(ROOT, "web", "index.html"), "utf8");
+  const english = new Set(flatKeys(LOCALES.en).map(([key]) => key));
+  const used = new Set([...page.matchAll(/data-i18n(?:-html|-label)?="([^"]+)"/g), ...page.matchAll(/"(page\.[A-Za-z.]+)"/g)].map((match) => match[1]));
+  assert.ok(used.size > 50);
+  for (const key of used) assert.ok(english.has(key), key);
 });
 
 test("every kind of chat line starts with an emoji from the T3 wrapper's prefix list", () => {

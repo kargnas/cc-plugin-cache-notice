@@ -4,7 +4,8 @@ How Claude Code behaves where the code depends on it. Each fact names the versio
 
 ## Hook notices
 
-- **A hook's `systemMessage` reaches SDK clients as an informational message, and every line gets the hook name.** A Stop hook that returned `systemMessage: "ZZA line1\nZZB line2"` produced `{"type":"system","subtype":"informational","level":"notice","content":"Stop says: ZZA line1\nStop says: ZZB line2"}` in `--output-format stream-json`. Claude Code 2.1.337, measured on 2026-12-11 with `claude -p --settings <file>` and a Stop hook.
+- **A hook's `systemMessage` reaches SDK clients as an informational message, and every line gets the hook name.** A Stop hook that returned `systemMessage: "ZZA line1\nZZB line2"` produced `{"type":"system","subtype":"informational","level":"notice","content":"Stop says: ZZA line1\nStop says: ZZB line2"}` in `--output-format stream-json`. Claude Code 2.1.337, measured on 2026-12-11 with `claude -p --settings <file>` and a Stop hook. The T3 wrapper relies on this: it strips `<Event> says: ` from each line and emits one notice per line (`src/relay.mjs`).
+- **`SessionStart` plain stdout is added to Claude's context**, so the SessionStart hook prints nothing. Docs (hooks reference, SessionStart decision control).
 - **A command hook runs for up to 600 seconds unless it sets `timeout`.** Every hook in `hooks/hooks.json` sets 10 seconds. Docs (hooks reference, Timeouts).
 
 ## Hook input fields used
@@ -13,6 +14,7 @@ How Claude Code behaves where the code depends on it. Each fact names the versio
 |---|---|
 | `PostToolBatch` | `transcript_path`, `prompt_id`, `session_id`, `cwd`, `agent_id`, `tool_calls[].tool_use_id` |
 | `Stop` | `transcript_path`, `prompt_id`, `stop_hook_active`, `session_id`, `cwd`, `agent_id` |
+| `SessionStart` | none (the hook reads only its arguments) |
 
 `agent_id` is present when the hook fires inside a subagent; those responses are not in the main transcript, so the hook skips them. `last_assistant_message` and `tool_response` carry response text and tool output, and the hook never reads them. Docs (hooks reference, common input fields, PostToolBatch input, Stop input).
 
@@ -39,6 +41,6 @@ Replay on 2026-12-11 over 17,888 Stops in 2,189 local transcripts from 60 days (
 
 ## Plugins
 
-- `${CLAUDE_PLUGIN_ROOT}` and `${CLAUDE_PLUGIN_DATA}` are substituted in hook `command` and `args`. Docs (plugins reference, Environment variables).
+- `${CLAUDE_PLUGIN_ROOT}` and `${CLAUDE_PLUGIN_DATA}` are substituted in hook `command` and `args` and in command Markdown bodies. Commands Claude runs with the Bash tool do not get them as environment variables, so the slash commands pass them as arguments. Docs (plugins reference, Environment variables).
 - `${CLAUDE_PLUGIN_ROOT}` is a new directory after every update, and `${CLAUDE_PLUGIN_DATA}` (`~/.claude/plugins/data/<id>/`, with every character other than a letter, digit, `_`, or `-` replaced by `-`) survives updates and is deleted when the plugin is uninstalled. Docs (plugins reference).
 - Exec-form hooks (`command` plus `args`) pass each argument unchanged, so paths with spaces need no quoting. Docs (hooks reference, Exec form and shell form).
