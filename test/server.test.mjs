@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import net from "node:net";
 import path from "node:path";
 import test from "node:test";
 import { appendHistory, HISTORY_VERSION } from "../src/history.mjs";
@@ -38,6 +39,28 @@ test("the server answers only under the URL key, for allowed hosts, and serves t
     for (const route of ["..%2Fsecret", "vendor/..%2F..%2Fsecret", "missing.js", "%E0%A4%A"]) assert.equal((await api(route)).status, 404, route);
     assert.deepEqual((await api("locales/ko.json")).json(), LOCALES.ko);
     assert.equal((await api("locales/xx.json")).status, 404);
+    assert.deepEqual((await api("api/status")).json(), { version: "9.9.9" });
+  } finally {
+    server.close();
+  }
+});
+
+function rawRequest(base, text) {
+  const { port } = new URL(base);
+  return new Promise((resolve, reject) => {
+    const socket = net.connect(port, "127.0.0.1", () => socket.end(text));
+    const chunks = [];
+    socket.on("data", (chunk) => chunks.push(chunk));
+    socket.on("end", () => resolve(Buffer.concat(chunks).toString("utf8")));
+    socket.on("error", reject);
+  });
+}
+
+test("a request whose path is not a URL gets 400 and the server keeps serving", async () => {
+  const { server, base, api } = await serve();
+  try {
+    const answer = await rawRequest(base, "GET //[ HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n");
+    assert.match(answer, /^HTTP\/1\.1 400 /);
     assert.deepEqual((await api("api/status")).json(), { version: "9.9.9" });
   } finally {
     server.close();

@@ -4718,6 +4718,13 @@ async function readJson(request) {
   if (typeof body !== "object" || body === null || Array.isArray(body)) throw new SettingsError("error.notObject");
   return body;
 }
+function requestUrl(request) {
+  try {
+    return new URL(request.url, "http://localhost");
+  } catch {
+    return null;
+  }
+}
 function decodeSegment(segment) {
   try {
     return decodeURIComponent(segment);
@@ -4773,7 +4780,8 @@ function createLocalServer({ device, paths, webRoot, status, push = sendPush, ho
   return http.createServer(async (request, response) => {
     const host = request.headers.host;
     if (!allowedHost(host)) return send(response, 403, { error: "host not allowed" });
-    const url = new URL(request.url, "http://localhost");
+    const url = requestUrl(request);
+    if (!url) return send(response, 400, { error: "bad request" });
     const [, given = "", ...rest] = url.pathname.split("/");
     if (!keyMatches(given, device.urlKey)) return send(response, 404, { error: "not found" });
     if (rest.length === 0) {
