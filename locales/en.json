@@ -136,6 +136,8 @@
       "mixed": "Mixed",
       "eachDevice": "Each device: {{list}}",
       "named": "{{name}}: {{text}}",
+      "applyFrom": "Apply to every device",
+      "appliedFrom": "{{label}} now uses {{name}}'s value on every device",
       "saving": "Saving…",
       "saved": "Saved",
       "resetDone": "{{label}} reset to default",

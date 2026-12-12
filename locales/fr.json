@@ -136,6 +136,8 @@
       "mixed": "Mixte",
       "eachDevice": "Par appareil : {{list}}",
       "named": "{{name}} : {{text}}",
+      "applyFrom": "Appliquer à tous les appareils",
+      "appliedFrom": "{{label}} utilise maintenant la valeur de {{name}} sur tous les appareils",
       "saving": "Enregistrement…",
       "saved": "Enregistré",
       "resetDone": "{{label}} rétabli à la valeur par défaut",

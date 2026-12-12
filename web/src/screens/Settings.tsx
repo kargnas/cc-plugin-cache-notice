@@ -113,7 +113,7 @@ function ThemeRow({ def, showPath }: { def: Def; showPath: boolean }) {
       onReset={() => {
         const previous = theme;
         setTheme("system");
-        undoToast(label, () => setTheme(previous));
+        undoToast(t("dash.settings.resetDone", { label }), () => setTheme(previous));
       }}
       extraBadge={<Badge>{t("dash.settings.thisBrowser")}</Badge>}
       controlId={`setting-${def.id}`}

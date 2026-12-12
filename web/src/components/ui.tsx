@@ -194,9 +194,38 @@ export function Segmented<T extends string>({ value, options, onChange, label, d
   );
 }
 
-export type PopUpOption<T extends string> = { value: T; label: string; lang?: string };
+export type PopUpOption<T extends string> = { value: T; label: string; detail?: string; lang?: string };
 
-export function PopUpButton<T extends string>({ id, value, placeholder, options, onChange, label, disabled, className }: { id?: string; value: T | null; placeholder?: string; options: PopUpOption<T>[]; onChange: (value: T) => void; label: string; disabled?: boolean; className?: string }) {
+const POPUP_LOOKS = {
+  field: { trigger: "h-8 gap-1.5 bg-secondary pr-1.5 pl-2.5 text-body hover:bg-foreground/7 aria-expanded:bg-foreground/7 any-pointer-coarse:h-10", empty: "text-muted-foreground", chevron: "size-3.5 text-muted-foreground" },
+  badge: { trigger: "h-5 gap-1 bg-warning-surface px-1.5 text-micro text-warning hover:bg-warning/20 aria-expanded:bg-warning/20", empty: "", chevron: "size-3" },
+};
+
+export function PopUpButton<T extends string>({
+  id,
+  value,
+  placeholder,
+  options,
+  onChange,
+  label,
+  heading,
+  icon,
+  look = "field",
+  disabled,
+  className,
+}: {
+  id?: string;
+  value: T | null;
+  placeholder?: string;
+  options: PopUpOption<T>[];
+  onChange: (value: T) => void;
+  label: string;
+  heading?: string;
+  icon?: ReactNode;
+  look?: keyof typeof POPUP_LOOKS;
+  disabled?: boolean;
+  className?: string;
+}) {
   const menuId = useId();
   const trigger = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLUListElement>(null);
@@ -264,18 +293,20 @@ export function PopUpButton<T extends string>({ id, value, placeholder, options,
         aria-label={label}
         popoverTarget={menuId}
         disabled={disabled}
+        onClick={(event) => event.stopPropagation()}
         onKeyDown={(event) => {
           if ((event.key === "ArrowDown" || event.key === "ArrowUp") && !open) {
             event.preventDefault();
             menu.current?.showPopover();
           }
         }}
-        className={cn("relative touch-hit inline-flex h-8 max-w-full min-w-0 items-center gap-1.5 rounded-md bg-secondary pr-1.5 pl-2.5 text-body font-medium tabular-nums transition-colors hover:bg-foreground/7 disabled:opacity-50 aria-expanded:bg-foreground/7 any-pointer-coarse:h-10", FOCUS, className)}
+        className={cn("relative touch-hit inline-flex max-w-full min-w-0 items-center rounded-md font-medium tabular-nums transition-colors disabled:opacity-50", POPUP_LOOKS[look].trigger, FOCUS, className)}
       >
-        <span lang={options[chosen]?.lang} className={cn("min-w-0 flex-1 truncate text-start", chosen === -1 && "text-muted-foreground")}>
+        {icon}
+        <span lang={options[chosen]?.lang} className={cn("min-w-0 flex-1 truncate text-start", chosen === -1 && POPUP_LOOKS[look].empty)}>
           {options[chosen]?.label ?? value ?? placeholder}
         </span>
-        <ChevronsUpDown aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
+        <ChevronsUpDown aria-hidden className={cn("shrink-0", POPUP_LOOKS[look].chevron)} />
       </button>
       <ul
         ref={menu}
@@ -296,8 +327,14 @@ export function PopUpButton<T extends string>({ id, value, placeholder, options,
           });
         }}
         onKeyDown={menuKey}
+        onClick={(event) => event.stopPropagation()}
         className="absolute inset-auto m-0 max-h-[min(360px,70vh)] max-w-[min(20rem,calc(100vw-1rem))] overflow-y-auto rounded-xl border bg-popover p-1 text-popover-foreground shadow-menu outline-hidden motion-safe:animate-menu-in motion-reduce:animate-fade-in"
       >
+        {heading && (
+          <li role="presentation" aria-hidden className="px-2 pt-1 pb-1.5 text-micro font-semibold text-muted-foreground">
+            {heading}
+          </li>
+        )}
         {options.map((option, index) => (
           <li
             key={option.value}
@@ -309,8 +346,9 @@ export function PopUpButton<T extends string>({ id, value, placeholder, options,
             onClick={() => pick(index)}
             className={cn("flex h-7.5 items-center gap-6 rounded-md px-2 text-body any-pointer-coarse:h-11", index === active && "bg-primary/10 dark:bg-primary/14")}
           >
-            <span className="min-w-0 flex-1 truncate">{option.label}</span>
-            <Check aria-hidden className={cn("size-4 shrink-0 text-primary", index !== chosen && "invisible")} />
+            <span className={cn("min-w-0 truncate", !option.detail && "flex-1")}>{option.label}</span>
+            {option.detail && <span className="min-w-0 flex-1 truncate text-end text-muted-foreground">{option.detail}</span>}
+            {chosen !== -1 && <Check aria-hidden className={cn("size-4 shrink-0 text-primary", index !== chosen && "invisible")} />}
           </li>
         ))}
       </ul>

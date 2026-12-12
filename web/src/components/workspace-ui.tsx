@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { href, navigate, useRoute } from "../router";
 import { readPath, same } from "../settings-path";
 import { isReady, useApp, useSelfName, type FailedSlot, type Outcome } from "../state";
-import { Badge, Button, cn, endsTextSelection, Notice, PopUpButton, Spinner, useToast } from "./ui";
+import { Badge, Button, cn, endsTextSelection, Notice, PopUpButton, Spinner, useToast, type PopUpOption } from "./ui";
 
 const ALL_DEVICES = "";
 
@@ -49,8 +49,10 @@ export function useListText() {
 export function useUndoToast() {
   const { t } = useTranslation();
   const notify = useToast();
-  return (label: string, undo: () => void) => notify(t("dash.settings.resetDone", { label }), { action: { label: t("dash.common.undo"), run: undo } });
+  return (text: string, undo: () => void) => notify(text, { action: { label: t("dash.common.undo"), run: undo } });
 }
+
+type EachDevice = { text: string; options: PopUpOption<string>[]; apply: (id: string) => void };
 
 export function useSetting(path: string[], label: string, format: (value: unknown) => string) {
   const { t } = useTranslation();
@@ -73,9 +75,20 @@ export function useSetting(path: string[], label: string, format: (value: unknow
       onReset: () => {
         const previous = field.values.filter((entry) => !same(entry.value, fallback));
         workspace.write(path, fallback);
-        undoToast(label, () => workspace.writeEach(path, previous));
+        undoToast(t("dash.settings.resetDone", { label }), () => workspace.writeEach(path, previous));
       },
-      eachDevice: field.mixed ? t("dash.settings.eachDevice", { list: listText(field.values.map((entry) => t("dash.settings.named", { name: entry.name, text: format(entry.value) }))) }) : null,
+      eachDevice: field.mixed
+        ? {
+            text: t("dash.settings.eachDevice", { list: listText(field.values.map((entry) => t("dash.settings.named", { name: entry.name, text: format(entry.value) }))) }),
+            options: field.values.map((entry) => ({ value: entry.id, label: entry.name, detail: format(entry.value) })),
+            apply: (id: string) => {
+              const source = field.values.find((entry) => entry.id === id)!;
+              const previous = field.values.filter((entry) => !same(entry.value, source.value));
+              workspace.writeEach(path, previous.map((entry) => ({ ...entry, value: source.value })));
+              undoToast(t("dash.settings.appliedFrom", { label, name: source.name }), () => workspace.writeEach(path, previous));
+            },
+          }
+        : null,
       warnings: field.unsupported.map((name) => t("dash.settings.unsupported", { name })),
       outcome: workspace.outcome(path),
       onRetry: () => workspace.retry(path),
@@ -132,7 +145,7 @@ export function SettingRow({
   resetLabel?: string;
   onReset?: () => void;
   extraBadge?: ReactNode;
-  eachDevice?: string | null;
+  eachDevice?: EachDevice | null;
   warnings?: string[];
   outcome?: Outcome | null;
   onRetry?: () => void;
@@ -143,6 +156,10 @@ export function SettingRow({
   rowClick?: () => void;
 }) {
   const { t } = useTranslation();
+  const refocus = () => {
+    if (controlId) requestAnimationFrame(() => document.getElementById(controlId)?.focus({ preventScroll: true }));
+  };
+  const mixedIcon = <Layers aria-hidden className="size-3" />;
   const reset = modified && !disabled && onReset && resetLabel && (
     <Button
       variant="ghost"
@@ -153,7 +170,7 @@ export function SettingRow({
         event.stopPropagation();
         event.preventDefault();
         onReset();
-        if (controlId) requestAnimationFrame(() => document.getElementById(controlId)?.focus({ preventScroll: true }));
+        refocus();
       }}
     >
       <RotateCcw aria-hidden className="text-muted-foreground" />
@@ -170,12 +187,27 @@ export function SettingRow({
           <span className="text-body font-medium">{label}</span>
         )}
         {extraBadge}
-        {eachDevice && (
-          <Badge tone="warning" className="gap-1">
-            <Layers aria-hidden className="size-3" />
-            {t("dash.settings.mixed")}
-          </Badge>
-        )}
+        {eachDevice &&
+          (disabled ? (
+            <Badge tone="warning" className="gap-1">
+              {mixedIcon}
+              {t("dash.settings.mixed")}
+            </Badge>
+          ) : (
+            <PopUpButton
+              look="badge"
+              icon={mixedIcon}
+              label={t("dash.settings.applyFrom")}
+              heading={t("dash.settings.applyFrom")}
+              value={null}
+              placeholder={t("dash.settings.mixed")}
+              options={eachDevice.options}
+              onChange={(id) => {
+                eachDevice.apply(id);
+                refocus();
+              }}
+            />
+          ))}
         {modified && <Badge>{t("dash.settings.modified")}</Badge>}
         <OutcomeMark outcome={outcome} />
       </div>
@@ -186,7 +218,7 @@ export function SettingRow({
           {defaultText && t("dash.settings.default", { value: defaultText })}
         </p>
       )}
-      {eachDevice && <p className="mt-0.5 text-caption text-muted-foreground">{eachDevice}</p>}
+      {eachDevice && <p className="mt-0.5 text-caption text-muted-foreground">{eachDevice.text}</p>}
       {warnings.map((warning) => (
         <p key={warning} className="mt-0.5 text-caption text-warning">
           {warning}

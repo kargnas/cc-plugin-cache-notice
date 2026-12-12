@@ -136,6 +136,8 @@
       "mixed": "Gemischt",
       "eachDevice": "Je Gerät: {{list}}",
       "named": "{{name}}: {{text}}",
+      "applyFrom": "Auf alle Geräte anwenden",
+      "appliedFrom": "{{label}} verwendet jetzt auf allen Geräten den Wert von {{name}}",
       "saving": "Wird gespeichert…",
       "saved": "Gespeichert",
       "resetDone": "{{label}} auf Standard zurückgesetzt",

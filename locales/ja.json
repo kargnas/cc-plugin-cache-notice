@@ -133,6 +133,8 @@
       "mixed": "混在",
       "eachDevice": "デバイスごとの値: {{list}}",
       "named": "{{name}}: {{text}}",
+      "applyFrom": "すべてのデバイスに適用",
+      "appliedFrom": "すべてのデバイスの{{label}}を{{name}}の値に揃えました",
       "saving": "保存しています…",
       "saved": "保存しました",
       "resetDone": "{{label}}を既定値に戻しました",

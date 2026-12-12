@@ -133,6 +133,8 @@
       "mixed": "기기마다 다름",
       "eachDevice": "기기별 값: {{list}}",
       "named": "{{name}}: {{text}}",
+      "applyFrom": "모든 기기에 적용",
+      "appliedFrom": "모든 기기의 {{label}}을(를) {{name}}의 값으로 맞췄어요",
       "saving": "저장하는 중…",
       "saved": "저장됨",
       "resetDone": "{{label}}을(를) 기본값으로 되돌렸어요",
