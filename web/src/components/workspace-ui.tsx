@@ -6,6 +6,8 @@ import { readPath, same } from "../settings-path";
 import { isReady, useApp, useSelfName, type FailedSlot, type Outcome } from "../state";
 import { Badge, Button, cn, endsTextSelection, Notice, PopUpButton, Spinner, useToast } from "./ui";
 
+const ALL_DEVICES = "";
+
 export function ScopePicker({ device }: { device: string | null }) {
   const { t } = useTranslation();
   const { fleet } = useApp();
@@ -13,8 +15,8 @@ export function ScopePicker({ device }: { device: string | null }) {
   const id = useId();
   const selfName = useSelfName();
   const peers = fleet.fleet?.devices.filter((entry) => entry.paired) ?? [];
-  const value = device ?? "all";
-  const known = value === "self" || value === "all" || peers.some((peer) => peer.id === value);
+  const value = device ?? ALL_DEVICES;
+  const known = value === "self" || value === ALL_DEVICES || peers.some((peer) => peer.id === value);
 
   return (
     <div className="flex min-w-0 items-center gap-2">
@@ -25,10 +27,10 @@ export function ScopePicker({ device }: { device: string | null }) {
         id={id}
         label={t("dash.scope.label")}
         value={value}
-        onChange={(next) => navigate(href(route.path, { ...Object.fromEntries(route.params), device: next === "all" ? null : next }))}
+        onChange={(next) => navigate(href(route.path, { ...Object.fromEntries(route.params), device: next }))}
         className="max-w-60"
         options={[
-          ...(peers.length > 0 || value === "all" ? [{ value: "all", label: t("dash.scope.all", { count: peers.length + 1 }) }] : []),
+          ...(peers.length > 0 || value === ALL_DEVICES ? [{ value: ALL_DEVICES, label: t("dash.scope.all", { count: peers.length + 1 }) }] : []),
           { value: "self", label: selfName ? t("dash.device.thisNamed", { name: selfName }) : t("dash.device.thisDevice") },
           ...peers.map((peer) => ({ value: peer.id, label: peer.reachable ? peer.name : t("dash.device.unreachableNamed", { name: peer.name }) })),
           ...(known ? [] : [{ value, label: t("dash.device.unknown") }]),

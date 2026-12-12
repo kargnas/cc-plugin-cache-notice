@@ -17,7 +17,7 @@ function Boot() {
   const route = useRoute();
   const [boot, setBoot] = useState<{ status: "loading" } | { status: "error"; error: string } | { status: "ready"; meta: SettingsMeta }>({ status: "loading" });
   const screen = SCREENS.includes(route.path[0] as Screen) ? (route.path[0] as Screen) : "settings";
-  const deviceParam = route.params.get("device");
+  const deviceParam = route.params.get("device") || null;
   const [device, setDevice] = useState<string | null>(DEVICE_SCREENS.includes(screen) ? deviceParam : null);
 
   useEffect(() => {
