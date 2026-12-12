@@ -17654,6 +17654,7 @@ function TextField({ id, value, onCommit, validate, placeholder, disabled, class
 	});
 }
 // web/src/components/workspace-ui.tsx
+var ALL_DEVICES = "";
 function ScopePicker({ device }) {
 	const { t } = useTranslation();
 	const { fleet } = useApp();
@@ -17661,8 +17662,8 @@ function ScopePicker({ device }) {
 	const id = (0, import_react.useId)();
 	const selfName = useSelfName();
 	const peers = fleet.fleet?.devices.filter((entry) => entry.paired) ?? [];
-	const value = device ?? "all";
-	const known = value === "self" || value === "all" || peers.some((peer) => peer.id === value);
+	const value = device ?? ALL_DEVICES;
+	const known = value === "self" || value === ALL_DEVICES || peers.some((peer) => peer.id === value);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "flex min-w-0 items-center gap-2",
 		children: [
@@ -17677,12 +17678,12 @@ function ScopePicker({ device }) {
 				value,
 				onChange: (next) => navigate(href(route.path, {
 					...Object.fromEntries(route.params),
-					device: next === "all" ? null : next
+					device: next
 				})),
 				className: "max-w-60",
 				options: [
-					...peers.length > 0 || value === "all" ? [{
-						value: "all",
+					...peers.length > 0 || value === ALL_DEVICES ? [{
+						value: ALL_DEVICES,
 						label: t("dash.scope.all", { count: peers.length + 1 })
 					}] : [],
 					{
@@ -20839,7 +20840,7 @@ function Boot() {
 	const route = useRoute();
 	const [boot, setBoot] = (0, import_react.useState)({ status: "loading" });
 	const screen = SCREENS.includes(route.path[0]) ? route.path[0] : "settings";
-	const deviceParam = route.params.get("device");
+	const deviceParam = route.params.get("device") || null;
 	const [device, setDevice] = (0, import_react.useState)(DEVICE_SCREENS.includes(screen) ? deviceParam : null);
 	(0, import_react.useEffect)(() => {
 		if (DEVICE_SCREENS.includes(screen)) setDevice(deviceParam);
