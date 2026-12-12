@@ -133,6 +133,8 @@
       "mixed": "不一致",
       "eachDevice": "各设备：{{list}}",
       "named": "{{name}}：{{text}}",
+      "applyFrom": "应用到所有设备",
+      "appliedFrom": "已将所有设备的“{{label}}”设为 {{name}} 的值",
       "saving": "正在保存…",
       "saved": "已保存",
       "resetDone": "已将“{{label}}”恢复为默认值",
