@@ -3052,10 +3052,31 @@ var de_default = {
         reset: "Alle anzeigen",
         label_one: "Streudiagramm mit {{count}} verlorenem Cache von {{from}} bis {{to}}, nach geschriebenen Tokens",
         label_other: "Streudiagramm mit {{count}} verlorenen Caches von {{from}} bis {{to}}, nach geschriebenen Tokens",
-        helpMouse: "Zieh über das Diagramm, um zu zoomen. Klicke auf eine leere Stelle, um hineinzuzoomen. Klicke auf eine Ursache, um sie im Diagramm aus- oder einzublenden, oder auf eine Zeile unter „Ursachen“, um nur diese Ursache zu zeigen.",
-        helpTouch: "Zieh seitlich, um zu zoomen. Tippe auf eine leere Stelle, um hineinzuzoomen. Tippe auf eine Ursache, um sie im Diagramm aus- oder einzublenden, oder auf eine Zeile unter „Ursachen“, um nur diese Ursache zu zeigen.",
+        helpMouse: "Zieh über das Diagramm, um zu zoomen. Klicke auf eine leere Stelle, um hineinzuzoomen. Klicke auf eine Ursache, um sie im Diagramm aus- oder einzublenden, oder auf eine Zeile unter „Ursachen“, um nur diese Ursache zu zeigen. Klicke auf eine Version, um die Zeiträume davor und danach zusammenzufassen.",
+        helpTouch: "Zieh seitlich, um zu zoomen. Tippe auf eine leere Stelle, um hineinzuzoomen. Tippe auf eine Ursache, um sie im Diagramm aus- oder einzublenden, oder auf eine Zeile unter „Ursachen“, um nur diese Ursache zu zeigen. Tippe auf eine Version, um die Zeiträume davor und danach zusammenzufassen.",
         legend: "Im Diagramm gezeigte Ursachen",
         allHidden: "Alle Ursachen sind ausgeblendet. Wähle unten eine Ursache, um sie wieder einzublenden."
+      },
+      hours: {
+        title: "Geschriebene Tokens nach Stunde",
+        label: "Geschriebene Tokens pro Stunde, eine Zeile pro Tag",
+        change: "ggü. Vortag",
+        changeLabel: "{{change}} gegenüber denselben Stunden am Vortag",
+        cell_one: "{{time}}: {{count}} verlorener Cache, {{written}} Tokens geschrieben",
+        cell_other: "{{time}}: {{count}} verlorene Caches, {{written}} Tokens geschrieben",
+        unrecorded: "{{time}}: nicht auf jedem Gerät aufgezeichnet",
+        none: "Nicht aufgezeichnet",
+        help: "Je dunkler die Stunde, desto mehr Tokens wurden geschrieben. Klicke auf eine Stunde, um das Diagramm darunter auf sie zu zoomen."
+      },
+      steps: {
+        perHour: "{{value}}/Std.",
+        title_one: "{{from}} – {{to}}: {{count}} verlorener Cache, {{written}} Tokens geschrieben, {{perHour}} pro Stunde",
+        title_other: "{{from}} – {{to}}: {{count}} verlorene Caches, {{written}} Tokens geschrieben, {{perHour}} pro Stunde",
+        unrecorded: "Nicht auf jedem Gerät aufgezeichnet"
+      },
+      markers: {
+        title: "Versionen",
+        item: "Zuerst gesehen am {{time}} auf {{devices}}"
       },
       causes: {
         title: "Ursachen",
@@ -3786,10 +3807,31 @@ var en_default = {
         reset: "Show all",
         label_one: "Scatter chart of {{count}} break from {{from}} to {{to}}, by tokens written",
         label_other: "Scatter chart of {{count}} breaks from {{from}} to {{to}}, by tokens written",
-        helpMouse: "Drag across the chart to zoom. Click empty space to zoom in. Click a cause to hide or show it in the chart, or a row under Causes to show only that cause.",
-        helpTouch: "Drag sideways to zoom. Tap empty space to zoom in. Tap a cause to hide or show it in the chart, or a row under Causes to show only that cause.",
+        helpMouse: "Drag across the chart to zoom. Click empty space to zoom in. Click a cause to hide or show it in the chart, or a row under Causes to show only that cause. Click a version to merge the periods on both sides of it.",
+        helpTouch: "Drag sideways to zoom. Tap empty space to zoom in. Tap a cause to hide or show it in the chart, or a row under Causes to show only that cause. Tap a version to merge the periods on both sides of it.",
         legend: "Causes shown in the chart",
         allHidden: "Every cause is hidden. Pick a cause below to show it again."
+      },
+      hours: {
+        title: "Tokens written by hour",
+        label: "Tokens written in each hour, one row per day",
+        change: "vs. day before",
+        changeLabel: "{{change}} compared with the same hours the day before",
+        cell_one: "{{time}}: {{count}} break, {{written}} tokens written",
+        cell_other: "{{time}}: {{count}} breaks, {{written}} tokens written",
+        unrecorded: "{{time}}: not recorded on every device",
+        none: "Not recorded",
+        help: "Darker hours wrote more tokens. Click an hour to zoom the chart below to it."
+      },
+      steps: {
+        perHour: "{{value}}/h",
+        title_one: "{{from}} – {{to}}: {{count}} break, {{written}} tokens written, {{perHour}} per hour",
+        title_other: "{{from}} – {{to}}: {{count}} breaks, {{written}} tokens written, {{perHour}} per hour",
+        unrecorded: "Not recorded on every device"
+      },
+      markers: {
+        title: "Versions",
+        item: "First seen {{time}} on {{devices}}"
       },
       causes: {
         title: "Causes",
@@ -4520,10 +4562,31 @@ var es_default = {
         reset: "Mostrar todo",
         label_one: "Gráfico de dispersión de {{count}} pérdida entre {{from}} y {{to}}, según los tokens escritos",
         label_other: "Gráfico de dispersión de {{count}} pérdidas entre {{from}} y {{to}}, según los tokens escritos",
-        helpMouse: "Arrastra sobre el gráfico para ampliar. Haz clic en un espacio vacío para acercar. Haz clic en una causa para ocultarla o mostrarla en el gráfico, o en una fila de «Causas» para ver solo esa causa.",
-        helpTouch: "Arrastra hacia los lados para ampliar. Toca un espacio vacío para acercar. Toca una causa para ocultarla o mostrarla en el gráfico, o una fila de «Causas» para ver solo esa causa.",
+        helpMouse: "Arrastra sobre el gráfico para ampliar. Haz clic en un espacio vacío para acercar. Haz clic en una causa para ocultarla o mostrarla en el gráfico, o en una fila de «Causas» para ver solo esa causa. Haz clic en una versión para unir los periodos de antes y después.",
+        helpTouch: "Arrastra hacia los lados para ampliar. Toca un espacio vacío para acercar. Toca una causa para ocultarla o mostrarla en el gráfico, o una fila de «Causas» para ver solo esa causa. Toca una versión para unir los periodos de antes y después.",
         legend: "Causas mostradas en el gráfico",
         allHidden: "Todas las causas están ocultas. Elige una causa abajo para volver a mostrarla."
+      },
+      hours: {
+        title: "Tokens escritos por hora",
+        label: "Tokens escritos en cada hora, una fila por día",
+        change: "vs. día anterior",
+        changeLabel: "{{change}} respecto a las mismas horas del día anterior",
+        cell_one: "{{time}}: {{count}} pérdida, {{written}} tokens escritos",
+        cell_other: "{{time}}: {{count}} pérdidas, {{written}} tokens escritos",
+        unrecorded: "{{time}}: no se registró en todos los dispositivos",
+        none: "Sin registro",
+        help: "Cuanto más oscura es la hora, más tokens se escribieron. Haz clic en una hora para ampliar el gráfico de abajo a esa hora."
+      },
+      steps: {
+        perHour: "{{value}}/h",
+        title_one: "{{from}} – {{to}}: {{count}} pérdida, {{written}} tokens escritos, {{perHour}} por hora",
+        title_other: "{{from}} – {{to}}: {{count}} pérdidas, {{written}} tokens escritos, {{perHour}} por hora",
+        unrecorded: "No se registró en todos los dispositivos"
+      },
+      markers: {
+        title: "Versiones",
+        item: "Vista por primera vez el {{time}} en {{devices}}"
       },
       causes: {
         title: "Causas",
@@ -5254,10 +5317,31 @@ var fr_default = {
         reset: "Tout afficher",
         label_one: "Nuage de points de {{count}} cache perdu entre {{from}} et {{to}}, selon les tokens écrits",
         label_other: "Nuage de points de {{count}} caches perdus entre {{from}} et {{to}}, selon les tokens écrits",
-        helpMouse: "Faites glisser sur le graphique pour zoomer. Cliquez sur un espace vide pour agrandir. Cliquez sur une cause pour la masquer ou l’afficher dans le graphique, ou sur une ligne de « Causes » pour n’afficher que cette cause.",
-        helpTouch: "Faites glisser latéralement pour zoomer. Touchez un espace vide pour agrandir. Touchez une cause pour la masquer ou l’afficher dans le graphique, ou une ligne de « Causes » pour n’afficher que cette cause.",
+        helpMouse: "Faites glisser sur le graphique pour zoomer. Cliquez sur un espace vide pour agrandir. Cliquez sur une cause pour la masquer ou l’afficher dans le graphique, ou sur une ligne de « Causes » pour n’afficher que cette cause. Cliquez sur une version pour fusionner les périodes avant et après.",
+        helpTouch: "Faites glisser latéralement pour zoomer. Touchez un espace vide pour agrandir. Touchez une cause pour la masquer ou l’afficher dans le graphique, ou une ligne de « Causes » pour n’afficher que cette cause. Touchez une version pour fusionner les périodes avant et après.",
         legend: "Causes affichées dans le graphique",
         allHidden: "Toutes les causes sont masquées. Choisissez une cause ci-dessous pour l’afficher à nouveau."
+      },
+      hours: {
+        title: "Tokens écrits par heure",
+        label: "Tokens écrits à chaque heure, une ligne par jour",
+        change: "vs veille",
+        changeLabel: "{{change}} par rapport aux mêmes heures la veille",
+        cell_one: "{{time}} : {{count}} cache perdu, {{written}} tokens écrits",
+        cell_other: "{{time}} : {{count}} caches perdus, {{written}} tokens écrits",
+        unrecorded: "{{time}} : pas enregistré sur tous les appareils",
+        none: "Non enregistré",
+        help: "Plus l’heure est foncée, plus de tokens ont été écrits. Cliquez sur une heure pour zoomer le graphique ci-dessous sur cette heure."
+      },
+      steps: {
+        perHour: "{{value}}/h",
+        title_one: "{{from}} – {{to}} : {{count}} cache perdu, {{written}} tokens écrits, {{perHour}} par heure",
+        title_other: "{{from}} – {{to}} : {{count}} caches perdus, {{written}} tokens écrits, {{perHour}} par heure",
+        unrecorded: "Pas enregistré sur tous les appareils"
+      },
+      markers: {
+        title: "Versions",
+        item: "Vu pour la première fois le {{time}} sur {{devices}}"
       },
       causes: {
         title: "Causes",
@@ -5982,10 +6066,29 @@ var ja_default = {
         title: "キャッシュ切れの推移",
         reset: "すべて表示",
         label_other: "{{from}}〜{{to}} のキャッシュ切れ {{count}} 件を書き込みトークン数で示した散布図",
-        helpMouse: "チャート上を横にドラッグすると拡大します。空いている所をクリックしても拡大します。原因をクリックするとチャートでの表示・非表示を切り替え、「原因」表の行をクリックするとその原因だけを表示します。",
-        helpTouch: "横にドラッグすると拡大します。空いている所をタップしても拡大します。原因をタップするとチャートでの表示・非表示を切り替え、「原因」表の行をタップするとその原因だけを表示します。",
+        helpMouse: "チャート上を横にドラッグすると拡大します。空いている所をクリックしても拡大します。原因をクリックするとチャートでの表示・非表示を切り替え、「原因」表の行をクリックするとその原因だけを表示します。バージョンをクリックすると、その前後の期間をまとめます。",
+        helpTouch: "横にドラッグすると拡大します。空いている所をタップしても拡大します。原因をタップするとチャートでの表示・非表示を切り替え、「原因」表の行をタップするとその原因だけを表示します。バージョンをタップすると、その前後の期間をまとめます。",
         legend: "チャートに表示する原因",
         allHidden: "すべての原因を非表示にしています。下の原因を選ぶと再び表示します。"
+      },
+      hours: {
+        title: "時間帯別の書き込んだトークン",
+        label: "1 日を 1 行にした時間帯別の書き込んだトークン",
+        change: "前日比",
+        changeLabel: "前日の同じ時間帯と比べて {{change}}",
+        cell_other: "{{time}}: キャッシュ切れ {{count}} 件、{{written}} トークン書き込み",
+        unrecorded: "{{time}}: すべてのデバイスでは記録されていません",
+        none: "記録なし",
+        help: "色が濃いほど多くのトークンを書き込んだ時間帯です。マスをクリックすると、下のチャートがその 1 時間に拡大します。"
+      },
+      steps: {
+        perHour: "1 時間あたり {{value}}",
+        title_other: "{{from}} – {{to}}: キャッシュ切れ {{count}} 件、{{written}} トークン書き込み、1 時間あたり {{perHour}}",
+        unrecorded: "すべてのデバイスでは記録されていない期間です"
+      },
+      markers: {
+        title: "バージョン",
+        item: "{{devices}} で {{time}} に初めて確認"
       },
       causes: {
         title: "原因",
@@ -6707,10 +6810,29 @@ var ko_default = {
         title: "시간별 깨짐",
         reset: "전체 보기",
         label_other: "{{from}}부터 {{to}}까지 깨짐 {{count}}개를 쓴 토큰으로 나타낸 산점도",
-        helpMouse: "차트를 가로로 끌어 확대하세요. 빈 곳을 누르면 확대돼요. 원인을 누르면 차트에서 숨기거나 다시 표시하고, 원인 표의 행을 누르면 그 원인만 보여요.",
-        helpTouch: "옆으로 끌어 확대하세요. 빈 곳을 탭하면 확대돼요. 원인을 탭하면 차트에서 숨기거나 다시 표시하고, 원인 표의 행을 탭하면 그 원인만 보여요.",
+        helpMouse: "차트를 가로로 끌어 확대하세요. 빈 곳을 누르면 확대돼요. 원인을 누르면 차트에서 숨기거나 다시 표시하고, 원인 표의 행을 누르면 그 원인만 보여요. 버전을 누르면 그 앞뒤 구간을 합쳐요.",
+        helpTouch: "옆으로 끌어 확대하세요. 빈 곳을 탭하면 확대돼요. 원인을 탭하면 차트에서 숨기거나 다시 표시하고, 원인 표의 행을 탭하면 그 원인만 보여요. 버전을 탭하면 그 앞뒤 구간을 합쳐요.",
         legend: "차트에 표시할 원인",
         allHidden: "모든 원인을 숨겼어요. 아래에서 원인을 눌러 다시 표시하세요."
+      },
+      hours: {
+        title: "시간대별 쓴 토큰",
+        label: "하루를 한 줄로 나눈 시간대별 쓴 토큰",
+        change: "전날 대비",
+        changeLabel: "전날 같은 시간대보다 {{change}}",
+        cell_other: "{{time}}: 깨짐 {{count}}개, 토큰 {{written}}개 씀",
+        unrecorded: "{{time}}: 모든 기기에서 기록되지는 않았어요",
+        none: "기록 없음",
+        help: "진할수록 토큰을 많이 쓴 시간대예요. 칸을 누르면 아래 차트가 그 시간으로 확대돼요."
+      },
+      steps: {
+        perHour: "시간당 {{value}}",
+        title_other: "{{from}} – {{to}}: 깨짐 {{count}}개, 토큰 {{written}}개 씀, 시간당 {{perHour}}",
+        unrecorded: "모든 기기에서 기록되지는 않은 구간이에요"
+      },
+      markers: {
+        title: "버전",
+        item: "{{devices}}에서 {{time}}에 처음 보임"
       },
       causes: {
         title: "원인",
@@ -7432,10 +7554,29 @@ var zh_CN_default = {
         title: "失效随时间分布",
         reset: "显示全部",
         label_other: "{{from}} 至 {{to}} 的 {{count}} 次失效散点图，按写入的 token 数绘制",
-        helpMouse: "在图表上横向拖动即可放大。点击空白处也可放大。点击某个原因可在图表中隐藏或显示它，点击“原因”表中的行则只显示该原因。",
-        helpTouch: "横向拖动即可放大。轻点空白处也可放大。轻点某个原因可在图表中隐藏或显示它，轻点“原因”表中的行则只显示该原因。",
+        helpMouse: "在图表上横向拖动即可放大。点击空白处也可放大。点击某个原因可在图表中隐藏或显示它，点击“原因”表中的行则只显示该原因。点击某个版本可合并它前后的时段。",
+        helpTouch: "横向拖动即可放大。轻点空白处也可放大。轻点某个原因可在图表中隐藏或显示它，轻点“原因”表中的行则只显示该原因。轻点某个版本可合并它前后的时段。",
         legend: "图表中显示的原因",
         allHidden: "所有原因均已隐藏。点击下方的原因即可重新显示。"
+      },
+      hours: {
+        title: "按时段写入的 token",
+        label: "按天分行、按小时统计的写入 token",
+        change: "较前一日",
+        changeLabel: "与前一日同时段相比 {{change}}",
+        cell_other: "{{time}}：{{count}} 次失效，写入 {{written}} token",
+        unrecorded: "{{time}}：并非所有设备都有记录",
+        none: "无记录",
+        help: "颜色越深，该时段写入的 token 越多。点击格子可将下方图表放大到该小时。"
+      },
+      steps: {
+        perHour: "每小时 {{value}}",
+        title_other: "{{from}} – {{to}}：{{count}} 次失效，写入 {{written}} token，每小时 {{perHour}}",
+        unrecorded: "并非所有设备都有记录的时段"
+      },
+      markers: {
+        title: "版本",
+        item: "{{time}} 首次出现于 {{devices}}"
       },
       causes: {
         title: "原因",

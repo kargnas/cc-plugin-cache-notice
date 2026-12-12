@@ -86,7 +86,11 @@ export function appendHistory(file, entry, device, { now = Date.now() } = {}) {
   writeFileAtomic(file, serialize(loadEntries(file, device).filter((kept) => Date.parse(kept.at) >= now - RETENTION_MS)));
 }
 
-export const historySince = (file, since, device) =>
-  loadEntries(file, device)
-    .filter((entry) => since === null || Date.parse(entry.at) >= since)
-    .reverse();
+export function readHistory(file, since, device) {
+  const entries = loadEntries(file, device);
+  const oldest = entries.reduce((min, entry) => Math.min(min, Date.parse(entry.at)), Infinity);
+  return {
+    entries: entries.filter((entry) => since === null || Date.parse(entry.at) >= since).reverse(),
+    recordedFrom: Number.isFinite(oldest) ? new Date(oldest).toISOString() : null,
+  };
+}

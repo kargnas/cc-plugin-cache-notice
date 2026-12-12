@@ -425,10 +425,31 @@
         "reset": "Tout afficher",
         "label_one": "Nuage de points de {{count}} cache perdu entre {{from}} et {{to}}, selon les tokens écrits",
         "label_other": "Nuage de points de {{count}} caches perdus entre {{from}} et {{to}}, selon les tokens écrits",
-        "helpMouse": "Faites glisser sur le graphique pour zoomer. Cliquez sur un espace vide pour agrandir. Cliquez sur une cause pour la masquer ou l’afficher dans le graphique, ou sur une ligne de « Causes » pour n’afficher que cette cause.",
-        "helpTouch": "Faites glisser latéralement pour zoomer. Touchez un espace vide pour agrandir. Touchez une cause pour la masquer ou l’afficher dans le graphique, ou une ligne de « Causes » pour n’afficher que cette cause.",
+        "helpMouse": "Faites glisser sur le graphique pour zoomer. Cliquez sur un espace vide pour agrandir. Cliquez sur une cause pour la masquer ou l’afficher dans le graphique, ou sur une ligne de « Causes » pour n’afficher que cette cause. Cliquez sur une version pour fusionner les périodes avant et après.",
+        "helpTouch": "Faites glisser latéralement pour zoomer. Touchez un espace vide pour agrandir. Touchez une cause pour la masquer ou l’afficher dans le graphique, ou une ligne de « Causes » pour n’afficher que cette cause. Touchez une version pour fusionner les périodes avant et après.",
         "legend": "Causes affichées dans le graphique",
         "allHidden": "Toutes les causes sont masquées. Choisissez une cause ci-dessous pour l’afficher à nouveau."
+      },
+      "hours": {
+        "title": "Tokens écrits par heure",
+        "label": "Tokens écrits à chaque heure, une ligne par jour",
+        "change": "vs veille",
+        "changeLabel": "{{change}} par rapport aux mêmes heures la veille",
+        "cell_one": "{{time}} : {{count}} cache perdu, {{written}} tokens écrits",
+        "cell_other": "{{time}} : {{count}} caches perdus, {{written}} tokens écrits",
+        "unrecorded": "{{time}} : pas enregistré sur tous les appareils",
+        "none": "Non enregistré",
+        "help": "Plus l’heure est foncée, plus de tokens ont été écrits. Cliquez sur une heure pour zoomer le graphique ci-dessous sur cette heure."
+      },
+      "steps": {
+        "perHour": "{{value}}/h",
+        "title_one": "{{from}} – {{to}} : {{count}} cache perdu, {{written}} tokens écrits, {{perHour}} par heure",
+        "title_other": "{{from}} – {{to}} : {{count}} caches perdus, {{written}} tokens écrits, {{perHour}} par heure",
+        "unrecorded": "Pas enregistré sur tous les appareils"
+      },
+      "markers": {
+        "title": "Versions",
+        "item": "Vu pour la première fois le {{time}} sur {{devices}}"
       },
       "causes": {
         "title": "Causes",

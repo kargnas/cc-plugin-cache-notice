@@ -425,10 +425,31 @@
         "reset": "Mostrar todo",
         "label_one": "Gráfico de dispersión de {{count}} pérdida entre {{from}} y {{to}}, según los tokens escritos",
         "label_other": "Gráfico de dispersión de {{count}} pérdidas entre {{from}} y {{to}}, según los tokens escritos",
-        "helpMouse": "Arrastra sobre el gráfico para ampliar. Haz clic en un espacio vacío para acercar. Haz clic en una causa para ocultarla o mostrarla en el gráfico, o en una fila de «Causas» para ver solo esa causa.",
-        "helpTouch": "Arrastra hacia los lados para ampliar. Toca un espacio vacío para acercar. Toca una causa para ocultarla o mostrarla en el gráfico, o una fila de «Causas» para ver solo esa causa.",
+        "helpMouse": "Arrastra sobre el gráfico para ampliar. Haz clic en un espacio vacío para acercar. Haz clic en una causa para ocultarla o mostrarla en el gráfico, o en una fila de «Causas» para ver solo esa causa. Haz clic en una versión para unir los periodos de antes y después.",
+        "helpTouch": "Arrastra hacia los lados para ampliar. Toca un espacio vacío para acercar. Toca una causa para ocultarla o mostrarla en el gráfico, o una fila de «Causas» para ver solo esa causa. Toca una versión para unir los periodos de antes y después.",
         "legend": "Causas mostradas en el gráfico",
         "allHidden": "Todas las causas están ocultas. Elige una causa abajo para volver a mostrarla."
+      },
+      "hours": {
+        "title": "Tokens escritos por hora",
+        "label": "Tokens escritos en cada hora, una fila por día",
+        "change": "vs. día anterior",
+        "changeLabel": "{{change}} respecto a las mismas horas del día anterior",
+        "cell_one": "{{time}}: {{count}} pérdida, {{written}} tokens escritos",
+        "cell_other": "{{time}}: {{count}} pérdidas, {{written}} tokens escritos",
+        "unrecorded": "{{time}}: no se registró en todos los dispositivos",
+        "none": "Sin registro",
+        "help": "Cuanto más oscura es la hora, más tokens se escribieron. Haz clic en una hora para ampliar el gráfico de abajo a esa hora."
+      },
+      "steps": {
+        "perHour": "{{value}}/h",
+        "title_one": "{{from}} – {{to}}: {{count}} pérdida, {{written}} tokens escritos, {{perHour}} por hora",
+        "title_other": "{{from}} – {{to}}: {{count}} pérdidas, {{written}} tokens escritos, {{perHour}} por hora",
+        "unrecorded": "No se registró en todos los dispositivos"
+      },
+      "markers": {
+        "title": "Versiones",
+        "item": "Vista por primera vez el {{time}} en {{devices}}"
       },
       "causes": {
         "title": "Causas",
