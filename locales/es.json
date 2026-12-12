@@ -245,7 +245,7 @@
         },
         "history": {
           "label": "Guardar historial",
-          "help": "Registra las pérdidas de caché para el informe. Este dispositivo guarda las 200 más recientes.",
+          "help": "Registra las pérdidas de caché para el informe. Este dispositivo guarda las pérdidas durante 90 días.",
           "keywords": "historial registro informe history record report log"
         },
         "autoStart": {
@@ -406,7 +406,7 @@
       "notCounted": "{{name}} todavía no ha contado ninguna respuesta.",
       "countsUnknown": "{{name}} usa una versión anterior que no indica cuándo empezó a contar.",
       "unreachable": "No se pudo llegar a {{name}}: {{reason}}. Faltan sus pérdidas de caché.",
-      "partial": "La lista muestra {{shown}} de {{total}} pérdidas. Cada dispositivo guarda sus 200 pérdidas más recientes, y un dispositivo con el historial desactivado no guarda ninguna.",
+      "partial": "La lista muestra {{shown}} de {{total}} pérdidas. Un dispositivo con el historial desactivado no guarda ninguna.",
       "empty": "No hubo pérdidas de caché en {{window}}.",
       "emptyRange": "No hay pérdidas en este intervalo.",
       "tokensWritten": "{{value}} tokens escritos",

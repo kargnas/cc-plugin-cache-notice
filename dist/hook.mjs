@@ -169,7 +169,7 @@ function ensureDevice(paths) {
 }
 
 // src/counts.mjs
-var COUNTS_RETENTION_MS = 90 * 864e5;
+var RETENTION_MS = 90 * 864e5;
 var hourKey = (ms) => new Date(ms).toISOString().slice(0, 13);
 async function countResponse(file, { at, broken }, { now = Date.now() } = {}) {
   await withFileLock(`${file}.lock`, () => {
@@ -177,7 +177,7 @@ async function countResponse(file, { at, broken }, { now = Date.now() } = {}) {
     const hour = hourKey(at);
     const bucket = counts[hour] ?? { responses: 0, breaks: 0 };
     counts[hour] = { responses: bucket.responses + 1, breaks: bucket.breaks + (broken ? 1 : 0) };
-    const cutoff = hourKey(now - COUNTS_RETENTION_MS);
+    const cutoff = hourKey(now - RETENTION_MS);
     const kept = Object.keys(counts).filter((key) => key >= cutoff).sort();
     writeFileAtomic(file, `${JSON.stringify(Object.fromEntries(kept.map((key) => [key, counts[key]])))}
 `);
@@ -188,7 +188,7 @@ async function countResponse(file, { at, broken }, { now = Date.now() } = {}) {
 import fs3 from "node:fs";
 import path3 from "node:path";
 var HISTORY_VERSION = 1;
-var HISTORY_LIMIT = 200;
+var PRUNE_SLACK_MS = 864e5;
 function historyEntry({ pair, stats, input, device, push, pluginVersion: pluginVersion2 = null }) {
   return {
     v: HISTORY_VERSION,
@@ -242,15 +242,27 @@ function loadEntries(file, device) {
   writeFileAtomic(file, serialize(migrated));
   return migrated;
 }
-function appendHistory(file, entry, device) {
-  const entries = [...loadEntries(file, device), entry];
-  if (entries.length > HISTORY_LIMIT * 2) {
-    writeFileAtomic(file, serialize(entries.slice(-HISTORY_LIMIT)));
-    return;
+function firstLine(file) {
+  const fd = fs3.openSync(file, "r");
+  try {
+    const chunk = Buffer.alloc(4096);
+    let text = "";
+    for (let position = 0; !text.includes("\n"); position += chunk.length) {
+      const read = fs3.readSync(fd, chunk, 0, chunk.length, position);
+      if (read === 0) break;
+      text += chunk.toString("utf8", 0, read);
+    }
+    return text.split("\n")[0];
+  } finally {
+    fs3.closeSync(fd);
   }
+}
+function appendHistory(file, entry, device, { now = Date.now() } = {}) {
   ensureParent(file);
   fs3.appendFileSync(file, `${JSON.stringify(entry)}
 `, { mode: 384 });
+  if (Date.parse(JSON.parse(firstLine(file)).at) >= now - RETENTION_MS - PRUNE_SLACK_MS) return;
+  writeFileAtomic(file, serialize(loadEntries(file, device).filter((kept) => Date.parse(kept.at) >= now - RETENTION_MS)));
 }
 
 // src/rule.mjs
@@ -3144,7 +3156,7 @@ var de_default = {
         },
         history: {
           label: "Verlauf speichern",
-          help: "Zeichnet verlorene Caches für den Bericht auf. Dieses Gerät behält die letzten 200.",
+          help: "Zeichnet verlorene Caches für den Bericht auf. Dieses Gerät behält verlorene Caches 90 Tage lang.",
           keywords: "Verlauf Aufzeichnung Bericht Protokoll history record report log"
         },
         autoStart: {
@@ -3305,7 +3317,7 @@ var de_default = {
       notCounted: "{{name}} hat noch keine Antworten gezählt.",
       countsUnknown: "{{name}} nutzt eine ältere Version, die nicht meldet, seit wann sie zählt.",
       unreachable: "{{name}} ist nicht erreichbar: {{reason}}. Die verlorenen Caches dieses Geräts fehlen.",
-      partial: "Die Liste zeigt {{shown}} von {{total}} verlorenen Caches. Jedes Gerät behält seine letzten 200, und ein Gerät mit ausgeschaltetem Verlauf behält keine.",
+      partial: "Die Liste zeigt {{shown}} von {{total}} verlorenen Caches. Ein Gerät mit ausgeschaltetem Verlauf behält keine.",
       empty: "Keine verlorenen Caches in den {{window}}.",
       emptyRange: "In diesem Bereich gibt es keine verlorenen Caches.",
       tokensWritten: "{{value}} Tokens geschrieben",
@@ -3878,7 +3890,7 @@ var en_default = {
         },
         history: {
           label: "Keep history",
-          help: "Record breaks for the report. This device keeps the latest 200.",
+          help: "Record breaks for the report. This device keeps breaks for 90 days.",
           keywords: "history record report log"
         },
         autoStart: {
@@ -4039,7 +4051,7 @@ var en_default = {
       notCounted: "{{name}} has not counted any responses yet.",
       countsUnknown: "{{name}} runs an older version that does not say when it started counting.",
       unreachable: "Couldn't reach {{name}}: {{reason}}. Its breaks are missing.",
-      partial: "The list shows {{shown}} of {{total}} breaks. A device keeps its latest 200 breaks, and a device with history off keeps none.",
+      partial: "The list shows {{shown}} of {{total}} breaks. A device with history off keeps no breaks.",
       empty: "No cache breaks in the {{window}}.",
       emptyRange: "No breaks in this range.",
       tokensWritten: "{{value}} tokens written",
@@ -4612,7 +4624,7 @@ var es_default = {
         },
         history: {
           label: "Guardar historial",
-          help: "Registra las pérdidas de caché para el informe. Este dispositivo guarda las 200 más recientes.",
+          help: "Registra las pérdidas de caché para el informe. Este dispositivo guarda las pérdidas durante 90 días.",
           keywords: "historial registro informe history record report log"
         },
         autoStart: {
@@ -4773,7 +4785,7 @@ var es_default = {
       notCounted: "{{name}} todavía no ha contado ninguna respuesta.",
       countsUnknown: "{{name}} usa una versión anterior que no indica cuándo empezó a contar.",
       unreachable: "No se pudo llegar a {{name}}: {{reason}}. Faltan sus pérdidas de caché.",
-      partial: "La lista muestra {{shown}} de {{total}} pérdidas. Cada dispositivo guarda sus 200 pérdidas más recientes, y un dispositivo con el historial desactivado no guarda ninguna.",
+      partial: "La lista muestra {{shown}} de {{total}} pérdidas. Un dispositivo con el historial desactivado no guarda ninguna.",
       empty: "No hubo pérdidas de caché en {{window}}.",
       emptyRange: "No hay pérdidas en este intervalo.",
       tokensWritten: "{{value}} tokens escritos",
@@ -5346,7 +5358,7 @@ var fr_default = {
         },
         history: {
           label: "Garder l’historique",
-          help: "Enregistre les caches perdus pour le rapport. Cet appareil garde les 200 plus récents.",
+          help: "Enregistre les caches perdus pour le rapport. Cet appareil garde les caches perdus pendant 90 jours.",
           keywords: "historique enregistrement rapport journal history record report log"
         },
         autoStart: {
@@ -5507,7 +5519,7 @@ var fr_default = {
       notCounted: "{{name}} n’a encore compté aucune réponse.",
       countsUnknown: "{{name}} utilise une ancienne version qui n’indique pas depuis quand elle compte.",
       unreachable: "Impossible de joindre {{name}} : {{reason}}. Ses caches perdus manquent.",
-      partial: "La liste affiche {{shown}} caches perdus sur {{total}}. Un appareil garde ses 200 derniers caches perdus, et un appareil dont l’historique est désactivé n’en garde aucun.",
+      partial: "La liste affiche {{shown}} caches perdus sur {{total}}. Un appareil dont l’historique est désactivé n’en garde aucun.",
       empty: "Aucun cache perdu au cours des {{window}}.",
       emptyRange: "Aucun cache perdu dans cette plage.",
       tokensWritten: "{{value}} tokens écrits",
@@ -6077,7 +6089,7 @@ var ja_default = {
         },
         history: {
           label: "履歴を保存",
-          help: "レポート用にキャッシュ切れを記録します。このデバイスは最新の 200 件を保存します。",
+          help: "レポート用にキャッシュ切れを記録します。このデバイスはキャッシュ切れを 90 日間保存します。",
           keywords: "履歴 記録 レポート ログ history record report log"
         },
         autoStart: {
@@ -6236,7 +6248,7 @@ var ja_default = {
       notCounted: "{{name}} にはまだ集計された応答がありません。",
       countsUnknown: "{{name}} は集計の開始時刻を返さない古いバージョンです。",
       unreachable: "{{name}} に接続できませんでした: {{reason}}。このデバイスのキャッシュ切れは含まれていません。",
-      partial: "キャッシュ切れ {{total}} 件のうち {{shown}} 件を表示しています。各デバイスは最新の 200 件だけを保存し、履歴をオフにしたデバイスは保存しません。",
+      partial: "キャッシュ切れ {{total}} 件のうち {{shown}} 件を表示しています。履歴をオフにしたデバイスはキャッシュ切れを保存しません。",
       empty: "{{window}}にキャッシュ切れはありません。",
       emptyRange: "この範囲にキャッシュ切れはありません。",
       tokensWritten: "{{value}} トークン書き込み",
@@ -6802,7 +6814,7 @@ var ko_default = {
         },
         history: {
           label: "기록 남기기",
-          help: "리포트에 쓸 깨짐을 기록해요. 이 기기는 최근 200개를 보관해요.",
+          help: "리포트에 쓸 깨짐을 기록해요. 이 기기는 깨짐을 90일 동안 보관해요.",
           keywords: "기록 리포트 로그 history"
         },
         autoStart: {
@@ -6961,7 +6973,7 @@ var ko_default = {
       notCounted: "{{name}}에는 아직 집계된 응답이 없어요.",
       countsUnknown: "{{name}}의 버전은 집계를 언제 시작했는지 알려 주지 않아요.",
       unreachable: "{{name}}에 연결하지 못했어요: {{reason}}. 이 기기의 깨짐은 빠져 있어요.",
-      partial: "깨짐 {{total}}개 중 {{shown}}개를 보여 줘요. 기기마다 최근 200개만 보관하고, 기록을 끈 기기는 보관하지 않아요.",
+      partial: "깨짐 {{total}}개 중 {{shown}}개를 보여 줘요. 기록을 끈 기기는 깨짐을 보관하지 않아요.",
       empty: "{{window}} 동안 캐시가 깨지지 않았어요.",
       emptyRange: "이 범위에는 깨짐이 없어요.",
       tokensWritten: "{{value}} 토큰 씀",
@@ -7527,7 +7539,7 @@ var zh_CN_default = {
         },
         history: {
           label: "保留记录",
-          help: "记录缓存失效，供报告使用。本设备保留最近 200 条。",
+          help: "记录缓存失效，供报告使用。本设备保留 90 天内的失效。",
           keywords: "记录 报告 日志 history record report log"
         },
         autoStart: {
@@ -7686,7 +7698,7 @@ var zh_CN_default = {
       notCounted: "{{name}} 还没有统计任何响应。",
       countsUnknown: "{{name}} 运行的旧版本不报告开始统计的时间。",
       unreachable: "无法连接 {{name}}：{{reason}}。缺少该设备的失效记录。",
-      partial: "列表显示 {{total}} 次失效中的 {{shown}} 次。每台设备只保留最近 200 次失效，关闭记录的设备不保留任何失效。",
+      partial: "列表显示 {{total}} 次失效中的 {{shown}} 次。关闭记录的设备不保留任何失效。",
       empty: "{{window}}内没有缓存失效。",
       emptyRange: "此范围内没有失效。",
       tokensWritten: "写入 {{value}} token",

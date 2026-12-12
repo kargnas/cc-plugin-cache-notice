@@ -242,7 +242,7 @@
         },
         "history": {
           "label": "기록 남기기",
-          "help": "리포트에 쓸 깨짐을 기록해요. 이 기기는 최근 200개를 보관해요.",
+          "help": "리포트에 쓸 깨짐을 기록해요. 이 기기는 깨짐을 90일 동안 보관해요.",
           "keywords": "기록 리포트 로그 history"
         },
         "autoStart": {
@@ -401,7 +401,7 @@
       "notCounted": "{{name}}에는 아직 집계된 응답이 없어요.",
       "countsUnknown": "{{name}}의 버전은 집계를 언제 시작했는지 알려 주지 않아요.",
       "unreachable": "{{name}}에 연결하지 못했어요: {{reason}}. 이 기기의 깨짐은 빠져 있어요.",
-      "partial": "깨짐 {{total}}개 중 {{shown}}개를 보여 줘요. 기기마다 최근 200개만 보관하고, 기록을 끈 기기는 보관하지 않아요.",
+      "partial": "깨짐 {{total}}개 중 {{shown}}개를 보여 줘요. 기록을 끈 기기는 깨짐을 보관하지 않아요.",
       "empty": "{{window}} 동안 캐시가 깨지지 않았어요.",
       "emptyRange": "이 범위에는 깨짐이 없어요.",
       "tokensWritten": "{{value}} 토큰 씀",

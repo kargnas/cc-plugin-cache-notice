@@ -1,9 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
+import { RETENTION_MS } from "./counts.mjs";
 import { ensureParent, writeFileAtomic } from "./files.mjs";
 
 export const HISTORY_VERSION = 1;
-export const HISTORY_LIMIT = 200;
+const PRUNE_SLACK_MS = 86_400_000;
 
 export function historyEntry({ pair, stats, input, device, push, pluginVersion = null }) {
   return {
@@ -62,14 +63,27 @@ function loadEntries(file, device) {
   return migrated;
 }
 
-export function appendHistory(file, entry, device) {
-  const entries = [...loadEntries(file, device), entry];
-  if (entries.length > HISTORY_LIMIT * 2) {
-    writeFileAtomic(file, serialize(entries.slice(-HISTORY_LIMIT)));
-    return;
+function firstLine(file) {
+  const fd = fs.openSync(file, "r");
+  try {
+    const chunk = Buffer.alloc(4096);
+    let text = "";
+    for (let position = 0; !text.includes("\n"); position += chunk.length) {
+      const read = fs.readSync(fd, chunk, 0, chunk.length, position);
+      if (read === 0) break;
+      text += chunk.toString("utf8", 0, read);
+    }
+    return text.split("\n")[0];
+  } finally {
+    fs.closeSync(fd);
   }
+}
+
+export function appendHistory(file, entry, device, { now = Date.now() } = {}) {
   ensureParent(file);
   fs.appendFileSync(file, `${JSON.stringify(entry)}\n`, { mode: 0o600 });
+  if (Date.parse(JSON.parse(firstLine(file)).at) >= now - RETENTION_MS - PRUNE_SLACK_MS) return;
+  writeFileAtomic(file, serialize(loadEntries(file, device).filter((kept) => Date.parse(kept.at) >= now - RETENTION_MS)));
 }
 
 export const historySince = (file, since, device) =>

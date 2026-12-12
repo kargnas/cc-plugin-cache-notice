@@ -245,7 +245,7 @@
         },
         "history": {
           "label": "Keep history",
-          "help": "Record breaks for the report. This device keeps the latest 200.",
+          "help": "Record breaks for the report. This device keeps breaks for 90 days.",
           "keywords": "history record report log"
         },
         "autoStart": {
@@ -406,7 +406,7 @@
       "notCounted": "{{name}} has not counted any responses yet.",
       "countsUnknown": "{{name}} runs an older version that does not say when it started counting.",
       "unreachable": "Couldn't reach {{name}}: {{reason}}. Its breaks are missing.",
-      "partial": "The list shows {{shown}} of {{total}} breaks. A device keeps its latest 200 breaks, and a device with history off keeps none.",
+      "partial": "The list shows {{shown}} of {{total}} breaks. A device with history off keeps no breaks.",
       "empty": "No cache breaks in the {{window}}.",
       "emptyRange": "No breaks in this range.",
       "tokensWritten": "{{value}} tokens written",

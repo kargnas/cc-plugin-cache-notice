@@ -245,7 +245,7 @@
         },
         "history": {
           "label": "Garder l’historique",
-          "help": "Enregistre les caches perdus pour le rapport. Cet appareil garde les 200 plus récents.",
+          "help": "Enregistre les caches perdus pour le rapport. Cet appareil garde les caches perdus pendant 90 jours.",
           "keywords": "historique enregistrement rapport journal history record report log"
         },
         "autoStart": {
@@ -406,7 +406,7 @@
       "notCounted": "{{name}} n’a encore compté aucune réponse.",
       "countsUnknown": "{{name}} utilise une ancienne version qui n’indique pas depuis quand elle compte.",
       "unreachable": "Impossible de joindre {{name}} : {{reason}}. Ses caches perdus manquent.",
-      "partial": "La liste affiche {{shown}} caches perdus sur {{total}}. Un appareil garde ses 200 derniers caches perdus, et un appareil dont l’historique est désactivé n’en garde aucun.",
+      "partial": "La liste affiche {{shown}} caches perdus sur {{total}}. Un appareil dont l’historique est désactivé n’en garde aucun.",
       "empty": "Aucun cache perdu au cours des {{window}}.",
       "emptyRange": "Aucun cache perdu dans cette plage.",
       "tokensWritten": "{{value}} tokens écrits",

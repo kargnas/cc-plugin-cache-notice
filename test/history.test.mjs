@@ -2,17 +2,24 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
-import { HISTORY_LIMIT, HISTORY_VERSION, appendHistory, historySince } from "../src/history.mjs";
+import { HISTORY_VERSION, appendHistory, historySince } from "../src/history.mjs";
 import { tempDir } from "./helpers.mjs";
 
 const v1 = (index) => ({ v: HISTORY_VERSION, at: new Date(Date.UTC(2026, 11, 10, 9, 0, index)).toISOString(), device: "dev-1", session: "s", responseId: `msg_${index}`, model: "m", read: 1, write: 2, input: 3, hit: 0.5, cause: { kind: "unknown" }, project: "p", push: "off" });
+const DAY = 86_400_000;
+const T0 = Date.UTC(2026, 8, 1);
 
-test("history is a 0600 file read newest first, trimmed to the limit once it passes twice the limit", () => {
+test("history is a 0600 file read newest first that keeps 90 days and drops older breaks a day after they expire", () => {
   const file = path.join(tempDir(), "history.jsonl");
-  for (let index = 0; index <= HISTORY_LIMIT * 2; index += 1) appendHistory(file, v1(index), "dev-1");
+  const add = (days, id) => appendHistory(file, { ...v1(0), at: new Date(T0 + days * DAY).toISOString(), responseId: id }, "dev-1", { now: T0 + days * DAY });
+  const ids = () => historySince(file, null, "dev-1").map((entry) => entry.responseId);
+  add(0, "day-0");
+  add(1, "day-1");
+  add(90.5, "day-90.5");
+  assert.deepEqual(ids(), ["day-90.5", "day-1", "day-0"], "a break 90.5 days old waits for the next daily cleanup");
+  add(91.5, "day-91.5");
+  assert.deepEqual(ids(), ["day-91.5", "day-90.5"], "the cleanup drops every break older than 90 days");
   assert.equal(fs.statSync(file).mode & 0o777, 0o600);
-  assert.equal(fs.readFileSync(file, "utf8").split("\n").filter(Boolean).length, HISTORY_LIMIT);
-  assert.deepEqual(historySince(file, null, "dev-1").slice(0, 2).map((entry) => entry.responseId), [`msg_${HISTORY_LIMIT * 2}`, `msg_${HISTORY_LIMIT * 2 - 1}`]);
   assert.deepEqual(historySince(path.join(tempDir(), "missing.jsonl"), null, "dev-1"), []);
 });
 

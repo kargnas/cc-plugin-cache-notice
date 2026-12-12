@@ -245,7 +245,7 @@
         },
         "history": {
           "label": "Verlauf speichern",
-          "help": "Zeichnet verlorene Caches für den Bericht auf. Dieses Gerät behält die letzten 200.",
+          "help": "Zeichnet verlorene Caches für den Bericht auf. Dieses Gerät behält verlorene Caches 90 Tage lang.",
           "keywords": "Verlauf Aufzeichnung Bericht Protokoll history record report log"
         },
         "autoStart": {
@@ -406,7 +406,7 @@
       "notCounted": "{{name}} hat noch keine Antworten gezählt.",
       "countsUnknown": "{{name}} nutzt eine ältere Version, die nicht meldet, seit wann sie zählt.",
       "unreachable": "{{name}} ist nicht erreichbar: {{reason}}. Die verlorenen Caches dieses Geräts fehlen.",
-      "partial": "Die Liste zeigt {{shown}} von {{total}} verlorenen Caches. Jedes Gerät behält seine letzten 200, und ein Gerät mit ausgeschaltetem Verlauf behält keine.",
+      "partial": "Die Liste zeigt {{shown}} von {{total}} verlorenen Caches. Ein Gerät mit ausgeschaltetem Verlauf behält keine.",
       "empty": "Keine verlorenen Caches in den {{window}}.",
       "emptyRange": "In diesem Bereich gibt es keine verlorenen Caches.",
       "tokensWritten": "{{value}} Tokens geschrieben",
