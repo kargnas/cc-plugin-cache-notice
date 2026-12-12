@@ -394,7 +394,10 @@ test("history and counts merge this device and every reachable paired device, an
         ["2026-12-11T09:30:00.000Z", b.id, "hist-b", "tools +SendMessage"],
       ],
     );
-    assert.deepEqual(history.devices, [{ id: a.id, name: "hist-a", self: true, entries: 1 }, { id: b.id, name: "hist-b", self: false, entries: 2 }]);
+    assert.deepEqual(history.devices, [
+      { id: a.id, name: "hist-a", self: true, entries: 1, recordedFrom: "2026-12-11T08:00:00.000Z" },
+      { id: b.id, name: "hist-b", self: false, entries: 2, recordedFrom: "2026-12-11T09:30:00.000Z" },
+    ]);
     assert.deepEqual(history.unreachable.map(({ id, name }) => [id, name]), [[c.id, "hist-c"]]);
     assert.ok(history.unreachable[0].reason);
 

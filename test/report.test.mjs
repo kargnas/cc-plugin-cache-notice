@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { translator } from "../src/i18n.mjs";
-import { causeTable, describeBreak, deviceTable, gatewayFacts, gatewayLine, hiddenKinds, reportTotals, toggleHidden, uncoveredText, versionsText } from "../web/src/report.mjs";
+import { causeTable, describeBreak, deviceTable, gatewayFacts, gatewayLine, hiddenKinds, hourGrid, periodSteps, recordedSince, reportTotals, toggleHidden, uncoveredText, versionMarkers, versionsText } from "../web/src/report.mjs";
 
 const t = translator("en");
 const entry = (cause, gateway) => ({ at: "2026-12-11T04:27:26.000Z", device: "d", responseId: "msg_1", write: 192_635, cause, ...(gateway ? { gateway } : {}) });
@@ -99,4 +99,55 @@ test("the hidden causes read from the address keep only known kinds, and togglin
   assert.equal(toggleHidden(["unknown"], "first"), "first,unknown");
   assert.equal(toggleHidden(["first", "unknown"], "first"), "unknown");
   assert.equal(toggleHidden(["first"], "first"), null);
+});
+
+const local = (day, hour, minute = 0) => new Date(2026, 11, day, hour, minute).getTime();
+const breakAt = (time, write, extra = {}) => ({ time, entry: { device: "a", deviceName: "mbp", write, ...extra } });
+
+test("the hour grid sums tokens written per local hour and compares each day with the same whole hours the day before", () => {
+  const since = local(10, 18);
+  const until = local(12, 18);
+  const rows = [breakAt(local(11, 9, 30), 100), breakAt(local(12, 9, 10), 40), breakAt(local(12, 9, 50), 20)];
+  const grid = hourGrid(rows, since, until, since);
+  assert.deepEqual(grid.days.map((day) => day.start), [local(10, 0), local(11, 0), local(12, 0)]);
+  assert.equal(grid.days[0].cells.slice(0, 18).every((cell) => cell === null), true, "hours before the window are empty");
+  assert.equal(grid.days[2].cells.slice(18).every((cell) => cell === null), true, "hours after now are empty");
+  assert.deepEqual([grid.days[1].cells[9].count, grid.days[1].cells[9].written, grid.days[2].cells[9].count, grid.days[2].cells[9].written], [1, 100, 2, 60]);
+  assert.equal(grid.max, 100);
+  assert.deepEqual(grid.days.map((day) => day.change), [null, null, -0.4], "a day after a partial day has no change, and today compares with yesterday until the same hour");
+  const late = hourGrid(rows, since, until, local(11, 12));
+  assert.equal(late.days[1].cells[9].recorded, false);
+  assert.equal(late.days[2].change, null, "no change when the day before was not recorded on every device");
+  assert.deepEqual(hourGrid(rows, since, until, null).days.map((day) => day.change), [null, null, null], "no change when a device cannot say since when it records");
+});
+
+test("a version boundary is the first time a device shows a newer version, and old sessions do not move it back", () => {
+  const plugin = (time, device, version) => ({ time, entry: { device, deviceName: device, pluginVersion: version } });
+  const client = (time, version) => ({ time, entry: { device: "a", deviceName: "a", gateway: { clientTool: "magpie", clientVersion: version } } });
+  const rows = [plugin(1, "a", "0.4.0"), plugin(2, "a", "0.4.1"), plugin(3, "a", "0.4.0"), plugin(4, "a", "0.4.1"), plugin(5, "b", "0.4.1"), plugin(6, "b", "0.4.10"), plugin(7, "a", "0.4.10"), client(8, "0.11.2"), client(9, "0.12.0")];
+  assert.deepEqual(versionMarkers(rows, t).map(({ label, at, devices }) => [label, at, devices]), [
+    ["cache-notice 0.4.1", 2, ["a"]],
+    ["cache-notice 0.4.10", 6, ["b", "a"]],
+    ["magpie 0.12.0", 9, ["a"]],
+  ]);
+});
+
+test("steps give tokens written per recorded hour between boundaries, with the change from the step before", () => {
+  const rows = [breakAt(local(11, 1), 600), breakAt(local(11, 5), 300), breakAt(local(11, 7), 100)];
+  const steps = periodSteps(rows, local(11, 0), local(11, 8), [local(11, 4), local(12, 0)], local(11, 0));
+  assert.deepEqual(steps.map(({ from, to, count, written, perHour }) => [from, to, count, written, perHour]), [
+    [local(11, 0), local(11, 4), 1, 600, 150],
+    [local(11, 4), local(11, 8), 2, 400, 100],
+  ]);
+  assert.deepEqual(steps.map((step) => step.change), [null, -1 / 3]);
+  const late = periodSteps(rows, local(11, 0), local(11, 8), [local(11, 4)], local(11, 2));
+  assert.deepEqual([late[0].counted, late[0].count, late[0].perHour], [local(11, 2), 0, 0], "a step counts only the hours since every device records");
+  assert.deepEqual(periodSteps(rows, local(11, 0), local(11, 8), [local(11, 4)], local(11, 6)).map((step) => step.perHour), [null, 50]);
+  assert.equal(periodSteps(rows, local(11, 0), local(11, 8), [local(11, 4)], null)[1].change, null);
+});
+
+test("devices record since the latest of their oldest breaks, and an older peer that does not say makes it unknown", () => {
+  assert.equal(recordedSince([{ recordedFrom: "2026-12-10T19:11:00.000Z" }, { recordedFrom: "2026-12-11T02:00:00.000Z" }, { recordedFrom: null }]), Date.parse("2026-12-11T02:00:00.000Z"));
+  assert.equal(recordedSince([{ recordedFrom: "2026-12-10T19:11:00.000Z" }, {}]), null);
+  assert.equal(recordedSince([{ recordedFrom: null }]), null);
 });

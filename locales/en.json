@@ -245,7 +245,7 @@
         },
         "history": {
           "label": "Keep history",
-          "help": "Record breaks for the report. This device keeps the latest 200.",
+          "help": "Record breaks for the report. This device keeps breaks for 90 days.",
           "keywords": "history record report log"
         },
         "autoStart": {
@@ -406,7 +406,7 @@
       "notCounted": "{{name}} has not counted any responses yet.",
       "countsUnknown": "{{name}} runs an older version that does not say when it started counting.",
       "unreachable": "Couldn't reach {{name}}: {{reason}}. Its breaks are missing.",
-      "partial": "The list shows {{shown}} of {{total}} breaks. A device keeps its latest 200 breaks, and a device with history off keeps none.",
+      "partial": "The list shows {{shown}} of {{total}} breaks. A device with history off keeps no breaks.",
       "empty": "No cache breaks in the {{window}}.",
       "emptyRange": "No breaks in this range.",
       "tokensWritten": "{{value}} tokens written",
@@ -425,10 +425,31 @@
         "reset": "Show all",
         "label_one": "Scatter chart of {{count}} break from {{from}} to {{to}}, by tokens written",
         "label_other": "Scatter chart of {{count}} breaks from {{from}} to {{to}}, by tokens written",
-        "helpMouse": "Drag across the chart to zoom. Click empty space to zoom in. Click a cause to hide or show it in the chart, or a row under Causes to show only that cause.",
-        "helpTouch": "Drag sideways to zoom. Tap empty space to zoom in. Tap a cause to hide or show it in the chart, or a row under Causes to show only that cause.",
+        "helpMouse": "Drag across the chart to zoom. Click empty space to zoom in. Click a cause to hide or show it in the chart, or a row under Causes to show only that cause. Click a version to merge the periods on both sides of it.",
+        "helpTouch": "Drag sideways to zoom. Tap empty space to zoom in. Tap a cause to hide or show it in the chart, or a row under Causes to show only that cause. Tap a version to merge the periods on both sides of it.",
         "legend": "Causes shown in the chart",
         "allHidden": "Every cause is hidden. Pick a cause below to show it again."
+      },
+      "hours": {
+        "title": "Tokens written by hour",
+        "label": "Tokens written in each hour, one row per day",
+        "change": "vs. day before",
+        "changeLabel": "{{change}} compared with the same hours the day before",
+        "cell_one": "{{time}}: {{count}} break, {{written}} tokens written",
+        "cell_other": "{{time}}: {{count}} breaks, {{written}} tokens written",
+        "unrecorded": "{{time}}: not recorded on every device",
+        "none": "Not recorded",
+        "help": "Darker hours wrote more tokens. Click an hour to zoom the chart below to it."
+      },
+      "steps": {
+        "perHour": "{{value}}/h",
+        "title_one": "{{from}} – {{to}}: {{count}} break, {{written}} tokens written, {{perHour}} per hour",
+        "title_other": "{{from}} – {{to}}: {{count}} breaks, {{written}} tokens written, {{perHour}} per hour",
+        "unrecorded": "Not recorded on every device"
+      },
+      "markers": {
+        "title": "Versions",
+        "item": "First seen {{time}} on {{devices}}"
       },
       "causes": {
         "title": "Causes",

@@ -2,9 +2,10 @@ import { ChevronDown, ChevronRight, RefreshCw } from "lucide-react";
 import { Fragment, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api, errorText } from "../api";
-import { CauseMark, Scatter, type Point } from "../components/Scatter";
+import { HourGrid } from "../components/HourGrid";
+import { CauseMark, Scatter, type Boundary, type Point, type Step } from "../components/Scatter";
 import { Badge, Button, Card, CardHeader, cn, endsTextSelection, Notice, Segmented, Spinner } from "../components/ui";
-import { causeTable, DEFAULT_WINDOW, describeBreak, deviceTable, gatewayFacts, gatewayLine, hiddenKinds, reportTotals, toggleHidden, uncoveredText, versionsText, WINDOWS } from "../report.mjs";
+import { causeTable, DEFAULT_WINDOW, describeBreak, deviceTable, gatewayFacts, gatewayLine, hiddenKinds, hourGrid, periodSteps, recordedSince, reportTotals, toggleHidden, uncoveredText, versionMarkers, versionsText, WINDOWS } from "../report.mjs";
 import { href, navigate, type Route } from "../router";
 
 type Gateway = { accountChanged: boolean | null; account?: string | null; prevAccount?: string | null; causes: { kind: string; from?: string; to?: string }[]; responseModel: string | null; cacheTtl: string | null; clientTool?: string | null; clientVersion?: string | null };
@@ -30,7 +31,7 @@ type Entry = {
 };
 
 type Unreachable = { id: string; name: string; reason: string };
-type History = { entries: Entry[]; unreachable: Unreachable[]; gateway?: { mode: string; reason?: string } };
+type History = { entries: Entry[]; devices: { id: string; recordedFrom?: string | null }[]; unreachable: Unreachable[]; gateway?: { mode: string; reason?: string } };
 type Counts = { devices: { id: string; name: string; countedFrom?: string | null }[]; total: Record<string, { responses: number; breaks: number }>; unreachable: Unreachable[] };
 type Loaded = { history: History; counts: Counts; since: number; until: number };
 type WindowKey = keyof typeof WINDOWS;
@@ -51,6 +52,7 @@ export function Report({ route }: { route: Route }) {
   const [selected, setSelected] = useState<string | null>(null);
   const [hovered, setHovered] = useState<string | null>(null);
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
+  const [mergedVersions, setMergedVersions] = useState<ReadonlySet<string>>(new Set());
   const toggle = (id: string) =>
     setOpen((current) => {
       const next = new Set(current);
@@ -141,8 +143,9 @@ export function Report({ route }: { route: Route }) {
   const uncovered = totals.uncovered.map((device: Counts["devices"][number]) => uncoveredText(device, t, (time: number) => timeFormat.format(time))).join(" ");
   const unreachable = [...new Map([...history.unreachable, ...counts.unreachable].map((device) => [device.id, device])).values()];
   const gateway = gatewayLine(history.gateway, t);
-  const points: Point[] = rows
-    .filter((row) => Number.isFinite(row.entry.write) && ofCause(row) && ofDevice(row) && !hidden.includes(row.kind))
+  const shownRows = rows.filter((row) => ofCause(row) && ofDevice(row) && !hidden.includes(row.kind));
+  const points: Point[] = shownRows
+    .filter((row) => Number.isFinite(row.entry.write))
     .map((row) => ({
       id: row.id,
       x: row.time,
@@ -150,6 +153,28 @@ export function Report({ route }: { route: Route }) {
       kind: row.kind,
       title: [row.label, timeFormat.format(row.time), t("dash.report.tokensWritten", { value: number.format(row.entry.write as number) }), ...(devices.size > 1 ? [row.entry.deviceName] : [])].join("\n"),
     }));
+  const compact = new Intl.NumberFormat(language, { notation: "compact", maximumFractionDigits: 1 });
+  const signedPercent = new Intl.NumberFormat(language, { style: "percent", maximumFractionDigits: 0, signDisplay: "exceptZero" });
+  const recorded = recordedSince(history.devices.filter((item) => device === null || item.id === device));
+  const grid = hourGrid(shownRows, since, until, recorded);
+  const versions = versionMarkers(rows.filter(ofDevice), t);
+  const boundaries: Boundary[] = versions.map((version, index) => ({ id: version.id, at: version.at, number: index + 1, on: !mergedVersions.has(version.id) }));
+  const steps: Step[] = periodSteps(shownRows, domain[0], domain[1], boundaries.filter((boundary) => boundary.on).map((boundary) => boundary.at), recorded).map((step) => ({
+    from: step.from,
+    counted: step.counted,
+    to: step.to,
+    value: step.perHour,
+    text: step.perHour === null ? "" : t("dash.report.steps.perHour", { value: compact.format(step.perHour) }),
+    change: step.change,
+    changeText: step.change === null ? "" : signedPercent.format(step.change),
+    title: step.perHour === null ? t("dash.report.steps.unrecorded") : t("dash.report.steps.title", { count: step.count, from: timeFormat.format(step.counted), to: timeFormat.format(step.to), written: compact.format(step.written), perHour: compact.format(step.perHour) }),
+  }));
+  const toggleVersion = (id: string) =>
+    setMergedVersions((current) => {
+      const next = new Set(current);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
   const table = causeTable(inRange.filter(ofDevice));
   const byDevice = deviceTable(inRange.filter(ofCause));
   const allHidden = kinds.every((kind) => (cause !== null && kind !== cause) || hidden.includes(kind));
@@ -197,6 +222,15 @@ export function Report({ route }: { route: Route }) {
       )}
       {totals.breaks > rows.length && <p className="text-caption text-muted-foreground">{t("dash.report.partial", { shown: number.format(rows.length), total: number.format(totals.breaks) })}</p>}
 
+      {rows.length > 0 && (
+        <Card aria-labelledby="hours-title">
+          <CardHeader id="hours-title" title={t("dash.report.hours.title")} />
+          <div className="p-3">
+            <HourGrid days={grid.days} max={grid.max} language={language} zoom={zoomed ? domain : null} onPick={([from, to]) => setParams({ from: String(from), to: String(to) })} />
+          </div>
+        </Card>
+      )}
+
       <Card aria-labelledby="chart-title">
         <CardHeader
           id="chart-title"
@@ -230,6 +264,10 @@ export function Report({ route }: { route: Route }) {
                   onZoom={([from, to]) => setParams({ from: String(Math.round(from)), to: String(Math.round(to)) })}
                   onSelect={select}
                   onHover={setHovered}
+                  steps={steps}
+                  boundaries={boundaries}
+                  recorded={recorded}
+                  unrecordedLabel={t("dash.report.steps.unrecorded")}
                 />
               )}
               <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
@@ -256,6 +294,30 @@ export function Report({ route }: { route: Route }) {
                     );
                   })}
                 </ul>
+                {versions.length > 0 && (
+                  <div className="-ml-1.5 flex flex-wrap items-center gap-y-1 any-pointer-coarse:gap-y-2">
+                    <span className="px-1.5 text-caption text-muted-foreground">{t("dash.report.markers.title")}</span>
+                    <ul aria-label={t("dash.report.markers.title")} className="flex flex-wrap gap-y-1 any-pointer-coarse:gap-y-2">
+                      {versions.map((version, index) => {
+                        const on = !mergedVersions.has(version.id);
+                        return (
+                          <li key={version.id}>
+                            <button
+                              type="button"
+                              aria-pressed={on}
+                              title={t("dash.report.markers.item", { time: timeFormat.format(version.at), devices: version.devices.join(", ") })}
+                              onClick={() => toggleVersion(version.id)}
+                              className={cn("relative touch-hit flex h-6 items-center gap-1.5 rounded-md px-1.5 text-caption outline-hidden transition-colors hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 any-pointer-coarse:h-9", !on && "text-muted-foreground line-through")}
+                            >
+                              <span className="font-mono text-muted-foreground tabular-nums">{index + 1}</span>
+                              {version.label}
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                )}
                 <p className="text-caption text-muted-foreground">
                   <span className="pointer-coarse:hidden">{t("dash.report.chart.helpMouse")}</span>
                   <span className="hidden pointer-coarse:inline">{t("dash.report.chart.helpTouch")}</span>

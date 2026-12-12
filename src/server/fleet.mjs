@@ -1,7 +1,7 @@
 import { CAUSES } from "../causes.mjs";
 import { readCounts } from "../counts.mjs";
 import { enrichHistory } from "../gateway-causes.mjs";
-import { historySince } from "../history.mjs";
+import { readHistory } from "../history.mjs";
 import { hasMessage } from "../i18n.mjs";
 import { causeText } from "../lines.mjs";
 import { browse } from "../mdns.mjs";
@@ -81,6 +81,8 @@ const validBucket = (bucket) => Number.isInteger(bucket?.responses) && Number.is
 
 const validCounts = (counts) =>
   Object.fromEntries(Object.entries(typeof counts === "object" && counts !== null ? counts : {}).filter(([hour, bucket]) => HOUR_KEY.test(hour) && validBucket(bucket)));
+
+const validRecordedFrom = (at) => (at === null || (typeof at === "string" && !Number.isNaN(Date.parse(at))) ? at : undefined);
 
 const validCountedFrom = (hour) => (hour === null || (typeof hour === "string" && HOUR_KEY.test(hour)) ? hour : undefined);
 
@@ -314,13 +316,14 @@ export function createFleet({ identity, paths, pairing, ownUrls, exposureState, 
     },
     "GET api/fleet/history": async ({ url, settings, t }) => {
       const since = sinceParam(url);
-      const read = (body) => (Array.isArray(body?.entries) ? body.entries.filter(validEntry) : null);
-      const { devices, unreachable } = await fromEveryDevice("history", since, historySince(paths.history, since, identity.id), read, t);
+      const read = (body) => (Array.isArray(body?.entries) ? { entries: body.entries.filter(validEntry), recordedFrom: validRecordedFrom(body.recordedFrom) } : null);
+      const own = readHistory(paths.history, since, identity.id);
+      const { devices, unreachable } = await fromEveryDevice("history", since, { ...own, recordedFrom: settings.history ? own.recordedFrom : null }, read, t);
       const merged = devices
-        .flatMap(({ id, name, data }) => data.map((entry) => ({ ...entry, device: id, deviceName: name, causeText: causeTextOrUnknown(entry.cause, settings.language) })))
+        .flatMap(({ id, name, data }) => data.entries.map((entry) => ({ ...entry, device: id, deviceName: name, causeText: causeTextOrUnknown(entry.cause, settings.language) })))
         .sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
       const { entries, gateway } = await enrichHistory(merged, since, (ids, from) => zgap.lookup(settings.zgap.url, ids, from));
-      return { entries, devices: devices.map(({ id, name, self, data }) => ({ id, name, self, entries: data.length })), unreachable, gateway: withReasonText(gateway, t) };
+      return { entries, devices: devices.map(({ id, name, self, data }) => ({ id, name, self, entries: data.entries.length, recordedFrom: data.recordedFrom })), unreachable, gateway: withReasonText(gateway, t) };
     },
     "GET api/fleet/counts": async ({ url, t }) => {
       const since = sinceParam(url);
