@@ -8393,10 +8393,12 @@ import path5 from "node:path";
 var T3_WRAPPER_NAME = "cache-notice-t3";
 var DEFAULT_BINARIES = [void 0, "", "claude"];
 var T3_WRITE_ATTEMPTS = 5;
-var t3Paths = (home, platform) => ({
-  settings: path5.join(home, ".t3", "userdata", "settings.json"),
-  wrapper: path5.join(home, ".local", "bin", platform === "win32" ? `${T3_WRAPPER_NAME}.mjs` : T3_WRAPPER_NAME)
-});
+var CLAUDE_CODE_ENTRY = ["node_modules", "@anthropic-ai", "claude-code", "cli.js"];
+function t3Paths(home, platform) {
+  const settings = path5.join(home, ".t3", "userdata", "settings.json");
+  const installed = path5.join(home, ".local", "bin", T3_WRAPPER_NAME);
+  return { settings, installed, wrapper: platform === "win32" ? path5.join(installed, `${T3_WRAPPER_NAME}.cmd`) : installed };
+}
 var posixWrapper = (paths) => `#!/bin/sh
 if [ -f ${shQuote(paths.currentRoot)} ] && [ -x ${shQuote(paths.t3Launcher)} ]; then
   exec ${shQuote(paths.t3Launcher)} "$@"
@@ -8423,7 +8425,17 @@ if (relay && fs.existsSync(relay)) {
   child.on("exit", (code) => process.exit(code ?? 1));
 }
 `;
-var t3WrapperScript = (paths, platform) => platform === "win32" ? nodeWrapper(paths) : posixWrapper(paths);
+function t3WrapperFiles(paths, files, platform) {
+  if (platform !== "win32") return { [files.wrapper]: posixWrapper(paths) };
+  const entry = path5.join(files.installed, ...CLAUDE_CODE_ENTRY);
+  return {
+    [files.wrapper]: `@node "%~dp0${CLAUDE_CODE_ENTRY.join("\\")}" %*\r
+`,
+    [path5.join(path5.dirname(entry), "package.json")]: `{ "type": "module" }
+`,
+    [entry]: nodeWrapper(paths)
+  };
+}
 var claudeInstances = (t3Settings) => Object.entries(t3Settings.providerInstances ?? {}).filter(([, instance2]) => instance2.driver === "claudeAgent");
 function withWrapper(t3Settings, wrapperPath) {
   const changed = [];
@@ -8478,7 +8490,7 @@ function recordPrevious(paths, changed) {
 function installT3({ home, paths, platform }) {
   const files = t3Paths(home, platform);
   if (!fs7.existsSync(files.settings)) return { found: false, settingsPath: files.settings };
-  writeFileIfChanged(files.wrapper, t3WrapperScript(paths, platform), 493);
+  for (const [file, content] of Object.entries(t3WrapperFiles(paths, files, platform))) writeFileIfChanged(file, content, 493);
   const { changed, skipped } = updateT3Settings(files.settings, (t3Settings) => {
     const result = withWrapper(t3Settings, files.wrapper);
     if (result.changed.length) recordPrevious(paths, result.changed);
@@ -8493,7 +8505,7 @@ function uninstallT3({ home, paths, platform }) {
     const result = withoutWrapper(t3Settings, files.wrapper, readJsonFile(paths.t3State)?.previous ?? {});
     return { ...result, write: result.restored.length > 0 };
   }) : { restored: [] };
-  fs7.rmSync(files.wrapper, { force: true });
+  fs7.rmSync(files.installed, { recursive: true, force: true });
   fs7.rmSync(paths.t3State, { force: true });
   return { found, settingsPath: files.settings, restored };
 }

@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { writeCurrentRoot, writeLaunchers } from "../src/launchers.mjs";
-import { installT3, t3Paths, t3Status, t3WrapperScript, uninstallT3, withWrapper } from "../src/t3.mjs";
+import { installT3, t3Paths, t3Status, t3WrapperFiles, uninstallT3, withWrapper } from "../src/t3.mjs";
 import { ROOT, tempData, tempDir } from "./helpers.mjs";
 
 const T3_SETTINGS = {
@@ -46,7 +46,7 @@ test("T3 install converges when run twice, and uninstall restores each binary pa
   const first = installT3({ home, paths });
   assert.deepEqual(first.changed, ["plain", "empty", "named"]);
   const { wrapper, settings } = t3Paths(home);
-  assert.equal(fs.readFileSync(wrapper, "utf8"), t3WrapperScript(paths));
+  assert.equal(fs.readFileSync(wrapper, "utf8"), t3WrapperFiles(paths, t3Paths(home))[wrapper]);
   assert.equal(fs.statSync(wrapper).mode & 0o777, 0o755);
   assert.equal(fs.statSync(settings).mode & 0o777, 0o640, "T3's file mode is kept");
   const installed = fs.readFileSync(settings, "utf8");
@@ -68,7 +68,7 @@ test("T3 install and uninstall repair a run that stopped halfway", () => {
   fs.mkdirSync(path.dirname(wrapper), { recursive: true });
   fs.writeFileSync(wrapper, "old");
   assert.deepEqual(installT3({ home, paths }).changed, ["plain", "empty", "named"], "a leftover wrapper is rewritten and the settings still change");
-  assert.equal(fs.readFileSync(wrapper, "utf8"), t3WrapperScript(paths));
+  assert.equal(fs.readFileSync(wrapper, "utf8"), t3WrapperFiles(paths, t3Paths(home))[wrapper]);
 
   fs.rmSync(paths.t3State);
   assert.deepEqual(uninstallT3({ home, paths }).restored, ["plain", "empty", "named"]);
@@ -134,18 +134,20 @@ function fakeClaude() {
   return bin;
 }
 
-test("on Windows the wrapper is an .mjs file that node runs, installed and removed the same way, with no launcher in between", () => {
+test("on Windows the wrapper is a .cmd with a Claude Code cli.js next to it that node runs, installed and removed the same way", () => {
   const paths = tempData();
   const home = t3Home();
-  const { wrapper } = t3Paths(home, "win32");
-  assert.equal(path.basename(wrapper), "cache-notice-t3.mjs");
+  const files = t3Paths(home, "win32");
+  const entry = path.join(path.dirname(files.wrapper), "node_modules", "@anthropic-ai", "claude-code", "cli.js");
+  assert.equal(path.extname(files.wrapper), ".cmd");
   assert.deepEqual(installT3({ home, paths, platform: "win32" }).changed, ["plain", "empty", "named"]);
-  assert.equal(fs.readFileSync(wrapper, "utf8"), t3WrapperScript(paths, "win32"));
+  assert.match(fs.readFileSync(files.wrapper, "utf8"), /^@node "%~dp0node_modules\\@anthropic-ai\\claude-code\\cli\.js" %\*\r\n$/);
+  assert.equal(readT3(home).providerInstances.plain.config.binaryPath, files.wrapper);
   assert.deepEqual(installT3({ home, paths, platform: "win32" }).changed, []);
   assert.deepEqual(t3Status({ home, platform: "win32" }).instances.filter(({ wrapped }) => wrapped).map(({ id }) => id), ["plain", "empty", "named"]);
 
   const env = { ...process.env, PATH: `${fakeClaude()}:${process.env.PATH}` };
-  const run = () => spawnSync(process.execPath, [wrapper, "--print", "two words"], { env, encoding: "utf8" });
+  const run = () => spawnSync(process.execPath, [entry, "--print", "two words"], { env, encoding: "utf8" });
   const gone = run();
   assert.equal(gone.status, 0, gone.stderr);
   assert.equal(JSON.parse(gone.stdout.trim().split("\n")[1]).content, "Stop says: 🔴 1.9%\nStop says: 📊 2 responses");
@@ -159,7 +161,7 @@ test("on Windows the wrapper is an .mjs file that node runs, installed and remov
 
   assert.deepEqual(uninstallT3({ home, paths, platform: "win32" }).restored, ["plain", "empty", "named"]);
   assert.deepEqual(readT3(home), T3_SETTINGS);
-  assert.equal(fs.existsSync(wrapper), false);
+  assert.equal(fs.existsSync(files.installed), false);
 });
 
 test("the wrapper runs claude unchanged when the plugin is gone, and through the relay while it is installed", () => {

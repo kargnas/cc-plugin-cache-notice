@@ -116,7 +116,7 @@ A green `npm run check` is necessary, not sufficient. Also run the checks that m
 |---|---|
 | Hook output or judging | Claude Code with `--plugin-dir .` on a real session, and read the line in the chat |
 | Server lifecycle or launchers | Install, update by changing `version`, and uninstall on a scratch `HOME`. Confirm that nothing stays running |
-| The Windows task or the T3 wrapper on Windows | On a Windows machine: SessionStart, a version change, `dashboard stop`, and deleting the data directory both while the server runs and while it is stopped (then run the task). Run the wrapper with `--output-format stream-json` and read the notices |
+| The Windows task or the T3 wrapper on Windows | On a Windows machine: SessionStart, a version change, `dashboard stop`, and deleting the data directory both while the server runs and while it is stopped (then run the task). Run the wrapper with `--output-format stream-json` and read the notices. Start a T3 server with the wrapper as the binary path and confirm that no `checkClaudeProviderStatus` span in `userdata/logs/server.trace.ndjson` says `health check failed` |
 | Fleet or pairing | Two server instances with different data directories and ports. Discover, pair, apply, reject an unknown key, unpair |
 | Push format | One real publish to a throwaway ntfy topic, read back with `?poll=1` |
 | Dashboard | A browser at 375, 800, and 1280 px wide, in light and dark themes, in English and one other language |

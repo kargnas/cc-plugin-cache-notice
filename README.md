@@ -256,7 +256,7 @@ T3 Code hides the notices of the `Stop` hook and shows a multi-line notice as on
 /cache-notice:t3 install
 ```
 
-This writes `~/.local/bin/cache-notice-t3` (on Windows `%USERPROFILE%\.local\bin\cache-notice-t3.mjs`, which T3 runs with `node`) and points every enabled Claude instance in T3 Code that runs the default `claude` to it. Instances that run another program are left alone. `/cache-notice:t3 status` shows which instances use it, and `/cache-notice:t3 uninstall` restores each instance's previous binary path. Changing the binary path makes T3 restart the Claude sessions of that instance, and a turn that is running at that moment fails. With the wrapper, T3 does not notice Claude updates, so open a new thread after you update Claude.
+This writes `~/.local/bin/cache-notice-t3` (on Windows the folder `%USERPROFILE%\.local\bin\cache-notice-t3\`: T3 runs its `cache-notice-t3.cmd` to check Claude, and gives Claude sessions the `node_modules\@anthropic-ai\claude-code\cli.js` next to it, which runs with `node`) and points every enabled Claude instance in T3 Code that runs the default `claude` to it. Instances that run another program are left alone. `/cache-notice:t3 status` shows which instances use it, and `/cache-notice:t3 uninstall` restores each instance's previous binary path. Changing the binary path makes T3 restart the Claude sessions of that instance, and a turn that is running at that moment fails. With the wrapper, T3 does not notice Claude updates, so open a new thread after you update Claude.
 
 The wrapper keeps working when the plugin is gone: it then runs `claude` unchanged. On Windows it runs `claude.exe` from `PATH`; T3 adds `%USERPROFILE%\.local\bin`, where the Claude Code installer puts it.
 
