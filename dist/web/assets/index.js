@@ -16347,8 +16347,7 @@ function dropPending(pending, key, id) {
 }
 var overlay = (settings, pending, id) => Object.entries(pending).reduce((next, [key, values]) => id in values ? writePath(next, key.split("."), values[id]) : next, settings);
 function scopeKeyOf(device, fleet) {
-	if (device === null) return "self";
-	if (device !== "all") return device;
+	if (device !== null) return device;
 	if (!fleet) return null;
 	return ["self", ...fleet.devices.filter((entry) => entry.paired).map((entry) => entry.id).sort()].join(",");
 }
@@ -17662,7 +17661,7 @@ function ScopePicker({ device }) {
 	const id = (0, import_react.useId)();
 	const selfName = useSelfName();
 	const peers = fleet.fleet?.devices.filter((entry) => entry.paired) ?? [];
-	const value = device ?? "self";
+	const value = device ?? "all";
 	const known = value === "self" || value === "all" || peers.some((peer) => peer.id === value);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "flex min-w-0 items-center gap-2",
@@ -17678,7 +17677,7 @@ function ScopePicker({ device }) {
 				value,
 				onChange: (next) => navigate(href(route.path, {
 					...Object.fromEntries(route.params),
-					device: next === "self" ? null : next
+					device: next === "all" ? null : next
 				})),
 				className: "max-w-60",
 				options: [
