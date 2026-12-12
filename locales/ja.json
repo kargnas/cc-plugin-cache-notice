@@ -698,7 +698,8 @@
       "protocol": "{{name}} はプロトコル {{protocol}}、このデバイスは {{expected}} を使っています。両方のデバイスで cache-notice を更新してください。",
       "code": "code: もう一方のデバイスに表示された 6 桁のコードを入力してください",
       "targets": "targets: デバイス ID を一度ずつ並べてください。このデバイスは self です",
-      "badAnswer": "{{name}} からこのバージョンでは解釈できない応答が返りました。"
+      "badAnswer": "{{name}} からこのバージョンでは解釈できない応答が返りました。",
+      "noStatus": "{{name}} の cache-notice はインストール状態を返さない古いバージョンです。そのデバイスの cache-notice を更新してください。"
     },
     "reason": {
       "timeout": "時間内に応答がありません",

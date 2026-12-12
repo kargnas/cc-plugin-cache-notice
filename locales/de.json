@@ -709,7 +709,8 @@
       "protocol": "{{name}} verwendet Protokoll {{protocol}}, dieses Gerät Protokoll {{expected}}. Aktualisiere cache-notice auf beiden Geräten.",
       "code": "code: gib den 6-stelligen Code ein, den das andere Gerät zeigt",
       "targets": "targets: nenne jede Geräte-ID einmal, oder self für dieses Gerät",
-      "badAnswer": "{{name}} hat eine Antwort geschickt, die diese Version nicht versteht."
+      "badAnswer": "{{name}} hat eine Antwort geschickt, die diese Version nicht versteht.",
+      "noStatus": "{{name}} hat eine ältere Version von cache-notice, die ihren Installationsstatus nicht meldet. Aktualisiere cache-notice dort."
     },
     "reason": {
       "timeout": "keine Antwort rechtzeitig",

@@ -9,7 +9,7 @@ export const PEER_PREFIX = "/peer/v1/";
 const OPEN_ROUTES = new Set(["GET hello", "POST pair"]);
 const NO_TOKEN = newToken();
 
-export function createPeerApi({ identity, paths, pairing, ownUrls, save, now = Date.now }) {
+export function createPeerApi({ identity, paths, pairing, ownUrls, save, status, now = Date.now }) {
   const t = translator(DEFAULT_LANGUAGE);
 
   function caller(request) {
@@ -45,6 +45,7 @@ export function createPeerApi({ identity, paths, pairing, ownUrls, save, now = D
       return { ...history, recordedFrom: readSettings(paths.settings).history ? history.recordedFrom : null };
     },
     "GET counts": ({ url }) => readCounts(paths.counts, sinceParam(url)),
+    "GET status": () => status(),
   });
 
   return async function handlePeer(request, response, url) {

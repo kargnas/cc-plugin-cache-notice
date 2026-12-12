@@ -709,7 +709,8 @@
       "protocol": "{{name}} uses protocol {{protocol}} and this device uses {{expected}}. Update cache-notice on both devices.",
       "code": "code: enter the 6-digit code shown on the other device",
       "targets": "targets: list each device ID once, or self for this device",
-      "badAnswer": "{{name}} sent an answer that this version does not understand."
+      "badAnswer": "{{name}} sent an answer that this version does not understand.",
+      "noStatus": "{{name}} runs an older cache-notice that does not report its install status. Update cache-notice there."
     },
     "reason": {
       "timeout": "no answer in time",

@@ -51,14 +51,15 @@ export async function startServer({
     return settings;
   };
   const ownUrls = () => exposure.ownUrls();
-  const handlePeer = createPeerApi({ identity, paths, pairing, ownUrls, save, now });
+  const status = () => ({ version, root, settings: paths.settings, t3: t3Status({ home: system.home, platform: system.platform }) });
+  const handlePeer = createPeerApi({ identity, paths, pairing, ownUrls, save, status, now });
   const zgap = createZgap({ paths, fetch, now, log });
   const fleet = createFleet({ identity, paths, pairing, ownUrls, exposureState: () => exposure.state(), save, run, fetch, mdns, browseMs, zgap, now });
   const server = createLocalServer({
     device,
     paths,
     webRoot: path.join(root, "dist", "web"),
-    status: () => ({ version, root, data: paths.data, t3: t3Status({ home: system.home, platform: system.platform }) }),
+    status,
     handlePeer,
     fleet,
     zgap,

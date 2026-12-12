@@ -709,7 +709,8 @@
       "protocol": "{{name}} usa el protocolo {{protocol}} y este dispositivo usa el {{expected}}. Actualiza cache-notice en los dos dispositivos.",
       "code": "code: introduce el código de 6 dígitos que muestra el otro dispositivo",
       "targets": "targets: indica cada ID de dispositivo una sola vez, o self para este dispositivo",
-      "badAnswer": "{{name}} envió una respuesta que esta versión no entiende."
+      "badAnswer": "{{name}} envió una respuesta que esta versión no entiende.",
+      "noStatus": "{{name}} tiene una versión anterior de cache-notice que no informa del estado de la instalación. Actualiza cache-notice en ese dispositivo."
     },
     "reason": {
       "timeout": "no respondió a tiempo",

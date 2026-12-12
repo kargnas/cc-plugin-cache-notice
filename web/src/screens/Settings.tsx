@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CAUSE_KINDS } from "../../../src/causes.mjs";
 import { previewLines } from "../../../src/server/samples.mjs";
-import { api, errorText, type Settings } from "../api";
+import { api, errorText, RequestError, type Settings } from "../api";
 import { LinesField, NumberField, TextField } from "../components/fields";
 import { Badge, Card, Checkbox, cn, FIELD, Notice, PopUpButton, Segmented, Spinner, Switch } from "../components/ui";
 import { PreviewCaption, RowGroup, ScopePicker, SettingRow, useSetting, useUndoToast, WorkspaceGate } from "../components/workspace-ui";
@@ -207,17 +207,33 @@ function ChatPreview({ settings }: { settings: Settings }) {
   );
 }
 
-type Status = { version: string; root: string; t3: { instances: { name: string; enabled: boolean; wrapped: boolean; binaryPath: string }[] | null } };
+type Status = { version: string; root: string; settings: string; t3: { instances: { name: string; enabled: boolean; wrapped: boolean; binaryPath: string }[] | null } };
 
 function InstallStatus() {
   const { t } = useTranslation();
-  const [status, setStatus] = useState<{ state: "loading" } | { state: "error"; error: string } | { state: "ready"; data: Status }>({ state: "loading" });
+  const { workspace } = useApp();
+  return (
+    <RowGroup title={t("dash.status.title")}>
+      {workspace.slots.map((slot) => (
+        <DeviceStatus key={slot.id} id={slot.id} name={slot.name} />
+      ))}
+    </RowGroup>
+  );
+}
+
+function DeviceStatus({ id, name }: { id: string; name: string }) {
+  const { t } = useTranslation();
+  const [status, setStatus] = useState<{ state: "loading" } | { state: "error"; error: string; outdated: boolean } | { state: "ready"; data: Status }>({ state: "loading" });
   useEffect(() => {
+    let current = true;
     api
-      .get<Status>("api/status")
-      .then((data) => setStatus({ state: "ready", data }))
-      .catch((failure) => setStatus({ state: "error", error: errorText(failure) }));
-  }, []);
+      .get<Status>(id === "self" ? "api/status" : `api/fleet/peers/${encodeURIComponent(id)}/status`)
+      .then((data) => current && setStatus({ state: "ready", data }))
+      .catch((failure) => current && setStatus({ state: "error", error: errorText(failure), outdated: failure instanceof RequestError && failure.body.code === "fleet.error.noStatus" }));
+    return () => {
+      current = false;
+    };
+  }, [id]);
   const line = (ok: boolean, label: string, path: string) => (
     <li key={label} className="flex min-w-0 items-start gap-2 text-body">
       {ok ? <Check aria-label={t("dash.common.yes")} className="mt-0.5 size-4 shrink-0 text-live" /> : <X aria-label={t("dash.common.no")} className="mt-0.5 size-4 shrink-0 text-muted-foreground" />}
@@ -226,19 +242,20 @@ function InstallStatus() {
     </li>
   );
   return (
-    <RowGroup title={t("dash.status.title")}>
-      <div aria-busy={status.state === "loading" || undefined} className="p-3">
-        {status.state === "loading" && <Spinner />}
-        {status.state === "error" && <p className="text-body text-destructive">{t("dash.status.failed", { error: status.error })}</p>}
-        {status.state === "ready" && (
-          <ul className="flex flex-col gap-1.5 select-text">
-            {line(true, t("dash.status.plugin", { version: status.data.version }), status.data.root)}
-            {status.data.t3.instances?.map((instance) => line(instance.wrapped, t(instance.enabled ? "cli.t3.instance" : "cli.t3.instanceOff", { name: instance.name }), instance.binaryPath))}
-            {status.data.t3.instances === null && <li className="text-caption text-muted-foreground">{t("dash.status.t3Missing")}</li>}
-          </ul>
-        )}
-      </div>
-    </RowGroup>
+    <div aria-busy={status.state === "loading" || undefined} className="flex flex-col gap-2 p-3">
+      <h4 className="text-body font-medium wrap-anywhere select-text">{name}</h4>
+      {status.state === "loading" && <Spinner />}
+      {status.state === "error" &&
+        (status.outdated ? <p className="text-body text-muted-foreground select-text">{status.error}</p> : <p className="text-body text-destructive select-text">{t("dash.status.failed", { error: status.error })}</p>)}
+      {status.state === "ready" && (
+        <ul className="flex flex-col gap-1.5 select-text">
+          {line(true, t("dash.status.plugin", { version: status.data.version }), status.data.root)}
+          {status.data.t3.instances?.map((instance) => line(instance.wrapped, t(instance.enabled ? "cli.t3.instance" : "cli.t3.instanceOff", { name: instance.name }), instance.binaryPath))}
+          {status.data.t3.instances === null && <li className="text-caption text-muted-foreground">{t("dash.status.t3Missing")}</li>}
+        </ul>
+      )}
+      {status.state === "ready" && <p className="text-caption text-muted-foreground wrap-anywhere select-text">{t("dash.settings.file", { path: status.data.settings })}</p>}
+    </div>
   );
 }
 
@@ -322,7 +339,7 @@ function BackLink({ device }: { device: string | null }) {
 
 function SettingsBody({ route, device }: { route: Route; device: string | null }) {
   const { t } = useTranslation();
-  const { meta, workspace } = useApp();
+  const { workspace } = useApp();
   const isModified = useIsModified();
   if (!workspace.primary) return null;
   const selfInScope = workspace.slots.some((slot) => slot.self);
@@ -377,8 +394,7 @@ function SettingsBody({ route, device }: { route: Route; device: string | null }
             <SettingDefRow key={def.id} def={def} />
           ))}
         </RowGroup>
-        {view === "dashboard" && selfInScope && <InstallStatus />}
-        {view === "dashboard" && selfInScope && <p className="px-1 text-caption text-muted-foreground">{t("dash.settings.file", { path: meta.path })}</p>}
+        {view === "dashboard" && <InstallStatus />}
       </div>
     );
   }

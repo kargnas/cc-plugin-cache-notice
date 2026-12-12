@@ -698,7 +698,8 @@
       "protocol": "{{name}}은(는) 프로토콜 {{protocol}}, 이 기기는 {{expected}}을(를) 씁니다. 두 기기의 cache-notice를 모두 업데이트하세요.",
       "code": "code: 다른 기기에 표시된 6자리 코드를 입력하세요",
       "targets": "targets: 기기 ID를 한 번씩 나열하세요. 이 기기는 self입니다",
-      "badAnswer": "{{name}}이(가) 이 버전이 이해하지 못하는 응답을 보냈습니다."
+      "badAnswer": "{{name}}이(가) 이 버전이 이해하지 못하는 응답을 보냈습니다.",
+      "noStatus": "{{name}}의 cache-notice는 설치 상태를 알려 주지 않는 이전 버전입니다. 그 기기의 cache-notice를 업데이트하세요."
     },
     "reason": {
       "timeout": "제때 응답이 없음",
