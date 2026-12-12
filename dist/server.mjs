@@ -11915,10 +11915,11 @@ function systemContext({ platform = process.platform, home = os.homedir(), env =
 import fs6 from "node:fs";
 import path5 from "node:path";
 var T3_WRAPPER_NAME = "cache-notice-t3";
-var t3Paths = (home, platform) => ({
-  settings: path5.join(home, ".t3", "userdata", "settings.json"),
-  wrapper: path5.join(home, ".local", "bin", platform === "win32" ? `${T3_WRAPPER_NAME}.mjs` : T3_WRAPPER_NAME)
-});
+function t3Paths(home, platform) {
+  const settings = path5.join(home, ".t3", "userdata", "settings.json");
+  const installed = path5.join(home, ".local", "bin", T3_WRAPPER_NAME);
+  return { settings, installed, wrapper: platform === "win32" ? path5.join(installed, `${T3_WRAPPER_NAME}.cmd`) : installed };
+}
 var claudeInstances = (t3Settings) => Object.entries(t3Settings.providerInstances ?? {}).filter(([, instance2]) => instance2.driver === "claudeAgent");
 function t3Status({ home, platform }) {
   const files = t3Paths(home, platform);
