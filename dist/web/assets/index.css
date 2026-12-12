@@ -544,6 +544,13 @@
     margin-left: calc(var(--spacing) * 2);
   }
 
+  .line-clamp-2 {
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    display: -webkit-box;
+    overflow: hidden;
+  }
+
   .block {
     display: block;
   }
@@ -1350,10 +1357,6 @@
     text-align: center;
   }
 
-  .text-end {
-    text-align: end;
-  }
-
   .text-left {
     text-align: left;
   }
@@ -2026,6 +2029,10 @@
 
     .any-pointer-coarse\:px-4 {
       padding-inline: calc(var(--spacing) * 4);
+    }
+
+    .any-pointer-coarse\:py-2 {
+      padding-block: calc(var(--spacing) * 2);
     }
 
     .any-pointer-coarse\:text-field {

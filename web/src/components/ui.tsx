@@ -344,10 +344,12 @@ export function PopUpButton<T extends string>({
             lang={option.lang}
             onPointerMove={() => setActive(index)}
             onClick={() => pick(index)}
-            className={cn("flex h-7.5 items-center gap-6 rounded-md px-2 text-body any-pointer-coarse:h-11", index === active && "bg-primary/10 dark:bg-primary/14")}
+            className={cn("flex items-center gap-6 rounded-md px-2 text-body", option.detail ? "py-1 any-pointer-coarse:py-2" : "h-7.5 any-pointer-coarse:h-11", index === active && "bg-primary/10 dark:bg-primary/14")}
           >
-            <span className={cn("min-w-0 truncate", !option.detail && "flex-1")}>{option.label}</span>
-            {option.detail && <span className="min-w-0 flex-1 truncate text-end text-muted-foreground">{option.detail}</span>}
+            <span className="min-w-0 flex-1">
+              <span className="block truncate">{option.label}</span>
+              {option.detail && <span className="line-clamp-2 text-caption text-muted-foreground wrap-anywhere">{option.detail}</span>}
+            </span>
             {chosen !== -1 && <Check aria-hidden className={cn("size-4 shrink-0 text-primary", index !== chosen && "invisible")} />}
           </li>
         ))}

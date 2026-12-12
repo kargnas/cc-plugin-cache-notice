@@ -15087,21 +15087,20 @@ function PopUpButton({ id, value, placeholder, options, onChange, label, heading
 			lang: option.lang,
 			onPointerMove: () => setActive(index),
 			onClick: () => pick(index),
-			className: cn("flex h-7.5 items-center gap-6 rounded-md px-2 text-body any-pointer-coarse:h-11", index === active && "bg-primary/10 dark:bg-primary/14"),
-			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-					className: cn("min-w-0 truncate", !option.detail && "flex-1"),
+			className: cn("flex items-center gap-6 rounded-md px-2 text-body", option.detail ? "py-1 any-pointer-coarse:py-2" : "h-7.5 any-pointer-coarse:h-11", index === active && "bg-primary/10 dark:bg-primary/14"),
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+				className: "min-w-0 flex-1",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "block truncate",
 					children: option.label
-				}),
-				option.detail && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-					className: "min-w-0 flex-1 truncate text-end text-muted-foreground",
+				}), option.detail && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "line-clamp-2 text-caption text-muted-foreground wrap-anywhere",
 					children: option.detail
-				}),
-				chosen !== -1 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, {
-					"aria-hidden": true,
-					className: cn("size-4 shrink-0 text-primary", index !== chosen && "invisible")
-				})
-			]
+				})]
+			}), chosen !== -1 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, {
+				"aria-hidden": true,
+				className: cn("size-4 shrink-0 text-primary", index !== chosen && "invisible")
+			})]
 		}, option.value))]
 	})] });
 }
