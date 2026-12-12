@@ -247,7 +247,7 @@
         },
         "history": {
           "label": "Verlauf speichern",
-          "help": "Zeichnet verlorene Caches für den Bericht auf. Dieses Gerät behält die letzten 200.",
+          "help": "Zeichnet verlorene Caches für den Bericht auf. Dieses Gerät behält verlorene Caches 90 Tage lang.",
           "keywords": "Verlauf Aufzeichnung Bericht Protokoll history record report log"
         },
         "autoStart": {
@@ -408,7 +408,7 @@
       "notCounted": "{{name}} hat noch keine Antworten gezählt.",
       "countsUnknown": "{{name}} nutzt eine ältere Version, die nicht meldet, seit wann sie zählt.",
       "unreachable": "{{name}} ist nicht erreichbar: {{reason}}. Die verlorenen Caches dieses Geräts fehlen.",
-      "partial": "Die Liste zeigt {{shown}} von {{total}} verlorenen Caches. Jedes Gerät behält seine letzten 200, und ein Gerät mit ausgeschaltetem Verlauf behält keine.",
+      "partial": "Die Liste zeigt {{shown}} von {{total}} verlorenen Caches. Ein Gerät mit ausgeschaltetem Verlauf behält keine.",
       "empty": "Keine verlorenen Caches in den {{window}}.",
       "emptyRange": "In diesem Bereich gibt es keine verlorenen Caches.",
       "tokensWritten": "{{value}} Tokens geschrieben",
@@ -427,10 +427,31 @@
         "reset": "Alle anzeigen",
         "label_one": "Streudiagramm mit {{count}} verlorenem Cache von {{from}} bis {{to}}, nach geschriebenen Tokens",
         "label_other": "Streudiagramm mit {{count}} verlorenen Caches von {{from}} bis {{to}}, nach geschriebenen Tokens",
-        "helpMouse": "Zieh über das Diagramm, um zu zoomen. Klicke auf eine leere Stelle, um hineinzuzoomen. Klicke auf eine Ursache, um sie im Diagramm aus- oder einzublenden, oder auf eine Zeile unter „Ursachen“, um nur diese Ursache zu zeigen.",
-        "helpTouch": "Zieh seitlich, um zu zoomen. Tippe auf eine leere Stelle, um hineinzuzoomen. Tippe auf eine Ursache, um sie im Diagramm aus- oder einzublenden, oder auf eine Zeile unter „Ursachen“, um nur diese Ursache zu zeigen.",
+        "helpMouse": "Zieh über das Diagramm, um zu zoomen. Klicke auf eine leere Stelle, um hineinzuzoomen. Klicke auf eine Ursache, um sie im Diagramm aus- oder einzublenden, oder auf eine Zeile unter „Ursachen“, um nur diese Ursache zu zeigen. Klicke auf eine Version, um die Zeiträume davor und danach zusammenzufassen.",
+        "helpTouch": "Zieh seitlich, um zu zoomen. Tippe auf eine leere Stelle, um hineinzuzoomen. Tippe auf eine Ursache, um sie im Diagramm aus- oder einzublenden, oder auf eine Zeile unter „Ursachen“, um nur diese Ursache zu zeigen. Tippe auf eine Version, um die Zeiträume davor und danach zusammenzufassen.",
         "legend": "Im Diagramm gezeigte Ursachen",
         "allHidden": "Alle Ursachen sind ausgeblendet. Wähle unten eine Ursache, um sie wieder einzublenden."
+      },
+      "hours": {
+        "title": "Geschriebene Tokens nach Stunde",
+        "label": "Geschriebene Tokens pro Stunde, eine Zeile pro Tag",
+        "change": "ggü. Vortag",
+        "changeLabel": "{{change}} gegenüber denselben Stunden am Vortag",
+        "cell_one": "{{time}}: {{count}} verlorener Cache, {{written}} Tokens geschrieben",
+        "cell_other": "{{time}}: {{count}} verlorene Caches, {{written}} Tokens geschrieben",
+        "unrecorded": "{{time}}: nicht auf jedem Gerät aufgezeichnet",
+        "none": "Nicht aufgezeichnet",
+        "help": "Je dunkler die Stunde, desto mehr Tokens wurden geschrieben. Klicke auf eine Stunde, um das Diagramm darunter auf sie zu zoomen."
+      },
+      "steps": {
+        "perHour": "{{value}}/Std.",
+        "title_one": "{{from}} – {{to}}: {{count}} verlorener Cache, {{written}} Tokens geschrieben, {{perHour}} pro Stunde",
+        "title_other": "{{from}} – {{to}}: {{count}} verlorene Caches, {{written}} Tokens geschrieben, {{perHour}} pro Stunde",
+        "unrecorded": "Nicht auf jedem Gerät aufgezeichnet"
+      },
+      "markers": {
+        "title": "Versionen",
+        "item": "Zuerst gesehen am {{time}} auf {{devices}}"
       },
       "causes": {
         "title": "Ursachen",

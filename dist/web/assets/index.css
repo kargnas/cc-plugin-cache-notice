@@ -2,6 +2,8 @@
 @layer properties {
   @supports (((-webkit-hyphens: none)) and (not (margin-trim: block))) or ((-moz-orient: inline) and (not (color: rgb(from red r g b)))) {
     *, :before, :after, ::backdrop {
+      --tw-border-spacing-x: 0;
+      --tw-border-spacing-y: 0;
       --tw-translate-x: 0;
       --tw-translate-y: 0;
       --tw-translate-z: 0;
@@ -48,6 +50,7 @@
     --spacing: .25rem;
     --container-md: 28rem;
     --container-6xl: 72rem;
+    --font-weight-normal: 400;
     --font-weight-medium: 500;
     --font-weight-semibold: 600;
     --animate-spin: spin 1s linear infinite;
@@ -608,6 +611,10 @@
     height: calc(var(--spacing) * 7);
   }
 
+  .h-2\.5 {
+    height: calc(var(--spacing) * 2.5);
+  }
+
   .h-5 {
     height: calc(var(--spacing) * 5);
   }
@@ -712,6 +719,10 @@
     min-height: 100dvh;
   }
 
+  .w-4 {
+    width: calc(var(--spacing) * 4);
+  }
+
   .w-8 {
     width: calc(var(--spacing) * 8);
   }
@@ -734,6 +745,18 @@
 
   .w-64 {
     width: calc(var(--spacing) * 64);
+  }
+
+  .w-\[4rem\] {
+    width: 4rem;
+  }
+
+  .w-\[5rem\] {
+    width: 5rem;
+  }
+
+  .w-\[6rem\] {
+    width: 6rem;
   }
 
   .w-\[min\(28rem\,calc\(100\%-2rem\)\)\] {
@@ -772,6 +795,10 @@
     min-width: 0;
   }
 
+  .min-w-\[31rem\] {
+    min-width: 31rem;
+  }
+
   .flex-1 {
     flex: 1;
   }
@@ -782,6 +809,20 @@
 
   .basis-48 {
     flex-basis: calc(var(--spacing) * 48);
+  }
+
+  .table-fixed {
+    table-layout: fixed;
+  }
+
+  .border-separate {
+    border-collapse: separate;
+  }
+
+  .border-spacing-0\.5 {
+    --tw-border-spacing-x: calc(var(--spacing) * .5);
+    --tw-border-spacing-y: calc(var(--spacing) * .5);
+    border-spacing: var(--tw-border-spacing-x) var(--tw-border-spacing-y);
   }
 
   .translate-x-2 {
@@ -1011,6 +1052,10 @@
     border-radius: calc(var(--radius) - 2px);
   }
 
+  .rounded-sm {
+    border-radius: calc(var(--radius) - 4px);
+  }
+
   .rounded-xl {
     border-radius: calc(var(--radius) + 4px);
   }
@@ -1061,8 +1106,14 @@
     }
   }
 
-  .bg-foreground {
+  .bg-foreground, .bg-foreground\/6 {
     background-color: var(--foreground);
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .bg-foreground\/6 {
+      background-color: color-mix(in oklab, var(--foreground) 6%, transparent);
+    }
   }
 
   .bg-input {
@@ -1135,8 +1186,24 @@
     background-color: var(--color-white);
   }
 
+  .bg-\[repeating-linear-gradient\(135deg\,var\(--input\)_0_1\.5px\,transparent_1\.5px_5px\)\] {
+    background-image: repeating-linear-gradient(135deg,var(--input) 0 1.5px,transparent 1.5px 5px);
+  }
+
+  .fill-foreground {
+    fill: var(--foreground);
+  }
+
+  .fill-live {
+    fill: var(--live);
+  }
+
   .fill-muted-foreground {
     fill: var(--muted-foreground);
+  }
+
+  .fill-warning {
+    fill: var(--warning);
   }
 
   .p-0 {
@@ -1267,6 +1334,10 @@
     padding-left: calc(var(--spacing) * 2.5);
   }
 
+  .pl-3 {
+    padding-left: calc(var(--spacing) * 3);
+  }
+
   .pl-6 {
     padding-left: calc(var(--spacing) * 6);
   }
@@ -1338,6 +1409,11 @@
   .font-medium {
     --tw-font-weight: var(--font-weight-medium);
     font-weight: var(--font-weight-medium);
+  }
+
+  .font-normal {
+    --tw-font-weight: var(--font-weight-normal);
+    font-weight: var(--font-weight-normal);
   }
 
   .font-semibold {
@@ -1460,6 +1536,24 @@
   .shadow-menu {
     --tw-shadow: var(--menu-shadow);
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
+
+  .ring-2 {
+    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
+
+  .ring-foreground {
+    --tw-ring-color: var(--foreground);
+  }
+
+  .ring-offset-1 {
+    --tw-ring-offset-width: 1px;
+    --tw-ring-offset-shadow: var(--tw-ring-inset, ) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
+  }
+
+  .ring-offset-card {
+    --tw-ring-offset-color: var(--card);
   }
 
   .outline-hidden {
@@ -2054,6 +2148,18 @@
   --cause-unchanged: #94a3b8;
   --cause-unknown: #a1a1aa;
   --menu-shadow: 0 16px 44px #0000008c, 0 2px 8px #0000004d;
+}
+
+@property --tw-border-spacing-x {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --tw-border-spacing-y {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0;
 }
 
 @property --tw-translate-x {

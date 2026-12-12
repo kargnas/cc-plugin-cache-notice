@@ -1,5 +1,5 @@
 import { readCounts } from "../counts.mjs";
-import { historySince } from "../history.mjs";
+import { readHistory } from "../history.mjs";
 import { DEFAULT_LANGUAGE, translator } from "../i18n.mjs";
 import { APP, deviceName, findPeer, forgetPeer, isDeviceId, newToken, PROTOCOL, routesFrom, sameSecret, savePeer } from "../peers.mjs";
 import { readNtfyToken, readSettings, SETTINGS_KEYS } from "../settings.mjs";
@@ -40,7 +40,10 @@ export function createPeerApi({ identity, paths, pairing, ownUrls, save, now = D
       keys: SETTINGS_KEYS,
     }),
     "PATCH settings": async ({ request, response }) => ({ settings: save((await readJson(request)).patch, response) }),
-    "GET history": ({ url }) => ({ entries: historySince(paths.history, sinceParam(url), identity.id) }),
+    "GET history": ({ url }) => {
+      const history = readHistory(paths.history, sinceParam(url), identity.id);
+      return { ...history, recordedFrom: readSettings(paths.settings).history ? history.recordedFrom : null };
+    },
     "GET counts": ({ url }) => readCounts(paths.counts, sinceParam(url)),
   });
 

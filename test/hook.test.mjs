@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
-import { historySince } from "../src/history.mjs";
+import { readHistory } from "../src/history.mjs";
 import { runNotice } from "../src/notice.mjs";
 import { pluginVersion } from "../src/plugin.mjs";
 import { MINUTE, ROOT, T0, apiRequest, compaction, entry, requestShape, synthetic, tempData, transcript, userLine } from "./helpers.mjs";
@@ -34,7 +34,7 @@ test("the hook writes the response line and the turn summary in the chosen langu
   const { lines } = runHook(paths, { responseLines: "all", turnSummary: "end", language: "ko" }, { hook_event_name: "Stop", transcript_path: file, prompt_id: "p1", session_id: "session-1", cwd: "/tmp/project-x" });
   assert.deepEqual(lines, ["🔴 4.8% ｜ 📥 10,000 ｜ ✍️ 195,000 ｜ ⏳ 1시간 ｜ ⏱ 1분 ｜ opus-5-5 ｜ 캐시 깨짐: effort xhigh→high", "📊 응답 2 ｜ 🟡 2.4% ｜ 📥 10,000 ｜ ✍️ 395,000 ｜ 🔴 1 ｜ ⏱ 1분 30초"]);
   const device = JSON.parse(fs.readFileSync(paths.device, "utf8"));
-  assert.deepEqual(historySince(paths.history, null, device.id), [
+  assert.deepEqual(readHistory(paths.history, null, device.id).entries, [
     {
       v: 1,
       at: new Date(T0 + MINUTE).toISOString(),
@@ -176,7 +176,7 @@ test("a device.json that a power loss left empty or zeroed is logged and replace
     const device = JSON.parse(fs.readFileSync(paths.device, "utf8"));
     assert.equal(typeof device.urlKey, "string");
     assert.equal(fs.statSync(paths.device).mode & 0o777, 0o600);
-    assert.equal(historySince(paths.history, null, device.id).length, 1);
+    assert.equal(readHistory(paths.history, null, device.id).entries.length, 1);
     assert.match(fs.readFileSync(paths.log, "utf8"), /device\.json could not be read, so this device gets a new identity/);
   }
 });

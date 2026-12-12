@@ -6770,7 +6770,7 @@ var de_default = {
         },
         history: {
           label: "Verlauf speichern",
-          help: "Zeichnet verlorene Caches für den Bericht auf. Dieses Gerät behält die letzten 200.",
+          help: "Zeichnet verlorene Caches für den Bericht auf. Dieses Gerät behält verlorene Caches 90 Tage lang.",
           keywords: "Verlauf Aufzeichnung Bericht Protokoll history record report log"
         },
         autoStart: {
@@ -6931,7 +6931,7 @@ var de_default = {
       notCounted: "{{name}} hat noch keine Antworten gezählt.",
       countsUnknown: "{{name}} nutzt eine ältere Version, die nicht meldet, seit wann sie zählt.",
       unreachable: "{{name}} ist nicht erreichbar: {{reason}}. Die verlorenen Caches dieses Geräts fehlen.",
-      partial: "Die Liste zeigt {{shown}} von {{total}} verlorenen Caches. Jedes Gerät behält seine letzten 200, und ein Gerät mit ausgeschaltetem Verlauf behält keine.",
+      partial: "Die Liste zeigt {{shown}} von {{total}} verlorenen Caches. Ein Gerät mit ausgeschaltetem Verlauf behält keine.",
       empty: "Keine verlorenen Caches in den {{window}}.",
       emptyRange: "In diesem Bereich gibt es keine verlorenen Caches.",
       tokensWritten: "{{value}} Tokens geschrieben",
@@ -6950,10 +6950,31 @@ var de_default = {
         reset: "Alle anzeigen",
         label_one: "Streudiagramm mit {{count}} verlorenem Cache von {{from}} bis {{to}}, nach geschriebenen Tokens",
         label_other: "Streudiagramm mit {{count}} verlorenen Caches von {{from}} bis {{to}}, nach geschriebenen Tokens",
-        helpMouse: "Zieh über das Diagramm, um zu zoomen. Klicke auf eine leere Stelle, um hineinzuzoomen. Klicke auf eine Ursache, um sie im Diagramm aus- oder einzublenden, oder auf eine Zeile unter „Ursachen“, um nur diese Ursache zu zeigen.",
-        helpTouch: "Zieh seitlich, um zu zoomen. Tippe auf eine leere Stelle, um hineinzuzoomen. Tippe auf eine Ursache, um sie im Diagramm aus- oder einzublenden, oder auf eine Zeile unter „Ursachen“, um nur diese Ursache zu zeigen.",
+        helpMouse: "Zieh über das Diagramm, um zu zoomen. Klicke auf eine leere Stelle, um hineinzuzoomen. Klicke auf eine Ursache, um sie im Diagramm aus- oder einzublenden, oder auf eine Zeile unter „Ursachen“, um nur diese Ursache zu zeigen. Klicke auf eine Version, um die Zeiträume davor und danach zusammenzufassen.",
+        helpTouch: "Zieh seitlich, um zu zoomen. Tippe auf eine leere Stelle, um hineinzuzoomen. Tippe auf eine Ursache, um sie im Diagramm aus- oder einzublenden, oder auf eine Zeile unter „Ursachen“, um nur diese Ursache zu zeigen. Tippe auf eine Version, um die Zeiträume davor und danach zusammenzufassen.",
         legend: "Im Diagramm gezeigte Ursachen",
         allHidden: "Alle Ursachen sind ausgeblendet. Wähle unten eine Ursache, um sie wieder einzublenden."
+      },
+      hours: {
+        title: "Geschriebene Tokens nach Stunde",
+        label: "Geschriebene Tokens pro Stunde, eine Zeile pro Tag",
+        change: "ggü. Vortag",
+        changeLabel: "{{change}} gegenüber denselben Stunden am Vortag",
+        cell_one: "{{time}}: {{count}} verlorener Cache, {{written}} Tokens geschrieben",
+        cell_other: "{{time}}: {{count}} verlorene Caches, {{written}} Tokens geschrieben",
+        unrecorded: "{{time}}: nicht auf jedem Gerät aufgezeichnet",
+        none: "Nicht aufgezeichnet",
+        help: "Je dunkler die Stunde, desto mehr Tokens wurden geschrieben. Klicke auf eine Stunde, um das Diagramm darunter auf sie zu zoomen."
+      },
+      steps: {
+        perHour: "{{value}}/Std.",
+        title_one: "{{from}} – {{to}}: {{count}} verlorener Cache, {{written}} Tokens geschrieben, {{perHour}} pro Stunde",
+        title_other: "{{from}} – {{to}}: {{count}} verlorene Caches, {{written}} Tokens geschrieben, {{perHour}} pro Stunde",
+        unrecorded: "Nicht auf jedem Gerät aufgezeichnet"
+      },
+      markers: {
+        title: "Versionen",
+        item: "Zuerst gesehen am {{time}} auf {{devices}}"
       },
       causes: {
         title: "Ursachen",
@@ -7506,7 +7527,7 @@ var en_default = {
         },
         history: {
           label: "Keep history",
-          help: "Record breaks for the report. This device keeps the latest 200.",
+          help: "Record breaks for the report. This device keeps breaks for 90 days.",
           keywords: "history record report log"
         },
         autoStart: {
@@ -7667,7 +7688,7 @@ var en_default = {
       notCounted: "{{name}} has not counted any responses yet.",
       countsUnknown: "{{name}} runs an older version that does not say when it started counting.",
       unreachable: "Couldn't reach {{name}}: {{reason}}. Its breaks are missing.",
-      partial: "The list shows {{shown}} of {{total}} breaks. A device keeps its latest 200 breaks, and a device with history off keeps none.",
+      partial: "The list shows {{shown}} of {{total}} breaks. A device with history off keeps no breaks.",
       empty: "No cache breaks in the {{window}}.",
       emptyRange: "No breaks in this range.",
       tokensWritten: "{{value}} tokens written",
@@ -7686,10 +7707,31 @@ var en_default = {
         reset: "Show all",
         label_one: "Scatter chart of {{count}} break from {{from}} to {{to}}, by tokens written",
         label_other: "Scatter chart of {{count}} breaks from {{from}} to {{to}}, by tokens written",
-        helpMouse: "Drag across the chart to zoom. Click empty space to zoom in. Click a cause to hide or show it in the chart, or a row under Causes to show only that cause.",
-        helpTouch: "Drag sideways to zoom. Tap empty space to zoom in. Tap a cause to hide or show it in the chart, or a row under Causes to show only that cause.",
+        helpMouse: "Drag across the chart to zoom. Click empty space to zoom in. Click a cause to hide or show it in the chart, or a row under Causes to show only that cause. Click a version to merge the periods on both sides of it.",
+        helpTouch: "Drag sideways to zoom. Tap empty space to zoom in. Tap a cause to hide or show it in the chart, or a row under Causes to show only that cause. Tap a version to merge the periods on both sides of it.",
         legend: "Causes shown in the chart",
         allHidden: "Every cause is hidden. Pick a cause below to show it again."
+      },
+      hours: {
+        title: "Tokens written by hour",
+        label: "Tokens written in each hour, one row per day",
+        change: "vs. day before",
+        changeLabel: "{{change}} compared with the same hours the day before",
+        cell_one: "{{time}}: {{count}} break, {{written}} tokens written",
+        cell_other: "{{time}}: {{count}} breaks, {{written}} tokens written",
+        unrecorded: "{{time}}: not recorded on every device",
+        none: "Not recorded",
+        help: "Darker hours wrote more tokens. Click an hour to zoom the chart below to it."
+      },
+      steps: {
+        perHour: "{{value}}/h",
+        title_one: "{{from}} – {{to}}: {{count}} break, {{written}} tokens written, {{perHour}} per hour",
+        title_other: "{{from}} – {{to}}: {{count}} breaks, {{written}} tokens written, {{perHour}} per hour",
+        unrecorded: "Not recorded on every device"
+      },
+      markers: {
+        title: "Versions",
+        item: "First seen {{time}} on {{devices}}"
       },
       causes: {
         title: "Causes",
@@ -8242,7 +8284,7 @@ var es_default = {
         },
         history: {
           label: "Guardar historial",
-          help: "Registra las pérdidas de caché para el informe. Este dispositivo guarda las 200 más recientes.",
+          help: "Registra las pérdidas de caché para el informe. Este dispositivo guarda las pérdidas durante 90 días.",
           keywords: "historial registro informe history record report log"
         },
         autoStart: {
@@ -8403,7 +8445,7 @@ var es_default = {
       notCounted: "{{name}} todavía no ha contado ninguna respuesta.",
       countsUnknown: "{{name}} usa una versión anterior que no indica cuándo empezó a contar.",
       unreachable: "No se pudo llegar a {{name}}: {{reason}}. Faltan sus pérdidas de caché.",
-      partial: "La lista muestra {{shown}} de {{total}} pérdidas. Cada dispositivo guarda sus 200 pérdidas más recientes, y un dispositivo con el historial desactivado no guarda ninguna.",
+      partial: "La lista muestra {{shown}} de {{total}} pérdidas. Un dispositivo con el historial desactivado no guarda ninguna.",
       empty: "No hubo pérdidas de caché en {{window}}.",
       emptyRange: "No hay pérdidas en este intervalo.",
       tokensWritten: "{{value}} tokens escritos",
@@ -8422,10 +8464,31 @@ var es_default = {
         reset: "Mostrar todo",
         label_one: "Gráfico de dispersión de {{count}} pérdida entre {{from}} y {{to}}, según los tokens escritos",
         label_other: "Gráfico de dispersión de {{count}} pérdidas entre {{from}} y {{to}}, según los tokens escritos",
-        helpMouse: "Arrastra sobre el gráfico para ampliar. Haz clic en un espacio vacío para acercar. Haz clic en una causa para ocultarla o mostrarla en el gráfico, o en una fila de «Causas» para ver solo esa causa.",
-        helpTouch: "Arrastra hacia los lados para ampliar. Toca un espacio vacío para acercar. Toca una causa para ocultarla o mostrarla en el gráfico, o una fila de «Causas» para ver solo esa causa.",
+        helpMouse: "Arrastra sobre el gráfico para ampliar. Haz clic en un espacio vacío para acercar. Haz clic en una causa para ocultarla o mostrarla en el gráfico, o en una fila de «Causas» para ver solo esa causa. Haz clic en una versión para unir los periodos de antes y después.",
+        helpTouch: "Arrastra hacia los lados para ampliar. Toca un espacio vacío para acercar. Toca una causa para ocultarla o mostrarla en el gráfico, o una fila de «Causas» para ver solo esa causa. Toca una versión para unir los periodos de antes y después.",
         legend: "Causas mostradas en el gráfico",
         allHidden: "Todas las causas están ocultas. Elige una causa abajo para volver a mostrarla."
+      },
+      hours: {
+        title: "Tokens escritos por hora",
+        label: "Tokens escritos en cada hora, una fila por día",
+        change: "vs. día anterior",
+        changeLabel: "{{change}} respecto a las mismas horas del día anterior",
+        cell_one: "{{time}}: {{count}} pérdida, {{written}} tokens escritos",
+        cell_other: "{{time}}: {{count}} pérdidas, {{written}} tokens escritos",
+        unrecorded: "{{time}}: no se registró en todos los dispositivos",
+        none: "Sin registro",
+        help: "Cuanto más oscura es la hora, más tokens se escribieron. Haz clic en una hora para ampliar el gráfico de abajo a esa hora."
+      },
+      steps: {
+        perHour: "{{value}}/h",
+        title_one: "{{from}} – {{to}}: {{count}} pérdida, {{written}} tokens escritos, {{perHour}} por hora",
+        title_other: "{{from}} – {{to}}: {{count}} pérdidas, {{written}} tokens escritos, {{perHour}} por hora",
+        unrecorded: "No se registró en todos los dispositivos"
+      },
+      markers: {
+        title: "Versiones",
+        item: "Vista por primera vez el {{time}} en {{devices}}"
       },
       causes: {
         title: "Causas",
@@ -8978,7 +9041,7 @@ var fr_default = {
         },
         history: {
           label: "Garder l’historique",
-          help: "Enregistre les caches perdus pour le rapport. Cet appareil garde les 200 plus récents.",
+          help: "Enregistre les caches perdus pour le rapport. Cet appareil garde les caches perdus pendant 90 jours.",
           keywords: "historique enregistrement rapport journal history record report log"
         },
         autoStart: {
@@ -9139,7 +9202,7 @@ var fr_default = {
       notCounted: "{{name}} n’a encore compté aucune réponse.",
       countsUnknown: "{{name}} utilise une ancienne version qui n’indique pas depuis quand elle compte.",
       unreachable: "Impossible de joindre {{name}} : {{reason}}. Ses caches perdus manquent.",
-      partial: "La liste affiche {{shown}} caches perdus sur {{total}}. Un appareil garde ses 200 derniers caches perdus, et un appareil dont l’historique est désactivé n’en garde aucun.",
+      partial: "La liste affiche {{shown}} caches perdus sur {{total}}. Un appareil dont l’historique est désactivé n’en garde aucun.",
       empty: "Aucun cache perdu au cours des {{window}}.",
       emptyRange: "Aucun cache perdu dans cette plage.",
       tokensWritten: "{{value}} tokens écrits",
@@ -9158,10 +9221,31 @@ var fr_default = {
         reset: "Tout afficher",
         label_one: "Nuage de points de {{count}} cache perdu entre {{from}} et {{to}}, selon les tokens écrits",
         label_other: "Nuage de points de {{count}} caches perdus entre {{from}} et {{to}}, selon les tokens écrits",
-        helpMouse: "Faites glisser sur le graphique pour zoomer. Cliquez sur un espace vide pour agrandir. Cliquez sur une cause pour la masquer ou l’afficher dans le graphique, ou sur une ligne de « Causes » pour n’afficher que cette cause.",
-        helpTouch: "Faites glisser latéralement pour zoomer. Touchez un espace vide pour agrandir. Touchez une cause pour la masquer ou l’afficher dans le graphique, ou une ligne de « Causes » pour n’afficher que cette cause.",
+        helpMouse: "Faites glisser sur le graphique pour zoomer. Cliquez sur un espace vide pour agrandir. Cliquez sur une cause pour la masquer ou l’afficher dans le graphique, ou sur une ligne de « Causes » pour n’afficher que cette cause. Cliquez sur une version pour fusionner les périodes avant et après.",
+        helpTouch: "Faites glisser latéralement pour zoomer. Touchez un espace vide pour agrandir. Touchez une cause pour la masquer ou l’afficher dans le graphique, ou une ligne de « Causes » pour n’afficher que cette cause. Touchez une version pour fusionner les périodes avant et après.",
         legend: "Causes affichées dans le graphique",
         allHidden: "Toutes les causes sont masquées. Choisissez une cause ci-dessous pour l’afficher à nouveau."
+      },
+      hours: {
+        title: "Tokens écrits par heure",
+        label: "Tokens écrits à chaque heure, une ligne par jour",
+        change: "vs veille",
+        changeLabel: "{{change}} par rapport aux mêmes heures la veille",
+        cell_one: "{{time}} : {{count}} cache perdu, {{written}} tokens écrits",
+        cell_other: "{{time}} : {{count}} caches perdus, {{written}} tokens écrits",
+        unrecorded: "{{time}} : pas enregistré sur tous les appareils",
+        none: "Non enregistré",
+        help: "Plus l’heure est foncée, plus de tokens ont été écrits. Cliquez sur une heure pour zoomer le graphique ci-dessous sur cette heure."
+      },
+      steps: {
+        perHour: "{{value}}/h",
+        title_one: "{{from}} – {{to}} : {{count}} cache perdu, {{written}} tokens écrits, {{perHour}} par heure",
+        title_other: "{{from}} – {{to}} : {{count}} caches perdus, {{written}} tokens écrits, {{perHour}} par heure",
+        unrecorded: "Pas enregistré sur tous les appareils"
+      },
+      markers: {
+        title: "Versions",
+        item: "Vu pour la première fois le {{time}} sur {{devices}}"
       },
       causes: {
         title: "Causes",
@@ -9711,7 +9795,7 @@ var ja_default = {
         },
         history: {
           label: "履歴を保存",
-          help: "レポート用にキャッシュ切れを記録します。このデバイスは最新の 200 件を保存します。",
+          help: "レポート用にキャッシュ切れを記録します。このデバイスはキャッシュ切れを 90 日間保存します。",
           keywords: "履歴 記録 レポート ログ history record report log"
         },
         autoStart: {
@@ -9870,7 +9954,7 @@ var ja_default = {
       notCounted: "{{name}} にはまだ集計された応答がありません。",
       countsUnknown: "{{name}} は集計の開始時刻を返さない古いバージョンです。",
       unreachable: "{{name}} に接続できませんでした: {{reason}}。このデバイスのキャッシュ切れは含まれていません。",
-      partial: "キャッシュ切れ {{total}} 件のうち {{shown}} 件を表示しています。各デバイスは最新の 200 件だけを保存し、履歴をオフにしたデバイスは保存しません。",
+      partial: "キャッシュ切れ {{total}} 件のうち {{shown}} 件を表示しています。履歴をオフにしたデバイスはキャッシュ切れを保存しません。",
       empty: "{{window}}にキャッシュ切れはありません。",
       emptyRange: "この範囲にキャッシュ切れはありません。",
       tokensWritten: "{{value}} トークン書き込み",
@@ -9888,10 +9972,29 @@ var ja_default = {
         title: "キャッシュ切れの推移",
         reset: "すべて表示",
         label_other: "{{from}}〜{{to}} のキャッシュ切れ {{count}} 件を書き込みトークン数で示した散布図",
-        helpMouse: "チャート上を横にドラッグすると拡大します。空いている所をクリックしても拡大します。原因をクリックするとチャートでの表示・非表示を切り替え、「原因」表の行をクリックするとその原因だけを表示します。",
-        helpTouch: "横にドラッグすると拡大します。空いている所をタップしても拡大します。原因をタップするとチャートでの表示・非表示を切り替え、「原因」表の行をタップするとその原因だけを表示します。",
+        helpMouse: "チャート上を横にドラッグすると拡大します。空いている所をクリックしても拡大します。原因をクリックするとチャートでの表示・非表示を切り替え、「原因」表の行をクリックするとその原因だけを表示します。バージョンをクリックすると、その前後の期間をまとめます。",
+        helpTouch: "横にドラッグすると拡大します。空いている所をタップしても拡大します。原因をタップするとチャートでの表示・非表示を切り替え、「原因」表の行をタップするとその原因だけを表示します。バージョンをタップすると、その前後の期間をまとめます。",
         legend: "チャートに表示する原因",
         allHidden: "すべての原因を非表示にしています。下の原因を選ぶと再び表示します。"
+      },
+      hours: {
+        title: "時間帯別の書き込んだトークン",
+        label: "1 日を 1 行にした時間帯別の書き込んだトークン",
+        change: "前日比",
+        changeLabel: "前日の同じ時間帯と比べて {{change}}",
+        cell_other: "{{time}}: キャッシュ切れ {{count}} 件、{{written}} トークン書き込み",
+        unrecorded: "{{time}}: すべてのデバイスでは記録されていません",
+        none: "記録なし",
+        help: "色が濃いほど多くのトークンを書き込んだ時間帯です。マスをクリックすると、下のチャートがその 1 時間に拡大します。"
+      },
+      steps: {
+        perHour: "1 時間あたり {{value}}",
+        title_other: "{{from}} – {{to}}: キャッシュ切れ {{count}} 件、{{written}} トークン書き込み、1 時間あたり {{perHour}}",
+        unrecorded: "すべてのデバイスでは記録されていない期間です"
+      },
+      markers: {
+        title: "バージョン",
+        item: "{{devices}} で {{time}} に初めて確認"
       },
       causes: {
         title: "原因",
@@ -10438,7 +10541,7 @@ var ko_default = {
         },
         history: {
           label: "기록 남기기",
-          help: "리포트에 쓸 깨짐을 기록해요. 이 기기는 최근 200개를 보관해요.",
+          help: "리포트에 쓸 깨짐을 기록해요. 이 기기는 깨짐을 90일 동안 보관해요.",
           keywords: "기록 리포트 로그 history"
         },
         autoStart: {
@@ -10597,7 +10700,7 @@ var ko_default = {
       notCounted: "{{name}}에는 아직 집계된 응답이 없어요.",
       countsUnknown: "{{name}}의 버전은 집계를 언제 시작했는지 알려 주지 않아요.",
       unreachable: "{{name}}에 연결하지 못했어요: {{reason}}. 이 기기의 깨짐은 빠져 있어요.",
-      partial: "깨짐 {{total}}개 중 {{shown}}개를 보여 줘요. 기기마다 최근 200개만 보관하고, 기록을 끈 기기는 보관하지 않아요.",
+      partial: "깨짐 {{total}}개 중 {{shown}}개를 보여 줘요. 기록을 끈 기기는 깨짐을 보관하지 않아요.",
       empty: "{{window}} 동안 캐시가 깨지지 않았어요.",
       emptyRange: "이 범위에는 깨짐이 없어요.",
       tokensWritten: "{{value}} 토큰 씀",
@@ -10615,10 +10718,29 @@ var ko_default = {
         title: "시간별 깨짐",
         reset: "전체 보기",
         label_other: "{{from}}부터 {{to}}까지 깨짐 {{count}}개를 쓴 토큰으로 나타낸 산점도",
-        helpMouse: "차트를 가로로 끌어 확대하세요. 빈 곳을 누르면 확대돼요. 원인을 누르면 차트에서 숨기거나 다시 표시하고, 원인 표의 행을 누르면 그 원인만 보여요.",
-        helpTouch: "옆으로 끌어 확대하세요. 빈 곳을 탭하면 확대돼요. 원인을 탭하면 차트에서 숨기거나 다시 표시하고, 원인 표의 행을 탭하면 그 원인만 보여요.",
+        helpMouse: "차트를 가로로 끌어 확대하세요. 빈 곳을 누르면 확대돼요. 원인을 누르면 차트에서 숨기거나 다시 표시하고, 원인 표의 행을 누르면 그 원인만 보여요. 버전을 누르면 그 앞뒤 구간을 합쳐요.",
+        helpTouch: "옆으로 끌어 확대하세요. 빈 곳을 탭하면 확대돼요. 원인을 탭하면 차트에서 숨기거나 다시 표시하고, 원인 표의 행을 탭하면 그 원인만 보여요. 버전을 탭하면 그 앞뒤 구간을 합쳐요.",
         legend: "차트에 표시할 원인",
         allHidden: "모든 원인을 숨겼어요. 아래에서 원인을 눌러 다시 표시하세요."
+      },
+      hours: {
+        title: "시간대별 쓴 토큰",
+        label: "하루를 한 줄로 나눈 시간대별 쓴 토큰",
+        change: "전날 대비",
+        changeLabel: "전날 같은 시간대보다 {{change}}",
+        cell_other: "{{time}}: 깨짐 {{count}}개, 토큰 {{written}}개 씀",
+        unrecorded: "{{time}}: 모든 기기에서 기록되지는 않았어요",
+        none: "기록 없음",
+        help: "진할수록 토큰을 많이 쓴 시간대예요. 칸을 누르면 아래 차트가 그 시간으로 확대돼요."
+      },
+      steps: {
+        perHour: "시간당 {{value}}",
+        title_other: "{{from}} – {{to}}: 깨짐 {{count}}개, 토큰 {{written}}개 씀, 시간당 {{perHour}}",
+        unrecorded: "모든 기기에서 기록되지는 않은 구간이에요"
+      },
+      markers: {
+        title: "버전",
+        item: "{{devices}}에서 {{time}}에 처음 보임"
       },
       causes: {
         title: "원인",
@@ -11165,7 +11287,7 @@ var zh_CN_default = {
         },
         history: {
           label: "保留记录",
-          help: "记录缓存失效，供报告使用。本设备保留最近 200 条。",
+          help: "记录缓存失效，供报告使用。本设备保留 90 天内的失效。",
           keywords: "记录 报告 日志 history record report log"
         },
         autoStart: {
@@ -11324,7 +11446,7 @@ var zh_CN_default = {
       notCounted: "{{name}} 还没有统计任何响应。",
       countsUnknown: "{{name}} 运行的旧版本不报告开始统计的时间。",
       unreachable: "无法连接 {{name}}：{{reason}}。缺少该设备的失效记录。",
-      partial: "列表显示 {{total}} 次失效中的 {{shown}} 次。每台设备只保留最近 200 次失效，关闭记录的设备不保留任何失效。",
+      partial: "列表显示 {{total}} 次失效中的 {{shown}} 次。关闭记录的设备不保留任何失效。",
       empty: "{{window}}内没有缓存失效。",
       emptyRange: "此范围内没有失效。",
       tokensWritten: "写入 {{value}} token",
@@ -11342,10 +11464,29 @@ var zh_CN_default = {
         title: "失效随时间分布",
         reset: "显示全部",
         label_other: "{{from}} 至 {{to}} 的 {{count}} 次失效散点图，按写入的 token 数绘制",
-        helpMouse: "在图表上横向拖动即可放大。点击空白处也可放大。点击某个原因可在图表中隐藏或显示它，点击“原因”表中的行则只显示该原因。",
-        helpTouch: "横向拖动即可放大。轻点空白处也可放大。轻点某个原因可在图表中隐藏或显示它，轻点“原因”表中的行则只显示该原因。",
+        helpMouse: "在图表上横向拖动即可放大。点击空白处也可放大。点击某个原因可在图表中隐藏或显示它，点击“原因”表中的行则只显示该原因。点击某个版本可合并它前后的时段。",
+        helpTouch: "横向拖动即可放大。轻点空白处也可放大。轻点某个原因可在图表中隐藏或显示它，轻点“原因”表中的行则只显示该原因。轻点某个版本可合并它前后的时段。",
         legend: "图表中显示的原因",
         allHidden: "所有原因均已隐藏。点击下方的原因即可重新显示。"
+      },
+      hours: {
+        title: "按时段写入的 token",
+        label: "按天分行、按小时统计的写入 token",
+        change: "较前一日",
+        changeLabel: "与前一日同时段相比 {{change}}",
+        cell_other: "{{time}}：{{count}} 次失效，写入 {{written}} token",
+        unrecorded: "{{time}}：并非所有设备都有记录",
+        none: "无记录",
+        help: "颜色越深，该时段写入的 token 越多。点击格子可将下方图表放大到该小时。"
+      },
+      steps: {
+        perHour: "每小时 {{value}}",
+        title_other: "{{from}} – {{to}}：{{count}} 次失效，写入 {{written}} token，每小时 {{perHour}}",
+        unrecorded: "并非所有设备都有记录的时段"
+      },
+      markers: {
+        title: "版本",
+        item: "{{time}} 首次出现于 {{devices}}"
       },
       causes: {
         title: "原因",
@@ -12369,7 +12510,7 @@ function sinceParam(url) {
 }
 
 // src/counts.mjs
-var COUNTS_RETENTION_MS = 90 * 864e5;
+var RETENTION_MS = 90 * 864e5;
 var hourKey = (ms) => new Date(ms).toISOString().slice(0, 13);
 function readCounts(file, since) {
   const first = since === null ? "" : hourKey(since);
@@ -12415,7 +12556,14 @@ function loadEntries(file, device) {
   writeFileAtomic(file, serialize(migrated));
   return migrated;
 }
-var historySince = (file, since, device) => loadEntries(file, device).filter((entry) => since === null || Date.parse(entry.at) >= since).reverse();
+function readHistory(file, since, device) {
+  const entries = loadEntries(file, device);
+  const oldest = entries.reduce((min, entry) => Math.min(min, Date.parse(entry.at)), Infinity);
+  return {
+    entries: entries.filter((entry) => since === null || Date.parse(entry.at) >= since).reverse(),
+    recordedFrom: Number.isFinite(oldest) ? new Date(oldest).toISOString() : null
+  };
+}
 
 // src/server/peer-api.mjs
 var PEER_PREFIX = "/peer/v1/";
@@ -12450,7 +12598,10 @@ function createPeerApi({ identity, paths, pairing, ownUrls, save, now = Date.now
       keys: SETTINGS_KEYS
     }),
     "PATCH settings": async ({ request, response }) => ({ settings: save((await readJson(request)).patch, response) }),
-    "GET history": ({ url }) => ({ entries: historySince(paths.history, sinceParam(url), identity.id) }),
+    "GET history": ({ url }) => {
+      const history = readHistory(paths.history, sinceParam(url), identity.id);
+      return { ...history, recordedFrom: readSettings(paths.settings).history ? history.recordedFrom : null };
+    },
     "GET counts": ({ url }) => readCounts(paths.counts, sinceParam(url))
   });
   return async function handlePeer(request, response, url) {
@@ -12861,6 +13012,7 @@ function causeTextOrUnknown(cause, language) {
 var validEntry = (entry) => typeof entry === "object" && entry !== null && typeof entry.at === "string" && !Number.isNaN(Date.parse(entry.at));
 var validBucket = (bucket) => Number.isInteger(bucket?.responses) && Number.isInteger(bucket?.breaks) && bucket.responses >= 0 && bucket.breaks >= 0;
 var validCounts = (counts) => Object.fromEntries(Object.entries(typeof counts === "object" && counts !== null ? counts : {}).filter(([hour, bucket]) => HOUR_KEY.test(hour) && validBucket(bucket)));
+var validRecordedFrom = (at) => at === null || typeof at === "string" && !Number.isNaN(Date.parse(at)) ? at : void 0;
 var validCountedFrom = (hour) => hour === null || typeof hour === "string" && HOUR_KEY.test(hour) ? hour : void 0;
 function createFleet({ identity, paths, pairing, ownUrls, exposureState, save, run, fetch: fetch2, mdns, browseMs, zgap, now = Date.now }) {
   const lastSeen = /* @__PURE__ */ new Map();
@@ -13071,11 +13223,12 @@ function createFleet({ identity, paths, pairing, ownUrls, exposureState, save, r
     },
     "GET api/fleet/history": async ({ url, settings, t: t2 }) => {
       const since = sinceParam(url);
-      const read = (body) => Array.isArray(body?.entries) ? body.entries.filter(validEntry) : null;
-      const { devices, unreachable } = await fromEveryDevice("history", since, historySince(paths.history, since, identity.id), read, t2);
-      const merged = devices.flatMap(({ id, name, data: data2 }) => data2.map((entry) => ({ ...entry, device: id, deviceName: name, causeText: causeTextOrUnknown(entry.cause, settings.language) }))).sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+      const read = (body) => Array.isArray(body?.entries) ? { entries: body.entries.filter(validEntry), recordedFrom: validRecordedFrom(body.recordedFrom) } : null;
+      const own = readHistory(paths.history, since, identity.id);
+      const { devices, unreachable } = await fromEveryDevice("history", since, { ...own, recordedFrom: settings.history ? own.recordedFrom : null }, read, t2);
+      const merged = devices.flatMap(({ id, name, data: data2 }) => data2.entries.map((entry) => ({ ...entry, device: id, deviceName: name, causeText: causeTextOrUnknown(entry.cause, settings.language) }))).sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
       const { entries, gateway } = await enrichHistory(merged, since, (ids, from) => zgap.lookup(settings.zgap.url, ids, from));
-      return { entries, devices: devices.map(({ id, name, self, data: data2 }) => ({ id, name, self, entries: data2.length })), unreachable, gateway: withReasonText(gateway, t2) };
+      return { entries, devices: devices.map(({ id, name, self, data: data2 }) => ({ id, name, self, entries: data2.entries.length, recordedFrom: data2.recordedFrom })), unreachable, gateway: withReasonText(gateway, t2) };
     },
     "GET api/fleet/counts": async ({ url, t: t2 }) => {
       const since = sinceParam(url);
