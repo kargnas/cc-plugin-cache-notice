@@ -698,7 +698,8 @@
       "protocol": "{{name}} 使用协议 {{protocol}}，本设备使用 {{expected}}。请在两台设备上都更新 cache-notice。",
       "code": "code：请输入另一台设备上显示的 6 位数字码",
       "targets": "targets：每个设备 ID 只列一次，本设备用 self",
-      "badAnswer": "{{name}} 返回了此版本无法理解的应答。"
+      "badAnswer": "{{name}} 返回了此版本无法理解的应答。",
+      "noStatus": "{{name}} 上的 cache-notice 是旧版本，不会报告安装状态。请在该设备上更新 cache-notice。"
     },
     "reason": {
       "timeout": "未及时应答",

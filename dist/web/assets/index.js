@@ -15321,7 +15321,8 @@ var LOCALES = Object.freeze({
 				"protocol": "{{name}} uses protocol {{protocol}} and this device uses {{expected}}. Update cache-notice on both devices.",
 				"code": "code: enter the 6-digit code shown on the other device",
 				"targets": "targets: list each device ID once, or self for this device",
-				"badAnswer": "{{name}} sent an answer that this version does not understand."
+				"badAnswer": "{{name}} sent an answer that this version does not understand.",
+				"noStatus": "{{name}} runs an older cache-notice that does not report its install status. Update cache-notice there."
 			},
 			"reason": {
 				"timeout": "no answer in time",
@@ -15477,7 +15478,8 @@ var LOCALES = Object.freeze({
 				"protocol": "{{name}}은(는) 프로토콜 {{protocol}}, 이 기기는 {{expected}}을(를) 씁니다. 두 기기의 cache-notice를 모두 업데이트하세요.",
 				"code": "code: 다른 기기에 표시된 6자리 코드를 입력하세요",
 				"targets": "targets: 기기 ID를 한 번씩 나열하세요. 이 기기는 self입니다",
-				"badAnswer": "{{name}}이(가) 이 버전이 이해하지 못하는 응답을 보냈습니다."
+				"badAnswer": "{{name}}이(가) 이 버전이 이해하지 못하는 응답을 보냈습니다.",
+				"noStatus": "{{name}}의 cache-notice는 설치 상태를 알려 주지 않는 이전 버전입니다. 그 기기의 cache-notice를 업데이트하세요."
 			},
 			"reason": {
 				"timeout": "제때 응답이 없음",
@@ -15633,7 +15635,8 @@ var LOCALES = Object.freeze({
 				"protocol": "{{name}} 使用协议 {{protocol}}，本设备使用 {{expected}}。请在两台设备上都更新 cache-notice。",
 				"code": "code：请输入另一台设备上显示的 6 位数字码",
 				"targets": "targets：每个设备 ID 只列一次，本设备用 self",
-				"badAnswer": "{{name}} 返回了此版本无法理解的应答。"
+				"badAnswer": "{{name}} 返回了此版本无法理解的应答。",
+				"noStatus": "{{name}} 上的 cache-notice 是旧版本，不会报告安装状态。请在该设备上更新 cache-notice。"
 			},
 			"reason": {
 				"timeout": "未及时应答",
@@ -15789,7 +15792,8 @@ var LOCALES = Object.freeze({
 				"protocol": "{{name}} はプロトコル {{protocol}}、このデバイスは {{expected}} を使っています。両方のデバイスで cache-notice を更新してください。",
 				"code": "code: もう一方のデバイスに表示された 6 桁のコードを入力してください",
 				"targets": "targets: デバイス ID を一度ずつ並べてください。このデバイスは self です",
-				"badAnswer": "{{name}} からこのバージョンでは解釈できない応答が返りました。"
+				"badAnswer": "{{name}} からこのバージョンでは解釈できない応答が返りました。",
+				"noStatus": "{{name}} の cache-notice はインストール状態を返さない古いバージョンです。そのデバイスの cache-notice を更新してください。"
 			},
 			"reason": {
 				"timeout": "時間内に応答がありません",
@@ -15947,7 +15951,8 @@ var LOCALES = Object.freeze({
 				"protocol": "{{name}} usa el protocolo {{protocol}} y este dispositivo usa el {{expected}}. Actualiza cache-notice en los dos dispositivos.",
 				"code": "code: introduce el código de 6 dígitos que muestra el otro dispositivo",
 				"targets": "targets: indica cada ID de dispositivo una sola vez, o self para este dispositivo",
-				"badAnswer": "{{name}} envió una respuesta que esta versión no entiende."
+				"badAnswer": "{{name}} envió una respuesta que esta versión no entiende.",
+				"noStatus": "{{name}} tiene una versión anterior de cache-notice que no informa del estado de la instalación. Actualiza cache-notice en ese dispositivo."
 			},
 			"reason": {
 				"timeout": "no respondió a tiempo",
@@ -16105,7 +16110,8 @@ var LOCALES = Object.freeze({
 				"protocol": "{{name}} verwendet Protokoll {{protocol}}, dieses Gerät Protokoll {{expected}}. Aktualisiere cache-notice auf beiden Geräten.",
 				"code": "code: gib den 6-stelligen Code ein, den das andere Gerät zeigt",
 				"targets": "targets: nenne jede Geräte-ID einmal, oder self für dieses Gerät",
-				"badAnswer": "{{name}} hat eine Antwort geschickt, die diese Version nicht versteht."
+				"badAnswer": "{{name}} hat eine Antwort geschickt, die diese Version nicht versteht.",
+				"noStatus": "{{name}} hat eine ältere Version von cache-notice, die ihren Installationsstatus nicht meldet. Aktualisiere cache-notice dort."
 			},
 			"reason": {
 				"timeout": "keine Antwort rechtzeitig",
@@ -16263,7 +16269,8 @@ var LOCALES = Object.freeze({
 				"protocol": "{{name}} utilise le protocole {{protocol}} et cet appareil le {{expected}}. Mettez à jour cache-notice sur les deux appareils.",
 				"code": "code : saisissez le code à 6 chiffres affiché sur l'autre appareil",
 				"targets": "targets : indiquez chaque identifiant d'appareil une seule fois, ou self pour cet appareil",
-				"badAnswer": "{{name}} a envoyé une réponse que cette version ne comprend pas."
+				"badAnswer": "{{name}} a envoyé une réponse que cette version ne comprend pas.",
+				"noStatus": "{{name}} a une ancienne version de cache-notice qui n'indique pas l'état de son installation. Mettez à jour cache-notice sur cet appareil."
 			},
 			"reason": {
 				"timeout": "pas de réponse à temps",
@@ -16817,7 +16824,7 @@ function SourceLine({ name, source }) {
 		]
 	});
 }
-function DeviceStatus({ device }) {
+function DeviceStatus$1({ device }) {
 	const { t } = useTranslation();
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 		className: "inline-flex items-center gap-1.5 whitespace-nowrap",
@@ -17107,7 +17114,7 @@ function Devices() {
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 													className: "mt-1 @md:hidden",
-													children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DeviceStatus, { device })
+													children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DeviceStatus$1, { device })
 												})
 											]
 										}),
@@ -17127,7 +17134,7 @@ function Devices() {
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
 											className: "hidden px-4 py-2 @md:table-cell",
-											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DeviceStatus, { device })
+											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DeviceStatus$1, { device })
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
 											className: "hidden px-4 py-2 whitespace-nowrap text-muted-foreground @lg:table-cell",
@@ -20933,16 +20940,32 @@ function ChatPreview({ settings }) {
 }
 function InstallStatus() {
 	const { t } = useTranslation();
+	const { workspace } = useApp();
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RowGroup, {
+		title: t("dash.status.title"),
+		children: workspace.slots.map((slot) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DeviceStatus, {
+			id: slot.id,
+			name: slot.name
+		}, slot.id))
+	});
+}
+function DeviceStatus({ id, name }) {
+	const { t } = useTranslation();
 	const [status, setStatus] = (0, import_react.useState)({ state: "loading" });
 	(0, import_react.useEffect)(() => {
-		api.get("api/status").then((data) => setStatus({
+		let current = true;
+		api.get(id === "self" ? "api/status" : `api/fleet/peers/${encodeURIComponent(id)}/status`).then((data) => current && setStatus({
 			state: "ready",
 			data
-		})).catch((failure) => setStatus({
+		})).catch((failure) => current && setStatus({
 			state: "error",
-			error: errorText(failure)
+			error: errorText(failure),
+			outdated: failure instanceof RequestError && failure.body.code === "fleet.error.noStatus"
 		}));
-	}, []);
+		return () => {
+			current = false;
+		};
+	}, [id]);
 	const line = (ok, label, path) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
 		className: "flex min-w-0 items-start gap-2 text-body",
 		children: [
@@ -20963,30 +20986,38 @@ function InstallStatus() {
 			})
 		]
 	}, label);
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RowGroup, {
-		title: t("dash.status.title"),
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			"aria-busy": status.state === "loading" || void 0,
-			className: "p-3",
-			children: [
-				status.state === "loading" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Spinner, {}),
-				status.state === "error" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-					className: "text-body text-destructive",
-					children: t("dash.status.failed", { error: status.error })
-				}),
-				status.state === "ready" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("ul", {
-					className: "flex flex-col gap-1.5 select-text",
-					children: [
-						line(true, t("dash.status.plugin", { version: status.data.version }), status.data.root),
-						status.data.t3.instances?.map((instance) => line(instance.wrapped, t(instance.enabled ? "cli.t3.instance" : "cli.t3.instanceOff", { name: instance.name }), instance.binaryPath)),
-						status.data.t3.instances === null && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", {
-							className: "text-caption text-muted-foreground",
-							children: t("dash.status.t3Missing")
-						})
-					]
-				})
-			]
-		})
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		"aria-busy": status.state === "loading" || void 0,
+		className: "flex flex-col gap-2 p-3",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h4", {
+				className: "text-body font-medium wrap-anywhere select-text",
+				children: name
+			}),
+			status.state === "loading" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Spinner, {}),
+			status.state === "error" && (status.outdated ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				className: "text-body text-muted-foreground select-text",
+				children: status.error
+			}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				className: "text-body text-destructive select-text",
+				children: t("dash.status.failed", { error: status.error })
+			})),
+			status.state === "ready" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("ul", {
+				className: "flex flex-col gap-1.5 select-text",
+				children: [
+					line(true, t("dash.status.plugin", { version: status.data.version }), status.data.root),
+					status.data.t3.instances?.map((instance) => line(instance.wrapped, t(instance.enabled ? "cli.t3.instance" : "cli.t3.instanceOff", { name: instance.name }), instance.binaryPath)),
+					status.data.t3.instances === null && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", {
+						className: "text-caption text-muted-foreground",
+						children: t("dash.status.t3Missing")
+					})
+				]
+			}),
+			status.state === "ready" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				className: "text-caption text-muted-foreground wrap-anywhere select-text",
+				children: t("dash.settings.file", { path: status.data.settings })
+			})
+		]
 	});
 }
 function matches(def, query, t) {
@@ -21083,7 +21114,7 @@ function BackLink({ device }) {
 }
 function SettingsBody({ route, device }) {
 	const { t } = useTranslation();
-	const { meta, workspace } = useApp();
+	const { workspace } = useApp();
 	const isModified = useIsModified();
 	if (!workspace.primary) return null;
 	const selfInScope = workspace.slots.some((slot) => slot.self);
@@ -21140,11 +21171,7 @@ function SettingsBody({ route, device }) {
 			PREVIEW_CATEGORIES.includes(view) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChatPreview, { settings: workspace.primary.settings }),
 			view === "gateway" && (selfInScope ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ZgapPanel, {}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Notice, { children: t("dash.zgap.peer") })),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RowGroup, { children: DEFS.filter((def) => def.category === view).map((def) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SettingDefRow, { def }, def.id)) }),
-			view === "dashboard" && selfInScope && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(InstallStatus, {}),
-			view === "dashboard" && selfInScope && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				className: "px-1 text-caption text-muted-foreground",
-				children: t("dash.settings.file", { path: meta.path })
-			})
+			view === "dashboard" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(InstallStatus, {})
 		]
 	});
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [atRoot && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {

@@ -307,6 +307,12 @@ export function createFleet({ identity, paths, pairing, ownUrls, exposureState, 
       const { patch } = await readJson(request);
       return answerOrThrow(peer, await callPeer(peer, "PATCH", "settings", { patch }, t), t);
     },
+    "GET api/fleet/peers/:id/status": async ({ params, t }) => {
+      const peer = pairedPeer(params.id);
+      const answer = await callPeer(peer, "GET", "status", undefined, t);
+      if (answer.status === 404) throw new ApiError(409, "fleet.error.noStatus", { name: peer.name });
+      return answerOrThrow(peer, answer, t);
+    },
     "POST api/fleet/apply": async ({ request, response, t }) => {
       const { targets, patch } = await readJson(request);
       if (!Array.isArray(targets) || targets.length === 0 || !targets.every((target) => typeof target === "string") || new Set(targets).size !== targets.length) {

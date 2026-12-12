@@ -50,7 +50,6 @@ export function createLocalServer({ device, paths, webRoot, status, push = sendP
       chips: CHIP_IDS,
       placeholders: PLACEHOLDERS,
       defaultTitle: t("push.defaultTitle"),
-      path: paths.settings,
       ...tokenState(),
     }),
     "PATCH api/settings": async ({ request, response }) => ({ settings: save((await readJson(request)).patch, response) }),

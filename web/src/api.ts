@@ -66,7 +66,6 @@ export type SettingsMeta = {
   chips: string[];
   placeholders: string[];
   defaultTitle: string;
-  path: string;
   ntfyTokenSet: boolean;
 };
 

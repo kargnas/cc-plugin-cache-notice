@@ -349,8 +349,8 @@ test("no endpoint gives a peer the ntfy token or a pairing token, hello returns 
     assert.deepEqual(Object.keys(hello).sort(), ["app", "id", "name", "protocol", "version"]);
     assert.deepEqual(hello, { app: "cache-notice", version: b.running.version, protocol: 1, id: b.id, name: "secret-b" });
     const texts = [
-      ...(await Promise.all(["hello", "settings", "history", "counts"].map((route) => peerCall(b, route, { as: a, token })))).map(({ text }) => text),
-      ...(await Promise.all(["api/fleet", `api/fleet/peers/${b.id}/settings`, "api/fleet/history", "api/fleet/counts", "api/settings"].map((route) => a.api(route)))).map(({ text }) => text),
+      ...(await Promise.all(["hello", "settings", "history", "counts", "status"].map((route) => peerCall(b, route, { as: a, token })))).map(({ text }) => text),
+      ...(await Promise.all(["api/fleet", `api/fleet/peers/${b.id}/settings`, `api/fleet/peers/${b.id}/status`, "api/fleet/history", "api/fleet/counts", "api/settings"].map((route) => a.api(route)))).map(({ text }) => text),
     ];
     assert.equal(JSON.parse(texts[1]).ntfyTokenSet, true);
     for (const text of texts) {
@@ -359,8 +359,32 @@ test("no endpoint gives a peer the ntfy token or a pairing token, hello returns 
     }
     assert.equal((await peerCall(b, "settings", { as: a, token: "x".repeat(43) })).status, 401);
     assert.equal((await peerCall(b, "settings", { as: b, token })).status, 401, "the token belongs to one device ID");
+    assert.equal((await peerCall(b, "status", { as: a, token: "x".repeat(43) })).status, 401);
     assert.equal((await peerCall(b, "settings", { as: a, token, headers: { origin: "http://evil.example" } })).status, 403);
     assert.equal((await peerCall(b, "settings", { as: a, token, method: "PATCH", body: "{}", headers: { "content-type": "text/plain" } })).status, 415);
+  } finally {
+    await stopAll(a, b);
+  }
+});
+
+test("the dashboard reads the install status of a paired device, and names a device too old to report it", async () => {
+  const hosts = new Map();
+  const network = fleetFetch(hosts);
+  let older = false;
+  const fetchFn = (url, init) => (older && new URL(url).pathname === "/peer/v1/status" ? Promise.resolve(Response.json({ error: "not found" }, { status: 404 })) : network.fetch(url, init));
+  const b = await device("status-b", { hosts });
+  const a = await device("status-a", { hosts, fetch: fetchFn, tailnet: { peers: [{ host: tailnetHost("status-b"), online: true }] } });
+  try {
+    assert.equal((await pairWith(a, b)).status, 200);
+    const own = (await b.api("api/status")).json();
+    assert.equal(own.version, b.running.version);
+    assert.deepEqual((await a.api(`api/fleet/peers/${b.id}/status`)).json(), own);
+
+    older = true;
+    const outdated = await a.api(`api/fleet/peers/${b.id}/status`);
+    assert.equal(outdated.status, 409);
+    assert.deepEqual([outdated.json().code, outdated.json().error], ["fleet.error.noStatus", "status-b runs an older cache-notice that does not report its install status. Update cache-notice there."]);
+    assert.equal((await a.api("api/fleet/peers/not-a-device/status")).status, 404);
   } finally {
     await stopAll(a, b);
   }
