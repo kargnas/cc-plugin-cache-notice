@@ -67,8 +67,7 @@ const overlay = (settings: Settings, pending: Pending, id: string) =>
   Object.entries(pending).reduce((next, [key, values]) => (id in values ? writePath(next, key.split("."), values[id]) : next), settings);
 
 function scopeKeyOf(device: string | null, fleet: Fleet | null): string | null {
-  if (device === null) return "self";
-  if (device !== "all") return device;
+  if (device !== null) return device;
   if (!fleet) return null;
   return ["self", ...fleet.devices.filter((entry) => entry.paired).map((entry) => entry.id).sort()].join(",");
 }

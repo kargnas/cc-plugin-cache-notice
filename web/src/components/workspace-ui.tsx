@@ -13,7 +13,7 @@ export function ScopePicker({ device }: { device: string | null }) {
   const id = useId();
   const selfName = useSelfName();
   const peers = fleet.fleet?.devices.filter((entry) => entry.paired) ?? [];
-  const value = device ?? "self";
+  const value = device ?? "all";
   const known = value === "self" || value === "all" || peers.some((peer) => peer.id === value);
 
   return (
@@ -25,7 +25,7 @@ export function ScopePicker({ device }: { device: string | null }) {
         id={id}
         label={t("dash.scope.label")}
         value={value}
-        onChange={(next) => navigate(href(route.path, { ...Object.fromEntries(route.params), device: next === "self" ? null : next }))}
+        onChange={(next) => navigate(href(route.path, { ...Object.fromEntries(route.params), device: next === "all" ? null : next }))}
         className="max-w-60"
         options={[
           ...(peers.length > 0 || value === "all" ? [{ value: "all", label: t("dash.scope.all", { count: peers.length + 1 }) }] : []),
