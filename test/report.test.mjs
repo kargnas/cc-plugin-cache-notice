@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { translator } from "../src/i18n.mjs";
-import { causeTable, describeBreak, deviceTable, gatewayFacts, gatewayLine, hiddenKinds, hourGrid, periodSteps, recordedSince, reportTotals, toggleHidden, uncoveredText, versionMarkers, versionsText } from "../web/src/report.mjs";
+import { causeTable, describeBreak, deviceTable, gatewayFacts, gatewayLine, hiddenKinds, hourGrid, periodSteps, recordedSince, reportTotals, toggleHidden, uncoveredText, versionBadges, versionMarkers, versionsText } from "../web/src/report.mjs";
 
 const t = translator("en");
 const entry = (cause, gateway) => ({ at: "2026-12-11T04:27:26.000Z", device: "d", responseId: "msg_1", write: 192_635, cause, ...(gateway ? { gateway } : {}) });
@@ -129,6 +129,27 @@ test("a version boundary is the first time a device shows a newer version, and o
     ["cache-notice 0.4.1", 2, ["a"]],
     ["cache-notice 0.4.10", 6, ["b", "a"]],
     ["magpie 0.12.0", 9, ["a"]],
+  ]);
+});
+
+test("version badges merge until no two labels overlap, and each sits between the lines it names", () => {
+  const charPx = 6.6;
+  const gapPx = 4;
+  const extent = ({ x, label }) => [x - (label.length * charPx) / 2, x + (label.length * charPx) / 2];
+  const cases = [
+    [{ x: 100, number: 1 }, { x: 112, number: 2 }, { x: 120, number: 3 }, { x: 120, number: 4 }, { x: 200, number: 5 }, { x: 260, number: 6 }],
+    [{ x: 50, number: 10 }, { x: 70, number: 11 }, { x: 88, number: 12 }],
+    [{ x: 0, number: 1 }, { x: 18, number: 2 }, { x: 36, number: 3 }, { x: 54, number: 4 }],
+  ];
+  for (const lines of cases) {
+    const badges = versionBadges(lines, charPx, gapPx);
+    assert.deepEqual(badges.flatMap((badge) => badge.label.split("·").map(Number)), lines.map((line) => line.number));
+    for (let index = 1; index < badges.length; index += 1) assert.ok(extent(badges[index])[0] - extent(badges[index - 1])[1] >= gapPx, JSON.stringify(badges));
+  }
+  assert.deepEqual(versionBadges(cases[0], charPx, gapPx), [
+    { x: 110, label: "1·2·3·4" },
+    { x: 200, label: "5" },
+    { x: 260, label: "6" },
   ]);
 });
 

@@ -216,6 +216,21 @@ export function versionMarkers(rows, t) {
   return [...markers.values()].sort((a, b) => a.at - b.at);
 }
 
+export function versionBadges(lines, charPx, gapPx) {
+  const center = (group) => (group.from + group.to) / 2;
+  const half = (group) => (group.numbers.join("·").length * charPx) / 2;
+  const groups = [];
+  for (const { x, number } of [...lines].sort((a, b) => a.x - b.x)) {
+    let group = { from: x, to: x, numbers: [number] };
+    while (groups.length && center(group) - half(group) - (center(groups.at(-1)) + half(groups.at(-1))) < gapPx) {
+      const last = groups.pop();
+      group = { from: last.from, to: group.to, numbers: [...last.numbers, ...group.numbers] };
+    }
+    groups.push(group);
+  }
+  return groups.map((group) => ({ x: center(group), label: group.numbers.join("·") }));
+}
+
 export function periodSteps(rows, from, to, boundaries, recorded) {
   const edges = [from, ...boundaries.filter((at) => at > from && at < to).sort((a, b) => a - b), to];
   let previous = null;

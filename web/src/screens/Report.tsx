@@ -2,7 +2,7 @@ import { ChevronDown, ChevronRight, RefreshCw } from "lucide-react";
 import { Fragment, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api, errorText } from "../api";
-import { HourGrid } from "../components/HourGrid";
+import { HourGrid, UNRECORDED } from "../components/HourGrid";
 import { CauseMark, Scatter, type Boundary, type Point, type Step } from "../components/Scatter";
 import { Badge, Button, Card, CardHeader, cn, endsTextSelection, Notice, Segmented, Spinner } from "../components/ui";
 import { causeTable, DEFAULT_WINDOW, describeBreak, deviceTable, gatewayFacts, gatewayLine, hiddenKinds, hourGrid, periodSteps, recordedSince, reportTotals, toggleHidden, uncoveredText, versionMarkers, versionsText, WINDOWS } from "../report.mjs";
@@ -318,10 +318,16 @@ export function Report({ route }: { route: Route }) {
                     </ul>
                   </div>
                 )}
-                <p className="text-caption text-muted-foreground">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-caption text-muted-foreground select-text">
+                  {!allHidden && recorded !== null && recorded > domain[0] && (
+                    <span className="flex items-center gap-1.5">
+                      <span aria-hidden className={cn("h-2.5 w-4 rounded-sm", UNRECORDED)} />
+                      {t("dash.report.steps.unrecorded")}
+                    </span>
+                  )}
                   <span className="pointer-coarse:hidden">{t("dash.report.chart.helpMouse")}</span>
                   <span className="hidden pointer-coarse:inline">{t("dash.report.chart.helpTouch")}</span>
-                </p>
+                </div>
               </div>
             </>
           )}
