@@ -4,7 +4,7 @@ import { cn } from "./ui";
 export type HourCell = { from: number; to: number; count: number; written: number; whole: boolean; recorded: boolean } | null;
 export type HourDay = { start: number; cells: HourCell[]; count: number; written: number; change: number | null };
 
-const UNRECORDED = "bg-[repeating-linear-gradient(135deg,var(--input)_0_1.5px,transparent_1.5px_5px)]";
+export const UNRECORDED ="bg-[repeating-linear-gradient(135deg,var(--input)_0_1.5px,transparent_1.5px_5px)]";
 const HOURS = Array.from({ length: 24 }, (_, hour) => hour);
 
 export function HourGrid({ days, max, language, zoom, onPick }: { days: HourDay[]; max: number; language: string; zoom: [number, number] | null; onPick: (range: [number, number]) => void }) {

@@ -1,4 +1,5 @@
 import { useId, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
+import { versionBadges } from "../report.mjs";
 
 export type Point = { id: string; x: number; y: number; kind: string; title: string };
 export type Step = { from: number; counted: number; to: number; value: number | null; text: string; change: number | null; changeText: string; title: string };
@@ -8,7 +9,8 @@ const HEIGHT = 240;
 const STRIP = 64;
 const STRIP_TOP = 18;
 const STRIP_BASE = 56;
-const BADGE_GAP_PX = 14;
+const MICRO_MONO_CHAR_PX = 11 * 0.6;
+const BADGE_GAP_PX = 4;
 const MARGIN = { top: 12, right: 12, bottom: 28, left: 52 };
 const MIN_SPAN_MS = 5 * 60_000;
 const DRAG_PX = 6;
@@ -251,13 +253,11 @@ function StepStrip({ steps, boundaries, recorded, unrecordedLabel, domain: [from
   const yStep = (value: number) => STRIP_BASE - (value / stepMax) * (STRIP_BASE - STRIP_TOP);
   const unrecordedTo = recorded === null ? from : Math.min(Math.max(recorded, from), to);
   const shown = boundaries.filter((boundary) => boundary.at > from && boundary.at < to);
-  const badges: { x: number; numbers: number[] }[] = [];
-  for (const boundary of shown) {
-    const x = xOf(boundary.at);
-    const last = badges.at(-1);
-    if (last && x - last.x < BADGE_GAP_PX) last.numbers.push(boundary.number);
-    else badges.push({ x, numbers: [boundary.number] });
-  }
+  const badges = versionBadges(
+    shown.map((boundary) => ({ x: xOf(boundary.at), number: boundary.number })),
+    MICRO_MONO_CHAR_PX,
+    BADGE_GAP_PX,
+  );
   return (
     <g>
       <defs>
@@ -266,16 +266,9 @@ function StepStrip({ steps, boundaries, recorded, unrecordedLabel, domain: [from
         </pattern>
       </defs>
       {unrecordedTo > from && (
-        <g>
-          <rect x={xOf(from)} y={STRIP_TOP - 4} width={xOf(unrecordedTo) - xOf(from)} height={bottom - STRIP_TOP + 4} fill={`url(#${hatch})`}>
-            <title>{unrecordedLabel}</title>
-          </rect>
-          {xOf(unrecordedTo) - xOf(from) >= 96 && (
-            <text x={(xOf(from) + xOf(unrecordedTo)) / 2} y={(STRIP_TOP + STRIP_BASE) / 2} dy="0.32em" textAnchor="middle" className="fill-muted-foreground text-micro">
-              {unrecordedLabel}
-            </text>
-          )}
-        </g>
+        <rect x={xOf(from)} y={STRIP_TOP - 4} width={xOf(unrecordedTo) - xOf(from)} height={bottom - STRIP_TOP + 4} fill={`url(#${hatch})`}>
+          <title>{unrecordedLabel}</title>
+        </rect>
       )}
       <line x1={left} x2={right} y1={STRIP_BASE} y2={STRIP_BASE} stroke="var(--border)" />
       {steps.map((step, index) => {
@@ -305,8 +298,8 @@ function StepStrip({ steps, boundaries, recorded, unrecordedLabel, domain: [from
         <line key={boundary.id} x1={xOf(boundary.at)} x2={xOf(boundary.at)} y1={STRIP_TOP - 4} y2={bottom} stroke="var(--muted-foreground)" strokeDasharray={boundary.on ? "4 3" : "1 4"} strokeOpacity={boundary.on ? 0.8 : 0.4} pointerEvents="none" />
       ))}
       {badges.map((badge) => (
-        <text key={badge.x} x={badge.x} y={8} dy="0.32em" textAnchor="middle" className="fill-muted-foreground font-mono text-micro tabular-nums">
-          {badge.numbers.join("·")}
+        <text key={badge.label} x={badge.x} y={8} dy="0.32em" textAnchor="middle" className="fill-muted-foreground font-mono text-micro tabular-nums">
+          {badge.label}
         </text>
       ))}
     </g>
