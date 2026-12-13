@@ -9,6 +9,10 @@ A Claude Code plugin that tells you, right after each response, whether the prom
 <p align="center">
   <img width="946" height="334" alt="image" src="https://github.com/user-attachments/assets/18bb4a3f-51b6-4798-b0d2-bb00cd9f8cf2" />
 </p>
+<p align="center">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dashboard-report-dark.webp">
+  <img src="docs/screenshots/dashboard-report-light.webp" alt="Dashboard report: breaks of the last 24 hours on a chart, one shape and color per cause">
+</p>
 <p align="center"><sub>Claude Code with <b>Chat line per response</b> set to every response and <b>Turn summary</b> at the end of the turn</sub></p>
 
 ```text
@@ -20,24 +24,6 @@ A Claude Code plugin that tells you, right after each response, whether the prom
 ```
 
 By default only responses that broke the cache get a line. You can also show every response, a summary per turn, keep a history of breaks, and get a push notification on your phone through [ntfy](https://ntfy.sh). A local dashboard edits all of it.
-
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <a href="#cc"><picture>
-        <img src="docs/screenshots/claude-code.webp" alt="Cache notices under each response in Claude Code, with a turn summary after the last response">
-      </picture></a>
-      <br><b><a href="#cc">Claude Code</a></b>
-    </td>
-    <td width="50%" valign="top">
-      <a href="#dashboard"><picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dashboard-report-dark.webp">
-        <img src="docs/screenshots/dashboard-report-light.webp" alt="Dashboard report: breaks of the last 24 hours on a chart, one shape and color per cause">
-      </picture></a>
-      <br><b><a href="#dashboard">Dashboard</a></b>: breaks from all your devices, by cause
-    </td>
-  </tr>
-</table>
 
 ## Install
 
