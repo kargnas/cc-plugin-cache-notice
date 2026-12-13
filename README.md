@@ -3,7 +3,11 @@
 A Claude Code plugin that tells you, right after each response, whether the prompt cache was reused or broke, and why.
 
 <p align="center">
-  <img src="docs/screenshots/claude-code.webp" alt="Cache notices under each response in Claude Code, with a turn summary after the last response">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/t3-code-dark.webp">
+  <img src="docs/screenshots/t3-code-light.webp" alt="The same notices in a T3 Code thread, one notice per line">
+</p>
+<p align="center">
+  <img width="946" height="334" alt="image" src="https://github.com/user-attachments/assets/18bb4a3f-51b6-4798-b0d2-bb00cd9f8cf2" />
 </p>
 <p align="center"><sub>Claude Code with <b>Chat line per response</b> set to every response and <b>Turn summary</b> at the end of the turn</sub></p>
 
@@ -20,11 +24,10 @@ By default only responses that broke the cache get a line. You can also show eve
 <table>
   <tr>
     <td width="50%" valign="top">
-      <a href="#t3-code"><picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/t3-code-dark.webp">
-        <img src="docs/screenshots/t3-code-light.webp" alt="The same notices in a T3 Code thread, one notice per line">
+      <a href="#cc"><picture>
+        <img src="docs/screenshots/claude-code.webp" alt="Cache notices under each response in Claude Code, with a turn summary after the last response">
       </picture></a>
-      <br><b><a href="#t3-code">T3 Code</a></b>: the same lines, one notice per line
+      <br><b><a href="#cc">Claude Code</a></b>
     </td>
     <td width="50%" valign="top">
       <a href="#dashboard"><picture>
