@@ -6911,11 +6911,21 @@ var de_default = {
       windowOption: {
         "6h": "6 Std.",
         "24h": "24 Std.",
+        "2d": "2 Tage",
+        "3d": "3 Tage",
+        "4d": "4 Tage",
+        "5d": "5 Tage",
+        "6d": "6 Tage",
         "7d": "7 Tage"
       },
       windowLong: {
         "6h": "letzten 6 Stunden",
         "24h": "letzten 24 Stunden",
+        "2d": "letzten 2 Tagen",
+        "3d": "letzten 3 Tagen",
+        "4d": "letzten 4 Tagen",
+        "5d": "letzten 5 Tagen",
+        "6d": "letzten 6 Tagen",
         "7d": "letzten 7 Tagen"
       },
       refresh: "Aktualisieren",
@@ -7669,11 +7679,21 @@ var en_default = {
       windowOption: {
         "6h": "6 h",
         "24h": "24 h",
+        "2d": "2 d",
+        "3d": "3 d",
+        "4d": "4 d",
+        "5d": "5 d",
+        "6d": "6 d",
         "7d": "7 d"
       },
       windowLong: {
         "6h": "last 6 hours",
         "24h": "last 24 hours",
+        "2d": "last 2 days",
+        "3d": "last 3 days",
+        "4d": "last 4 days",
+        "5d": "last 5 days",
+        "6d": "last 6 days",
         "7d": "last 7 days"
       },
       refresh: "Refresh",
@@ -8427,11 +8447,21 @@ var es_default = {
       windowOption: {
         "6h": "6 h",
         "24h": "24 h",
+        "2d": "2 d",
+        "3d": "3 d",
+        "4d": "4 d",
+        "5d": "5 d",
+        "6d": "6 d",
         "7d": "7 d"
       },
       windowLong: {
         "6h": "las últimas 6 horas",
         "24h": "las últimas 24 horas",
+        "2d": "los últimos 2 días",
+        "3d": "los últimos 3 días",
+        "4d": "los últimos 4 días",
+        "5d": "los últimos 5 días",
+        "6d": "los últimos 6 días",
         "7d": "los últimos 7 días"
       },
       refresh: "Actualizar",
@@ -9185,11 +9215,21 @@ var fr_default = {
       windowOption: {
         "6h": "6 h",
         "24h": "24 h",
+        "2d": "2 j",
+        "3d": "3 j",
+        "4d": "4 j",
+        "5d": "5 j",
+        "6d": "6 j",
         "7d": "7 j"
       },
       windowLong: {
         "6h": "6 dernières heures",
         "24h": "24 dernières heures",
+        "2d": "2 derniers jours",
+        "3d": "3 derniers jours",
+        "4d": "4 derniers jours",
+        "5d": "5 derniers jours",
+        "6d": "6 derniers jours",
         "7d": "7 derniers jours"
       },
       refresh: "Actualiser",
@@ -9940,11 +9980,21 @@ var ja_default = {
       windowOption: {
         "6h": "6 時間",
         "24h": "24 時間",
+        "2d": "2 日",
+        "3d": "3 日",
+        "4d": "4 日",
+        "5d": "5 日",
+        "6d": "6 日",
         "7d": "7 日"
       },
       windowLong: {
         "6h": "過去 6 時間",
         "24h": "過去 24 時間",
+        "2d": "過去 2 日間",
+        "3d": "過去 3 日間",
+        "4d": "過去 4 日間",
+        "5d": "過去 5 日間",
+        "6d": "過去 6 日間",
         "7d": "過去 7 日間"
       },
       refresh: "再読み込み",
@@ -10687,11 +10737,21 @@ var ko_default = {
       windowOption: {
         "6h": "6시간",
         "24h": "24시간",
+        "2d": "2일",
+        "3d": "3일",
+        "4d": "4일",
+        "5d": "5일",
+        "6d": "6일",
         "7d": "7일"
       },
       windowLong: {
         "6h": "최근 6시간",
         "24h": "최근 24시간",
+        "2d": "최근 2일",
+        "3d": "최근 3일",
+        "4d": "최근 4일",
+        "5d": "최근 5일",
+        "6d": "최근 6일",
         "7d": "최근 7일"
       },
       refresh: "새로고침",
@@ -11434,11 +11494,21 @@ var zh_CN_default = {
       windowOption: {
         "6h": "6 小时",
         "24h": "24 小时",
+        "2d": "2 天",
+        "3d": "3 天",
+        "4d": "4 天",
+        "5d": "5 天",
+        "6d": "6 天",
         "7d": "7 天"
       },
       windowLong: {
         "6h": "最近 6 小时",
         "24h": "最近 24 小时",
+        "2d": "最近 2 天",
+        "3d": "最近 3 天",
+        "4d": "最近 4 天",
+        "5d": "最近 5 天",
+        "6d": "最近 6 天",
         "7d": "最近 7 天"
       },
       refresh: "刷新",

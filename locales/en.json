@@ -388,11 +388,21 @@
       "windowOption": {
         "6h": "6 h",
         "24h": "24 h",
+        "2d": "2 d",
+        "3d": "3 d",
+        "4d": "4 d",
+        "5d": "5 d",
+        "6d": "6 d",
         "7d": "7 d"
       },
       "windowLong": {
         "6h": "last 6 hours",
         "24h": "last 24 hours",
+        "2d": "last 2 days",
+        "3d": "last 3 days",
+        "4d": "last 4 days",
+        "5d": "last 5 days",
+        "6d": "last 6 days",
         "7d": "last 7 days"
       },
       "refresh": "Refresh",
