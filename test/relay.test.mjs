@@ -16,6 +16,7 @@ const contents = (lines) => lines.map((line) => JSON.parse(line).content);
 test("the wrapper removes the hook name only from cache notice lines and leaves other notices alone", () => {
   assert.deepEqual(contents(unhideCacheNotice(notice("Stop says: 🔴 1.9% ｜ ✍️ 200K ｜ x"))), ["🔴 1.9% ｜ ✍️ 200K ｜ x"]);
   assert.deepEqual(contents(unhideCacheNotice(notice("PostToolBatch says: 🟢 99.9% ｜ ✍️ 560"))), ["🟢 99.9% ｜ ✍️ 560"]);
+  assert.deepEqual(contents(unhideCacheNotice(notice("SessionStart:compact says: 🟢 99.2% ｜ ✍️ 2.5K"))), ["🟢 99.2% ｜ ✍️ 2.5K"]);
   assert.equal(unhideCacheNotice(notice("Stop says: other hook")), null);
   assert.equal(unhideCacheNotice(notice("Stop says: other hook mentions 🔴 later")), null);
   assert.equal(unhideCacheNotice("🔴 1.9% in plain text"), null);

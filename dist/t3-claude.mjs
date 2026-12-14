@@ -11,7 +11,7 @@ var TURN_MARKS = Object.freeze({ final: "📊", running: "📈" });
 var LINE_PREFIXES = Object.freeze([...Object.values(STATUS_MARKS), ...Object.values(TURN_MARKS)]);
 
 // src/relay.mjs
-var HOOK_PREFIX = /^[A-Za-z]+ says: /;
+var HOOK_PREFIX = /^[A-Za-z]+(?::[a-z]+)? says: /;
 var NOTICE_MARKS = LINE_PREFIXES.map((prefix) => Buffer.from(prefix));
 function parseJsonLine(line) {
   try {

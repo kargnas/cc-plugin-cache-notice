@@ -6,20 +6,27 @@ import { responseLine, summaryLine } from "./lines.mjs";
 import { pushContext, sendPush } from "./push.mjs";
 import { pushContent } from "./push-content.mjs";
 import { readNtfyToken, readSettings } from "./settings.mjs";
-import { turnPairs, waitForResponse } from "./transcript.mjs";
+import { turnPairs, waitForCompaction, waitForResponse } from "./transcript.mjs";
+
+const showsLine = (stats, settings) => settings.responseLines === "all" || (settings.responseLines === "breaks" && stats.broken);
+
+async function compactionNotice(input, settings) {
+  const pair = await waitForCompaction(input.transcript_path, input);
+  const stats = pair && cacheReuse(pair, settings);
+  return stats && showsLine(stats, settings) ? { systemMessage: responseLine(stats, settings) } : null;
+}
 
 export async function runNotice(input, { paths, send = sendPush, hostname, pluginVersion = null } = {}) {
   const settings = readSettings(paths.settings);
   if (!settings.enabled || input.agent_id) return null;
+  if (input.hook_event_name === "SessionStart") return compactionNotice(input, settings);
   const finalResponse = input.hook_event_name === "Stop";
   const pair = await waitForResponse(input.transcript_path, input);
   const stats = cacheReuse(pair, settings);
   if (stats) await countResponse(paths.counts, { at: pair.latest.at, broken: stats.broken }).catch((error) => appendLog(paths, `counts: ${errorText(error)}`));
   const lines = [];
   const showResponse = finalResponse ? settings.notifyOnFinalResponse : settings.notifyOnToolResponses;
-  if (stats && showResponse && (settings.responseLines === "all" || (settings.responseLines === "breaks" && stats.broken))) {
-    lines.push(responseLine(stats, settings));
-  }
+  if (stats && showResponse && showsLine(stats, settings)) lines.push(responseLine(stats, settings));
   if ((settings.turnSummary === "every" || (finalResponse && settings.turnSummary === "end")) && input.prompt_id) {
     const summary = turnSummary(turnPairs(input.transcript_path, input.prompt_id), settings);
     if (summary) lines.push(summaryLine(summary, settings, { running: !finalResponse }));

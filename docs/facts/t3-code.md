@@ -12,6 +12,10 @@ How T3 Code shows Claude Code sessions, where the T3 wrapper depends on it. Conf
 
 The adapter emits `turn_item.updated` with an item ID derived from `message.uuid`. Two messages with the same `uuid` update one item, so the later one replaces the earlier one. When the wrapper splits one notice into several, every message after the first gets a new `uuid`. Code read on 2026-12-11.
 
+## T3 compacts idle threads by sending `/compact`
+
+With the idle compaction setting "When you return" (`onReturn`) or "Before the cache expires (beta)" (`beforeCacheExpires`), T3 sends a user message whose text is `/compact`, marked with `idleCompaction`, and shows the compaction as "Context compacted before sending" or "Auto-compacted before cache expiry". Claude Code runs no Stop hook for `/compact` (`claude-code.md`), so the cache line for that compaction comes from the `SessionStart:compact` notice, which T3 does not drop; the wrapper removes its `SessionStart:compact says: ` prefix like the others. Code read in the app bundle of T3 Code (Nightly) 0.1.16-nightly.20261211.6042 on 2026-12-14.
+
 ## A multi-line notice renders as one row
 
 T3 shows the newline inside one notice as a space, so a two-line notice reads as one long row, for example `…opus-5-5 Stop says: 📊 …`. Observed in T3 on 2026-12-11 (screenshot). The wrapper therefore emits one notice per line.
