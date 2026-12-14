@@ -25,9 +25,27 @@ export function usage({ read, write, oneHour = true }) {
   };
 }
 
-export function entry(id, at, cache, { model = "claude-opus-5-5", content = [{ type: "text", text: "ok" }], sidechain = false, effort, stop } = {}) {
+export function entry(id, at, cache, { model = "claude-opus-5-5", requested = model, content = [{ type: "text", text: "ok" }], sidechain = false, effort, stop } = {}) {
   const stopReason = stop ?? (content.some((block) => block.type === "tool_use") ? "tool_use" : "end_turn");
-  return JSON.stringify({ type: "assistant", isSidechain: sidechain, timestamp: new Date(at).toISOString(), perTurnEffort: effort, message: { id, model, usage: usage(cache), content, stop_reason: stopReason } });
+  return JSON.stringify({ type: "assistant", isSidechain: sidechain, timestamp: new Date(at).toISOString(), perTurnEffort: effort, requestedModel: requested, message: { id, model, usage: usage(cache), content, stop_reason: stopReason } });
+}
+
+export const modelCallRecord = (transcriptFile) => path.join(path.dirname(transcriptFile), path.basename(transcriptFile, ".jsonl"), "subagents", "model-calls", "calls.jsonl.record");
+
+export function modelCallLines(key, { source = "compact", promptId, at, model = "claude-opus-5-5", effort = "xhigh", cache = null, answered = true, withPrompt = true, instructions = "Summarize the conversation." }) {
+  const call = (uuid, parentUuid, timestamp, details) => JSON.stringify({ parentUuid, isSidechain: true, agentId: "model-calls", type: "attachment", uuid, timestamp: new Date(timestamp).toISOString(), attachment: { type: "model_call", source, ...details } });
+  const lines = [call(`sent-${key}`, null, at, { sent: { model, max_tokens: 128_000, output_config: { effort }, turns: [{ role: "user", content: instructions }] } })];
+  if (withPrompt) lines.push(JSON.stringify({ parentUuid: `sent-${key}`, isSidechain: true, promptId, agentId: "model-calls", type: "user", isMeta: true, uuid: `prompt-${key}`, timestamp: new Date(at).toISOString(), message: { role: "user", content: instructions } }));
+  const parent = withPrompt ? `prompt-${key}` : `sent-${key}`;
+  if (!answered) lines.push(call(`came-${key}`, parent, at + 4_000, { came: { requestId: null, isAborted: false, isAnswered: false, stop_reason: null } }));
+  else if (cache) lines.push(call(`came-${key}`, parent, at + 90_000, { came: { requestId: null, isAborted: false, isAnswered: true, stop_reason: "end_turn", usage: { ...usage(cache), input_tokens: 2, iterations: [{ type: "message", ...usage(cache), input_tokens: 2 }] } } }));
+  return lines;
+}
+
+export function appendModelCalls(transcriptFile, lines) {
+  const file = modelCallRecord(transcriptFile);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.appendFileSync(file, `${lines.join("\n")}\n`);
 }
 
 export function advisorEntries(id, at, requests, { result = { type: "advisor_redacted_result", encrypted_content: "opaque" }, text = "ok", model = "claude-opus-5-5" } = {}) {

@@ -6,7 +6,8 @@ import test from "node:test";
 import { readHistory } from "../src/history.mjs";
 import { runNotice } from "../src/notice.mjs";
 import { pluginVersion } from "../src/plugin.mjs";
-import { MINUTE, ROOT, T0, apiRequest, compaction, entry, requestShape, synthetic, tempData, transcript, userLine } from "./helpers.mjs";
+import { waitForCompaction } from "../src/transcript.mjs";
+import { MINUTE, ROOT, T0, apiRequest, appendModelCalls, compaction, entry, modelCallLines, requestShape, synthetic, tempData, transcript, userLine } from "./helpers.mjs";
 
 const HOOK = path.join(ROOT, "src", "hook.mjs");
 
@@ -124,6 +125,54 @@ test("turn summary end shows only after the final response, and every also shows
   assert.deepEqual(runHook(paths, { ...quiet, turnSummary: "every" }, stopInput).lines, [final]);
   assert.deepEqual(runHook(paths, { ...quiet, turnSummary: "end" }, stopInput).lines, [final]);
   assert.deepEqual(runHook(paths, { ...quiet, turnSummary: "off" }, stopInput).lines, []);
+});
+
+test("a compaction gets the line of its summary request, compared with the last main response by the requested model", () => {
+  const marker = "SECRET-MARKER-c0mp";
+  const gateway = { model: "group/auto-claude-opus-5-5", requested: "auto/claude-opus-5-5", effort: "xhigh" };
+  const compact = { promptId: "p2", model: "auto/claude-opus-5-5", effort: "xhigh", instructions: `Summarize ${marker}` };
+  const input = { hook_event_name: "SessionStart", source: "compact", prompt_id: "p2", session_id: "s", cwd: "/tmp/p" };
+  const run = (cache, settings, { at = T0 + 59 * MINUTE } = {}) => {
+    const paths = tempData();
+    const file = transcript([
+      userLine("p1", T0 - 30_000, "prompt"),
+      entry("msg_a", T0 - 5 * MINUTE, { read: 0, write: 300_000 }, { ...gateway, model: "claude-haiku-5-5", requested: "claude-haiku-5-5" }),
+      entry("msg_b", T0, { read: 300_000, write: 20_000 }, gateway),
+      compaction(at + 100_000),
+    ]);
+    appendModelCalls(file, [...modelCallLines("web", { source: "WebFetch", promptId: "p1", at: T0 - MINUTE, model: "claude-haiku-5-5", cache: { read: 0, write: 9_000 } }), ...modelCallLines("c1", { ...compact, at, cache })]);
+    const { out, lines } = runHook(paths, settings, { ...input, transcript_path: file });
+    assert.ok(!out.includes(marker), out);
+    for (const written of filesUnder(paths.data)) assert.ok(!fs.readFileSync(written, "utf8").includes(marker), written);
+    return { lines, history: fs.existsSync(paths.history), counts: fs.existsSync(paths.counts) };
+  };
+  assert.deepEqual(run({ read: 318_000, write: 2_500 }, { responseLines: "all" }), { lines: ["🟢 99.2% ｜ 📥 318,000 ｜ ✍️ 2,500 ｜ ⏳ 1h ｜ ⏱ 59m ｜ group/auto-opus-5-5"], history: false, counts: false });
+  assert.deepEqual(run({ read: 318_000, write: 2_500 }, {}).lines, []);
+  assert.deepEqual(run({ read: 0, write: 320_000 }, {}).lines, ["🔴 0% ｜ 📥 0 ｜ ✍️ 320,000 ｜ ⏳ 1h ｜ ⏱ 59m ｜ group/auto-opus-5-5 ｜ cache broke: cause unknown"]);
+  assert.deepEqual(run({ read: 0, write: 320_000 }, {}, { at: T0 + 61 * MINUTE }).lines, []);
+  assert.deepEqual(run({ read: 0, write: 320_000 }, { responseLines: "all" }, { at: T0 + 61 * MINUTE }).lines, ["🟡 0% ｜ 📥 0 ｜ ✍️ 320,000 ｜ ⏳ 1h ｜ ⏱ 1h 1m ｜ group/auto-opus-5-5 ｜ low hit: expired 1h 1m > 1h"]);
+});
+
+test("the compaction line waits for this prompt's compaction response, and a Claude Code without the record gets no line", async () => {
+  const input = { hook_event_name: "SessionStart", source: "compact", prompt_id: "p2" };
+  const file = transcript([userLine("p1", T0 - 30_000, "prompt"), entry("msg_a", T0, { read: 300_000, write: 20_000 })]);
+  assert.equal(await waitForCompaction(file, input, { waitMs: 0 }), null);
+  appendModelCalls(file, modelCallLines("old", { promptId: "p1", at: T0 - 10 * MINUTE, cache: { read: 250_000, write: 3_000 } }));
+  await assert.rejects(waitForCompaction(file, input, { waitMs: 60 }), /compaction request of this prompt was not in the model call record after 60 ms/);
+  const [sent, prompt, came] = modelCallLines("new", { promptId: "p2", at: T0 + 30 * MINUTE, cache: { read: 310_000, write: 2_000 } });
+  appendModelCalls(file, [sent, prompt]);
+  const waiting = waitForCompaction(file, input, { waitMs: 2_000 });
+  setTimeout(() => appendModelCalls(file, [came]), 80);
+  const pair = await waiting;
+  assert.equal(pair.latest.firstRequest.cache_read_input_tokens, 310_000);
+  assert.equal(pair.previous.id, "msg_a");
+  appendModelCalls(file, [
+    ...modelCallLines("failed", { promptId: "p3", at: T0 + 40 * MINUTE, answered: false }),
+    ...modelCallLines("retry", { promptId: "p3", at: T0 + 41 * MINUTE, withPrompt: false, cache: { read: 0, write: 214_000 } }),
+  ]);
+  const retried = await waitForCompaction(file, { ...input, prompt_id: "p3" }, { waitMs: 0 });
+  assert.deepEqual([retried.latest.at, retried.latest.firstRequest.cache_creation_input_tokens], [T0 + 41 * MINUTE, 214_000]);
+  await assert.rejects(waitForCompaction(file, { ...input, source: "resume" }), /do not run on SessionStart with source resume/);
 });
 
 test("prompt text, response text, and tool output never reach the hook's output or any file it writes", () => {

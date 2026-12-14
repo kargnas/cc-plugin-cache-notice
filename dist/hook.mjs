@@ -431,8 +431,8 @@ var copy = (a, s, t2) => {
 var lastOfPathSeparatorRegExp = /###/g;
 var cleanKey = (key) => key && key.includes("###") ? key.replace(lastOfPathSeparatorRegExp, ".") : key;
 var canNotTraverseDeeper = (object) => !object || typeof object !== "object" && typeof object !== "function";
-var getLastOfPath = (object, path6, Empty) => {
-  const stack = !isString(path6) ? path6 : path6.split(".");
+var getLastOfPath = (object, path7, Empty) => {
+  const stack = !isString(path7) ? path7 : path7.split(".");
   let stackIndex = 0;
   while (stackIndex < stack.length - 1) {
     if (canNotTraverseDeeper(object)) return {};
@@ -451,17 +451,17 @@ var getLastOfPath = (object, path6, Empty) => {
     k: cleanKey(stack[stackIndex])
   };
 };
-var setPath = (object, path6, newValue) => {
+var setPath = (object, path7, newValue) => {
   const {
     obj,
     k
-  } = getLastOfPath(object, path6, Object);
-  if (obj !== void 0 && !(Array.isArray(obj) && k === "length") || path6.length === 1) {
+  } = getLastOfPath(object, path7, Object);
+  if (obj !== void 0 && !(Array.isArray(obj) && k === "length") || path7.length === 1) {
     obj[k] = newValue;
     return;
   }
-  let e = path6[path6.length - 1];
-  let p = path6.slice(0, path6.length - 1);
+  let e = path7[path7.length - 1];
+  let p = path7.slice(0, path7.length - 1);
   let last = getLastOfPath(object, p, Object);
   while (last.obj === void 0 && p.length) {
     e = `${p[p.length - 1]}.${e}`;
@@ -473,19 +473,19 @@ var setPath = (object, path6, newValue) => {
   }
   last.obj[`${last.k}.${e}`] = newValue;
 };
-var pushPath = (object, path6, newValue, concat) => {
+var pushPath = (object, path7, newValue, concat) => {
   const {
     obj,
     k
-  } = getLastOfPath(object, path6, Object);
+  } = getLastOfPath(object, path7, Object);
   if (!Object.prototype.hasOwnProperty.call(obj, k) || !obj[k]) obj[k] = [];
   obj[k].push(newValue);
 };
-var getPath = (object, path6) => {
+var getPath = (object, path7) => {
   const {
     obj,
     k
-  } = getLastOfPath(object, path6);
+  } = getLastOfPath(object, path7);
   if (!obj) return void 0;
   if (!Object.prototype.hasOwnProperty.call(obj, k)) return void 0;
   return obj[k];
@@ -565,16 +565,16 @@ var looksLikeObjectPath = (key, nsSeparator, keySeparator) => {
   }
   return matched;
 };
-var deepFind = (obj, path6, keySeparator = ".") => {
+var deepFind = (obj, path7, keySeparator = ".") => {
   if (!obj) return void 0;
-  if (obj[path6]) {
-    if (!Object.prototype.hasOwnProperty.call(obj, path6)) return void 0;
-    return obj[path6];
+  if (obj[path7]) {
+    if (!Object.prototype.hasOwnProperty.call(obj, path7)) return void 0;
+    return obj[path7];
   }
   if (!keySeparator) {
-    return Object.prototype.hasOwnProperty.call(obj, path6) ? obj[path6] : void 0;
+    return Object.prototype.hasOwnProperty.call(obj, path7) ? obj[path7] : void 0;
   }
-  const tokens = path6.split(keySeparator);
+  const tokens = path7.split(keySeparator);
   let current = obj;
   for (let i = 0; i < tokens.length; ) {
     if (!current || typeof current !== "object") {
@@ -761,17 +761,17 @@ var ResourceStore = class extends EventEmitter {
   getResource(lng, ns, key, options = {}) {
     const keySeparator = options.keySeparator !== void 0 ? options.keySeparator : this.options.keySeparator;
     const ignoreJSONStructure = options.ignoreJSONStructure !== void 0 ? options.ignoreJSONStructure : this.options.ignoreJSONStructure;
-    const path6 = [lng, ns];
+    const path7 = [lng, ns];
     if (key) {
       if (Array.isArray(key)) {
-        path6.push(...key);
+        path7.push(...key);
       } else if (isString(key) && keySeparator) {
-        path6.push(...key.split(keySeparator));
+        path7.push(...key.split(keySeparator));
       } else {
-        path6.push(key);
+        path7.push(key);
       }
     }
-    const result = getPath(this.data, path6);
+    const result = getPath(this.data, path7);
     if (result != null || !ignoreJSONStructure || !isString(key)) return result;
     return deepFind(this.data?.[lng]?.[ns], key, keySeparator);
   }
@@ -780,10 +780,10 @@ var ResourceStore = class extends EventEmitter {
   }) {
     assertSeparateArguments("addResource", lng, ns, key);
     const keySeparator = options.keySeparator !== void 0 ? options.keySeparator : this.options.keySeparator;
-    let path6 = [lng, ns];
-    if (key) path6 = path6.concat(keySeparator ? key.split(keySeparator) : key);
+    let path7 = [lng, ns];
+    if (key) path7 = path7.concat(keySeparator ? key.split(keySeparator) : key);
     this.addNamespaces(ns);
-    setPath(this.data, path6, value);
+    setPath(this.data, path7, value);
     if (!options.silent) this.emit("added", lng, ns, key, value);
   }
   addResources(lng, ns, resources, options = {
@@ -803,9 +803,9 @@ var ResourceStore = class extends EventEmitter {
     skipCopy: false
   }) {
     assertSeparateArguments("addResourceBundle", lng, ns);
-    const path6 = [lng, ns];
+    const path7 = [lng, ns];
     this.addNamespaces(ns);
-    let pack = getPath(this.data, path6) || {};
+    let pack = getPath(this.data, path7) || {};
     if (!options.skipCopy) resources = JSON.parse(JSON.stringify(resources));
     if (deep) {
       deepExtend(pack, resources, overwrite);
@@ -815,7 +815,7 @@ var ResourceStore = class extends EventEmitter {
         ...resources
       };
     }
-    setPath(this.data, path6, pack);
+    setPath(this.data, path7, pack);
     if (!options.silent) this.emit("added", lng, ns, resources);
   }
   removeResourceBundle(lng, ns) {
@@ -866,22 +866,22 @@ function createProxy() {
 }
 function keysFromSelector(selector, opts) {
   const {
-    [PATH_KEY]: path6
+    [PATH_KEY]: path7
   } = selector(createProxy());
   const keySeparator = opts?.keySeparator || ".";
   const nsSeparator = opts?.nsSeparator ?? ":";
   const strict = opts?.enableSelector === "strict";
-  if (path6.length > 1 && nsSeparator) {
+  if (path7.length > 1 && nsSeparator) {
     const ns = opts?.ns;
     const nsList = strict ? Array.isArray(ns) ? ns : ns ? [ns] : null : Array.isArray(ns) ? ns : null;
     if (nsList) {
       const candidates = strict ? nsList : nsList.length > 1 ? nsList.slice(1) : [];
-      if (candidates.includes(path6[0])) {
-        return `${path6[0]}${nsSeparator}${path6.slice(1).join(keySeparator)}`;
+      if (candidates.includes(path7[0])) {
+        return `${path7[0]}${nsSeparator}${path7.slice(1).join(keySeparator)}`;
       }
     }
   }
-  return path6.join(keySeparator);
+  return path7.join(keySeparator);
 }
 var isZeroCount = (count2) => count2 === 0 || typeof count2 === "bigint" && !count2;
 var shouldHandleAsObject = (res) => !isString(res) && typeof res !== "boolean" && typeof res !== "number";
@@ -1575,12 +1575,12 @@ var PluralResolver = class {
   }
 };
 var deepFindWithDefaults = (data2, defaultData, key, keySeparator = ".", ignoreJSONStructure = true) => {
-  let path6 = getPathWithDefaults(data2, defaultData, key);
-  if (path6 == null && ignoreJSONStructure && isString(key)) {
-    path6 = deepFind(data2, key, keySeparator);
-    if (path6 === void 0) path6 = deepFind(defaultData, key, keySeparator);
+  let path7 = getPathWithDefaults(data2, defaultData, key);
+  if (path7 == null && ignoreJSONStructure && isString(key)) {
+    path7 = deepFind(data2, key, keySeparator);
+    if (path7 === void 0) path7 = deepFind(defaultData, key, keySeparator);
   }
-  return path6;
+  return path7;
 };
 var escapeNestingOptionsValue = (value) => makeString(value).replace(/["'\\&<>\u0000-\u001f]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`);
 var Interpolator = class {
@@ -1649,12 +1649,12 @@ var Interpolator = class {
     const defaultData = this.options && this.options.interpolation && this.options.interpolation.defaultVariables || {};
     const handleFormat = (key) => {
       if (!key.includes(this.formatSeparator)) {
-        const path6 = deepFindWithDefaults(data2, defaultData, key, this.options.keySeparator, this.options.ignoreJSONStructure);
-        return this.alwaysFormat ? this.format(path6, void 0, lng, {
+        const path7 = deepFindWithDefaults(data2, defaultData, key, this.options.keySeparator, this.options.ignoreJSONStructure);
+        return this.alwaysFormat ? this.format(path7, void 0, lng, {
           ...options,
           ...data2,
           interpolationkey: key
-        }) : path6;
+        }) : path7;
       }
       const p = key.split(this.formatSeparator);
       const k = p.shift().trim();
@@ -8488,6 +8488,7 @@ function readNtfyToken(file) {
 // src/transcript.mjs
 import { createHash } from "node:crypto";
 import fs5 from "node:fs";
+import path5 from "node:path";
 var CHUNK_BYTES = 1 << 20;
 var RECORD_WAIT_MS = 2e3;
 var RECORD_POLL_MS = 25;
@@ -8502,18 +8503,20 @@ function parseLine(line) {
   }
 }
 var callsAdvisor = (block) => block.type === "advisor_tool_result" || block.type === "server_tool_use" && block.name === "advisor";
+function requestUsage(usage) {
+  const requests = Array.isArray(usage.iterations) ? usage.iterations.filter((step) => step?.type === "message") : [];
+  return { usage, firstRequest: requests[0] ?? usage, lastRequest: requests.at(-1) ?? usage };
+}
 function responseFrom(entry) {
   const message = entry.message;
   if (!message?.id || !message.usage) return null;
   const blocks = Array.isArray(message.content) ? message.content : [];
-  const requests = Array.isArray(message.usage.iterations) ? message.usage.iterations.filter((step) => step?.type === "message") : [];
   return {
     id: message.id,
     model: message.model,
+    requestedModel: entry.requestedModel ?? null,
     at: Date.parse(entry.timestamp),
-    usage: message.usage,
-    firstRequest: requests[0] ?? message.usage,
-    lastRequest: requests.at(-1) ?? message.usage,
+    ...requestUsage(message.usage),
     advisor: blocks.some(callsAdvisor),
     blockTypes: new Set(blocks.map((block) => block.type)),
     toolUseIds: new Set(blocks.filter((block) => block.type === "tool_use").map((block) => block.id)),
@@ -8762,30 +8765,97 @@ function hookTarget(input) {
     matches: ({ latest, usersAfter, turnPromptId }) => turnPromptId === promptId && latest.blockTypes.has("text") && !latest.blockTypes.has("tool_use") && ![...latest.stopReasons].some((reason) => CONTINUATION_STOP_REASONS.has(reason)) && !usersAfter.some((user) => user.promptId === promptId && (hookFeedbackCounts || !user.meta))
   };
 }
-async function waitForResponse(transcriptPath, input, { waitMs = RECORD_WAIT_MS } = {}) {
-  const target = hookTarget(input);
+async function pollRecord(find, waitMs, missing) {
   const deadline = Date.now() + waitMs;
   for (; ; ) {
-    const found = latestResponsePair(transcriptPath, { promptId: target.promptId });
-    if (found.latest && target.matches(found)) return withRequestChange(transcriptPath, found);
-    if (Date.now() >= deadline) throw new Error(`the response this ${input.hook_event_name} hook ran for was not in the transcript after ${waitMs} ms`);
+    const found = find();
+    if (found !== void 0) return found;
+    if (Date.now() >= deadline) throw new Error(`${missing} after ${waitMs} ms`);
     await new Promise((resolve) => setTimeout(resolve, RECORD_POLL_MS));
   }
 }
+async function waitForResponse(transcriptPath, input, { waitMs = RECORD_WAIT_MS } = {}) {
+  const target = hookTarget(input);
+  return pollRecord(
+    () => {
+      const found = latestResponsePair(transcriptPath, { promptId: target.promptId });
+      return found.latest && target.matches(found) ? withRequestChange(transcriptPath, found) : void 0;
+    },
+    waitMs,
+    `the response this ${input.hook_event_name} hook ran for was not in the transcript`
+  );
+}
+var modelCallsPath = (transcriptPath) => path5.join(path5.dirname(transcriptPath), path5.basename(transcriptPath, ".jsonl"), "subagents", "model-calls", "calls.jsonl.record");
+var isCompactionCall = (entry) => entry.type === "attachment" && entry.attachment?.type === "model_call" && entry.attachment.source === "compact";
+function lastCompaction(recordPath, promptId) {
+  if (!fs5.existsSync(recordPath)) return null;
+  let response = null;
+  let prompt = null;
+  let request = null;
+  let running = false;
+  readLinesBackward(recordPath, (line) => {
+    if (!response) {
+      if (!line.includes('"model_call"')) return false;
+      const entry2 = parseLine(line);
+      if (!isCompactionCall(entry2)) return false;
+      if (entry2.attachment.came) response = entry2;
+      else running = true;
+      return running;
+    }
+    const wanted = prompt ? prompt.parentUuid : response.parentUuid;
+    if (!line.includes(wanted)) return false;
+    const entry = parseLine(line);
+    if (entry.uuid !== wanted) return false;
+    if (entry.attachment?.sent) request = entry;
+    else prompt = entry;
+    return request !== null || prompt.promptId !== promptId;
+  });
+  if (running || prompt && prompt.promptId !== promptId) return void 0;
+  if (!response) return null;
+  if (!request?.attachment?.sent || !response.attachment.came.usage) throw new Error("the model call record has a compaction response without its request or usage");
+  const sent = request.attachment.sent;
+  return { model: sent.model, effort: sent.output_config?.effort ?? null, at: Date.parse(request.timestamp), ...requestUsage(response.attachment.came.usage), advisor: false, synthetic: false };
+}
+function compactionPair(transcriptPath, call) {
+  const earlier = [];
+  const seen = /* @__PURE__ */ new Set();
+  readLinesBackward(transcriptPath, (line) => {
+    const item = timelineItem(line, { users: false });
+    if (!item || !isResponse(item) || item.synthetic || item.at > call.at || seen.has(item.id)) return false;
+    seen.add(item.id);
+    earlier.push(item);
+    return item.requestedModel === call.model || call.at - item.at > ONE_HOUR_MS;
+  });
+  const sameModel = earlier.find((item) => item.requestedModel === call.model);
+  const timeline = [...earlier.reverse(), { ...call, model: sameModel?.model ?? call.model }];
+  return { ...pairAt(timeline, timeline.length - 1), request: () => null };
+}
+async function waitForCompaction(transcriptPath, input, { waitMs = RECORD_WAIT_MS } = {}) {
+  if (input.source !== "compact") throw new Error(`cache notices do not run on SessionStart with source ${input.source}`);
+  if (!input.prompt_id) throw new Error("the SessionStart hook input has no prompt_id");
+  const record = modelCallsPath(transcriptPath);
+  const call = await pollRecord(() => lastCompaction(record, input.prompt_id), waitMs, "the compaction request of this prompt was not in the model call record");
+  return call && compactionPair(transcriptPath, call);
+}
 
 // src/notice.mjs
+var showsLine = (stats, settings) => settings.responseLines === "all" || settings.responseLines === "breaks" && stats.broken;
+async function compactionNotice(input, settings) {
+  const pair = await waitForCompaction(input.transcript_path, input);
+  const stats = pair && cacheReuse(pair, settings);
+  return stats && showsLine(stats, settings) ? { systemMessage: responseLine(stats, settings) } : null;
+}
 async function runNotice(input, { paths, send = sendPush, hostname, pluginVersion: pluginVersion2 = null } = {}) {
   const settings = readSettings(paths.settings);
   if (!settings.enabled || input.agent_id) return null;
+  if (input.hook_event_name === "SessionStart") return compactionNotice(input, settings);
   const finalResponse = input.hook_event_name === "Stop";
   const pair = await waitForResponse(input.transcript_path, input);
   const stats = cacheReuse(pair, settings);
   if (stats) await countResponse(paths.counts, { at: pair.latest.at, broken: stats.broken }).catch((error) => appendLog(paths, `counts: ${errorText(error)}`));
   const lines = [];
   const showResponse = finalResponse ? settings.notifyOnFinalResponse : settings.notifyOnToolResponses;
-  if (stats && showResponse && (settings.responseLines === "all" || settings.responseLines === "breaks" && stats.broken)) {
-    lines.push(responseLine(stats, settings));
-  }
+  if (stats && showResponse && showsLine(stats, settings)) lines.push(responseLine(stats, settings));
   if ((settings.turnSummary === "every" || finalResponse && settings.turnSummary === "end") && input.prompt_id) {
     const summary = turnSummary(turnPairs(input.transcript_path, input.prompt_id), settings);
     if (summary) lines.push(summaryLine(summary, settings, { running: !finalResponse }));
@@ -8806,14 +8876,14 @@ async function runNotice(input, { paths, send = sendPush, hostname, pluginVersio
 
 // src/plugin.mjs
 import fs6 from "node:fs";
-import path5 from "node:path";
+import path6 from "node:path";
 import { fileURLToPath } from "node:url";
-var moduleDir = (url) => path5.dirname(fileURLToPath(url));
-var manifestPath = (root) => path5.join(root, ".claude-plugin", "plugin.json");
+var moduleDir = (url) => path6.dirname(fileURLToPath(url));
+var manifestPath = (root) => path6.join(root, ".claude-plugin", "plugin.json");
 function findPluginRoot(startDir) {
-  for (let dir2 = startDir; ; dir2 = path5.dirname(dir2)) {
+  for (let dir2 = startDir; ; dir2 = path6.dirname(dir2)) {
     if (fs6.existsSync(manifestPath(dir2))) return dir2;
-    if (path5.dirname(dir2) === dir2) throw new Error(`no .claude-plugin/plugin.json above ${startDir}`);
+    if (path6.dirname(dir2) === dir2) throw new Error(`no .claude-plugin/plugin.json above ${startDir}`);
   }
 }
 function pluginVersion(root) {

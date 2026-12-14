@@ -34,7 +34,8 @@ Each rule names the check that enforces it. A rule without a check needs judgmen
 A hook runs inside every Claude Code turn. A slow hook delays every user, and a broken hook prints an error after every response.
 
 - Every hook in `hooks/hooks.json` has a timeout, and each one exits 0 on internal errors.
-- `PostToolBatch` and `Stop` write nothing to stdout except one JSON object with `systemMessage`. `SessionStart` writes nothing to stdout.
+- `PostToolBatch`, `Stop`, and the compaction notice (`SessionStart` with matcher `compact`, which runs `dist/hook.mjs`) write nothing to stdout except one JSON object with `systemMessage`. The lifecycle `SessionStart` hook (`dist/session-start.mjs`) writes nothing to stdout, because Claude Code adds plain `SessionStart` stdout to the context.
+- The compaction notice runs on `SessionStart`, never on `PostCompact`: Claude Code puts `PostCompact` output into the next request (`docs/facts/claude-code.md`).
 - Errors go to `${CLAUDE_PLUGIN_DATA}/server.log`, never to the chat.
 - Failure this prevents: a settings file with a stale key makes the hook throw, and the user sees a hook error after every response until they find the file.
 
@@ -46,7 +47,7 @@ A hook runs inside every Claude Code turn. A slow hook delays every user, and a 
 
 ### Read the minimum, send nothing by default
 
-- The hook reads `usage`, `model`, `effort`, response IDs, stop reasons, content block types, the name of a server tool call, tool call IDs, timestamps, prompt IDs, compaction markers, and from `api-request` and `api-request-shape` records the shape hash, a hash of the request settings, the message-block hashes, the tool names, and a hash of the system prompt. It never reads or stores prompt text, response text, or tool output. A test feeds a transcript with secret marker text and asserts that the marker appears in no output and no file.
+- The hook reads `usage`, `model`, `effort`, response IDs, stop reasons, content block types, the name of a server tool call, tool call IDs, timestamps, prompt IDs, compaction markers, and from `api-request` and `api-request-shape` records the shape hash, a hash of the request settings, the message-block hashes, the tool names, and a hash of the system prompt. From Claude Code's model call record next to the transcript (`<session>/subagents/model-calls/calls.jsonl.record`) it reads only compaction calls: the model, effort, timestamps, line IDs, prompt ID, and usage, never the summary instruction in `sent.turns` and the meta line. It never reads or stores prompt text, response text, or tool output. Tests feed a transcript and a model call record with secret marker text and assert that the marker appears in no output and no file.
 - Nothing leaves the machine unless the user turns it on: ntfy push, network exposure of the dashboard server, or a ZGAP login. A ZGAP lookup sends response IDs and a time, never content.
 - The hook never calls the network except the ntfy push. Gateway lookups run in the dashboard server.
 - The ntfy token, the ZGAP tokens, and peer tokens are returned by no API and are sent to no peer.

@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs";
+import path from "node:path";
 import { ONE_HOUR_MS } from "./rule.mjs";
 
 const CHUNK_BYTES = 1 << 20;
@@ -19,18 +20,21 @@ function parseLine(line) {
 
 const callsAdvisor = (block) => block.type === "advisor_tool_result" || (block.type === "server_tool_use" && block.name === "advisor");
 
+function requestUsage(usage) {
+  const requests = Array.isArray(usage.iterations) ? usage.iterations.filter((step) => step?.type === "message") : [];
+  return { usage, firstRequest: requests[0] ?? usage, lastRequest: requests.at(-1) ?? usage };
+}
+
 function responseFrom(entry) {
   const message = entry.message;
   if (!message?.id || !message.usage) return null;
   const blocks = Array.isArray(message.content) ? message.content : [];
-  const requests = Array.isArray(message.usage.iterations) ? message.usage.iterations.filter((step) => step?.type === "message") : [];
   return {
     id: message.id,
     model: message.model,
+    requestedModel: entry.requestedModel ?? null,
     at: Date.parse(entry.timestamp),
-    usage: message.usage,
-    firstRequest: requests[0] ?? message.usage,
-    lastRequest: requests.at(-1) ?? message.usage,
+    ...requestUsage(message.usage),
     advisor: blocks.some(callsAdvisor),
     blockTypes: new Set(blocks.map((block) => block.type)),
     toolUseIds: new Set(blocks.filter((block) => block.type === "tool_use").map((block) => block.id)),
@@ -303,13 +307,81 @@ export function hookTarget(input) {
   };
 }
 
-export async function waitForResponse(transcriptPath, input, { waitMs = RECORD_WAIT_MS } = {}) {
-  const target = hookTarget(input);
+async function pollRecord(find, waitMs, missing) {
   const deadline = Date.now() + waitMs;
   for (;;) {
-    const found = latestResponsePair(transcriptPath, { promptId: target.promptId });
-    if (found.latest && target.matches(found)) return withRequestChange(transcriptPath, found);
-    if (Date.now() >= deadline) throw new Error(`the response this ${input.hook_event_name} hook ran for was not in the transcript after ${waitMs} ms`);
+    const found = find();
+    if (found !== undefined) return found;
+    if (Date.now() >= deadline) throw new Error(`${missing} after ${waitMs} ms`);
     await new Promise((resolve) => setTimeout(resolve, RECORD_POLL_MS));
   }
+}
+
+export async function waitForResponse(transcriptPath, input, { waitMs = RECORD_WAIT_MS } = {}) {
+  const target = hookTarget(input);
+  return pollRecord(
+    () => {
+      const found = latestResponsePair(transcriptPath, { promptId: target.promptId });
+      return found.latest && target.matches(found) ? withRequestChange(transcriptPath, found) : undefined;
+    },
+    waitMs,
+    `the response this ${input.hook_event_name} hook ran for was not in the transcript`,
+  );
+}
+
+const modelCallsPath = (transcriptPath) => path.join(path.dirname(transcriptPath), path.basename(transcriptPath, ".jsonl"), "subagents", "model-calls", "calls.jsonl.record");
+
+const isCompactionCall = (entry) => entry.type === "attachment" && entry.attachment?.type === "model_call" && entry.attachment.source === "compact";
+
+function lastCompaction(recordPath, promptId) {
+  if (!fs.existsSync(recordPath)) return null;
+  let response = null;
+  let prompt = null;
+  let request = null;
+  let running = false;
+  readLinesBackward(recordPath, (line) => {
+    if (!response) {
+      if (!line.includes('"model_call"')) return false;
+      const entry = parseLine(line);
+      if (!isCompactionCall(entry)) return false;
+      if (entry.attachment.came) response = entry;
+      else running = true;
+      return running;
+    }
+    const wanted = prompt ? prompt.parentUuid : response.parentUuid;
+    if (!line.includes(wanted)) return false;
+    const entry = parseLine(line);
+    if (entry.uuid !== wanted) return false;
+    if (entry.attachment?.sent) request = entry;
+    else prompt = entry;
+    return request !== null || prompt.promptId !== promptId;
+  });
+  if (running || (prompt && prompt.promptId !== promptId)) return undefined;
+  if (!response) return null;
+  if (!request?.attachment?.sent || !response.attachment.came.usage) throw new Error("the model call record has a compaction response without its request or usage");
+  const sent = request.attachment.sent;
+  return { model: sent.model, effort: sent.output_config?.effort ?? null, at: Date.parse(request.timestamp), ...requestUsage(response.attachment.came.usage), advisor: false, synthetic: false };
+}
+
+function compactionPair(transcriptPath, call) {
+  const earlier = [];
+  const seen = new Set();
+  readLinesBackward(transcriptPath, (line) => {
+    const item = timelineItem(line, { users: false });
+    if (!item || !isResponse(item) || item.synthetic || item.at > call.at || seen.has(item.id)) return false;
+    seen.add(item.id);
+    earlier.push(item);
+    return item.requestedModel === call.model || call.at - item.at > ONE_HOUR_MS;
+  });
+  const sameModel = earlier.find((item) => item.requestedModel === call.model);
+  const timeline = [...earlier.reverse(), { ...call, model: sameModel?.model ?? call.model }];
+  return { ...pairAt(timeline, timeline.length - 1), request: () => null };
+}
+
+export async function waitForCompaction(transcriptPath, input, { waitMs = RECORD_WAIT_MS } = {}) {
+  if (input.source !== "compact") throw new Error(`cache notices do not run on SessionStart with source ${input.source}`);
+  if (!input.prompt_id) throw new Error("the SessionStart hook input has no prompt_id");
+  const record = modelCallsPath(transcriptPath);
+  const call = await pollRecord(() => lastCompaction(record, input.prompt_id), waitMs, "the compaction request of this prompt was not in the model call record");
+  return call && compactionPair(transcriptPath, call);
 }

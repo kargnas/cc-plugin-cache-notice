@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { LINE_PREFIXES } from "./marks.mjs";
 
-const HOOK_PREFIX = /^[A-Za-z]+ says: /;
+const HOOK_PREFIX = /^[A-Za-z]+(?::[a-z]+)? says: /;
 const NOTICE_MARKS = LINE_PREFIXES.map((prefix) => Buffer.from(prefix));
 
 function parseJsonLine(line) {
