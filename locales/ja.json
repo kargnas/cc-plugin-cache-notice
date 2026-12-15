@@ -676,8 +676,9 @@
     "t3": {
       "notFound": "{{path}} に T3 Code の設定が見つかりませんでした。",
       "installed": "T3 Code は次のインスタンスで Claude を {{wrapper}} 経由で起動します: {{instances}}。",
-      "unchanged": "ラッパーを使える T3 Code の Claude インスタンスは、すべてすでに {{wrapper}} を使っています。",
-      "custom": "別のプログラムを使っているため変更しませんでした: {{instances}}。",
+      "installedProgram": "T3 Code はインスタンス {{instance}} で Claude を {{wrapper}} 経由で起動します。ラッパーは元のプログラムをそのまま実行します: {{program}}。",
+      "unchanged": "ラッパーを使える T3 Code の Claude インスタンスは、すべてすでにラッパーを使っています。",
+      "custom": "ラッパーが実行できないプログラムを使っているため変更しませんでした: {{instances}}。",
       "uninstalled": "次のインスタンスの Claude 実行ファイルのパスを元に戻しました: {{instances}}。",
       "nothing": "ラッパーを使っている T3 Code の Claude インスタンスはありません。",
       "wrapper": "ラッパー {{path}}: {{state}}",

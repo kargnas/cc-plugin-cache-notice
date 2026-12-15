@@ -94,7 +94,10 @@ function t3(sub, { paths, system, t, out }) {
       out(t("cli.t3.notFound", { path: result.settingsPath }));
       return 1;
     }
-    out(t(result.changed.length ? "cli.t3.installed" : "cli.t3.unchanged", { wrapper: result.wrapper, instances: result.changed.join(", ") }));
+    const shared = result.changed.filter(({ program }) => program === null).map(({ id }) => id);
+    if (!result.changed.length) out(t("cli.t3.unchanged"));
+    if (shared.length) out(t("cli.t3.installed", { wrapper: result.wrapper, instances: shared.join(", ") }));
+    for (const { id, wrapper, program } of result.changed) if (program !== null) out(t("cli.t3.installedProgram", { wrapper, instance: id, program }));
     if (result.changed.length) out(t("cli.t3.restarts"));
     if (result.skipped.length) out(t("cli.t3.custom", { instances: result.skipped.join(", ") }));
     return 0;

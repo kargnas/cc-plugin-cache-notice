@@ -685,8 +685,9 @@
     "t3": {
       "notFound": "No se encontraron los ajustes de T3 Code en {{path}}.",
       "installed": "T3 Code ahora inicia Claude a través de {{wrapper}} para: {{instances}}.",
-      "unchanged": "Todas las instancias de Claude en T3 Code que pueden usar el wrapper ya usan {{wrapper}}.",
-      "custom": "Sin cambios porque usan otro programa: {{instances}}.",
+      "installedProgram": "T3 Code ahora inicia Claude a través de {{wrapper}} para: {{instance}}. El wrapper sigue ejecutando {{program}}.",
+      "unchanged": "Todas las instancias de Claude en T3 Code que pueden usar un wrapper ya usan uno.",
+      "custom": "Sin cambios porque el wrapper no puede ejecutar su programa: {{instances}}.",
       "uninstalled": "Se restauró la ruta del ejecutable de Claude para: {{instances}}.",
       "nothing": "Ninguna instancia de Claude en T3 Code usa el wrapper.",
       "wrapper": "Wrapper {{path}}: {{state}}",

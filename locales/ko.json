@@ -676,8 +676,9 @@
     "t3": {
       "notFound": "T3 Code 설정을 {{path}}에서 찾지 못했습니다.",
       "installed": "이제 T3 Code가 다음 인스턴스에서 Claude를 {{wrapper}}로 실행합니다: {{instances}}.",
-      "unchanged": "wrapper를 쓸 수 있는 T3 Code의 Claude 인스턴스는 모두 이미 {{wrapper}}를 씁니다.",
-      "custom": "다른 프로그램을 쓰고 있어 바꾸지 않았습니다: {{instances}}.",
+      "installedProgram": "이제 T3 Code가 {{instance}} 인스턴스에서 Claude를 {{wrapper}}로 실행합니다. wrapper는 기존 프로그램을 그대로 실행합니다: {{program}}.",
+      "unchanged": "wrapper를 쓸 수 있는 T3 Code의 Claude 인스턴스는 모두 이미 wrapper를 씁니다.",
+      "custom": "wrapper가 실행할 수 없는 프로그램을 쓰고 있어 바꾸지 않았습니다: {{instances}}.",
       "uninstalled": "다음 인스턴스의 Claude 실행 파일 경로를 되돌렸습니다: {{instances}}.",
       "nothing": "wrapper를 쓰는 T3 Code의 Claude 인스턴스가 없습니다.",
       "wrapper": "wrapper {{path}}: {{state}}",

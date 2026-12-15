@@ -685,8 +685,9 @@
     "t3": {
       "notFound": "T3 Code settings were not found at {{path}}.",
       "installed": "T3 Code now starts Claude through {{wrapper}} for: {{instances}}.",
-      "unchanged": "Every Claude instance in T3 Code that can use the wrapper already uses {{wrapper}}.",
-      "custom": "Left unchanged because they use another program: {{instances}}.",
+      "installedProgram": "T3 Code now starts Claude through {{wrapper}} for: {{instance}}. The wrapper still runs {{program}}.",
+      "unchanged": "Every Claude instance in T3 Code that can use a wrapper already uses one.",
+      "custom": "Left unchanged because the wrapper cannot run their program: {{instances}}.",
       "uninstalled": "Restored the Claude binary path for: {{instances}}.",
       "nothing": "No Claude instance in T3 Code uses the wrapper.",
       "wrapper": "Wrapper {{path}}: {{state}}",

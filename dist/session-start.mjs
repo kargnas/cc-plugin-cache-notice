@@ -59,6 +59,7 @@ function dataPaths(data2) {
     bin,
     serverLauncher: path2.join(bin, "server"),
     t3Launcher: path2.join(bin, "t3-claude"),
+    t3Relay: path2.join(bin, "t3-relay"),
     log: path2.join(data2, "server.log"),
     serverState: path2.join(data2, "server.json"),
     t3State: path2.join(data2, "t3.json")
@@ -145,19 +146,18 @@ fi
 exec ${shQuote(node)} "$root/dist/server.mjs" --data ${shQuote(paths.data)} "$@"
 `;
 }
-function t3Launcher({ paths, node }) {
-  return `#!/bin/sh
+var relayLauncher = ({ paths, node }, command) => `#!/bin/sh
 root=$(cat ${shQuote(paths.currentRoot)} 2>/dev/null)
 if [ -n "$root" ] && [ -f "$root/dist/t3-claude.mjs" ] && [ -x ${shQuote(node)} ]; then
-  exec ${shQuote(node)} "$root/dist/t3-claude.mjs" claude "$@"
+  exec ${shQuote(node)} "$root/dist/t3-claude.mjs" ${command}
 fi
-exec claude "$@"
+exec ${command}
 `;
-}
 function writeLaunchers({ paths, node }) {
   return [
     writeFileIfChanged(paths.serverLauncher, serverLauncher({ paths, node }), 493) && paths.serverLauncher,
-    writeFileIfChanged(paths.t3Launcher, t3Launcher({ paths, node }), 493) && paths.t3Launcher
+    writeFileIfChanged(paths.t3Launcher, relayLauncher({ paths, node }, `claude "$@"`), 493) && paths.t3Launcher,
+    writeFileIfChanged(paths.t3Relay, relayLauncher({ paths, node }, `"$@"`), 493) && paths.t3Relay
   ].filter(Boolean);
 }
 var readCurrentRoot = (paths) => fs4.existsSync(paths.currentRoot) ? fs4.readFileSync(paths.currentRoot, "utf8").trim() || null : null;
@@ -3709,8 +3709,9 @@ var de_default = {
     t3: {
       notFound: "Die Einstellungen von T3 Code wurden unter {{path}} nicht gefunden.",
       installed: "T3 Code startet Claude jetzt über {{wrapper}} für: {{instances}}.",
-      unchanged: "Alle Claude-Instanzen in T3 Code, die den Wrapper nutzen können, verwenden bereits {{wrapper}}.",
-      custom: "Unverändert, weil sie ein anderes Programm verwenden: {{instances}}.",
+      installedProgram: "T3 Code startet Claude jetzt über {{wrapper}} für: {{instance}}. Der Wrapper startet weiterhin {{program}}.",
+      unchanged: "Alle Claude-Instanzen in T3 Code, die einen Wrapper nutzen können, verwenden bereits einen.",
+      custom: "Unverändert, weil der Wrapper ihr Programm nicht starten kann: {{instances}}.",
       uninstalled: "Der Pfad zur Claude-Programmdatei wurde wiederhergestellt für: {{instances}}.",
       nothing: "Keine Claude-Instanz in T3 Code verwendet den Wrapper.",
       wrapper: "Wrapper {{path}}: {{state}}",
@@ -4471,8 +4472,9 @@ var en_default = {
     t3: {
       notFound: "T3 Code settings were not found at {{path}}.",
       installed: "T3 Code now starts Claude through {{wrapper}} for: {{instances}}.",
-      unchanged: "Every Claude instance in T3 Code that can use the wrapper already uses {{wrapper}}.",
-      custom: "Left unchanged because they use another program: {{instances}}.",
+      installedProgram: "T3 Code now starts Claude through {{wrapper}} for: {{instance}}. The wrapper still runs {{program}}.",
+      unchanged: "Every Claude instance in T3 Code that can use a wrapper already uses one.",
+      custom: "Left unchanged because the wrapper cannot run their program: {{instances}}.",
       uninstalled: "Restored the Claude binary path for: {{instances}}.",
       nothing: "No Claude instance in T3 Code uses the wrapper.",
       wrapper: "Wrapper {{path}}: {{state}}",
@@ -5233,8 +5235,9 @@ var es_default = {
     t3: {
       notFound: "No se encontraron los ajustes de T3 Code en {{path}}.",
       installed: "T3 Code ahora inicia Claude a través de {{wrapper}} para: {{instances}}.",
-      unchanged: "Todas las instancias de Claude en T3 Code que pueden usar el wrapper ya usan {{wrapper}}.",
-      custom: "Sin cambios porque usan otro programa: {{instances}}.",
+      installedProgram: "T3 Code ahora inicia Claude a través de {{wrapper}} para: {{instance}}. El wrapper sigue ejecutando {{program}}.",
+      unchanged: "Todas las instancias de Claude en T3 Code que pueden usar un wrapper ya usan uno.",
+      custom: "Sin cambios porque el wrapper no puede ejecutar su programa: {{instances}}.",
       uninstalled: "Se restauró la ruta del ejecutable de Claude para: {{instances}}.",
       nothing: "Ninguna instancia de Claude en T3 Code usa el wrapper.",
       wrapper: "Wrapper {{path}}: {{state}}",
@@ -5995,8 +5998,9 @@ var fr_default = {
     t3: {
       notFound: "Les réglages de T3 Code sont introuvables à {{path}}.",
       installed: "T3 Code lance désormais Claude via {{wrapper}} pour : {{instances}}.",
-      unchanged: "Toutes les instances Claude de T3 Code qui peuvent utiliser le wrapper utilisent déjà {{wrapper}}.",
-      custom: "Inchangées, car elles utilisent un autre programme : {{instances}}.",
+      installedProgram: "T3 Code lance désormais Claude via {{wrapper}} pour : {{instance}}. Le wrapper lance toujours {{program}}.",
+      unchanged: "Toutes les instances Claude de T3 Code qui peuvent utiliser un wrapper en utilisent déjà un.",
+      custom: "Inchangées, car le wrapper ne peut pas lancer leur programme : {{instances}}.",
       uninstalled: "Chemin de l’exécutable Claude rétabli pour : {{instances}}.",
       nothing: "Aucune instance Claude de T3 Code n’utilise le wrapper.",
       wrapper: "Wrapper {{path}} : {{state}}",
@@ -6748,8 +6752,9 @@ var ja_default = {
     t3: {
       notFound: "{{path}} に T3 Code の設定が見つかりませんでした。",
       installed: "T3 Code は次のインスタンスで Claude を {{wrapper}} 経由で起動します: {{instances}}。",
-      unchanged: "ラッパーを使える T3 Code の Claude インスタンスは、すべてすでに {{wrapper}} を使っています。",
-      custom: "別のプログラムを使っているため変更しませんでした: {{instances}}。",
+      installedProgram: "T3 Code はインスタンス {{instance}} で Claude を {{wrapper}} 経由で起動します。ラッパーは元のプログラムをそのまま実行します: {{program}}。",
+      unchanged: "ラッパーを使える T3 Code の Claude インスタンスは、すべてすでにラッパーを使っています。",
+      custom: "ラッパーが実行できないプログラムを使っているため変更しませんでした: {{instances}}。",
       uninstalled: "次のインスタンスの Claude 実行ファイルのパスを元に戻しました: {{instances}}。",
       nothing: "ラッパーを使っている T3 Code の Claude インスタンスはありません。",
       wrapper: "ラッパー {{path}}: {{state}}",
@@ -7500,8 +7505,9 @@ var ko_default = {
     t3: {
       notFound: "T3 Code 설정을 {{path}}에서 찾지 못했습니다.",
       installed: "이제 T3 Code가 다음 인스턴스에서 Claude를 {{wrapper}}로 실행합니다: {{instances}}.",
-      unchanged: "wrapper를 쓸 수 있는 T3 Code의 Claude 인스턴스는 모두 이미 {{wrapper}}를 씁니다.",
-      custom: "다른 프로그램을 쓰고 있어 바꾸지 않았습니다: {{instances}}.",
+      installedProgram: "이제 T3 Code가 {{instance}} 인스턴스에서 Claude를 {{wrapper}}로 실행합니다. wrapper는 기존 프로그램을 그대로 실행합니다: {{program}}.",
+      unchanged: "wrapper를 쓸 수 있는 T3 Code의 Claude 인스턴스는 모두 이미 wrapper를 씁니다.",
+      custom: "wrapper가 실행할 수 없는 프로그램을 쓰고 있어 바꾸지 않았습니다: {{instances}}.",
       uninstalled: "다음 인스턴스의 Claude 실행 파일 경로를 되돌렸습니다: {{instances}}.",
       nothing: "wrapper를 쓰는 T3 Code의 Claude 인스턴스가 없습니다.",
       wrapper: "wrapper {{path}}: {{state}}",
@@ -8252,8 +8258,9 @@ var zh_CN_default = {
     t3: {
       notFound: "在 {{path}} 未找到 T3 Code 设置。",
       installed: "T3 Code 现在通过 {{wrapper}} 为以下实例启动 Claude：{{instances}}。",
-      unchanged: "T3 Code 中所有可以使用包装器的 Claude 实例都已在使用 {{wrapper}}。",
-      custom: "这些实例使用其他程序，因此未更改：{{instances}}。",
+      installedProgram: "T3 Code 现在通过 {{wrapper}} 为实例 {{instance}} 启动 Claude。包装器仍运行原来的程序：{{program}}。",
+      unchanged: "T3 Code 中所有可以使用包装器的 Claude 实例都已在使用包装器。",
+      custom: "这些实例使用的程序无法由包装器运行，因此未更改：{{instances}}。",
       uninstalled: "已恢复以下实例的 Claude 可执行文件路径：{{instances}}。",
       nothing: "T3 Code 中没有使用包装器的 Claude 实例。",
       wrapper: "包装器 {{path}}：{{state}}",

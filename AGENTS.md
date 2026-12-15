@@ -57,7 +57,8 @@ A hook runs inside every Claude Code turn. A slow hook delays every user, and a 
 
 - `${CLAUDE_PLUGIN_ROOT}` is a new directory after each update. Never write state there, and never let anything outside Claude Code point into it.
 - State lives in `${CLAUDE_PLUGIN_DATA}`. The launchd job, the systemd unit, the Windows scheduled task, and the T3 Code wrapper start through stable launchers that read `${CLAUDE_PLUGIN_DATA}/current-root`. On Windows the task's launcher is the code in its own command line, because the data directory, and any file in it, is gone after an uninstall.
-- The T3 wrapper lives in `~/.local/bin`, so it survives an uninstall. When the plugin is gone, it runs the real `claude` unchanged.
+- The T3 wrappers live in `~/.local/bin`, so they survive an uninstall. When the plugin is gone, each runs the program its instance ran before, the real `claude` or the instance's own program, unchanged. A wrapper of an instance with its own program never falls back to bare `claude`, because that program may route Claude through a gateway.
+- The shared wrapper calls `bin/t3-claude`, and an instance's own wrapper calls `bin/t3-relay` with its program. Never add an argument to a launcher that a deployed wrapper already calls: a session that started before an update rewrites the launchers with the old text on resume, clear, or compact.
 - In slash commands, write `${CLAUDE_PLUGIN_ROOT}` and `${CLAUDE_PLUGIN_DATA}` in the Markdown body and pass them as arguments. The Bash tool does not receive them as environment variables.
 
 ### Every lifecycle step converges

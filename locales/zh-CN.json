@@ -676,8 +676,9 @@
     "t3": {
       "notFound": "在 {{path}} 未找到 T3 Code 设置。",
       "installed": "T3 Code 现在通过 {{wrapper}} 为以下实例启动 Claude：{{instances}}。",
-      "unchanged": "T3 Code 中所有可以使用包装器的 Claude 实例都已在使用 {{wrapper}}。",
-      "custom": "这些实例使用其他程序，因此未更改：{{instances}}。",
+      "installedProgram": "T3 Code 现在通过 {{wrapper}} 为实例 {{instance}} 启动 Claude。包装器仍运行原来的程序：{{program}}。",
+      "unchanged": "T3 Code 中所有可以使用包装器的 Claude 实例都已在使用包装器。",
+      "custom": "这些实例使用的程序无法由包装器运行，因此未更改：{{instances}}。",
       "uninstalled": "已恢复以下实例的 Claude 可执行文件路径：{{instances}}。",
       "nothing": "T3 Code 中没有使用包装器的 Claude 实例。",
       "wrapper": "包装器 {{path}}：{{state}}",

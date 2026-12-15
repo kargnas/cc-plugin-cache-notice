@@ -96,9 +96,9 @@ test("versions compare by semver precedence, so a pre-release root never replace
 
 test("launchers start the current root's code and are rewritten only when they change", () => {
   const paths = tempData();
-  assert.deepEqual(writeLaunchers({ paths, node: process.execPath }), [paths.serverLauncher, paths.t3Launcher]);
+  assert.deepEqual(writeLaunchers({ paths, node: process.execPath }), [paths.serverLauncher, paths.t3Launcher, paths.t3Relay]);
   assert.deepEqual(writeLaunchers({ paths, node: process.execPath }), []);
-  for (const file of [paths.serverLauncher, paths.t3Launcher]) assert.equal(fs.statSync(file).mode & 0o777, 0o755);
+  for (const file of [paths.serverLauncher, paths.t3Launcher, paths.t3Relay]) assert.equal(fs.statSync(file).mode & 0o777, 0o755);
   const missing = spawnSync(paths.serverLauncher, ["--port", "1"]);
   assert.equal(missing.status, 78, "no current-root yet");
   assert.match(missing.stderr.toString(), /no usable plugin root/);
