@@ -2,6 +2,17 @@
 
 How Claude Code behaves where the code depends on it. Each fact names the version and how it was confirmed. "Docs" means the Claude Code documentation fetched on 2026-12-11 (hooks reference and plugins reference).
 
+## Versions checked
+
+- **In one scripted session per version, Claude Code 2.1.347 wrote the same records, sent the same hook inputs, and showed the same notices as 2.1.345.** On 2026-12-16 each version ran on macOS with `claude -p`, a new `CLAUDE_CONFIG_DIR` that held only the gateway settings of the facts below, and the plugin from `--plugin-dir`: tool calls, final responses, a change from effort `high` to `xhigh`, an advisor call, `/compact`, an automatic compaction, a subagent that ran a tool, and, with `minReusableTokens` at 1,000, a request with `Edit` removed from the tools. These were the same on both versions:
+  - the key names of each line type in the transcript and in `calls.jsonl.record`, including the keys inside `api-request` `params` and `api-request-shape` `shape`, and 2 system blocks per shape;
+  - the `usage.iterations` of the advisor response;
+  - the hook input fields, with `agent_id` only on the subagent's `PostToolBatch`;
+  - the notices in `--output-format stream-json`: the removed tool gave `🔴 … cache broke: tools −Edit` and one `history.jsonl` entry, and all 32 notices of 2.1.347 lost their `<Event> says: ` prefix in the T3 wrapper's relay;
+  - the request comparison (`src/transcript.mjs`) of each pair of consecutive responses.
+
+  `server.log` stayed empty, and `claude plugin validate` gave the same result as 2.1.339. `--append-system-prompt` and `--system-prompt` on a resumed session changed no system block and kept the cache, so the system cause was not exercised. 2.1.347 ran from the npm package `@anthropic-ai/claude-code-darwin-arm64` in a temporary folder. Windows, the interactive terminal, the lifecycle `SessionStart` hook, and running the slash commands were not measured.
+
 ## Hook notices
 
 - **A hook's `systemMessage` reaches SDK clients as an informational message, and every line gets the hook name.** A Stop hook that returned `systemMessage: "ZZA line1\nZZB line2"` produced `{"type":"system","subtype":"informational","level":"notice","content":"Stop says: ZZA line1\nStop says: ZZB line2"}` in `--output-format stream-json`. Claude Code 2.1.337, measured on 2026-12-11 with `claude -p --settings <file>` and a Stop hook. The T3 wrapper relies on this: it strips `<Event> says: ` from each line and emits one notice per line (`src/relay.mjs`).
