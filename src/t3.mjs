@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { readJsonFile, stageFile, writeFileAtomic, writeFileIfChanged } from "./files.mjs";
@@ -7,11 +8,10 @@ export const T3_WRAPPER_NAME = "cache-notice-t3";
 const PROGRAM_WRAPPER_PREFIX = `${T3_WRAPPER_NAME}-`;
 const DEFAULT_BINARIES = [undefined, "", "claude"];
 const T3_WRITE_ATTEMPTS = 5;
-const CLAUDE_CODE_ENTRY = ["node_modules", "@anthropic-ai", "claude-code", "cli.js"];
 const PROGRAM_LINE = /^program='((?:[^']|'\\'')*)'$/m;
+const CLAUDE_CODE_PACKAGE = ["node_modules", "@anthropic-ai", "claude-code"];
+const MODULE_MARKER = `{ "type": "module" }\n`;
 
-// On Windows T3 Code runs a .cmd binary path through cmd for its health check, and for sessions it hands the Claude Agent SDK
-// the node_modules/@anthropic-ai/claude-code/cli.js next to the .cmd, which the SDK runs with node. Any other file type fails one of the two.
 export function t3Paths(home, platform) {
   const settings = path.join(home, ".t3", "userdata", "settings.json");
   const bin = path.join(home, ".local", "bin");
@@ -78,12 +78,24 @@ if (relay && fs.existsSync(relay)) {
 
 export function t3WrapperFiles(paths, files, platform) {
   if (platform !== "win32") return { [files.wrapper]: posixWrapper(paths) };
-  const entry = path.join(files.installed, ...CLAUDE_CODE_ENTRY);
+  const pkg = path.join(files.installed, ...CLAUDE_CODE_PACKAGE);
+  // T3 runs the .cmd for health and cli.js for sessions, but treats a manifest beside cli.js as an npm install it can update.
   return {
-    [files.wrapper]: `@node "%~dp0${CLAUDE_CODE_ENTRY.join("\\")}" %*\r\n`,
-    [path.join(path.dirname(entry), "package.json")]: `{ "type": "module" }\n`,
-    [entry]: nodeWrapper(paths),
+    [path.join(path.dirname(pkg), "package.json")]: MODULE_MARKER,
+    [path.join(pkg, "cli.js")]: nodeWrapper(paths),
+    [files.wrapper]: `@node "%~dp0${CLAUDE_CODE_PACKAGE.join("\\")}\\cli.js" %*\r\n`,
   };
+}
+
+function prepareWindowsWrapper(installed) {
+  const pkg = path.join(installed, ...CLAUDE_CODE_PACKAGE);
+  const manifest = path.join(pkg, "package.json");
+  const content = fs.existsSync(manifest) ? fs.readFileSync(manifest, "utf8") : null;
+  if (fs.existsSync(path.join(pkg, "bin", "claude.exe")) || (content !== null && content !== MODULE_MARKER)) {
+    fs.renameSync(installed, `${installed}-npm-${randomUUID()}`);
+  } else if (content === MODULE_MARKER) {
+    fs.renameSync(manifest, path.join(path.dirname(pkg), "package.json"));
+  }
 }
 
 const claudeInstances = (t3Settings) => Object.entries(t3Settings.providerInstances ?? {}).filter(([, instance]) => instance.driver === "claudeAgent");
@@ -144,7 +156,9 @@ function recordPrevious(paths, changed) {
 export function installT3({ home, paths, platform }) {
   const files = t3Paths(home, platform);
   if (!fs.existsSync(files.settings)) return { found: false, settingsPath: files.settings };
-  for (const [file, content] of Object.entries(t3WrapperFiles(paths, files, platform))) writeFileIfChanged(file, content, 0o755);
+  if (platform === "win32") prepareWindowsWrapper(files.installed);
+  const mode = platform === "win32" ? 0o666 : 0o755;
+  for (const [file, content] of Object.entries(t3WrapperFiles(paths, files, platform))) writeFileIfChanged(file, content, mode);
   const { changed, skipped } = updateT3Settings(files.settings, (t3Settings) => {
     const result = withWrapper(t3Settings, files, platform);
     for (const { previous, wrapper } of result.changed) if (wrapper !== files.wrapper) writeFileIfChanged(wrapper, programWrapper(paths, previous), 0o755);
@@ -170,7 +184,9 @@ export function uninstallT3({ home, paths, platform }) {
       })
     : { restored: [] };
   fs.rmSync(files.installed, { recursive: true, force: true });
-  for (const wrapper of programWrappers(files)) fs.rmSync(wrapper, { force: true });
+  if (platform !== "win32") {
+    for (const wrapper of programWrappers(files)) fs.rmSync(wrapper, { force: true });
+  }
   fs.rmSync(paths.t3State, { force: true });
   return { found, settingsPath: files.settings, restored };
 }

@@ -149,6 +149,55 @@ function fakeClaude(name = "claude", bin = tempDir("cache-notice-bin-")) {
   return bin;
 }
 
+test("Windows reinstall repairs the module scope without making the wrapper an npm update target", () => {
+  const paths = tempData();
+  const home = t3Home();
+  const options = { home, paths, platform: "win32" };
+  const { wrapper, settings } = t3Paths(home, "win32");
+  const pkg = path.join(path.dirname(wrapper), "node_modules", "@anthropic-ai", "claude-code");
+  const manifest = path.join(pkg, "package.json");
+  const scope = path.join(path.dirname(pkg), "package.json");
+  installT3(options);
+  assert.equal(fs.existsSync(manifest), false);
+  const saved = fs.readFileSync(paths.t3State, "utf8");
+  fs.rmSync(scope);
+  fs.writeFileSync(manifest, `{ "type": "module" }\n`);
+  fs.rmSync(path.join(pkg, "cli.js"));
+  assert.deepEqual(installT3(options).changed, []);
+  assert.equal(fs.existsSync(manifest), false);
+  assert.equal(fs.readFileSync(paths.t3State, "utf8"), saved);
+  const files = [settings, paths.t3State, wrapper, path.join(pkg, "cli.js"), scope];
+  for (const file of files) fs.utimesSync(file, 1, 1);
+  assert.deepEqual(installT3(options).changed, []);
+  for (const file of files) assert.equal(fs.statSync(file).mtimeMs, 1000, file);
+  uninstallT3(options);
+  assert.deepEqual(readT3(home), T3_SETTINGS);
+});
+
+test("Windows reinstall preserves an npm install that would take precedence over the notice relay", () => {
+  const home = t3Home();
+  const options = { home, paths: tempData(), platform: "win32" };
+  const { installed } = t3Paths(home, "win32");
+  const pkg = path.join("node_modules", "@anthropic-ai", "claude-code");
+  const native = path.join(pkg, "bin", "claude.exe");
+  installT3(options);
+  fs.mkdirSync(path.dirname(path.join(installed, native)), { recursive: true });
+  fs.writeFileSync(path.join(installed, native), "native fixture");
+  fs.writeFileSync(path.join(installed, pkg, "package.json"), JSON.stringify({ name: "@anthropic-ai/claude-code" }));
+  for (let i = 0; i < 2; i += 1) {
+    assert.deepEqual(installT3(options).changed, []);
+    assert.equal(fs.existsSync(path.join(installed, native)), false);
+    assert.equal(fs.existsSync(path.join(installed, pkg, "package.json")), false);
+    assert.ok(fs.existsSync(path.join(installed, pkg, "cli.js")));
+  }
+  uninstallT3(options);
+  assert.deepEqual(readT3(home), T3_SETTINGS);
+  const bin = path.dirname(installed);
+  const preserved = fs.readdirSync(bin);
+  assert.equal(preserved.length, 1);
+  assert.equal(fs.readFileSync(path.join(bin, preserved[0], native), "utf8"), "native fixture");
+});
+
 test("on Windows the wrapper is a .cmd with a Claude Code cli.js next to it that node runs, installed and removed the same way", () => {
   const paths = tempData();
   const home = t3Home();

@@ -8588,14 +8588,17 @@ function systemContext({ platform = process.platform, home = os.homedir(), env =
 }
 
 // src/t3.mjs
+import { randomUUID as randomUUID2 } from "node:crypto";
 import fs7 from "node:fs";
 import path5 from "node:path";
 var T3_WRAPPER_NAME = "cache-notice-t3";
 var PROGRAM_WRAPPER_PREFIX = `${T3_WRAPPER_NAME}-`;
 var DEFAULT_BINARIES = [void 0, "", "claude"];
 var T3_WRITE_ATTEMPTS = 5;
-var CLAUDE_CODE_ENTRY = ["node_modules", "@anthropic-ai", "claude-code", "cli.js"];
 var PROGRAM_LINE = /^program='((?:[^']|'\\'')*)'$/m;
+var CLAUDE_CODE_PACKAGE = ["node_modules", "@anthropic-ai", "claude-code"];
+var MODULE_MARKER = `{ "type": "module" }
+`;
 function t3Paths(home, platform) {
   const settings = path5.join(home, ".t3", "userdata", "settings.json");
   const bin = path5.join(home, ".local", "bin");
@@ -8650,14 +8653,23 @@ if (relay && fs.existsSync(relay)) {
 `;
 function t3WrapperFiles(paths, files, platform) {
   if (platform !== "win32") return { [files.wrapper]: posixWrapper(paths) };
-  const entry = path5.join(files.installed, ...CLAUDE_CODE_ENTRY);
+  const pkg = path5.join(files.installed, ...CLAUDE_CODE_PACKAGE);
   return {
-    [files.wrapper]: `@node "%~dp0${CLAUDE_CODE_ENTRY.join("\\")}" %*\r
-`,
-    [path5.join(path5.dirname(entry), "package.json")]: `{ "type": "module" }
-`,
-    [entry]: nodeWrapper(paths)
+    [path5.join(path5.dirname(pkg), "package.json")]: MODULE_MARKER,
+    [path5.join(pkg, "cli.js")]: nodeWrapper(paths),
+    [files.wrapper]: `@node "%~dp0${CLAUDE_CODE_PACKAGE.join("\\")}\\cli.js" %*\r
+`
   };
+}
+function prepareWindowsWrapper(installed) {
+  const pkg = path5.join(installed, ...CLAUDE_CODE_PACKAGE);
+  const manifest = path5.join(pkg, "package.json");
+  const content = fs7.existsSync(manifest) ? fs7.readFileSync(manifest, "utf8") : null;
+  if (fs7.existsSync(path5.join(pkg, "bin", "claude.exe")) || content !== null && content !== MODULE_MARKER) {
+    fs7.renameSync(installed, `${installed}-npm-${randomUUID2()}`);
+  } else if (content === MODULE_MARKER) {
+    fs7.renameSync(manifest, path5.join(path5.dirname(pkg), "package.json"));
+  }
 }
 var claudeInstances = (t3Settings) => Object.entries(t3Settings.providerInstances ?? {}).filter(([, instance2]) => instance2.driver === "claudeAgent");
 function withWrapper(t3Settings, files, platform) {
@@ -8714,7 +8726,9 @@ function recordPrevious(paths, changed) {
 function installT3({ home, paths, platform }) {
   const files = t3Paths(home, platform);
   if (!fs7.existsSync(files.settings)) return { found: false, settingsPath: files.settings };
-  for (const [file, content] of Object.entries(t3WrapperFiles(paths, files, platform))) writeFileIfChanged(file, content, 493);
+  if (platform === "win32") prepareWindowsWrapper(files.installed);
+  const mode = platform === "win32" ? 438 : 493;
+  for (const [file, content] of Object.entries(t3WrapperFiles(paths, files, platform))) writeFileIfChanged(file, content, mode);
   const { changed, skipped } = updateT3Settings(files.settings, (t3Settings) => {
     const result = withWrapper(t3Settings, files, platform);
     for (const { previous, wrapper } of result.changed) if (wrapper !== files.wrapper) writeFileIfChanged(wrapper, programWrapper(paths, previous), 493);
@@ -8737,7 +8751,9 @@ function uninstallT3({ home, paths, platform }) {
     return { ...result, write: result.restored.length > 0 };
   }) : { restored: [] };
   fs7.rmSync(files.installed, { recursive: true, force: true });
-  for (const wrapper of programWrappers(files)) fs7.rmSync(wrapper, { force: true });
+  if (platform !== "win32") {
+    for (const wrapper of programWrappers(files)) fs7.rmSync(wrapper, { force: true });
+  }
   fs7.rmSync(paths.t3State, { force: true });
   return { found, settingsPath: files.settings, restored };
 }

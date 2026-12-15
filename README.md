@@ -251,6 +251,8 @@ This writes `~/.local/bin/cache-notice-t3` (on Windows the folder `%USERPROFILE%
 
 The wrappers keep working when the plugin is gone: each then runs `claude`, or the instance's own program, unchanged. On Windows it runs `claude.exe` from `PATH`; T3 adds `%USERPROFILE%\.local\bin`, where the Claude Code installer puts it.
 
+On Windows, update Claude Code with its own installer. If a T3 provider update put Claude Code inside the wrapper folder, run `/cache-notice:t3 install` from an updated plugin in a standalone Claude Code session. The installer keeps the npm installation in a sibling `cache-notice-t3-npm-<id>` folder and rebuilds the wrapper. Fully quit and reopen T3 Code after the repair so new sessions use the repaired launcher. T3 can keep the previous executable path even after the health check passes.
+
 ## Uninstall
 
 1. If you installed the T3 Code wrapper, run `/cache-notice:t3 uninstall` first.
