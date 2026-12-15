@@ -209,6 +209,8 @@ export function BreakChart({
   const shown = (picked !== null && bars.find((bar) => picked >= bar.from && picked < bar.to)) || busiest;
   const yTicks = Array.from({ length: Math.round(scale.max / scale.step) + 1 }, (_, index) => index * scale.step);
   const hovered = hover === null || drag ? null : bars[hover];
+  const highlightedAt = points.find((point) => point.id === highlighted)?.x;
+  const marked = hover ?? (highlightedAt === undefined ? -1 : bars.findIndex((bar) => highlightedAt >= bar.from && highlightedAt <= bar.to));
 
   const localX = (event: PointerEvent<SVGRectElement>) => event.clientX - event.currentTarget.ownerSVGElement!.getBoundingClientRect().left;
   const down = (event: PointerEvent<SVGRectElement>) => {
@@ -262,7 +264,7 @@ export function BreakChart({
         <svg role="group" aria-label={t("dash.report.chart.barsLabel", { from: dateTime.format(from), to: dateTime.format(to) })} width={width} height={BARS_HEIGHT} className="block overflow-visible">
           <Markers boundaries={boundaries} recorded={recorded} domain={domain} xOf={xOf} top={BADGE_ROW} bottom={BARS_BOTTOM} hatch={`${hatch}bars`} badges />
           {bars.map((bar, index) =>
-            bar === shown || index === hover ? (
+            bar === shown || index === marked ? (
               <rect key={bar.from} x={xOf(bar.from)} y={BARS_TOP - 16} width={xOf(bar.to) - xOf(bar.from)} height={BARS_BOTTOM - BARS_TOP + 36} fill={bar === shown ? "var(--primary)" : "var(--accent)"} fillOpacity={bar === shown ? 0.1 : 1} />
             ) : null,
           )}
@@ -376,7 +378,7 @@ export function BreakChart({
           </p>
         )}
         {hovered && (
-          <div aria-hidden className="pointer-events-none absolute z-10 w-56 rounded-md border bg-popover p-2 text-caption text-popover-foreground shadow-card dark:shadow-none" style={{ left: Math.min(Math.max(xOf(hovered.to) + 8, 0), width - 224), top: BARS_TOP }}>
+          <div aria-hidden className="pointer-events-none absolute z-10 w-56 rounded-md border bg-popover p-2 text-caption text-popover-foreground shadow-card dark:shadow-none" style={{ left: xOf(hovered.to) + 232 <= width ? xOf(hovered.to) + 8 : Math.max(0, xOf(hovered.from) - 232), top: BARS_TOP }}>
             <div className="font-medium">{summary(hovered)}</div>
             {hovered.kinds
               .filter((kind) => !hidden.includes(kind.kind))

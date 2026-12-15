@@ -204,7 +204,11 @@ export function timeBars(rows, from, to, minutes, hidden = []) {
   while (startOf(index) > from) index -= 1;
   while (startOf(index + 1) <= from) index += 1;
   const bars = [];
-  for (; startOf(index) < to; index += 1) bars.push({ from: Math.max(startOf(index), from), to: Math.min(startOf(index + 1), to), written: 0, count: 0, full: 0, kinds: new Map() });
+  for (; startOf(index) < to; index += 1) {
+    const start = Math.max(startOf(index), from, bars.at(-1)?.to ?? from);
+    const end = Math.min(startOf(index + 1), to);
+    if (end > start) bars.push({ from: start, to: end, written: 0, count: 0, full: 0, kinds: new Map() });
+  }
   for (const row of rows) {
     if (row.time < from || row.time > to) continue;
     let low = 0;

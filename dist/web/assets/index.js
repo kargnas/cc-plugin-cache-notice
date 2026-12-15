@@ -18906,14 +18906,18 @@ function timeBars(rows, from, to, minutes, hidden = []) {
 	while (startOf(index) > from) index -= 1;
 	while (startOf(index + 1) <= from) index += 1;
 	const bars = [];
-	for (; startOf(index) < to; index += 1) bars.push({
-		from: Math.max(startOf(index), from),
-		to: Math.min(startOf(index + 1), to),
-		written: 0,
-		count: 0,
-		full: 0,
-		kinds: /* @__PURE__ */ new Map()
-	});
+	for (; startOf(index) < to; index += 1) {
+		const start = Math.max(startOf(index), from, bars.at(-1)?.to ?? from);
+		const end = Math.min(startOf(index + 1), to);
+		if (end > start) bars.push({
+			from: start,
+			to: end,
+			written: 0,
+			count: 0,
+			full: 0,
+			kinds: /* @__PURE__ */ new Map()
+		});
+	}
 	for (const row of rows) {
 		if (row.time < from || row.time > to) continue;
 		let low = 0;
@@ -19241,6 +19245,8 @@ function BreakChart({ rows, hidden, points, domain, recorded, boundaries, select
 	const shown = picked !== null && bars.find((bar) => picked >= bar.from && picked < bar.to) || busiest;
 	const yTicks = Array.from({ length: Math.round(scale.max / scale.step) + 1 }, (_, index) => index * scale.step);
 	const hovered = hover === null || drag ? null : bars[hover];
+	const highlightedAt = points.find((point) => point.id === highlighted)?.x;
+	const marked = hover ?? (highlightedAt === void 0 ? -1 : bars.findIndex((bar) => highlightedAt >= bar.from && highlightedAt <= bar.to));
 	const localX = (event) => event.clientX - event.currentTarget.ownerSVGElement.getBoundingClientRect().left;
 	const down = (event) => {
 		event.currentTarget.setPointerCapture(event.pointerId);
@@ -19316,7 +19322,7 @@ function BreakChart({ rows, hidden, points, domain, recorded, boundaries, select
 							hatch: `${hatch}bars`,
 							badges: true
 						}),
-						bars.map((bar, index) => bar === shown || index === hover ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
+						bars.map((bar, index) => bar === shown || index === marked ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
 							x: xOf(bar.from),
 							y: 28,
 							width: xOf(bar.to) - xOf(bar.from),
@@ -19485,7 +19491,7 @@ function BreakChart({ rows, hidden, points, domain, recorded, boundaries, select
 					"aria-hidden": true,
 					className: "pointer-events-none absolute z-10 w-56 rounded-md border bg-popover p-2 text-caption text-popover-foreground shadow-card dark:shadow-none",
 					style: {
-						left: Math.min(Math.max(xOf(hovered.to) + 8, 0), width - 224),
+						left: xOf(hovered.to) + 232 <= width ? xOf(hovered.to) + 8 : Math.max(0, xOf(hovered.from) - 232),
 						top: BARS_TOP
 					},
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {

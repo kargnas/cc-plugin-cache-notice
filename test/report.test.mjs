@@ -115,6 +115,24 @@ test("bars add up tokens written per slot of the local clock, clip the first and
   assert.deepEqual(timeBars([], local(10, 18), local(12, 6), 1440).map((bar) => bar.from), [local(10, 18), local(11, 0), local(12, 0)]);
 });
 
+test("bars follow each other without gaps or overlaps on a day the clock jumps forward", () => {
+  const zone = process.env.TZ;
+  process.env.TZ = "America/New_York";
+  try {
+    const from = new Date(2026, 2, 8, 0).getTime();
+    const to = new Date(2026, 2, 8, 6).getTime();
+    for (const minutes of [30, 60, 120]) {
+      const bars = timeBars([], from, to, minutes);
+      assert.deepEqual([bars[0].from, bars.at(-1).to], [from, to], `${minutes} min`);
+      for (let index = 1; index < bars.length; index += 1) assert.equal(bars[index].from, bars[index - 1].to, `${minutes} min, bar ${index}`);
+      assert.ok(bars.every((bar) => bar.to > bar.from), `${minutes} min`);
+    }
+  } finally {
+    if (zone === undefined) delete process.env.TZ;
+    else process.env.TZ = zone;
+  }
+});
+
 test("a version boundary is the first time a device shows a newer version, and old sessions do not move it back", () => {
   const plugin = (time, device, version) => ({ time, entry: { device, deviceName: device, pluginVersion: version } });
   const client = (time, version) => ({ time, entry: { device: "a", deviceName: "a", gateway: { clientTool: "magpie", clientVersion: version } } });
