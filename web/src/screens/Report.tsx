@@ -2,7 +2,7 @@ import { ChevronDown, ChevronRight, RefreshCw } from "lucide-react";
 import { Fragment, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api, errorText } from "../api";
-import { CauseMark, Scatter, type Boundary, type Point } from "../components/Scatter";
+import { BreakChart, CauseMark, type Boundary, type Point } from "../components/BreakChart";
 import { Badge, Button, Card, CardHeader, cn, endsTextSelection, Notice, Segmented, Spinner } from "../components/ui";
 import { causeTable, DEFAULT_WINDOW, describeBreak, deviceTable, gatewayFacts, gatewayLine, hiddenKinds, recordedSince, reportTotals, toggleHidden, uncoveredText, versionMarkers, versionsText, WINDOWS } from "../report.mjs";
 import { href, navigate, type Route } from "../router";
@@ -158,7 +158,6 @@ export function Report({ route }: { route: Route }) {
   const table = causeTable(inRange.filter(ofDevice));
   const byDevice = deviceTable(inRange.filter(ofCause));
   const allHidden = kinds.every((kind) => (cause !== null && kind !== cause) || hidden.includes(kind));
-  const drawn = points.filter((point) => point.x >= domain[0] && point.x <= domain[1]).length;
   const select = (id: string) => {
     setSelected(id);
     setOpen((current) => new Set(current).add(id));
@@ -222,24 +221,20 @@ export function Report({ route }: { route: Route }) {
             <p className="grid min-h-40 place-items-center text-body text-muted-foreground">{t("dash.report.empty", { window: t(`dash.report.windowLong.${windowKey}`) })}</p>
           ) : (
             <>
-              {allHidden ? (
-                <p className="grid h-60 place-items-center text-center text-body text-muted-foreground">{t("dash.report.chart.allHidden")}</p>
-              ) : (
-                <Scatter
-                  points={points}
-                  domain={domain}
-                  language={language}
-                  selected={selected}
-                  highlighted={hovered}
-                  label={t("dash.report.chart.label", { count: drawn, from: timeFormat.format(domain[0]), to: timeFormat.format(domain[1]) })}
-                  onZoom={([from, to]) => setParams({ from: String(Math.round(from)), to: String(Math.round(to)) })}
-                  onSelect={select}
-                  onHover={setHovered}
-                  boundaries={boundaries}
-                  recorded={recorded}
-                  unrecordedLabel={t("dash.report.chart.unrecorded")}
-                />
-              )}
+              <BreakChart
+                rows={rows.filter((row) => ofCause(row) && ofDevice(row))}
+                hidden={hidden}
+                points={points}
+                domain={domain}
+                recorded={recorded}
+                boundaries={boundaries}
+                selected={selected}
+                highlighted={hovered}
+                allHidden={allHidden}
+                onZoom={([from, to]) => setParams({ from: String(Math.round(from)), to: String(Math.round(to)) })}
+                onSelect={select}
+                onHover={setHovered}
+              />
               <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
                 <ul aria-label={t("dash.report.chart.legend")} className="-ml-1.5 flex flex-wrap gap-y-1 any-pointer-coarse:gap-y-2">
                   {kinds.map((kind) => {
@@ -269,7 +264,7 @@ export function Report({ route }: { route: Route }) {
                     <span className="px-1.5 text-caption text-muted-foreground">{t("dash.report.markers.title")}</span>
                     <ul aria-label={t("dash.report.markers.title")} className="flex flex-wrap gap-y-1 any-pointer-coarse:gap-y-2">
                       {versions.map((version, index) => (
-                        <li key={version.id} className="flex h-6 items-center gap-1.5 px-1.5 text-caption select-text">
+                        <li key={version.id} className="flex min-h-6 flex-wrap items-center gap-x-1.5 px-1.5 text-caption select-text">
                           <span className="font-mono text-muted-foreground tabular-nums">{index + 1}</span>
                           {version.label}
                           <span className="text-muted-foreground">{t("dash.report.markers.item", { time: timeFormat.format(version.at), devices: version.devices.join(", ") })}</span>

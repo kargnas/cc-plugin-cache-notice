@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { translator } from "../src/i18n.mjs";
-import { causeTable, describeBreak, deviceTable, gatewayFacts, gatewayLine, hiddenKinds, recordedSince, reportTotals, toggleHidden, uncoveredText, versionBadges, versionMarkers, versionsText } from "../web/src/report.mjs";
+import { causeTable, describeBreak, deviceTable, gatewayFacts, gatewayLine, hiddenKinds, recordedSince, reportTotals, timeBars, toggleHidden, uncoveredText, versionBadges, versionMarkers, versionsText } from "../web/src/report.mjs";
 
 const t = translator("en");
 const entry = (cause, gateway) => ({ at: "2026-12-11T04:27:26.000Z", device: "d", responseId: "msg_1", write: 192_635, cause, ...(gateway ? { gateway } : {}) });
@@ -102,7 +102,18 @@ test("the hidden causes read from the address keep only known kinds, and togglin
 });
 
 const local = (day, hour, minute = 0) => new Date(2026, 11, day, hour, minute).getTime();
-const breakAt = (time, write, extra = {}) => ({ time, entry: { device: "a", deviceName: "mbp", write, ...extra } });
+const breakAt = (time, kind, write) => ({ time, kind, entry: { write } });
+
+test("bars add up tokens written per slot of the local clock, clip the first and last slot to the range, and keep hidden causes out of the shown total", () => {
+  const rows = [breakAt(local(11, 0, 10), "expired", 999), breakAt(local(11, 1, 10), "expired", 100), breakAt(local(11, 1, 50), "tools", 50), breakAt(local(11, 2, 30), "tools", null), breakAt(local(11, 3, 20), "expired", 7)];
+  const bars = timeBars(rows, local(11, 0, 40), local(11, 3, 20), 60, ["tools"]);
+  assert.deepEqual(bars.map((bar) => [bar.from, bar.to]), [[local(11, 0, 40), local(11, 1)], [local(11, 1), local(11, 2)], [local(11, 2), local(11, 3)], [local(11, 3), local(11, 3, 20)]]);
+  assert.deepEqual(bars.map((bar) => [bar.count, bar.written, bar.full]), [[0, 0, 0], [1, 100, 150], [0, 0, 0], [1, 7, 7]], "a break at the end of the range counts in the last bar");
+  assert.deepEqual(bars[1].kinds, [{ kind: "expired", written: 100, count: 1 }, { kind: "tools", written: 50, count: 1 }]);
+  assert.deepEqual(bars[2].kinds, [{ kind: "tools", written: 0, count: 1 }], "a break without a token count still counts");
+  assert.deepEqual(timeBars([], local(11, 1, 30), local(11, 5), 120).map((bar) => bar.from), [local(11, 1, 30), local(11, 2), local(11, 4)]);
+  assert.deepEqual(timeBars([], local(10, 18), local(12, 6), 1440).map((bar) => bar.from), [local(10, 18), local(11, 0), local(12, 0)]);
+});
 
 test("a version boundary is the first time a device shows a newer version, and old sessions do not move it back", () => {
   const plugin = (time, device, version) => ({ time, entry: { device, deviceName: device, pluginVersion: version } });

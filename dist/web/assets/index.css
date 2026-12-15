@@ -461,6 +461,14 @@
     z-index: 50;
   }
 
+  .col-start-1 {
+    grid-column-start: 1;
+  }
+
+  .row-start-1 {
+    grid-row-start: 1;
+  }
+
   .m-0 {
     margin: 0;
   }
@@ -539,6 +547,10 @@
 
   .ml-2 {
     margin-left: calc(var(--spacing) * 2);
+  }
+
+  .ml-auto {
+    margin-left: auto;
   }
 
   .line-clamp-2 {
@@ -647,10 +659,6 @@
     height: calc(var(--spacing) * 14);
   }
 
-  .h-60 {
-    height: calc(var(--spacing) * 60);
-  }
-
   .h-auto {
     height: auto;
   }
@@ -681,6 +689,10 @@
 
   .min-h-5 {
     min-height: calc(var(--spacing) * 5);
+  }
+
+  .min-h-6 {
+    min-height: calc(var(--spacing) * 6);
   }
 
   .min-h-7 {
@@ -745,6 +757,10 @@
 
   .w-45 {
     width: calc(var(--spacing) * 45);
+  }
+
+  .w-56 {
+    width: calc(var(--spacing) * 56);
   }
 
   .w-64 {
@@ -852,6 +868,10 @@
     resize: both;
   }
 
+  .\[scrollbar-width\:none\] {
+    scrollbar-width: none;
+  }
+
   .grid-cols-\[repeat\(auto-fit\,minmax\(min\(12rem\,100\%\)\,1fr\)\)\] {
     grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
   }
@@ -942,6 +962,10 @@
 
   .gap-8 {
     gap: calc(var(--spacing) * 8);
+  }
+
+  .gap-x-1\.5 {
+    column-gap: calc(var(--spacing) * 1.5);
   }
 
   .gap-x-2 {
@@ -1156,6 +1180,15 @@
 
   .bg-\[repeating-linear-gradient\(135deg\,var\(--input\)_0_1\.5px\,transparent_1\.5px_5px\)\] {
     background-image: repeating-linear-gradient(135deg,var(--input) 0 1.5px,transparent 1.5px 5px);
+  }
+
+  .\[mask-image\:linear-gradient\(to_right\,black_calc\(100\%-2rem\)\,transparent\)\] {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2rem), #0000);
+    mask-image: linear-gradient(to right, #000 calc(100% - 2rem), #0000);
+  }
+
+  .fill-foreground {
+    fill: var(--foreground);
   }
 
   .fill-muted-foreground {
@@ -1382,6 +1415,10 @@
     overflow-wrap: anywhere;
   }
 
+  .break-keep {
+    word-break: keep-all;
+  }
+
   .whitespace-normal {
     white-space: normal;
   }
@@ -1601,6 +1638,10 @@
     .hover\:underline:hover {
       text-decoration-line: underline;
     }
+  }
+
+  .focus-visible\:stroke-ring:focus-visible {
+    stroke: var(--ring);
   }
 
   .focus-visible\:ring-\[3px\]:focus-visible {

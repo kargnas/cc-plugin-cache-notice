@@ -194,3 +194,36 @@ export function versionBadges(lines, charPx, gapPx) {
   }
   return groups.map((group) => ({ x: center(group), label: group.numbers.join("·") }));
 }
+
+export const BAR_MINUTES = Object.freeze([1, 5, 10, 15, 30, 60, 120, 180, 360, 720, 1440]);
+
+export function timeBars(rows, from, to, minutes, hidden = []) {
+  const day = new Date(from);
+  const startOf = (index) => new Date(day.getFullYear(), day.getMonth(), day.getDate(), 0, index * minutes).getTime();
+  let index = Math.floor((from - startOf(0)) / (minutes * 60_000));
+  while (startOf(index) > from) index -= 1;
+  while (startOf(index + 1) <= from) index += 1;
+  const bars = [];
+  for (; startOf(index) < to; index += 1) bars.push({ from: Math.max(startOf(index), from), to: Math.min(startOf(index + 1), to), written: 0, count: 0, full: 0, kinds: new Map() });
+  for (const row of rows) {
+    if (row.time < from || row.time > to) continue;
+    let low = 0;
+    let high = bars.length - 1;
+    while (low < high) {
+      const middle = (low + high + 1) >> 1;
+      if (bars[middle].from <= row.time) low = middle;
+      else high = middle - 1;
+    }
+    const bar = bars[low];
+    const value = written(row);
+    const kind = bar.kinds.get(row.kind) ?? { kind: row.kind, written: 0, count: 0 };
+    kind.written += value;
+    kind.count += 1;
+    bar.kinds.set(row.kind, kind);
+    bar.full += value;
+    if (hidden.includes(row.kind)) continue;
+    bar.written += value;
+    bar.count += 1;
+  }
+  return bars.map((bar) => ({ ...bar, kinds: CAUSE_KINDS.filter((kind) => bar.kinds.has(kind)).map((kind) => bar.kinds.get(kind)) }));
+}
