@@ -26,6 +26,7 @@ export function dataPaths(data) {
     bin,
     serverLauncher: path.join(bin, "server"),
     t3Launcher: path.join(bin, "t3-claude"),
+    t3Relay: path.join(bin, "t3-relay"),
     log: path.join(data, "server.log"),
     serverState: path.join(data, "server.json"),
     t3State: path.join(data, "t3.json"),

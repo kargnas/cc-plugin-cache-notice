@@ -4,17 +4,30 @@ import { readJsonFile, stageFile, writeFileAtomic, writeFileIfChanged } from "./
 import { shQuote } from "./launchers.mjs";
 
 export const T3_WRAPPER_NAME = "cache-notice-t3";
+const PROGRAM_WRAPPER_PREFIX = `${T3_WRAPPER_NAME}-`;
 const DEFAULT_BINARIES = [undefined, "", "claude"];
 const T3_WRITE_ATTEMPTS = 5;
 const CLAUDE_CODE_ENTRY = ["node_modules", "@anthropic-ai", "claude-code", "cli.js"];
+const PROGRAM_LINE = /^program='((?:[^']|'\\'')*)'$/m;
 
 // On Windows T3 Code runs a .cmd binary path through cmd for its health check, and for sessions it hands the Claude Agent SDK
 // the node_modules/@anthropic-ai/claude-code/cli.js next to the .cmd, which the SDK runs with node. Any other file type fails one of the two.
 export function t3Paths(home, platform) {
   const settings = path.join(home, ".t3", "userdata", "settings.json");
-  const installed = path.join(home, ".local", "bin", T3_WRAPPER_NAME);
-  return { settings, installed, wrapper: platform === "win32" ? path.join(installed, `${T3_WRAPPER_NAME}.cmd`) : installed };
+  const bin = path.join(home, ".local", "bin");
+  const installed = path.join(bin, T3_WRAPPER_NAME);
+  return { settings, bin, installed, wrapper: platform === "win32" ? path.join(installed, `${T3_WRAPPER_NAME}.cmd`) : installed };
 }
+
+export const programWrapperPath = (files, id) => path.join(files.bin, `${PROGRAM_WRAPPER_PREFIX}${encodeURIComponent(id)}`);
+
+const isProgramWrapper = (files, binaryPath) =>
+  typeof binaryPath === "string" && path.dirname(binaryPath) === files.bin && path.basename(binaryPath).startsWith(PROGRAM_WRAPPER_PREFIX);
+
+const isWrapper = (files, binaryPath) => binaryPath === files.wrapper || isProgramWrapper(files, binaryPath);
+
+const programWrappers = (files) =>
+  fs.existsSync(files.bin) ? fs.readdirSync(files.bin).filter((name) => name.startsWith(PROGRAM_WRAPPER_PREFIX)).map((name) => path.join(files.bin, name)) : [];
 
 const posixWrapper = (paths) => `#!/bin/sh
 if [ -f ${shQuote(paths.currentRoot)} ] && [ -x ${shQuote(paths.t3Launcher)} ]; then
@@ -22,6 +35,25 @@ if [ -f ${shQuote(paths.currentRoot)} ] && [ -x ${shQuote(paths.t3Launcher)} ]; 
 fi
 exec claude "$@"
 `;
+
+const programWrapper = (paths, program) => `#!/bin/sh
+program=${shQuote(program)}
+if [ -f ${shQuote(paths.currentRoot)} ] && [ -x ${shQuote(paths.t3Relay)} ]; then
+  exec ${shQuote(paths.t3Relay)} "$program" "$@"
+fi
+exec "$program" "$@"
+`;
+
+function wrappedProgram(file) {
+  const match = fs.existsSync(file) ? PROGRAM_LINE.exec(fs.readFileSync(file, "utf8")) : null;
+  return match ? match[1].replaceAll(`'\\''`, "'") : null;
+}
+
+function wrapperFor(files, id, binaryPath, platform) {
+  if (DEFAULT_BINARIES.includes(binaryPath)) return files.wrapper;
+  const runsFromPath = path.isAbsolute(binaryPath) || !binaryPath.includes("/");
+  return platform !== "win32" && runsFromPath ? programWrapperPath(files, id) : null;
+}
 
 const nodeWrapper = (paths) => `import { spawn } from "node:child_process";
 import fs from "node:fs";
@@ -56,30 +88,31 @@ export function t3WrapperFiles(paths, files, platform) {
 
 const claudeInstances = (t3Settings) => Object.entries(t3Settings.providerInstances ?? {}).filter(([, instance]) => instance.driver === "claudeAgent");
 
-export function withWrapper(t3Settings, wrapperPath) {
+export function withWrapper(t3Settings, files, platform) {
   const changed = [];
   const skipped = [];
   const instances = Object.fromEntries(Object.entries(t3Settings.providerInstances ?? {}).map(([id, instance]) => {
     if (instance.driver !== "claudeAgent" || instance.enabled === false) return [id, instance];
     const binaryPath = instance.config?.binaryPath;
-    if (binaryPath === wrapperPath) return [id, instance];
-    if (!DEFAULT_BINARIES.includes(binaryPath)) {
+    if (isWrapper(files, binaryPath)) return [id, instance];
+    const wrapper = wrapperFor(files, id, binaryPath, platform);
+    if (wrapper === null) {
       skipped.push(id);
       return [id, instance];
     }
-    changed.push({ id, previous: binaryPath ?? null });
-    return [id, { ...instance, config: { ...instance.config, binaryPath: wrapperPath } }];
+    changed.push({ id, previous: binaryPath ?? null, wrapper });
+    return [id, { ...instance, config: { ...instance.config, binaryPath: wrapper } }];
   }));
   return { settings: { ...t3Settings, providerInstances: instances }, changed, skipped };
 }
 
-export function withoutWrapper(t3Settings, wrapperPath, previous) {
+export function withoutWrapper(t3Settings, files, previous) {
   const restored = [];
   const instances = Object.fromEntries(Object.entries(t3Settings.providerInstances ?? {}).map(([id, instance]) => {
-    if (instance.config?.binaryPath !== wrapperPath) return [id, instance];
+    if (!isWrapper(files, instance.config?.binaryPath)) return [id, instance];
     restored.push(id);
     const { binaryPath, ...config } = instance.config;
-    const before = previous[id];
+    const before = Object.hasOwn(previous, id) ? previous[id] : wrappedProgram(binaryPath);
     return [id, { ...instance, config: before === null || before === undefined ? config : { ...config, binaryPath: before } }];
   }));
   return { settings: { ...t3Settings, providerInstances: instances }, restored };
@@ -113,11 +146,18 @@ export function installT3({ home, paths, platform }) {
   if (!fs.existsSync(files.settings)) return { found: false, settingsPath: files.settings };
   for (const [file, content] of Object.entries(t3WrapperFiles(paths, files, platform))) writeFileIfChanged(file, content, 0o755);
   const { changed, skipped } = updateT3Settings(files.settings, (t3Settings) => {
-    const result = withWrapper(t3Settings, files.wrapper);
+    const result = withWrapper(t3Settings, files, platform);
+    for (const { previous, wrapper } of result.changed) if (wrapper !== files.wrapper) writeFileIfChanged(wrapper, programWrapper(paths, previous), 0o755);
     if (result.changed.length) recordPrevious(paths, result.changed);
     return { ...result, write: result.changed.length > 0 };
   });
-  return { found: true, settingsPath: files.settings, wrapper: files.wrapper, changed: changed.map(({ id }) => id), skipped };
+  return {
+    found: true,
+    settingsPath: files.settings,
+    wrapper: files.wrapper,
+    changed: changed.map(({ id, previous, wrapper }) => ({ id, wrapper, program: wrapper === files.wrapper ? null : previous })),
+    skipped,
+  };
 }
 
 export function uninstallT3({ home, paths, platform }) {
@@ -125,11 +165,12 @@ export function uninstallT3({ home, paths, platform }) {
   const found = fs.existsSync(files.settings);
   const { restored } = found
     ? updateT3Settings(files.settings, (t3Settings) => {
-        const result = withoutWrapper(t3Settings, files.wrapper, readJsonFile(paths.t3State)?.previous ?? {});
+        const result = withoutWrapper(t3Settings, files, readJsonFile(paths.t3State)?.previous ?? {});
         return { ...result, write: result.restored.length > 0 };
       })
     : { restored: [] };
   fs.rmSync(files.installed, { recursive: true, force: true });
+  for (const wrapper of programWrappers(files)) fs.rmSync(wrapper, { force: true });
   fs.rmSync(paths.t3State, { force: true });
   return { found, settingsPath: files.settings, restored };
 }
@@ -147,7 +188,7 @@ export function t3Status({ home, platform }) {
           name: instance.displayName ?? id,
           enabled: instance.enabled !== false,
           binaryPath: instance.config?.binaryPath || "claude",
-          wrapped: instance.config?.binaryPath === files.wrapper,
+          wrapped: isWrapper(files, instance.config?.binaryPath),
         }))
       : null,
   };

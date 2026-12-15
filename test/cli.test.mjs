@@ -7,7 +7,7 @@ import { runCli } from "../src/commands.mjs";
 import { readCurrentRoot } from "../src/launchers.mjs";
 import { createService } from "../src/service.mjs";
 import { startServer } from "../src/server/run.mjs";
-import { t3Paths } from "../src/t3.mjs";
+import { programWrapperPath, t3Paths } from "../src/t3.mjs";
 import { ROOT, fakeRunner, tempData, tempDir } from "./helpers.mjs";
 
 function darwin() {
@@ -128,11 +128,21 @@ test("t3 install, status, and uninstall report what changed", async () => {
   const settingsFile = t3Paths(system.home).settings;
   assert.deepEqual(await cli(["t3", "install"], { paths, system }), { code: 1, lines: [`T3 Code settings were not found at ${settingsFile}.`] });
   fs.mkdirSync(path.dirname(settingsFile), { recursive: true });
-  fs.writeFileSync(settingsFile, JSON.stringify({ providerInstances: { claude: { driver: "claudeAgent", config: {} }, other: { driver: "claudeAgent", config: { binaryPath: "/opt/other" } } } }));
+  fs.writeFileSync(settingsFile, JSON.stringify({ providerInstances: {
+    claude: { driver: "claudeAgent", config: {} },
+    other: { driver: "claudeAgent", config: { binaryPath: "/opt/other" } },
+    relative: { driver: "claudeAgent", config: { binaryPath: "bin/claude" } },
+  } }));
   const wrapper = t3Paths(system.home).wrapper;
-  assert.deepEqual((await cli(["t3", "install"], { paths, system })).lines, [`T3 Code now starts Claude through ${wrapper} for: claude.`, RESTARTS, "Left unchanged because they use another program: other."]);
-  assert.equal((await cli(["t3", "install"], { paths, system })).lines[0], `Every Claude instance in T3 Code that can use the wrapper already uses ${wrapper}.`);
-  assert.deepEqual((await cli(["t3", "status"], { paths, system })).lines, [`Wrapper ${wrapper}: installed`, `✓ T3 “claude”: ${wrapper}`, "✗ T3 “other”: /opt/other"]);
-  assert.deepEqual((await cli(["t3", "uninstall"], { paths, system })).lines, ["Restored the Claude binary path for: claude.", RESTARTS]);
+  const otherWrapper = programWrapperPath(t3Paths(system.home), "other");
+  assert.deepEqual((await cli(["t3", "install"], { paths, system })).lines, [
+    `T3 Code now starts Claude through ${wrapper} for: claude.`,
+    `T3 Code now starts Claude through ${otherWrapper} for: other. The wrapper still runs /opt/other.`,
+    RESTARTS,
+    "Left unchanged because the wrapper cannot run their program: relative.",
+  ]);
+  assert.equal((await cli(["t3", "install"], { paths, system })).lines[0], "Every Claude instance in T3 Code that can use a wrapper already uses one.");
+  assert.deepEqual((await cli(["t3", "status"], { paths, system })).lines, [`Wrapper ${wrapper}: installed`, `✓ T3 “claude”: ${wrapper}`, `✓ T3 “other”: ${otherWrapper}`, "✗ T3 “relative”: bin/claude"]);
+  assert.deepEqual((await cli(["t3", "uninstall"], { paths, system })).lines, ["Restored the Claude binary path for: claude, other.", RESTARTS]);
   assert.deepEqual((await cli(["t3", "uninstall"], { paths, system })).lines, ["No Claude instance in T3 Code uses the wrapper."]);
 });

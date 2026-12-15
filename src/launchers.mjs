@@ -17,20 +17,19 @@ exec ${shQuote(node)} "$root/dist/server.mjs" --data ${shQuote(paths.data)} "$@"
 `;
 }
 
-export function t3Launcher({ paths, node }) {
-  return `#!/bin/sh
+const relayLauncher = ({ paths, node }, command) => `#!/bin/sh
 root=$(cat ${shQuote(paths.currentRoot)} 2>/dev/null)
 if [ -n "$root" ] && [ -f "$root/dist/t3-claude.mjs" ] && [ -x ${shQuote(node)} ]; then
-  exec ${shQuote(node)} "$root/dist/t3-claude.mjs" claude "$@"
+  exec ${shQuote(node)} "$root/dist/t3-claude.mjs" ${command}
 fi
-exec claude "$@"
+exec ${command}
 `;
-}
 
 export function writeLaunchers({ paths, node }) {
   return [
     writeFileIfChanged(paths.serverLauncher, serverLauncher({ paths, node }), 0o755) && paths.serverLauncher,
-    writeFileIfChanged(paths.t3Launcher, t3Launcher({ paths, node }), 0o755) && paths.t3Launcher,
+    writeFileIfChanged(paths.t3Launcher, relayLauncher({ paths, node }, `claude "$@"`), 0o755) && paths.t3Launcher,
+    writeFileIfChanged(paths.t3Relay, relayLauncher({ paths, node }, `"$@"`), 0o755) && paths.t3Relay,
   ].filter(Boolean);
 }
 

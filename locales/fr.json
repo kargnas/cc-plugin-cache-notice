@@ -685,8 +685,9 @@
     "t3": {
       "notFound": "Les réglages de T3 Code sont introuvables à {{path}}.",
       "installed": "T3 Code lance désormais Claude via {{wrapper}} pour : {{instances}}.",
-      "unchanged": "Toutes les instances Claude de T3 Code qui peuvent utiliser le wrapper utilisent déjà {{wrapper}}.",
-      "custom": "Inchangées, car elles utilisent un autre programme : {{instances}}.",
+      "installedProgram": "T3 Code lance désormais Claude via {{wrapper}} pour : {{instance}}. Le wrapper lance toujours {{program}}.",
+      "unchanged": "Toutes les instances Claude de T3 Code qui peuvent utiliser un wrapper en utilisent déjà un.",
+      "custom": "Inchangées, car le wrapper ne peut pas lancer leur programme : {{instances}}.",
       "uninstalled": "Chemin de l’exécutable Claude rétabli pour : {{instances}}.",
       "nothing": "Aucune instance Claude de T3 Code n’utilise le wrapper.",
       "wrapper": "Wrapper {{path}} : {{state}}",

@@ -685,8 +685,9 @@
     "t3": {
       "notFound": "Die Einstellungen von T3 Code wurden unter {{path}} nicht gefunden.",
       "installed": "T3 Code startet Claude jetzt über {{wrapper}} für: {{instances}}.",
-      "unchanged": "Alle Claude-Instanzen in T3 Code, die den Wrapper nutzen können, verwenden bereits {{wrapper}}.",
-      "custom": "Unverändert, weil sie ein anderes Programm verwenden: {{instances}}.",
+      "installedProgram": "T3 Code startet Claude jetzt über {{wrapper}} für: {{instance}}. Der Wrapper startet weiterhin {{program}}.",
+      "unchanged": "Alle Claude-Instanzen in T3 Code, die einen Wrapper nutzen können, verwenden bereits einen.",
+      "custom": "Unverändert, weil der Wrapper ihr Programm nicht starten kann: {{instances}}.",
       "uninstalled": "Der Pfad zur Claude-Programmdatei wurde wiederhergestellt für: {{instances}}.",
       "nothing": "Keine Claude-Instanz in T3 Code verwendet den Wrapper.",
       "wrapper": "Wrapper {{path}}: {{state}}",
