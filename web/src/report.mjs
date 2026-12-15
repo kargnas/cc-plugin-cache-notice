@@ -146,42 +146,6 @@ export function recordedSince(devices) {
   return starts.length ? Math.max(...starts) : null;
 }
 
-export function hourGrid(rows, since, until, recorded) {
-  const first = new Date(since);
-  const days = [];
-  for (let day = new Date(first.getFullYear(), first.getMonth(), first.getDate()); day.getTime() < until; day = new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1)) {
-    const hourAt = (hour) => new Date(day.getFullYear(), day.getMonth(), day.getDate(), hour).getTime();
-    const cells = Array.from({ length: 24 }, (_, hour) => {
-      const from = hourAt(hour);
-      const to = hourAt(hour + 1);
-      if (to <= since || from >= until) return null;
-      return { from, to, count: 0, written: 0, whole: from >= since && to <= until, recorded: recorded === null || from >= recorded };
-    });
-    days.push({ start: day.getTime(), cells, count: 0, written: 0, change: null });
-  }
-  const dayIndex = new Map(days.map((day, index) => [day.start, index]));
-  for (const row of rows) {
-    const date = new Date(row.time);
-    const cell = days[dayIndex.get(new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime())]?.cells[date.getHours()];
-    if (!cell) continue;
-    cell.count += 1;
-    cell.written += written(row);
-  }
-  let max = 0;
-  days.forEach((day, index) => {
-    const cells = day.cells.filter(Boolean);
-    day.count = cells.reduce((sum, cell) => sum + cell.count, 0);
-    day.written = cells.reduce((sum, cell) => sum + cell.written, 0);
-    max = Math.max(max, ...cells.map((cell) => cell.written));
-    const pairs = day.cells.flatMap((cell, hour) => (cell?.whole && cell.recorded ? [[cell, days[index - 1]?.cells[hour]]] : []));
-    const comparable = recorded !== null && pairs.length > 0 && pairs.every(([, before]) => before?.whole && before.recorded);
-    const now = pairs.reduce((sum, [cell]) => sum + cell.written, 0);
-    const then = comparable ? pairs.reduce((sum, [, before]) => sum + before.written, 0) : 0;
-    day.change = then > 0 ? (now - then) / then : null;
-  });
-  return { days, max };
-}
-
 function newerVersion(version, than) {
   const a = version.split(".");
   const b = than.split(".");
@@ -231,18 +195,39 @@ export function versionBadges(lines, charPx, gapPx) {
   return groups.map((group) => ({ x: center(group), label: group.numbers.join("·") }));
 }
 
-export function periodSteps(rows, from, to, boundaries, recorded) {
-  const edges = [from, ...boundaries.filter((at) => at > from && at < to).sort((a, b) => a - b), to];
-  let previous = null;
-  return edges.slice(0, -1).map((start, index) => {
-    const end = edges[index + 1];
-    const counted = Math.min(end, recorded === null ? start : Math.max(start, recorded));
-    const inside = rows.filter((row) => row.time >= counted && row.time < end);
-    const total = inside.reduce((sum, row) => sum + written(row), 0);
-    const perHour = end > counted ? total / ((end - counted) / HOUR_MS) : null;
-    const change = recorded !== null && perHour !== null && previous?.perHour > 0 ? (perHour - previous.perHour) / previous.perHour : null;
-    const step = { from: start, to: end, counted, count: inside.length, written: total, perHour, change };
-    if (perHour !== null) previous = step;
-    return step;
-  });
+export const BAR_MINUTES = Object.freeze([1, 5, 10, 15, 30, 60, 120, 180, 360, 720, 1440]);
+
+export function timeBars(rows, from, to, minutes, hidden = []) {
+  const day = new Date(from);
+  const startOf = (index) => new Date(day.getFullYear(), day.getMonth(), day.getDate(), 0, index * minutes).getTime();
+  let index = Math.floor((from - startOf(0)) / (minutes * 60_000));
+  while (startOf(index) > from) index -= 1;
+  while (startOf(index + 1) <= from) index += 1;
+  const bars = [];
+  for (; startOf(index) < to; index += 1) {
+    const start = Math.max(startOf(index), from, bars.at(-1)?.to ?? from);
+    const end = Math.min(startOf(index + 1), to);
+    if (end > start) bars.push({ from: start, to: end, written: 0, count: 0, full: 0, kinds: new Map() });
+  }
+  for (const row of rows) {
+    if (row.time < from || row.time > to) continue;
+    let low = 0;
+    let high = bars.length - 1;
+    while (low < high) {
+      const middle = (low + high + 1) >> 1;
+      if (bars[middle].from <= row.time) low = middle;
+      else high = middle - 1;
+    }
+    const bar = bars[low];
+    const value = written(row);
+    const kind = bar.kinds.get(row.kind) ?? { kind: row.kind, written: 0, count: 0 };
+    kind.written += value;
+    kind.count += 1;
+    bar.kinds.set(row.kind, kind);
+    bar.full += value;
+    if (hidden.includes(row.kind)) continue;
+    bar.written += value;
+    bar.count += 1;
+  }
+  return bars.map((bar) => ({ ...bar, kinds: CAUSE_KINDS.filter((kind) => bar.kinds.has(kind)).map((kind) => bar.kinds.get(kind)) }));
 }

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { translator } from "../src/i18n.mjs";
-import { causeTable, describeBreak, deviceTable, gatewayFacts, gatewayLine, hiddenKinds, hourGrid, periodSteps, recordedSince, reportTotals, toggleHidden, uncoveredText, versionBadges, versionMarkers, versionsText } from "../web/src/report.mjs";
+import { causeTable, describeBreak, deviceTable, gatewayFacts, gatewayLine, hiddenKinds, recordedSince, reportTotals, timeBars, toggleHidden, uncoveredText, versionBadges, versionMarkers, versionsText } from "../web/src/report.mjs";
 
 const t = translator("en");
 const entry = (cause, gateway) => ({ at: "2026-12-11T04:27:26.000Z", device: "d", responseId: "msg_1", write: 192_635, cause, ...(gateway ? { gateway } : {}) });
@@ -102,23 +102,35 @@ test("the hidden causes read from the address keep only known kinds, and togglin
 });
 
 const local = (day, hour, minute = 0) => new Date(2026, 11, day, hour, minute).getTime();
-const breakAt = (time, write, extra = {}) => ({ time, entry: { device: "a", deviceName: "mbp", write, ...extra } });
+const breakAt = (time, kind, write) => ({ time, kind, entry: { write } });
 
-test("the hour grid sums tokens written per local hour and compares each day with the same whole hours the day before", () => {
-  const since = local(10, 18);
-  const until = local(12, 18);
-  const rows = [breakAt(local(11, 9, 30), 100), breakAt(local(12, 9, 10), 40), breakAt(local(12, 9, 50), 20)];
-  const grid = hourGrid(rows, since, until, since);
-  assert.deepEqual(grid.days.map((day) => day.start), [local(10, 0), local(11, 0), local(12, 0)]);
-  assert.equal(grid.days[0].cells.slice(0, 18).every((cell) => cell === null), true, "hours before the window are empty");
-  assert.equal(grid.days[2].cells.slice(18).every((cell) => cell === null), true, "hours after now are empty");
-  assert.deepEqual([grid.days[1].cells[9].count, grid.days[1].cells[9].written, grid.days[2].cells[9].count, grid.days[2].cells[9].written], [1, 100, 2, 60]);
-  assert.equal(grid.max, 100);
-  assert.deepEqual(grid.days.map((day) => day.change), [null, null, -0.4], "a day after a partial day has no change, and today compares with yesterday until the same hour");
-  const late = hourGrid(rows, since, until, local(11, 12));
-  assert.equal(late.days[1].cells[9].recorded, false);
-  assert.equal(late.days[2].change, null, "no change when the day before was not recorded on every device");
-  assert.deepEqual(hourGrid(rows, since, until, null).days.map((day) => day.change), [null, null, null], "no change when a device cannot say since when it records");
+test("bars add up tokens written per slot of the local clock, clip the first and last slot to the range, and keep hidden causes out of the shown total", () => {
+  const rows = [breakAt(local(11, 0, 10), "expired", 999), breakAt(local(11, 1, 10), "expired", 100), breakAt(local(11, 1, 50), "tools", 50), breakAt(local(11, 2, 30), "tools", null), breakAt(local(11, 3, 20), "expired", 7)];
+  const bars = timeBars(rows, local(11, 0, 40), local(11, 3, 20), 60, ["tools"]);
+  assert.deepEqual(bars.map((bar) => [bar.from, bar.to]), [[local(11, 0, 40), local(11, 1)], [local(11, 1), local(11, 2)], [local(11, 2), local(11, 3)], [local(11, 3), local(11, 3, 20)]]);
+  assert.deepEqual(bars.map((bar) => [bar.count, bar.written, bar.full]), [[0, 0, 0], [1, 100, 150], [0, 0, 0], [1, 7, 7]], "a break at the end of the range counts in the last bar");
+  assert.deepEqual(bars[1].kinds, [{ kind: "expired", written: 100, count: 1 }, { kind: "tools", written: 50, count: 1 }]);
+  assert.deepEqual(bars[2].kinds, [{ kind: "tools", written: 0, count: 1 }], "a break without a token count still counts");
+  assert.deepEqual(timeBars([], local(11, 1, 30), local(11, 5), 120).map((bar) => bar.from), [local(11, 1, 30), local(11, 2), local(11, 4)]);
+  assert.deepEqual(timeBars([], local(10, 18), local(12, 6), 1440).map((bar) => bar.from), [local(10, 18), local(11, 0), local(12, 0)]);
+});
+
+test("bars follow each other without gaps or overlaps on a day the clock jumps forward", () => {
+  const zone = process.env.TZ;
+  process.env.TZ = "America/New_York";
+  try {
+    const from = new Date(2026, 2, 8, 0).getTime();
+    const to = new Date(2026, 2, 8, 6).getTime();
+    for (const minutes of [30, 60, 120]) {
+      const bars = timeBars([], from, to, minutes);
+      assert.deepEqual([bars[0].from, bars.at(-1).to], [from, to], `${minutes} min`);
+      for (let index = 1; index < bars.length; index += 1) assert.equal(bars[index].from, bars[index - 1].to, `${minutes} min, bar ${index}`);
+      assert.ok(bars.every((bar) => bar.to > bar.from), `${minutes} min`);
+    }
+  } finally {
+    if (zone === undefined) delete process.env.TZ;
+    else process.env.TZ = zone;
+  }
 });
 
 test("a version boundary is the first time a device shows a newer version, and old sessions do not move it back", () => {
@@ -151,20 +163,6 @@ test("version badges merge until no two labels overlap, and each sits between th
     { x: 200, label: "5" },
     { x: 260, label: "6" },
   ]);
-});
-
-test("steps give tokens written per recorded hour between boundaries, with the change from the step before", () => {
-  const rows = [breakAt(local(11, 1), 600), breakAt(local(11, 5), 300), breakAt(local(11, 7), 100)];
-  const steps = periodSteps(rows, local(11, 0), local(11, 8), [local(11, 4), local(12, 0)], local(11, 0));
-  assert.deepEqual(steps.map(({ from, to, count, written, perHour }) => [from, to, count, written, perHour]), [
-    [local(11, 0), local(11, 4), 1, 600, 150],
-    [local(11, 4), local(11, 8), 2, 400, 100],
-  ]);
-  assert.deepEqual(steps.map((step) => step.change), [null, -1 / 3]);
-  const late = periodSteps(rows, local(11, 0), local(11, 8), [local(11, 4)], local(11, 2));
-  assert.deepEqual([late[0].counted, late[0].count, late[0].perHour], [local(11, 2), 0, 0], "a step counts only the hours since every device records");
-  assert.deepEqual(periodSteps(rows, local(11, 0), local(11, 8), [local(11, 4)], local(11, 6)).map((step) => step.perHour), [null, 50]);
-  assert.equal(periodSteps(rows, local(11, 0), local(11, 8), [local(11, 4)], null)[1].change, null);
 });
 
 test("devices record since the latest of their oldest breaks, and an older peer that does not say makes it unknown", () => {

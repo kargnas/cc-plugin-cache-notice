@@ -2,10 +2,9 @@ import { ChevronDown, ChevronRight, RefreshCw } from "lucide-react";
 import { Fragment, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api, errorText } from "../api";
-import { HourGrid, UNRECORDED } from "../components/HourGrid";
-import { CauseMark, Scatter, type Boundary, type Point, type Step } from "../components/Scatter";
+import { BreakChart, CauseMark, type Boundary, type Point } from "../components/BreakChart";
 import { Badge, Button, Card, CardHeader, cn, endsTextSelection, Notice, Segmented, Spinner } from "../components/ui";
-import { causeTable, DEFAULT_WINDOW, describeBreak, deviceTable, gatewayFacts, gatewayLine, hiddenKinds, hourGrid, periodSteps, recordedSince, reportTotals, toggleHidden, uncoveredText, versionMarkers, versionsText, WINDOWS } from "../report.mjs";
+import { causeTable, DEFAULT_WINDOW, describeBreak, deviceTable, gatewayFacts, gatewayLine, hiddenKinds, recordedSince, reportTotals, toggleHidden, uncoveredText, versionMarkers, versionsText, WINDOWS } from "../report.mjs";
 import { href, navigate, type Route } from "../router";
 
 type Gateway = { accountChanged: boolean | null; account?: string | null; prevAccount?: string | null; causes: { kind: string; from?: string; to?: string }[]; responseModel: string | null; cacheTtl: string | null; clientTool?: string | null; clientVersion?: string | null };
@@ -36,6 +35,7 @@ type Counts = { devices: { id: string; name: string; countedFrom?: string | null
 type Loaded = { history: History; counts: Counts; since: number; until: number };
 type WindowKey = keyof typeof WINDOWS;
 
+const UNRECORDED = "bg-[repeating-linear-gradient(135deg,var(--input)_0_1.5px,transparent_1.5px_5px)]";
 const GATEWAY_DOTS: Record<string, string> = { live: "bg-live", neutral: "bg-muted-foreground", warning: "bg-warning" };
 
 const rowId = (entry: Entry) => `${entry.device}:${entry.responseId ?? entry.at}`;
@@ -52,7 +52,6 @@ export function Report({ route }: { route: Route }) {
   const [selected, setSelected] = useState<string | null>(null);
   const [hovered, setHovered] = useState<string | null>(null);
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
-  const [mergedVersions, setMergedVersions] = useState<ReadonlySet<string>>(new Set());
   const toggle = (id: string) =>
     setOpen((current) => {
       const next = new Set(current);
@@ -153,32 +152,12 @@ export function Report({ route }: { route: Route }) {
       kind: row.kind,
       title: [row.label, timeFormat.format(row.time), t("dash.report.tokensWritten", { value: number.format(row.entry.write as number) }), ...(devices.size > 1 ? [row.entry.deviceName] : [])].join("\n"),
     }));
-  const compact = new Intl.NumberFormat(language, { notation: "compact", maximumFractionDigits: 1 });
-  const signedPercent = new Intl.NumberFormat(language, { style: "percent", maximumFractionDigits: 0, signDisplay: "exceptZero" });
   const recorded = recordedSince(history.devices.filter((item) => device === null || item.id === device));
-  const grid = hourGrid(shownRows, since, until, recorded);
   const versions = versionMarkers(rows.filter(ofDevice), t);
-  const boundaries: Boundary[] = versions.map((version, index) => ({ id: version.id, at: version.at, number: index + 1, on: !mergedVersions.has(version.id) }));
-  const steps: Step[] = periodSteps(shownRows, domain[0], domain[1], boundaries.filter((boundary) => boundary.on).map((boundary) => boundary.at), recorded).map((step) => ({
-    from: step.from,
-    counted: step.counted,
-    to: step.to,
-    value: step.perHour,
-    text: step.perHour === null ? "" : t("dash.report.steps.perHour", { value: compact.format(step.perHour) }),
-    change: step.change,
-    changeText: step.change === null ? "" : signedPercent.format(step.change),
-    title: step.perHour === null ? t("dash.report.steps.unrecorded") : t("dash.report.steps.title", { count: step.count, from: timeFormat.format(step.counted), to: timeFormat.format(step.to), written: compact.format(step.written), perHour: compact.format(step.perHour) }),
-  }));
-  const toggleVersion = (id: string) =>
-    setMergedVersions((current) => {
-      const next = new Set(current);
-      if (!next.delete(id)) next.add(id);
-      return next;
-    });
+  const boundaries: Boundary[] = versions.map((version, index) => ({ id: version.id, at: version.at, number: index + 1 }));
   const table = causeTable(inRange.filter(ofDevice));
   const byDevice = deviceTable(inRange.filter(ofCause));
   const allHidden = kinds.every((kind) => (cause !== null && kind !== cause) || hidden.includes(kind));
-  const drawn = points.filter((point) => point.x >= domain[0] && point.x <= domain[1]).length;
   const select = (id: string) => {
     setSelected(id);
     setOpen((current) => new Set(current).add(id));
@@ -222,15 +201,6 @@ export function Report({ route }: { route: Route }) {
       )}
       {totals.breaks > rows.length && <p className="text-caption text-muted-foreground">{t("dash.report.partial", { shown: number.format(rows.length), total: number.format(totals.breaks) })}</p>}
 
-      {rows.length > 0 && (
-        <Card aria-labelledby="hours-title">
-          <CardHeader id="hours-title" title={t("dash.report.hours.title")} />
-          <div className="p-3">
-            <HourGrid days={grid.days} max={grid.max} language={language} zoom={zoomed ? domain : null} onPick={([from, to]) => setParams({ from: String(from), to: String(to) })} />
-          </div>
-        </Card>
-      )}
-
       <Card aria-labelledby="chart-title">
         <CardHeader
           id="chart-title"
@@ -251,25 +221,20 @@ export function Report({ route }: { route: Route }) {
             <p className="grid min-h-40 place-items-center text-body text-muted-foreground">{t("dash.report.empty", { window: t(`dash.report.windowLong.${windowKey}`) })}</p>
           ) : (
             <>
-              {allHidden ? (
-                <p className="grid h-60 place-items-center text-center text-body text-muted-foreground">{t("dash.report.chart.allHidden")}</p>
-              ) : (
-                <Scatter
-                  points={points}
-                  domain={domain}
-                  language={language}
-                  selected={selected}
-                  highlighted={hovered}
-                  label={t("dash.report.chart.label", { count: drawn, from: timeFormat.format(domain[0]), to: timeFormat.format(domain[1]) })}
-                  onZoom={([from, to]) => setParams({ from: String(Math.round(from)), to: String(Math.round(to)) })}
-                  onSelect={select}
-                  onHover={setHovered}
-                  steps={steps}
-                  boundaries={boundaries}
-                  recorded={recorded}
-                  unrecordedLabel={t("dash.report.steps.unrecorded")}
-                />
-              )}
+              <BreakChart
+                rows={rows.filter((row) => ofCause(row) && ofDevice(row))}
+                hidden={hidden}
+                points={points}
+                domain={domain}
+                recorded={recorded}
+                boundaries={boundaries}
+                selected={selected}
+                highlighted={hovered}
+                allHidden={allHidden}
+                onZoom={([from, to]) => setParams({ from: String(Math.round(from)), to: String(Math.round(to)) })}
+                onSelect={select}
+                onHover={setHovered}
+              />
               <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
                 <ul aria-label={t("dash.report.chart.legend")} className="-ml-1.5 flex flex-wrap gap-y-1 any-pointer-coarse:gap-y-2">
                   {kinds.map((kind) => {
@@ -298,23 +263,13 @@ export function Report({ route }: { route: Route }) {
                   <div className="-ml-1.5 flex flex-wrap items-center gap-y-1 any-pointer-coarse:gap-y-2">
                     <span className="px-1.5 text-caption text-muted-foreground">{t("dash.report.markers.title")}</span>
                     <ul aria-label={t("dash.report.markers.title")} className="flex flex-wrap gap-y-1 any-pointer-coarse:gap-y-2">
-                      {versions.map((version, index) => {
-                        const on = !mergedVersions.has(version.id);
-                        return (
-                          <li key={version.id}>
-                            <button
-                              type="button"
-                              aria-pressed={on}
-                              title={t("dash.report.markers.item", { time: timeFormat.format(version.at), devices: version.devices.join(", ") })}
-                              onClick={() => toggleVersion(version.id)}
-                              className={cn("relative touch-hit flex h-6 items-center gap-1.5 rounded-md px-1.5 text-caption outline-hidden transition-colors hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 any-pointer-coarse:h-9", !on && "text-muted-foreground line-through")}
-                            >
-                              <span className="font-mono text-muted-foreground tabular-nums">{index + 1}</span>
-                              {version.label}
-                            </button>
-                          </li>
-                        );
-                      })}
+                      {versions.map((version, index) => (
+                        <li key={version.id} className="flex min-h-6 flex-wrap items-center gap-x-1.5 px-1.5 text-caption select-text">
+                          <span className="font-mono text-muted-foreground tabular-nums">{index + 1}</span>
+                          {version.label}
+                          <span className="text-muted-foreground">{t("dash.report.markers.item", { time: timeFormat.format(version.at), devices: version.devices.join(", ") })}</span>
+                        </li>
+                      ))}
                     </ul>
                   </div>
                 )}
@@ -322,7 +277,7 @@ export function Report({ route }: { route: Route }) {
                   {!allHidden && recorded !== null && recorded > domain[0] && (
                     <span className="flex items-center gap-1.5">
                       <span aria-hidden className={cn("h-2.5 w-4 rounded-sm", UNRECORDED)} />
-                      {t("dash.report.steps.unrecorded")}
+                      {t("dash.report.chart.unrecorded")}
                     </span>
                   )}
                   <span className="pointer-coarse:hidden">{t("dash.report.chart.helpMouse")}</span>
