@@ -2,13 +2,10 @@ import { useId, useLayoutEffect, useRef, useState, type PointerEvent } from "rea
 import { versionBadges } from "../report.mjs";
 
 export type Point = { id: string; x: number; y: number; kind: string; title: string };
-export type Step = { from: number; counted: number; to: number; value: number | null; text: string; change: number | null; changeText: string; title: string };
-export type Boundary = { id: string; at: number; number: number; on: boolean };
+export type Boundary = { id: string; at: number; number: number };
 
 const HEIGHT = 240;
-const STRIP = 64;
-const STRIP_TOP = 18;
-const STRIP_BASE = 56;
+const STRIP = 18;
 const MICRO_MONO_CHAR_PX = 11 * 0.6;
 const BADGE_GAP_PX = 4;
 const MARGIN = { top: 12, right: 12, bottom: 28, left: 52 };
@@ -72,7 +69,6 @@ export function Scatter({
   onZoom,
   onSelect,
   onHover,
-  steps,
   boundaries = [],
   recorded = null,
   unrecordedLabel = "",
@@ -86,7 +82,6 @@ export function Scatter({
   onZoom: (range: [number, number]) => void;
   onSelect: (id: string) => void;
   onHover: (id: string | null) => void;
-  steps?: Step[];
   boundaries?: Boundary[];
   recorded?: number | null;
   unrecordedLabel?: string;
@@ -108,9 +103,8 @@ export function Scatter({
 
   const [from, to] = domain;
   const plotWidth = width - MARGIN.left - MARGIN.right;
-  const strip = steps ? STRIP : 0;
-  const top = MARGIN.top + strip;
-  const height = HEIGHT + strip;
+  const top = MARGIN.top + STRIP;
+  const height = HEIGHT + STRIP;
   const plotHeight = HEIGHT - MARGIN.top - MARGIN.bottom;
   const visible = points.filter((point) => point.x >= from && point.x <= to);
   const maxY = Math.max(1, ...visible.map((point) => point.y));
@@ -189,7 +183,7 @@ export function Scatter({
   return (
     <div ref={wrapper} className="relative w-full select-none" style={{ height }}>
       {width > 0 && <svg role="img" aria-label={label} width={width} height={height} className="block overflow-visible">
-        {steps && <StepStrip steps={steps} boundaries={boundaries} recorded={recorded} unrecordedLabel={unrecordedLabel} domain={domain} xOf={xOf} left={MARGIN.left} right={MARGIN.left + plotWidth} bottom={top + plotHeight} hatch={hatch} />}
+        <Markers boundaries={boundaries} recorded={recorded} unrecordedLabel={unrecordedLabel} domain={domain} xOf={xOf} bottom={top + plotHeight} hatch={hatch} />
         {yTicks.map((tick) => (
           <g key={tick}>
             <line x1={MARGIN.left} x2={MARGIN.left + plotWidth} y1={yOf(tick)} y2={yOf(tick)} stroke="var(--border)" />
@@ -248,9 +242,7 @@ export function Scatter({
   );
 }
 
-function StepStrip({ steps, boundaries, recorded, unrecordedLabel, domain: [from, to], xOf, left, right, bottom, hatch }: { steps: Step[]; boundaries: Boundary[]; recorded: number | null; unrecordedLabel: string; domain: [number, number]; xOf: (time: number) => number; left: number; right: number; bottom: number; hatch: string }) {
-  const stepMax = Math.max(0, ...steps.map((step) => step.value ?? 0)) * 1.5 || 1;
-  const yStep = (value: number) => STRIP_BASE - (value / stepMax) * (STRIP_BASE - STRIP_TOP);
+function Markers({ boundaries, recorded, unrecordedLabel, domain: [from, to], xOf, bottom, hatch }: { boundaries: Boundary[]; recorded: number | null; unrecordedLabel: string; domain: [number, number]; xOf: (time: number) => number; bottom: number; hatch: string }) {
   const unrecordedTo = recorded === null ? from : Math.min(Math.max(recorded, from), to);
   const shown = boundaries.filter((boundary) => boundary.at > from && boundary.at < to);
   const badges = versionBadges(
@@ -266,36 +258,12 @@ function StepStrip({ steps, boundaries, recorded, unrecordedLabel, domain: [from
         </pattern>
       </defs>
       {unrecordedTo > from && (
-        <rect x={xOf(from)} y={STRIP_TOP - 4} width={xOf(unrecordedTo) - xOf(from)} height={bottom - STRIP_TOP + 4} fill={`url(#${hatch})`}>
+        <rect x={xOf(from)} y={STRIP} width={xOf(unrecordedTo) - xOf(from)} height={bottom - STRIP} fill={`url(#${hatch})`}>
           <title>{unrecordedLabel}</title>
         </rect>
       )}
-      <line x1={left} x2={right} y1={STRIP_BASE} y2={STRIP_BASE} stroke="var(--border)" />
-      {steps.map((step, index) => {
-        if (step.value === null) return null;
-        const x0 = xOf(Math.max(step.counted, from));
-        const x1 = xOf(Math.min(step.to, to));
-        const y = yStep(step.value);
-        const before = steps[index - 1];
-        return (
-          <g key={step.from}>
-            <rect x={x0} y={y} width={x1 - x0} height={STRIP_BASE - y} fill="var(--primary)" fillOpacity={0.1} />
-            <line x1={x0} x2={x1} y1={y} y2={y} stroke="var(--primary)" strokeWidth={2} />
-            {before?.value != null && <line x1={x0} x2={x0} y1={yStep(before.value)} y2={y} stroke="var(--primary)" strokeWidth={1.25} />}
-            {x1 - x0 >= 56 && (
-              <text x={(x0 + x1) / 2} y={y - 5} textAnchor="middle" className="fill-foreground font-mono text-micro tabular-nums">
-                {step.text}
-                {x1 - x0 >= 104 && step.change !== null && <tspan className={step.change < 0 ? "fill-live" : "fill-warning"}>{` ${step.changeText}`}</tspan>}
-              </text>
-            )}
-            <rect x={x0} y={STRIP_TOP - 4} width={x1 - x0} height={STRIP_BASE - STRIP_TOP + 4} fill="transparent">
-              <title>{step.title}</title>
-            </rect>
-          </g>
-        );
-      })}
       {shown.map((boundary) => (
-        <line key={boundary.id} x1={xOf(boundary.at)} x2={xOf(boundary.at)} y1={STRIP_TOP - 4} y2={bottom} stroke="var(--muted-foreground)" strokeDasharray={boundary.on ? "4 3" : "1 4"} strokeOpacity={boundary.on ? 0.8 : 0.4} pointerEvents="none" />
+        <line key={boundary.id} x1={xOf(boundary.at)} x2={xOf(boundary.at)} y1={STRIP} y2={bottom} stroke="var(--muted-foreground)" strokeDasharray="4 3" strokeOpacity={0.8} pointerEvents="none" />
       ))}
       {badges.map((badge) => (
         <text key={badge.label} x={badge.x} y={8} dy="0.32em" textAnchor="middle" className="fill-muted-foreground font-mono text-micro tabular-nums">
