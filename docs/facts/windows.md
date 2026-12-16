@@ -23,6 +23,7 @@ How Windows, Task Scheduler, and Claude Code on Windows behave where the schedul
 
 - **A server that appends each log line, opening and closing `server.log`, does not keep the data directory from being deleted.** Node's `fs.rmSync(…, { recursive: true, force: true })`, which is what an uninstall does, removed the data directory while the server ran, and the server then removed its `tailscale serve` entry and its task within a minute and exited.
 - **Files that Node creates with mode 0600 get the permissions inherited from the folders above them.** In the profile folder these were full control for SYSTEM, Administrators, and the user.
+- **Node reports mode 0666 for the writable wrapper files.** On Windows with Node 20.11.0 on 2026-12-16, `fs.statSync(file).mode & 0o777` returned `0666` after `chmodSync(file, 0o755)` for the `.cmd`, `cli.js` and module marker. Comparing with `0666` kept all three modification times unchanged across two installs.
 
 ## OpenSSH
 

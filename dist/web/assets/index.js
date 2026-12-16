@@ -18608,7 +18608,7 @@ function PushFormat({ device }) {
 var plugin_default = {
 	$schema: "https://anthropic.com/claude-code/plugin.schema.json",
 	name: "cache-notice",
-	version: "0.7.0",
+	version: "0.7.1",
 	description: "Shows after each Claude Code response whether the prompt cache was reused or broke, with the cause found in the transcript. Optional turn summaries, break history, ntfy push, and a local dashboard.",
 	author: {
 		"name": "kargnas",
