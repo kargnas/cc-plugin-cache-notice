@@ -58,7 +58,8 @@
     "unknownChip": "{{key}}: elemento desconocido {{name}}",
     "tags": "{{key}}: hasta 10 etiquetas de 64 caracteres como máximo, sin espacios ni comas",
     "group": "{{key}}: debe ser un objeto",
-    "ntfyTopicRequired": "Define un tema de ntfy antes de activar las notificaciones push"
+    "ntfyTopicRequired": "Define un tema de ntfy antes de activar las notificaciones push",
+    "sessionId": "sessionId: debe tener entre 1 y 128 letras, dígitos, ., - o _"
   },
   "dash": {
     "title": "Panel de cache-notice",
@@ -82,12 +83,14 @@
       "label": "Menú principal",
       "open": "Abrir menú",
       "settings": "Ajustes",
+      "sessions": "Sesiones",
       "push": "Notificaciones push",
       "report": "Informe",
       "devices": "Dispositivos"
     },
     "tab": {
       "settings": "Ajustes",
+      "sessions": "Sesiones",
       "push": "Push",
       "report": "Informe",
       "devices": "Equipos"
@@ -656,10 +659,24 @@
         "connected": "Conectado",
         "expired": "Caducado"
       }
+    },
+    "sessions": {
+      "title": "Sesiones",
+      "help": "Sobrescribe las líneas de chat para sesiones concretas de Claude Code en este dispositivo. El historial, los recuentos y las notificaciones push no cambian. También puedes ejecutar /cache-notice:session dentro de una sesión.",
+      "refresh": "Actualizar",
+      "loading": "Cargando sesiones…",
+      "failed": "No se pudieron cargar las sesiones: {{error}}",
+      "empty": "Todavía no hay sesiones recientes en este dispositivo. Inicia o continúa una sesión de Claude Code, o ejecuta /cache-notice:session dentro de una.",
+      "unknownProject": "Proyecto desconocido",
+      "defaultValue": "Predeterminado ({{value}})",
+      "resetRow": "Restablecer ajustes de {{name}}",
+      "resetDone": "{{name}} ahora usa los ajustes predeterminados de avisos en el chat",
+      "globalOff": "Mostrar avisos está desactivado globalmente, así que ninguna sesión mostrará líneas de chat hasta que lo actives.",
+      "openNotices": "Abrir Avisos en el chat"
     }
   },
   "cli": {
-    "usage": "Uso: /cache-notice:dashboard [stop | status | url], /cache-notice:pair, o /cache-notice:t3 install | uninstall | status",
+    "usage": "Uso: /cache-notice:dashboard [stop | status | url], /cache-notice:pair, /cache-notice:t3 install | uninstall | status, o /cache-notice:session [lines off|breaks|all|default] [tools on|off|default] [final on|off|default] | reset",
     "unsupported": "El servidor del panel solo funciona en macOS, Linux y Windows. Los avisos en el chat siguen funcionando en este sistema.",
     "on": "activado",
     "off": "desactivado",
@@ -702,6 +719,17 @@
       "expires_one": "Introdúcelo en la pantalla Dispositivos del otro dispositivo en {{count}} minuto. Solo sirve una vez.",
       "expires_other": "Introdúcelo en la pantalla Dispositivos del otro dispositivo en {{count}} minutos. Solo sirve una vez.",
       "hidden": "Los otros dispositivos todavía no pueden llegar a este. Activa Tailnet o LAN en la pantalla Dispositivos del panel."
+    },
+    "session": {
+      "usage": "Uso: /cache-notice:session [lines off|breaks|all|default] [tools on|off|default] [final on|off|default] | reset",
+      "noSession": "No se pudo encontrar el ID de la sesión actual. Ejecuta /cache-notice:session dentro de una sesión de Claude Code.",
+      "unknownOption": "Opción desconocida: {{name}}. Usa lines, tools, final o reset.",
+      "invalidValue": "{{name}}: debe ser uno de {{allowed}}",
+      "header": "Sesión: {{id}}",
+      "line": "{{label}}: {{value}} ({{source}})",
+      "sourceSession": "esta sesión",
+      "sourceDefault": "predeterminado",
+      "globalOff": "Mostrar avisos está desactivado globalmente; actívalo en el panel para que aparezcan las líneas de chat."
     }
   },
   "fleet": {

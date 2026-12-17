@@ -41,11 +41,13 @@ function responseFrom(entry) {
     stopReasons: new Set(message.stop_reason ? [message.stop_reason] : []),
     synthetic: message.model === SYNTHETIC_MODEL,
     effort: entry.perTurnEffort ?? null,
+    branch: typeof entry.gitBranch === "string" && entry.gitBranch.trim() ? entry.gitBranch.trim() : null,
   };
 }
 
 function mergeLine(response, line) {
   response.advisor ||= line.advisor;
+  response.branch ??= line.branch;
   for (const type of line.blockTypes) response.blockTypes.add(type);
   for (const id of line.toolUseIds) response.toolUseIds.add(id);
   for (const reason of line.stopReasons) response.stopReasons.add(reason);

@@ -58,7 +58,8 @@
     "unknownChip": "{{key}}: unbekannter Eintrag {{name}}",
     "tags": "{{key}}: bis zu 10 Tags mit je höchstens 64 Zeichen, ohne Leerzeichen oder Kommas",
     "group": "{{key}}: muss ein Objekt sein",
-    "ntfyTopicRequired": "Lege ein ntfy-Thema fest, bevor du Push-Benachrichtigungen einschaltest"
+    "ntfyTopicRequired": "Lege ein ntfy-Thema fest, bevor du Push-Benachrichtigungen einschaltest",
+    "sessionId": "sessionId: muss 1 bis 128 Buchstaben, Ziffern, ., - oder _ enthalten"
   },
   "dash": {
     "title": "cache-notice-Dashboard",
@@ -82,12 +83,14 @@
       "label": "Hauptmenü",
       "open": "Menü öffnen",
       "settings": "Einstellungen",
+      "sessions": "Sitzungen",
       "push": "Push-Benachrichtigungen",
       "report": "Bericht",
       "devices": "Geräte"
     },
     "tab": {
       "settings": "Optionen",
+      "sessions": "Sitzungen",
       "push": "Push",
       "report": "Bericht",
       "devices": "Geräte"
@@ -656,10 +659,24 @@
         "connected": "Verbunden",
         "expired": "Abgelaufen"
       }
+    },
+    "sessions": {
+      "title": "Sitzungen",
+      "help": "Überschreibt die Chatzeilen für einzelne Claude-Code-Sitzungen auf diesem Gerät. Verlauf, Zähler und Push-Benachrichtigungen bleiben unberührt. Du kannst in einer Sitzung auch /cache-notice:session ausführen.",
+      "refresh": "Aktualisieren",
+      "loading": "Sitzungen werden geladen…",
+      "failed": "Sitzungen konnten nicht geladen werden: {{error}}",
+      "empty": "Auf diesem Gerät gibt es noch keine aktuellen Sitzungen. Starte eine Claude-Code-Sitzung, führe sie fort oder rufe /cache-notice:session darin auf.",
+      "unknownProject": "Unbekanntes Projekt",
+      "defaultValue": "Standard ({{value}})",
+      "resetRow": "Überschreibungen für {{name}} zurücksetzen",
+      "resetDone": "{{name}} nutzt wieder die Standardeinstellungen für Hinweise im Chat",
+      "globalOff": "Hinweise anzeigen ist global ausgeschaltet. Keine Sitzung zeigt Chatzeilen, bis du es wieder einschaltest.",
+      "openNotices": "Hinweise im Chat öffnen"
     }
   },
   "cli": {
-    "usage": "Aufruf: /cache-notice:dashboard [stop | status | url], /cache-notice:pair oder /cache-notice:t3 install | uninstall | status",
+    "usage": "Aufruf: /cache-notice:dashboard [stop | status | url], /cache-notice:pair, /cache-notice:t3 install | uninstall | status oder /cache-notice:session [lines off|breaks|all|default] [tools on|off|default] [final on|off|default] | reset",
     "unsupported": "Der Dashboard-Server läuft nur unter macOS, Linux und Windows. Die Hinweise im Chat funktionieren auf diesem System trotzdem.",
     "on": "an",
     "off": "aus",
@@ -702,6 +719,17 @@
       "expires_one": "Gib ihn innerhalb von {{count}} Minute auf dem Bildschirm „Geräte“ des anderen Geräts ein. Er gilt nur einmal.",
       "expires_other": "Gib ihn innerhalb von {{count}} Minuten auf dem Bildschirm „Geräte“ des anderen Geräts ein. Er gilt nur einmal.",
       "hidden": "Andere Geräte können dieses Gerät noch nicht erreichen. Schalte im Dashboard unter „Geräte“ Tailnet oder LAN ein."
+    },
+    "session": {
+      "usage": "Aufruf: /cache-notice:session [lines off|breaks|all|default] [tools on|off|default] [final on|off|default] | reset",
+      "noSession": "Die aktuelle Sitzungs-ID wurde nicht gefunden. Führe /cache-notice:session in einer Claude-Code-Sitzung aus.",
+      "unknownOption": "Unbekannte Option: {{name}}. Nutze lines, tools, final oder reset.",
+      "invalidValue": "{{name}}: muss einer dieser Werte sein: {{allowed}}",
+      "header": "Sitzung: {{id}}",
+      "line": "{{label}}: {{value}} ({{source}})",
+      "sourceSession": "diese Sitzung",
+      "sourceDefault": "Standard",
+      "globalOff": "Hinweise anzeigen ist global ausgeschaltet; schalte es im Dashboard ein, damit Chatzeilen erscheinen."
     }
   },
   "fleet": {

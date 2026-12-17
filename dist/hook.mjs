@@ -123,6 +123,7 @@ function dataPaths(data2) {
     peers: path2.join(data2, "peers.json"),
     zgap: path2.join(data2, "zgap.json"),
     zgapLock: path2.join(data2, "zgap.lock"),
+    sessions: path2.join(data2, "sessions"),
     tailnetServe: path2.join(data2, "tailnet-serve.json"),
     currentRoot: path2.join(data2, "current-root"),
     bin,
@@ -432,8 +433,8 @@ var copy = (a, s, t2) => {
 var lastOfPathSeparatorRegExp = /###/g;
 var cleanKey = (key) => key && key.includes("###") ? key.replace(lastOfPathSeparatorRegExp, ".") : key;
 var canNotTraverseDeeper = (object) => !object || typeof object !== "object" && typeof object !== "function";
-var getLastOfPath = (object, path7, Empty) => {
-  const stack = !isString(path7) ? path7 : path7.split(".");
+var getLastOfPath = (object, path8, Empty) => {
+  const stack = !isString(path8) ? path8 : path8.split(".");
   let stackIndex = 0;
   while (stackIndex < stack.length - 1) {
     if (canNotTraverseDeeper(object)) return {};
@@ -452,17 +453,17 @@ var getLastOfPath = (object, path7, Empty) => {
     k: cleanKey(stack[stackIndex])
   };
 };
-var setPath = (object, path7, newValue) => {
+var setPath = (object, path8, newValue) => {
   const {
     obj,
     k
-  } = getLastOfPath(object, path7, Object);
-  if (obj !== void 0 && !(Array.isArray(obj) && k === "length") || path7.length === 1) {
+  } = getLastOfPath(object, path8, Object);
+  if (obj !== void 0 && !(Array.isArray(obj) && k === "length") || path8.length === 1) {
     obj[k] = newValue;
     return;
   }
-  let e = path7[path7.length - 1];
-  let p = path7.slice(0, path7.length - 1);
+  let e = path8[path8.length - 1];
+  let p = path8.slice(0, path8.length - 1);
   let last = getLastOfPath(object, p, Object);
   while (last.obj === void 0 && p.length) {
     e = `${p[p.length - 1]}.${e}`;
@@ -474,19 +475,19 @@ var setPath = (object, path7, newValue) => {
   }
   last.obj[`${last.k}.${e}`] = newValue;
 };
-var pushPath = (object, path7, newValue, concat) => {
+var pushPath = (object, path8, newValue, concat) => {
   const {
     obj,
     k
-  } = getLastOfPath(object, path7, Object);
+  } = getLastOfPath(object, path8, Object);
   if (!Object.prototype.hasOwnProperty.call(obj, k) || !obj[k]) obj[k] = [];
   obj[k].push(newValue);
 };
-var getPath = (object, path7) => {
+var getPath = (object, path8) => {
   const {
     obj,
     k
-  } = getLastOfPath(object, path7);
+  } = getLastOfPath(object, path8);
   if (!obj) return void 0;
   if (!Object.prototype.hasOwnProperty.call(obj, k)) return void 0;
   return obj[k];
@@ -566,16 +567,16 @@ var looksLikeObjectPath = (key, nsSeparator, keySeparator) => {
   }
   return matched;
 };
-var deepFind = (obj, path7, keySeparator = ".") => {
+var deepFind = (obj, path8, keySeparator = ".") => {
   if (!obj) return void 0;
-  if (obj[path7]) {
-    if (!Object.prototype.hasOwnProperty.call(obj, path7)) return void 0;
-    return obj[path7];
+  if (obj[path8]) {
+    if (!Object.prototype.hasOwnProperty.call(obj, path8)) return void 0;
+    return obj[path8];
   }
   if (!keySeparator) {
-    return Object.prototype.hasOwnProperty.call(obj, path7) ? obj[path7] : void 0;
+    return Object.prototype.hasOwnProperty.call(obj, path8) ? obj[path8] : void 0;
   }
-  const tokens = path7.split(keySeparator);
+  const tokens = path8.split(keySeparator);
   let current = obj;
   for (let i = 0; i < tokens.length; ) {
     if (!current || typeof current !== "object") {
@@ -762,17 +763,17 @@ var ResourceStore = class extends EventEmitter {
   getResource(lng, ns, key, options = {}) {
     const keySeparator = options.keySeparator !== void 0 ? options.keySeparator : this.options.keySeparator;
     const ignoreJSONStructure = options.ignoreJSONStructure !== void 0 ? options.ignoreJSONStructure : this.options.ignoreJSONStructure;
-    const path7 = [lng, ns];
+    const path8 = [lng, ns];
     if (key) {
       if (Array.isArray(key)) {
-        path7.push(...key);
+        path8.push(...key);
       } else if (isString(key) && keySeparator) {
-        path7.push(...key.split(keySeparator));
+        path8.push(...key.split(keySeparator));
       } else {
-        path7.push(key);
+        path8.push(key);
       }
     }
-    const result = getPath(this.data, path7);
+    const result = getPath(this.data, path8);
     if (result != null || !ignoreJSONStructure || !isString(key)) return result;
     return deepFind(this.data?.[lng]?.[ns], key, keySeparator);
   }
@@ -781,10 +782,10 @@ var ResourceStore = class extends EventEmitter {
   }) {
     assertSeparateArguments("addResource", lng, ns, key);
     const keySeparator = options.keySeparator !== void 0 ? options.keySeparator : this.options.keySeparator;
-    let path7 = [lng, ns];
-    if (key) path7 = path7.concat(keySeparator ? key.split(keySeparator) : key);
+    let path8 = [lng, ns];
+    if (key) path8 = path8.concat(keySeparator ? key.split(keySeparator) : key);
     this.addNamespaces(ns);
-    setPath(this.data, path7, value);
+    setPath(this.data, path8, value);
     if (!options.silent) this.emit("added", lng, ns, key, value);
   }
   addResources(lng, ns, resources, options = {
@@ -804,9 +805,9 @@ var ResourceStore = class extends EventEmitter {
     skipCopy: false
   }) {
     assertSeparateArguments("addResourceBundle", lng, ns);
-    const path7 = [lng, ns];
+    const path8 = [lng, ns];
     this.addNamespaces(ns);
-    let pack = getPath(this.data, path7) || {};
+    let pack = getPath(this.data, path8) || {};
     if (!options.skipCopy) resources = JSON.parse(JSON.stringify(resources));
     if (deep) {
       deepExtend(pack, resources, overwrite);
@@ -816,7 +817,7 @@ var ResourceStore = class extends EventEmitter {
         ...resources
       };
     }
-    setPath(this.data, path7, pack);
+    setPath(this.data, path8, pack);
     if (!options.silent) this.emit("added", lng, ns, resources);
   }
   removeResourceBundle(lng, ns) {
@@ -867,22 +868,22 @@ function createProxy() {
 }
 function keysFromSelector(selector, opts) {
   const {
-    [PATH_KEY]: path7
+    [PATH_KEY]: path8
   } = selector(createProxy());
   const keySeparator = opts?.keySeparator || ".";
   const nsSeparator = opts?.nsSeparator ?? ":";
   const strict = opts?.enableSelector === "strict";
-  if (path7.length > 1 && nsSeparator) {
+  if (path8.length > 1 && nsSeparator) {
     const ns = opts?.ns;
     const nsList = strict ? Array.isArray(ns) ? ns : ns ? [ns] : null : Array.isArray(ns) ? ns : null;
     if (nsList) {
       const candidates = strict ? nsList : nsList.length > 1 ? nsList.slice(1) : [];
-      if (candidates.includes(path7[0])) {
-        return `${path7[0]}${nsSeparator}${path7.slice(1).join(keySeparator)}`;
+      if (candidates.includes(path8[0])) {
+        return `${path8[0]}${nsSeparator}${path8.slice(1).join(keySeparator)}`;
       }
     }
   }
-  return path7.join(keySeparator);
+  return path8.join(keySeparator);
 }
 var isZeroCount = (count2) => count2 === 0 || typeof count2 === "bigint" && !count2;
 var shouldHandleAsObject = (res) => !isString(res) && typeof res !== "boolean" && typeof res !== "number";
@@ -1576,12 +1577,12 @@ var PluralResolver = class {
   }
 };
 var deepFindWithDefaults = (data2, defaultData, key, keySeparator = ".", ignoreJSONStructure = true) => {
-  let path7 = getPathWithDefaults(data2, defaultData, key);
-  if (path7 == null && ignoreJSONStructure && isString(key)) {
-    path7 = deepFind(data2, key, keySeparator);
-    if (path7 === void 0) path7 = deepFind(defaultData, key, keySeparator);
+  let path8 = getPathWithDefaults(data2, defaultData, key);
+  if (path8 == null && ignoreJSONStructure && isString(key)) {
+    path8 = deepFind(data2, key, keySeparator);
+    if (path8 === void 0) path8 = deepFind(defaultData, key, keySeparator);
   }
-  return path7;
+  return path8;
 };
 var escapeNestingOptionsValue = (value) => makeString(value).replace(/["'\\&<>\u0000-\u001f]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`);
 var Interpolator = class {
@@ -1650,12 +1651,12 @@ var Interpolator = class {
     const defaultData = this.options && this.options.interpolation && this.options.interpolation.defaultVariables || {};
     const handleFormat = (key) => {
       if (!key.includes(this.formatSeparator)) {
-        const path7 = deepFindWithDefaults(data2, defaultData, key, this.options.keySeparator, this.options.ignoreJSONStructure);
-        return this.alwaysFormat ? this.format(path7, void 0, lng, {
+        const path8 = deepFindWithDefaults(data2, defaultData, key, this.options.keySeparator, this.options.ignoreJSONStructure);
+        return this.alwaysFormat ? this.format(path8, void 0, lng, {
           ...options,
           ...data2,
           interpolationkey: key
-        }) : path7;
+        }) : path8;
       }
       const p = key.split(this.formatSeparator);
       const k = p.shift().trim();
@@ -2970,7 +2971,8 @@ var de_default = {
     unknownChip: "{{key}}: unbekannter Eintrag {{name}}",
     tags: "{{key}}: bis zu 10 Tags mit je höchstens 64 Zeichen, ohne Leerzeichen oder Kommas",
     group: "{{key}}: muss ein Objekt sein",
-    ntfyTopicRequired: "Lege ein ntfy-Thema fest, bevor du Push-Benachrichtigungen einschaltest"
+    ntfyTopicRequired: "Lege ein ntfy-Thema fest, bevor du Push-Benachrichtigungen einschaltest",
+    sessionId: "sessionId: muss 1 bis 128 Buchstaben, Ziffern, ., - oder _ enthalten"
   },
   dash: {
     title: "cache-notice-Dashboard",
@@ -2994,12 +2996,14 @@ var de_default = {
       label: "Hauptmenü",
       open: "Menü öffnen",
       settings: "Einstellungen",
+      sessions: "Sitzungen",
       push: "Push-Benachrichtigungen",
       report: "Bericht",
       devices: "Geräte"
     },
     tab: {
       settings: "Optionen",
+      sessions: "Sitzungen",
       push: "Push",
       report: "Bericht",
       devices: "Geräte"
@@ -3568,10 +3572,24 @@ var de_default = {
         connected: "Verbunden",
         expired: "Abgelaufen"
       }
+    },
+    sessions: {
+      title: "Sitzungen",
+      help: "Überschreibt die Chatzeilen für einzelne Claude-Code-Sitzungen auf diesem Gerät. Verlauf, Zähler und Push-Benachrichtigungen bleiben unberührt. Du kannst in einer Sitzung auch /cache-notice:session ausführen.",
+      refresh: "Aktualisieren",
+      loading: "Sitzungen werden geladen…",
+      failed: "Sitzungen konnten nicht geladen werden: {{error}}",
+      empty: "Auf diesem Gerät gibt es noch keine aktuellen Sitzungen. Starte eine Claude-Code-Sitzung, führe sie fort oder rufe /cache-notice:session darin auf.",
+      unknownProject: "Unbekanntes Projekt",
+      defaultValue: "Standard ({{value}})",
+      resetRow: "Überschreibungen für {{name}} zurücksetzen",
+      resetDone: "{{name}} nutzt wieder die Standardeinstellungen für Hinweise im Chat",
+      globalOff: "Hinweise anzeigen ist global ausgeschaltet. Keine Sitzung zeigt Chatzeilen, bis du es wieder einschaltest.",
+      openNotices: "Hinweise im Chat öffnen"
     }
   },
   cli: {
-    usage: "Aufruf: /cache-notice:dashboard [stop | status | url], /cache-notice:pair oder /cache-notice:t3 install | uninstall | status",
+    usage: "Aufruf: /cache-notice:dashboard [stop | status | url], /cache-notice:pair, /cache-notice:t3 install | uninstall | status oder /cache-notice:session [lines off|breaks|all|default] [tools on|off|default] [final on|off|default] | reset",
     unsupported: "Der Dashboard-Server läuft nur unter macOS, Linux und Windows. Die Hinweise im Chat funktionieren auf diesem System trotzdem.",
     on: "an",
     off: "aus",
@@ -3614,6 +3632,17 @@ var de_default = {
       expires_one: "Gib ihn innerhalb von {{count}} Minute auf dem Bildschirm „Geräte“ des anderen Geräts ein. Er gilt nur einmal.",
       expires_other: "Gib ihn innerhalb von {{count}} Minuten auf dem Bildschirm „Geräte“ des anderen Geräts ein. Er gilt nur einmal.",
       hidden: "Andere Geräte können dieses Gerät noch nicht erreichen. Schalte im Dashboard unter „Geräte“ Tailnet oder LAN ein."
+    },
+    session: {
+      usage: "Aufruf: /cache-notice:session [lines off|breaks|all|default] [tools on|off|default] [final on|off|default] | reset",
+      noSession: "Die aktuelle Sitzungs-ID wurde nicht gefunden. Führe /cache-notice:session in einer Claude-Code-Sitzung aus.",
+      unknownOption: "Unbekannte Option: {{name}}. Nutze lines, tools, final oder reset.",
+      invalidValue: "{{name}}: muss einer dieser Werte sein: {{allowed}}",
+      header: "Sitzung: {{id}}",
+      line: "{{label}}: {{value}} ({{source}})",
+      sourceSession: "diese Sitzung",
+      sourceDefault: "Standard",
+      globalOff: "Hinweise anzeigen ist global ausgeschaltet; schalte es im Dashboard ein, damit Chatzeilen erscheinen."
     }
   },
   fleet: {
@@ -3733,7 +3762,8 @@ var en_default = {
     unknownChip: "{{key}}: unknown item {{name}}",
     tags: "{{key}}: up to 10 tags of at most 64 characters, without spaces or commas",
     group: "{{key}}: must be an object",
-    ntfyTopicRequired: "Set an ntfy topic before you turn on push notifications"
+    ntfyTopicRequired: "Set an ntfy topic before you turn on push notifications",
+    sessionId: "sessionId: must be 1 to 128 letters, digits, ., -, or _"
   },
   dash: {
     title: "cache-notice dashboard",
@@ -3757,12 +3787,14 @@ var en_default = {
       label: "Main",
       open: "Open menu",
       settings: "Settings",
+      sessions: "Sessions",
       push: "Push notifications",
       report: "Report",
       devices: "Devices"
     },
     tab: {
       settings: "Settings",
+      sessions: "Sessions",
       push: "Push",
       report: "Report",
       devices: "Devices"
@@ -4331,10 +4363,24 @@ var en_default = {
         connected: "Connected",
         expired: "Expired"
       }
+    },
+    sessions: {
+      title: "Sessions",
+      help: "Override chat lines for individual Claude Code sessions on this device. History, counts, and push notifications are not affected. You can also run /cache-notice:session inside a session.",
+      refresh: "Refresh",
+      loading: "Loading sessions…",
+      failed: "Couldn't load sessions: {{error}}",
+      empty: "No recent sessions on this device yet. Start or continue a Claude Code session, or run /cache-notice:session inside one.",
+      unknownProject: "Unknown project",
+      defaultValue: "Default ({{value}})",
+      resetRow: "Reset overrides for {{name}}",
+      resetDone: "{{name}} now follows the default chat notice settings",
+      globalOff: "Show notices is turned off globally, so no session shows chat lines until you turn it back on.",
+      openNotices: "Open Chat notices"
     }
   },
   cli: {
-    usage: "Usage: /cache-notice:dashboard [stop | status | url], /cache-notice:pair, or /cache-notice:t3 install | uninstall | status",
+    usage: "Usage: /cache-notice:dashboard [stop | status | url], /cache-notice:pair, /cache-notice:t3 install | uninstall | status, or /cache-notice:session [lines off|breaks|all|default] [tools on|off|default] [final on|off|default] | reset",
     unsupported: "The dashboard server runs only on macOS, Linux, and Windows. Chat notices still work on this system.",
     on: "on",
     off: "off",
@@ -4377,6 +4423,17 @@ var en_default = {
       expires_one: "Enter it on the other device's Devices screen within {{count}} minute. It works once.",
       expires_other: "Enter it on the other device's Devices screen within {{count}} minutes. It works once.",
       hidden: "Other devices cannot reach this one yet. Turn on Tailnet or LAN on the dashboard's Devices screen."
+    },
+    session: {
+      usage: "Usage: /cache-notice:session [lines off|breaks|all|default] [tools on|off|default] [final on|off|default] | reset",
+      noSession: "Could not find the current session ID. Run /cache-notice:session inside a Claude Code session.",
+      unknownOption: "Unknown option: {{name}}. Use lines, tools, final, or reset.",
+      invalidValue: "{{name}}: must be one of {{allowed}}",
+      header: "Session: {{id}}",
+      line: "{{label}}: {{value}} ({{source}})",
+      sourceSession: "this session",
+      sourceDefault: "default",
+      globalOff: "Show notices is off globally; turn it on in the dashboard for chat lines to appear."
     }
   },
   fleet: {
@@ -4496,7 +4553,8 @@ var es_default = {
     unknownChip: "{{key}}: elemento desconocido {{name}}",
     tags: "{{key}}: hasta 10 etiquetas de 64 caracteres como máximo, sin espacios ni comas",
     group: "{{key}}: debe ser un objeto",
-    ntfyTopicRequired: "Define un tema de ntfy antes de activar las notificaciones push"
+    ntfyTopicRequired: "Define un tema de ntfy antes de activar las notificaciones push",
+    sessionId: "sessionId: debe tener entre 1 y 128 letras, dígitos, ., - o _"
   },
   dash: {
     title: "Panel de cache-notice",
@@ -4520,12 +4578,14 @@ var es_default = {
       label: "Menú principal",
       open: "Abrir menú",
       settings: "Ajustes",
+      sessions: "Sesiones",
       push: "Notificaciones push",
       report: "Informe",
       devices: "Dispositivos"
     },
     tab: {
       settings: "Ajustes",
+      sessions: "Sesiones",
       push: "Push",
       report: "Informe",
       devices: "Equipos"
@@ -5094,10 +5154,24 @@ var es_default = {
         connected: "Conectado",
         expired: "Caducado"
       }
+    },
+    sessions: {
+      title: "Sesiones",
+      help: "Sobrescribe las líneas de chat para sesiones concretas de Claude Code en este dispositivo. El historial, los recuentos y las notificaciones push no cambian. También puedes ejecutar /cache-notice:session dentro de una sesión.",
+      refresh: "Actualizar",
+      loading: "Cargando sesiones…",
+      failed: "No se pudieron cargar las sesiones: {{error}}",
+      empty: "Todavía no hay sesiones recientes en este dispositivo. Inicia o continúa una sesión de Claude Code, o ejecuta /cache-notice:session dentro de una.",
+      unknownProject: "Proyecto desconocido",
+      defaultValue: "Predeterminado ({{value}})",
+      resetRow: "Restablecer ajustes de {{name}}",
+      resetDone: "{{name}} ahora usa los ajustes predeterminados de avisos en el chat",
+      globalOff: "Mostrar avisos está desactivado globalmente, así que ninguna sesión mostrará líneas de chat hasta que lo actives.",
+      openNotices: "Abrir Avisos en el chat"
     }
   },
   cli: {
-    usage: "Uso: /cache-notice:dashboard [stop | status | url], /cache-notice:pair, o /cache-notice:t3 install | uninstall | status",
+    usage: "Uso: /cache-notice:dashboard [stop | status | url], /cache-notice:pair, /cache-notice:t3 install | uninstall | status, o /cache-notice:session [lines off|breaks|all|default] [tools on|off|default] [final on|off|default] | reset",
     unsupported: "El servidor del panel solo funciona en macOS, Linux y Windows. Los avisos en el chat siguen funcionando en este sistema.",
     on: "activado",
     off: "desactivado",
@@ -5140,6 +5214,17 @@ var es_default = {
       expires_one: "Introdúcelo en la pantalla Dispositivos del otro dispositivo en {{count}} minuto. Solo sirve una vez.",
       expires_other: "Introdúcelo en la pantalla Dispositivos del otro dispositivo en {{count}} minutos. Solo sirve una vez.",
       hidden: "Los otros dispositivos todavía no pueden llegar a este. Activa Tailnet o LAN en la pantalla Dispositivos del panel."
+    },
+    session: {
+      usage: "Uso: /cache-notice:session [lines off|breaks|all|default] [tools on|off|default] [final on|off|default] | reset",
+      noSession: "No se pudo encontrar el ID de la sesión actual. Ejecuta /cache-notice:session dentro de una sesión de Claude Code.",
+      unknownOption: "Opción desconocida: {{name}}. Usa lines, tools, final o reset.",
+      invalidValue: "{{name}}: debe ser uno de {{allowed}}",
+      header: "Sesión: {{id}}",
+      line: "{{label}}: {{value}} ({{source}})",
+      sourceSession: "esta sesión",
+      sourceDefault: "predeterminado",
+      globalOff: "Mostrar avisos está desactivado globalmente; actívalo en el panel para que aparezcan las líneas de chat."
     }
   },
   fleet: {
@@ -5259,7 +5344,8 @@ var fr_default = {
     unknownChip: "{{key}} : élément inconnu {{name}}",
     tags: "{{key}} : jusqu’à 10 étiquettes de 64 caractères au plus, sans espace ni virgule",
     group: "{{key}} : doit être un objet",
-    ntfyTopicRequired: "Définissez un sujet ntfy avant d’activer les notifications push"
+    ntfyTopicRequired: "Définissez un sujet ntfy avant d’activer les notifications push",
+    sessionId: "sessionId : doit contenir de 1 à 128 lettres, chiffres, ., - ou _"
   },
   dash: {
     title: "Tableau de bord cache-notice",
@@ -5283,12 +5369,14 @@ var fr_default = {
       label: "Menu principal",
       open: "Ouvrir le menu",
       settings: "Réglages",
+      sessions: "Sessions",
       push: "Notifications push",
       report: "Rapport",
       devices: "Appareils"
     },
     tab: {
       settings: "Réglages",
+      sessions: "Sessions",
       push: "Push",
       report: "Rapport",
       devices: "Appareils"
@@ -5857,10 +5945,24 @@ var fr_default = {
         connected: "Connecté",
         expired: "Expiré"
       }
+    },
+    sessions: {
+      title: "Sessions",
+      help: "Remplace les lignes de chat pour certaines sessions Claude Code sur cet appareil. L’historique, les compteurs et les notifications push ne sont pas modifiés. Vous pouvez aussi exécuter /cache-notice:session dans une session.",
+      refresh: "Actualiser",
+      loading: "Chargement des sessions…",
+      failed: "Impossible de charger les sessions : {{error}}",
+      empty: "Aucune session récente sur cet appareil pour le moment. Démarrez ou poursuivez une session Claude Code, ou exécutez /cache-notice:session dedans.",
+      unknownProject: "Projet inconnu",
+      defaultValue: "Par défaut ({{value}})",
+      resetRow: "Réinitialiser les réglages de {{name}}",
+      resetDone: "{{name}} suit maintenant les réglages par défaut des alertes dans le chat",
+      globalOff: "Afficher les alertes est désactivé globalement : aucune session n’affiche de lignes de chat tant que vous ne le réactivez pas.",
+      openNotices: "Ouvrir Alertes dans le chat"
     }
   },
   cli: {
-    usage: "Utilisation : /cache-notice:dashboard [stop | status | url], /cache-notice:pair, ou /cache-notice:t3 install | uninstall | status",
+    usage: "Utilisation : /cache-notice:dashboard [stop | status | url], /cache-notice:pair, /cache-notice:t3 install | uninstall | status, ou /cache-notice:session [lines off|breaks|all|default] [tools on|off|default] [final on|off|default] | reset",
     unsupported: "Le serveur du tableau de bord ne fonctionne que sous macOS, Linux et Windows. Les alertes dans le chat fonctionnent quand même sur ce système.",
     on: "activé",
     off: "désactivé",
@@ -5903,6 +6005,17 @@ var fr_default = {
       expires_one: "Saisissez-le dans l'écran Appareils de l'autre appareil d'ici {{count}} minute. Il ne sert qu'une fois.",
       expires_other: "Saisissez-le dans l'écran Appareils de l'autre appareil d'ici {{count}} minutes. Il ne sert qu'une fois.",
       hidden: "Les autres appareils ne peuvent pas encore joindre celui-ci. Activez Tailnet ou LAN dans l'écran Appareils du tableau de bord."
+    },
+    session: {
+      usage: "Utilisation : /cache-notice:session [lines off|breaks|all|default] [tools on|off|default] [final on|off|default] | reset",
+      noSession: "Impossible de trouver l’identifiant de la session en cours. Exécutez /cache-notice:session dans une session Claude Code.",
+      unknownOption: "Option inconnue : {{name}}. Utilisez lines, tools, final ou reset.",
+      invalidValue: "{{name}} : doit être parmi {{allowed}}",
+      header: "Session : {{id}}",
+      line: "{{label}} : {{value}} ({{source}})",
+      sourceSession: "cette session",
+      sourceDefault: "par défaut",
+      globalOff: "Afficher les alertes est désactivé globalement ; activez-le dans le tableau de bord pour afficher les lignes de chat."
     }
   },
   fleet: {
@@ -6021,7 +6134,8 @@ var ja_default = {
     unknownChip: "{{key}}: 不明な項目 {{name}}",
     tags: "{{key}}: 空白とカンマを含まない 64 文字以内のタグを 10 個まで指定できます",
     group: "{{key}}: オブジェクトである必要があります",
-    ntfyTopicRequired: "プッシュ通知をオンにする前に ntfy のトピックを設定してください"
+    ntfyTopicRequired: "プッシュ通知をオンにする前に ntfy のトピックを設定してください",
+    sessionId: "sessionId: 1〜128 文字の英数字・.・-・_ で指定してください"
   },
   dash: {
     title: "cache-notice ダッシュボード",
@@ -6045,12 +6159,14 @@ var ja_default = {
       label: "メインメニュー",
       open: "メニューを開く",
       settings: "設定",
+      sessions: "セッション",
       push: "プッシュ通知",
       report: "レポート",
       devices: "デバイス"
     },
     tab: {
       settings: "設定",
+      sessions: "セッション",
       push: "プッシュ",
       report: "レポート",
       devices: "デバイス"
@@ -6611,10 +6727,24 @@ var ja_default = {
         connected: "接続済み",
         expired: "期限切れ"
       }
+    },
+    sessions: {
+      title: "セッション",
+      help: "このデバイスの Claude Code セッションごとにチャット行の表示を上書きします。履歴、集計、プッシュ通知には影響しません。セッション内で /cache-notice:session を実行しても変更できます。",
+      refresh: "更新",
+      loading: "セッションを読み込んでいます…",
+      failed: "セッションを読み込めませんでした: {{error}}",
+      empty: "このデバイスには最近のセッションがまだありません。Claude Code セッションを開始または続行するか、セッション内で /cache-notice:session を実行してください。",
+      unknownProject: "不明なプロジェクト",
+      defaultValue: "デフォルト（{{value}}）",
+      resetRow: "{{name}} の上書き設定をリセット",
+      resetDone: "{{name}} はデフォルトのチャット通知設定を使うようになりました",
+      globalOff: "通知を表示が全体でオフになっているため、再びオンにするまでどのセッションにもチャット行は表示されません。",
+      openNotices: "チャットの通知を開く"
     }
   },
   cli: {
-    usage: "使い方: /cache-notice:dashboard [stop | status | url]、/cache-notice:pair、または /cache-notice:t3 install | uninstall | status",
+    usage: "使い方: /cache-notice:dashboard [stop | status | url]、/cache-notice:pair、/cache-notice:t3 install | uninstall | status、または /cache-notice:session [lines off|breaks|all|default] [tools on|off|default] [final on|off|default] | reset",
     unsupported: "ダッシュボードサーバーは macOS、Linux、Windows でのみ動作します。チャットの通知はこのシステムでも使えます。",
     on: "オン",
     off: "オフ",
@@ -6656,6 +6786,17 @@ var ja_default = {
       code: "{{name}} のペアリングコード: {{code}}",
       expires_other: "{{count}} 分以内にもう一方のデバイスの「デバイス」画面で入力してください。コードは一度だけ使えます。",
       hidden: "ほかのデバイスはまだこのデバイスに接続できません。ダッシュボードの「デバイス」画面で Tailnet か LAN をオンにしてください。"
+    },
+    session: {
+      usage: "使い方: /cache-notice:session [lines off|breaks|all|default] [tools on|off|default] [final on|off|default] | reset",
+      noSession: "現在のセッション ID を取得できませんでした。Claude Code セッション内で /cache-notice:session を実行してください。",
+      unknownOption: "不明なオプション: {{name}}。lines、tools、final、または reset を指定してください。",
+      invalidValue: "{{name}}: {{allowed}} のいずれかである必要があります",
+      header: "セッション: {{id}}",
+      line: "{{label}}: {{value}}（{{source}}）",
+      sourceSession: "このセッション",
+      sourceDefault: "デフォルト",
+      globalOff: "通知を表示が全体でオフになっています。チャット行を表示するにはダッシュボードでオンにしてください。"
     }
   },
   fleet: {
@@ -6774,7 +6915,8 @@ var ko_default = {
     unknownChip: "{{key}}: 알 수 없는 항목 {{name}}",
     tags: "{{key}}: 공백과 쉼표 없이 64자 이하 태그를 10개까지 넣을 수 있습니다",
     group: "{{key}}: 객체여야 합니다",
-    ntfyTopicRequired: "푸시 알림을 켜기 전에 ntfy 토픽을 정하세요"
+    ntfyTopicRequired: "푸시 알림을 켜기 전에 ntfy 토픽을 정하세요",
+    sessionId: "sessionId: 영문·숫자·.·-·_로 된 1~128자여야 합니다"
   },
   dash: {
     title: "cache-notice 대시보드",
@@ -6798,12 +6940,14 @@ var ko_default = {
       label: "주 메뉴",
       open: "메뉴 열기",
       settings: "설정",
+      sessions: "세션",
       push: "푸시 알림",
       report: "리포트",
       devices: "기기"
     },
     tab: {
       settings: "설정",
+      sessions: "세션",
       push: "푸시",
       report: "리포트",
       devices: "기기"
@@ -7364,10 +7508,24 @@ var ko_default = {
         connected: "연결됨",
         expired: "만료됨"
       }
+    },
+    sessions: {
+      title: "세션",
+      help: "이 기기의 Claude Code 세션마다 채팅 줄 표시를 따로 정해요. 기록, 집계, 푸시 알림에는 영향을 주지 않아요. 세션 안에서 /cache-notice:session으로도 바꿀 수 있어요.",
+      refresh: "새로고침",
+      loading: "세션을 불러오는 중…",
+      failed: "세션 목록을 불러오지 못했어요: {{error}}",
+      empty: "이 기기에서 아직 최근 세션을 찾지 못했어요. Claude Code 세션을 시작하거나 이어 가거나, 세션 안에서 /cache-notice:session을 실행하세요.",
+      unknownProject: "알 수 없는 프로젝트",
+      defaultValue: "기본값 ({{value}})",
+      resetRow: "{{name}}의 세션 설정 되돌리기",
+      resetDone: "{{name}}이(가) 이제 기본 채팅 알림 설정을 따라요",
+      globalOff: "알림 표시가 전역으로 꺼져 있어서, 다시 켜기 전까지는 어느 세션에도 채팅 줄이 나타나지 않아요.",
+      openNotices: "채팅 알림 열기"
     }
   },
   cli: {
-    usage: "사용법: /cache-notice:dashboard [stop | status | url], /cache-notice:pair 또는 /cache-notice:t3 install | uninstall | status",
+    usage: "사용법: /cache-notice:dashboard [stop | status | url], /cache-notice:pair, /cache-notice:t3 install | uninstall | status 또는 /cache-notice:session [lines off|breaks|all|default] [tools on|off|default] [final on|off|default] | reset",
     unsupported: "대시보드 서버는 macOS, Linux, Windows에서만 실행됩니다. 채팅 알림은 이 시스템에서도 동작합니다.",
     on: "켜짐",
     off: "꺼짐",
@@ -7409,6 +7567,17 @@ var ko_default = {
       code: "{{name}}의 페어링 코드: {{code}}",
       expires_other: "{{count}}분 안에 다른 기기의 기기 화면에 입력하세요. 코드는 한 번만 쓸 수 있습니다.",
       hidden: "다른 기기가 아직 이 기기에 접속할 수 없습니다. 대시보드의 기기 화면에서 Tailnet이나 LAN을 켜세요."
+    },
+    session: {
+      usage: "사용법: /cache-notice:session [lines off|breaks|all|default] [tools on|off|default] [final on|off|default] | reset",
+      noSession: "현재 세션 ID를 찾지 못했습니다. Claude Code 세션 안에서 /cache-notice:session을 실행하세요.",
+      unknownOption: "알 수 없는 옵션: {{name}}. lines, tools, final 또는 reset을 쓰세요.",
+      invalidValue: "{{name}}: {{allowed}} 중 하나여야 합니다",
+      header: "세션: {{id}}",
+      line: "{{label}}: {{value}} ({{source}})",
+      sourceSession: "이 세션",
+      sourceDefault: "기본 설정",
+      globalOff: "알림 표시가 전역으로 꺼져 있습니다. 채팅 줄을 보려면 대시보드에서 켜세요."
     }
   },
   fleet: {
@@ -7527,7 +7696,8 @@ var zh_CN_default = {
     unknownChip: "{{key}}：未知项目 {{name}}",
     tags: "{{key}}：最多 10 个标签，每个不超过 64 个字符，不能含空格或逗号",
     group: "{{key}}：必须是一个对象",
-    ntfyTopicRequired: "开启推送通知前，请先设置 ntfy 主题"
+    ntfyTopicRequired: "开启推送通知前，请先设置 ntfy 主题",
+    sessionId: "sessionId：必须为 1 到 128 个字母、数字、.、- 或 _"
   },
   dash: {
     title: "cache-notice 仪表板",
@@ -7551,12 +7721,14 @@ var zh_CN_default = {
       label: "主菜单",
       open: "打开菜单",
       settings: "设置",
+      sessions: "会话",
       push: "推送通知",
       report: "报告",
       devices: "设备"
     },
     tab: {
       settings: "设置",
+      sessions: "会话",
       push: "推送",
       report: "报告",
       devices: "设备"
@@ -8117,10 +8289,24 @@ var zh_CN_default = {
         connected: "已连接",
         expired: "已过期"
       }
+    },
+    sessions: {
+      title: "会话",
+      help: "为此设备上的单个 Claude Code 会话覆盖聊天行显示。历史记录、计数和推送通知不受影响。也可以在会话中运行 /cache-notice:session。",
+      refresh: "刷新",
+      loading: "正在加载会话…",
+      failed: "无法加载会话：{{error}}",
+      empty: "此设备上还没有最近的会话。请开始或继续一个 Claude Code 会话，或在会话中运行 /cache-notice:session。",
+      unknownProject: "未知项目",
+      defaultValue: "默认（{{value}}）",
+      resetRow: "重置 {{name}} 的会话设置",
+      resetDone: "{{name}} 现在遵循默认聊天提醒设置",
+      globalOff: "显示提醒已全局关闭，重新开启前任何会话都不会显示聊天行。",
+      openNotices: "打开聊天提醒"
     }
   },
   cli: {
-    usage: "用法：/cache-notice:dashboard [stop | status | url]、/cache-notice:pair，或 /cache-notice:t3 install | uninstall | status",
+    usage: "用法：/cache-notice:dashboard [stop | status | url]、/cache-notice:pair、/cache-notice:t3 install | uninstall | status，或 /cache-notice:session [lines off|breaks|all|default] [tools on|off|default] [final on|off|default] | reset",
     unsupported: "仪表板服务器只能在 macOS、Linux 和 Windows 上运行。在这个系统上，聊天提醒仍然可用。",
     on: "开",
     off: "关",
@@ -8162,6 +8348,17 @@ var zh_CN_default = {
       code: "{{name}} 的配对码：{{code}}",
       expires_other: "请在 {{count}} 分钟内在另一台设备的“设备”页面输入。此码只能使用一次。",
       hidden: "其他设备暂时无法连接到本设备。请在仪表板的“设备”页面打开 Tailnet 或 LAN。"
+    },
+    session: {
+      usage: "用法：/cache-notice:session [lines off|breaks|all|default] [tools on|off|default] [final on|off|default] | reset",
+      noSession: "找不到当前会话 ID。请在 Claude Code 会话内运行 /cache-notice:session。",
+      unknownOption: "未知选项：{{name}}。请使用 lines、tools、final 或 reset。",
+      invalidValue: "{{name}}：必须是 {{allowed}} 之一",
+      header: "会话：{{id}}",
+      line: "{{label}}：{{value}}（{{source}}）",
+      sourceSession: "此会话",
+      sourceDefault: "默认",
+      globalOff: "显示提醒已全局关闭；请在仪表板中开启以显示聊天行。"
     }
   },
   fleet: {
@@ -8360,6 +8557,10 @@ function pushContent(stats, context, settings) {
   return { title: renderTemplate(titleTemplate(settings), values), message, tags: [...pushFormat.tags], priority: pushFormat.priority };
 }
 
+// src/sessions.mjs
+import fs5 from "node:fs";
+import path5 from "node:path";
+
 // src/settings.mjs
 import fs4 from "node:fs";
 var FORMATS = Object.freeze(["detailed", "compact"]);
@@ -8516,6 +8717,18 @@ function normalizeSettings(input) {
   return settings;
 }
 var SETTINGS_KEYS = Object.freeze(Object.keys(VALIDATORS));
+var SESSION_OVERRIDE_KEYS = Object.freeze(["responseLines", "notifyOnToolResponses", "notifyOnFinalResponse"]);
+function normalizeSessionOverrides(input) {
+  if (!isPlainObject(input)) throw new SettingsError("error.notObject");
+  const unknown = Object.keys(input).filter((key) => !SESSION_OVERRIDE_KEYS.includes(key));
+  if (unknown.length) throw new SettingsError("error.unknownKeys", { keys: unknown.join(", ") }, { unknownKeys: unknown });
+  const overrides = {};
+  for (const key of SESSION_OVERRIDE_KEYS) {
+    if (input[key] !== void 0 && input[key] !== null) overrides[key] = VALIDATORS[key](input[key], key);
+  }
+  return overrides;
+}
+var applySessionOverrides = (settings, overrides) => overrides && Object.keys(overrides).length ? { ...settings, ...overrides } : settings;
 function readSettings(file) {
   if (!fs4.existsSync(file)) return normalizeSettings({});
   return normalizeSettings(JSON.parse(fs4.readFileSync(file, "utf8")));
@@ -8524,10 +8737,63 @@ function readNtfyToken(file) {
   return fs4.existsSync(file) ? fs4.readFileSync(file, "utf8").trim() || null : null;
 }
 
+// src/sessions.mjs
+var SESSION_VERSION = 1;
+var PLAIN_TTL_MS = 7 * 864e5;
+var OVERRIDDEN_TTL_MS = 30 * 864e5;
+var SESSION_ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/;
+var META_SUFFIX = ".meta.json";
+var OVERRIDES_SUFFIX = ".overrides.json";
+var isSessionId = (value) => typeof value === "string" && SESSION_ID.test(value) && !value.includes("..");
+var metaPath = (dir2, id) => path5.join(dir2, `${id}${META_SUFFIX}`);
+var overridesPath = (dir2, id) => path5.join(dir2, `${id}${OVERRIDES_SUFFIX}`);
+var cleanText = (value) => typeof value === "string" && value.trim() ? value.trim() : null;
+var validIso = (value) => typeof value === "string" && !Number.isNaN(Date.parse(value)) ? value : null;
+function readMeta(file) {
+  try {
+    if (!fs5.existsSync(file)) return null;
+    const parsed = JSON.parse(fs5.readFileSync(file, "utf8"));
+    return typeof parsed === "object" && parsed !== null && !Array.isArray(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+function readOverridesFile(file) {
+  if (!fs5.existsSync(file)) return { updatedAt: null, overrides: {} };
+  const parsed = JSON.parse(fs5.readFileSync(file, "utf8"));
+  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) throw new SettingsError("error.notObject");
+  const raw = parsed.overrides === void 0 ? {} : parsed.overrides;
+  return { updatedAt: validIso(parsed.updatedAt), overrides: normalizeSessionOverrides(raw) };
+}
+function readSessionOverrides(dir2, sessionId) {
+  if (!isSessionId(sessionId)) return {};
+  return readOverridesFile(overridesPath(dir2, sessionId)).overrides;
+}
+function touchSession(dir2, { sessionId, cwd = null, gitBranch = null, model = null, at } = {}, { now = Date.now } = {}) {
+  if (!isSessionId(sessionId)) return null;
+  const file = metaPath(dir2, sessionId);
+  const existing = readMeta(file);
+  const seenMs = Number.isFinite(at) ? at : now();
+  const seenIso = new Date(seenMs).toISOString();
+  const prevFirst = validIso(existing?.firstSeenAt);
+  const prevLast = validIso(existing?.lastSeenAt);
+  const firstSeenAt = prevFirst && Date.parse(prevFirst) <= seenMs ? prevFirst : seenIso;
+  const lastSeenAt = prevLast && Date.parse(prevLast) >= seenMs ? prevLast : seenIso;
+  const cleanCwd = cleanText(cwd);
+  const project = (cleanCwd ? path5.basename(cleanCwd) : null) ?? cleanText(existing?.project) ?? null;
+  const branch = cleanText(gitBranch) ?? cleanText(existing?.gitBranch) ?? null;
+  const cleanModel = cleanText(model);
+  const modelName = (cleanModel && cleanModel !== "<synthetic>" ? cleanModel : null) ?? cleanText(existing?.model) ?? null;
+  const meta = { v: SESSION_VERSION, sessionId, project, gitBranch: branch, model: modelName, firstSeenAt, lastSeenAt };
+  writeFileAtomic(file, `${JSON.stringify(meta, null, 2)}
+`);
+  return meta;
+}
+
 // src/transcript.mjs
 import { createHash } from "node:crypto";
-import fs5 from "node:fs";
-import path5 from "node:path";
+import fs6 from "node:fs";
+import path6 from "node:path";
 var CHUNK_BYTES = 1 << 20;
 var RECORD_WAIT_MS = 2e3;
 var RECORD_POLL_MS = 25;
@@ -8561,11 +8827,13 @@ function responseFrom(entry) {
     toolUseIds: new Set(blocks.filter((block) => block.type === "tool_use").map((block) => block.id)),
     stopReasons: new Set(message.stop_reason ? [message.stop_reason] : []),
     synthetic: message.model === SYNTHETIC_MODEL,
-    effort: entry.perTurnEffort ?? null
+    effort: entry.perTurnEffort ?? null,
+    branch: typeof entry.gitBranch === "string" && entry.gitBranch.trim() ? entry.gitBranch.trim() : null
   };
 }
 function mergeLine(response, line) {
   response.advisor ||= line.advisor;
+  response.branch ??= line.branch;
   for (const type of line.blockTypes) response.blockTypes.add(type);
   for (const id of line.toolUseIds) response.toolUseIds.add(id);
   for (const reason of line.stopReasons) response.stopReasons.add(reason);
@@ -8581,16 +8849,16 @@ function timelineItem(line, { users }) {
 var isUser = (item) => item.promptId !== void 0;
 var isResponse = (item) => item.id !== void 0;
 function readLinesBackward(transcriptPath, visit) {
-  const fd = fs5.openSync(transcriptPath, "r");
+  const fd = fs6.openSync(transcriptPath, "r");
   try {
-    let position = fs5.fstatSync(fd).size;
+    let position = fs6.fstatSync(fd).size;
     let carry = Buffer.alloc(0);
     let unfinishedTail = true;
     while (position > 0) {
       const size = Math.min(CHUNK_BYTES, position);
       position -= size;
       const chunk = Buffer.alloc(size);
-      fs5.readSync(fd, chunk, 0, size, position);
+      fs6.readSync(fd, chunk, 0, size, position);
       const data2 = Buffer.concat([chunk, carry]);
       let end = data2.length;
       let newline = data2.lastIndexOf(10, end - 1);
@@ -8606,7 +8874,7 @@ function readLinesBackward(transcriptPath, visit) {
       carry = data2.subarray(0, end);
     }
   } finally {
-    fs5.closeSync(fd);
+    fs6.closeSync(fd);
   }
 }
 function pairAt(timeline, index) {
@@ -8824,10 +9092,10 @@ async function waitForResponse(transcriptPath, input, { waitMs = RECORD_WAIT_MS 
     `the response this ${input.hook_event_name} hook ran for was not in the transcript`
   );
 }
-var modelCallsPath = (transcriptPath) => path5.join(path5.dirname(transcriptPath), path5.basename(transcriptPath, ".jsonl"), "subagents", "model-calls", "calls.jsonl.record");
+var modelCallsPath = (transcriptPath) => path6.join(path6.dirname(transcriptPath), path6.basename(transcriptPath, ".jsonl"), "subagents", "model-calls", "calls.jsonl.record");
 var isCompactionCall = (entry) => entry.type === "attachment" && entry.attachment?.type === "model_call" && entry.attachment.source === "compact";
 function lastCompaction(recordPath, promptId) {
-  if (!fs5.existsSync(recordPath)) return null;
+  if (!fs6.existsSync(recordPath)) return null;
   let response = null;
   let prompt = null;
   let request = null;
@@ -8879,22 +9147,32 @@ async function waitForCompaction(transcriptPath, input, { waitMs = RECORD_WAIT_M
 
 // src/notice.mjs
 var showsLine = (stats, settings) => settings.responseLines === "all" || settings.responseLines === "breaks" && stats.broken;
-async function compactionNotice(input, settings) {
+function recordSession(paths, info) {
+  try {
+    touchSession(paths.sessions, info);
+  } catch (error) {
+    appendLog(paths, `sessions: ${errorText(error)}`);
+  }
+}
+async function compactionNotice(input, settings, effective, paths) {
   const pair = await waitForCompaction(input.transcript_path, input);
+  if (pair) recordSession(paths, { sessionId: input.session_id, cwd: input.cwd, gitBranch: pair.previous?.branch ?? null, model: pair.latest.model, at: pair.latest.at });
   const stats = pair && cacheReuse(pair, settings);
-  return stats && showsLine(stats, settings) ? { systemMessage: responseLine(stats, settings) } : null;
+  return stats && showsLine(stats, effective) ? { systemMessage: responseLine(stats, settings) } : null;
 }
 async function runNotice(input, { paths, send = sendPush, hostname, pluginVersion: pluginVersion2 = null } = {}) {
   const settings = readSettings(paths.settings);
   if (!settings.enabled || input.agent_id) return null;
-  if (input.hook_event_name === "SessionStart") return compactionNotice(input, settings);
+  const effective = applySessionOverrides(settings, readSessionOverrides(paths.sessions, input.session_id));
+  if (input.hook_event_name === "SessionStart") return compactionNotice(input, settings, effective, paths);
   const finalResponse = input.hook_event_name === "Stop";
   const pair = await waitForResponse(input.transcript_path, input);
+  recordSession(paths, { sessionId: input.session_id, cwd: input.cwd, gitBranch: pair.latest?.branch ?? null, model: pair.latest?.synthetic ? null : pair.latest?.model ?? null, at: pair.latest?.at });
   const stats = cacheReuse(pair, settings);
   if (stats) await countResponse(paths.counts, { at: pair.latest.at, broken: stats.broken }).catch((error) => appendLog(paths, `counts: ${errorText(error)}`));
   const lines = [];
-  const showResponse = finalResponse ? settings.notifyOnFinalResponse : settings.notifyOnToolResponses;
-  if (stats && showResponse && showsLine(stats, settings)) lines.push(responseLine(stats, settings));
+  const showResponse = finalResponse ? effective.notifyOnFinalResponse : effective.notifyOnToolResponses;
+  if (stats && showResponse && showsLine(stats, effective)) lines.push(responseLine(stats, settings));
   if ((settings.turnSummary === "every" || finalResponse && settings.turnSummary === "end") && input.prompt_id) {
     const summary = turnSummary(turnPairs(input.transcript_path, input.prompt_id), settings);
     if (summary) lines.push(summaryLine(summary, settings, { running: !finalResponse }));
@@ -8914,20 +9192,20 @@ async function runNotice(input, { paths, send = sendPush, hostname, pluginVersio
 }
 
 // src/plugin.mjs
-import fs6 from "node:fs";
-import path6 from "node:path";
+import fs7 from "node:fs";
+import path7 from "node:path";
 import { fileURLToPath } from "node:url";
-var moduleDir = (url) => path6.dirname(fileURLToPath(url));
-var manifestPath = (root) => path6.join(root, ".claude-plugin", "plugin.json");
+var moduleDir = (url) => path7.dirname(fileURLToPath(url));
+var manifestPath = (root) => path7.join(root, ".claude-plugin", "plugin.json");
 function findPluginRoot(startDir) {
-  for (let dir2 = startDir; ; dir2 = path6.dirname(dir2)) {
-    if (fs6.existsSync(manifestPath(dir2))) return dir2;
-    if (path6.dirname(dir2) === dir2) throw new Error(`no .claude-plugin/plugin.json above ${startDir}`);
+  for (let dir2 = startDir; ; dir2 = path7.dirname(dir2)) {
+    if (fs7.existsSync(manifestPath(dir2))) return dir2;
+    if (path7.dirname(dir2) === dir2) throw new Error(`no .claude-plugin/plugin.json above ${startDir}`);
   }
 }
 function pluginVersion(root) {
   const file = manifestPath(root);
-  return fs6.existsSync(file) ? JSON.parse(fs6.readFileSync(file, "utf8")).version ?? null : null;
+  return fs7.existsSync(file) ? JSON.parse(fs7.readFileSync(file, "utf8")).version ?? null : null;
 }
 
 // src/hook.mjs

@@ -6,6 +6,7 @@ import test from "node:test";
 import { readHistory } from "../src/history.mjs";
 import { runNotice } from "../src/notice.mjs";
 import { pluginVersion } from "../src/plugin.mjs";
+import { readSession, writeSessionOverrides } from "../src/sessions.mjs";
 import { waitForCompaction } from "../src/transcript.mjs";
 import { MINUTE, ROOT, T0, apiRequest, appendModelCalls, compaction, entry, modelCallLines, requestShape, synthetic, tempData, transcript, userLine } from "./helpers.mjs";
 
@@ -30,7 +31,7 @@ test("the hook writes the response line and the turn summary in the chosen langu
     userLine("p1", T0 - 30_000, "prompt"),
     entry("msg_a", T0, { read: 0, write: 200_000 }, { effort: "xhigh", content: [{ type: "tool_use", id: "t1" }] }),
     userLine("p1", T0 + 10_000),
-    entry("msg_b", T0 + MINUTE, { read: 10_000, write: 195_000 }, { effort: "high", content: [{ type: "text", text: "done" }] }),
+    entry("msg_b", T0 + MINUTE, { read: 10_000, write: 195_000 }, { effort: "high", branch: "feat/demo", content: [{ type: "text", text: "done" }] }),
   ]);
   const { lines } = runHook(paths, { responseLines: "all", turnSummary: "end", language: "ko" }, { hook_event_name: "Stop", transcript_path: file, prompt_id: "p1", session_id: "session-1", cwd: "/tmp/project-x" });
   assert.deepEqual(lines, ["🔴 4.8% ｜ 📥 10,000 ｜ ✍️ 195,000 ｜ ⏳ 1시간 ｜ ⏱ 1분 ｜ opus-5-5 ｜ 캐시 깨짐: effort xhigh→high", "📊 응답 2 ｜ 🟡 2.4% ｜ 📥 10,000 ｜ ✍️ 395,000 ｜ 🔴 1 ｜ ⏱ 1분 30초"]);
@@ -55,6 +56,53 @@ test("the hook writes the response line and the turn summary in the chosen langu
     },
   ]);
   assert.deepEqual(JSON.parse(fs.readFileSync(paths.counts, "utf8")), { "2026-12-10T09": { responses: 1, breaks: 1 } });
+  const meta = readSession(paths.sessions, "session-1");
+  assert.deepEqual([meta.id, meta.project, meta.gitBranch, meta.model], ["session-1", "project-x", "feat/demo", "claude-opus-5-5"]);
+});
+
+test("per-session overrides control chat lines per session without changing counts, history, push, or other sessions", async () => {
+  const paths = tempData();
+  fs.mkdirSync(paths.data, { recursive: true });
+  fs.writeFileSync(paths.settings, JSON.stringify({ responseLines: "all", notifyOnToolResponses: true, notifyOnFinalResponse: true, pushNotification: "all", ntfyTopic: "topic" }));
+  const toolFile = transcript([
+    userLine("p1", T0 - 30_000, "prompt"),
+    entry("msg_a", T0, { read: 0, write: 200_000 }, { content: [{ type: "tool_use", id: "toolu_a" }] }),
+  ]);
+  const stopFile = transcript([
+    userLine("p1", T0 - 30_000, "prompt"),
+    entry("msg_a", T0, { read: 0, write: 200_000 }, { content: [{ type: "tool_use", id: "toolu_a" }] }),
+    userLine("p1", T0 + 10_000),
+    entry("msg_b", T0 + MINUTE, { read: 10_000, write: 195_000 }, { content: [{ type: "text", text: "done" }] }),
+  ]);
+  writeSessionOverrides(paths.sessions, "quiet", { responseLines: "off" });
+  writeSessionOverrides(paths.sessions, "final-only", { notifyOnToolResponses: false, notifyOnFinalResponse: true });
+  const pushes = [];
+  const send = async (settings, content) => pushes.push(content);
+
+  const quietStop = await runNotice({ hook_event_name: "Stop", transcript_path: stopFile, prompt_id: "p1", session_id: "quiet", cwd: "/tmp/p" }, { paths, send });
+  assert.equal(quietStop, null, "responseLines off hides the chat line for this session");
+  assert.equal(pushes.length, 1, "push is unaffected by per-session chat-line overrides");
+  const device = JSON.parse(fs.readFileSync(paths.device, "utf8"));
+  assert.equal(readHistory(paths.history, null, device.id).entries.length, 1, "history is unaffected");
+  assert.deepEqual(JSON.parse(fs.readFileSync(paths.counts, "utf8"))["2026-12-10T09"], { responses: 1, breaks: 1 }, "counts are unaffected");
+
+  const toolQuiet = await runNotice({ hook_event_name: "PostToolBatch", transcript_path: toolFile, prompt_id: "p1", session_id: "final-only", cwd: "/tmp/p", tool_calls: [{ tool_use_id: "toolu_a" }] }, { paths, send });
+  assert.equal(toolQuiet, null, "notifyOnToolResponses false hides the tool line for this session");
+  const finalShown = await runNotice({ hook_event_name: "Stop", transcript_path: stopFile, prompt_id: "p1", session_id: "final-only", cwd: "/tmp/p" }, { paths, send });
+  assert.ok(finalShown?.systemMessage.startsWith("🔴"), "notifyOnFinalResponse true keeps the final line");
+
+  const otherSession = await runNotice({ hook_event_name: "PostToolBatch", transcript_path: toolFile, prompt_id: "p1", session_id: "other", cwd: "/tmp/p", tool_calls: [{ tool_use_id: "toolu_a" }] }, { paths, send });
+  assert.ok(otherSession?.systemMessage.startsWith("🟡"), "other sessions still follow global defaults");
+
+  const compactFile = transcript([userLine("p1", T0 - 30_000, "prompt"), entry("msg_a", T0, { read: 300_000, write: 20_000 }), compaction(T0 + 50 * MINUTE)]);
+  appendModelCalls(compactFile, modelCallLines("c1", { promptId: "p2", at: T0 + 49 * MINUTE, cache: { read: 318_000, write: 2_000 } }));
+  const compactMuted = await runNotice({ hook_event_name: "SessionStart", source: "compact", transcript_path: compactFile, prompt_id: "p2", session_id: "quiet", cwd: "/tmp/p" }, { paths });
+  assert.equal(compactMuted, null, "compaction notice follows per-session responseLines override");
+
+  fs.writeFileSync(paths.settings, JSON.stringify({ enabled: false, responseLines: "off" }));
+  writeSessionOverrides(paths.sessions, "other", { responseLines: "all" });
+  const globallyOff = await runNotice({ hook_event_name: "Stop", transcript_path: stopFile, prompt_id: "p1", session_id: "other", cwd: "/tmp/p" }, { paths });
+  assert.equal(globallyOff, null, "global Show notices off still suppresses every session");
 });
 
 test("the hour counters count every judged main response, and skip subagent and Claude Code's own responses", async () => {
@@ -185,12 +233,13 @@ test("prompt text, response text, and tool output never reach the hook's output 
     entry("msg_a", T0, { read: 0, write: 200_000 }, { content: [{ type: "thinking", thinking: marker }, { type: "text", text: marker }, { type: "tool_use", id: "toolu_a", input: { command: marker } }, { type: "server_tool_use", id: "srvtoolu_a", name: "advisor", input: { note: marker } }, { type: "advisor_tool_result", tool_use_id: "srvtoolu_a", content: { type: "advisor_result", text: marker } }] }),
   ]);
   const settings = { responseLines: "all", turnSummary: "every", history: true };
-  const outputs = [runHook(paths, settings, { hook_event_name: "PostToolBatch", transcript_path: file, prompt_id: "p1", cwd: "/tmp/p", tool_calls: [{ tool_use_id: "toolu_a", tool_input: { command: marker }, tool_response: marker }] }).out];
+  const outputs = [runHook(paths, settings, { hook_event_name: "PostToolBatch", transcript_path: file, prompt_id: "p1", session_id: "secret-sess", cwd: "/tmp/p", tool_calls: [{ tool_use_id: "toolu_a", tool_input: { command: marker }, tool_response: marker }] }).out];
   fs.appendFileSync(file, `${userLine("p1", T0 + 10_000, [{ type: "tool_result", tool_use_id: "toolu_a", content: `output ${marker}` }])}\n`);
   fs.appendFileSync(file, `${requestShape("s2", { system: ["billing header", `prompt ${marker}`], tools: ["SendMessage", "Monitor"], description: marker })}\n`);
   fs.appendFileSync(file, `${apiRequest("r2", { shape: "s2", base: "r1", keep: 1, tail: ["h2"] })}\n`);
   fs.appendFileSync(file, `${entry("msg_b", T0 + MINUTE, { read: 10_000, write: 195_000 }, { content: [{ type: "text", text: `answer ${marker}` }] })}\n`);
-  outputs.push(runHook(paths, settings, { hook_event_name: "Stop", transcript_path: file, prompt_id: "p1", cwd: "/tmp/p", last_assistant_message: `answer ${marker}` }).out);
+  outputs.push(runHook(paths, settings, { hook_event_name: "Stop", transcript_path: file, prompt_id: "p1", session_id: "secret-sess", cwd: "/tmp/p", last_assistant_message: `answer ${marker}` }).out);
+  assert.ok(fs.existsSync(path.join(paths.sessions, "secret-sess.meta.json")), "session metadata file is checked for secret markers");
   assert.ok(outputs.every(Boolean), "the hook produced lines to check");
   assert.match(outputs[1], /tools \+Monitor/, "the tool name is shown while its description is not");
   fs.appendFileSync(file, `{"type":"assistant","broken ${marker}\n`);

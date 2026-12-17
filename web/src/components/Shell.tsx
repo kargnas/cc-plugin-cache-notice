@@ -1,19 +1,20 @@
-import { BellRing, ChartScatter, Menu, MonitorSmartphone, Settings2, X, type LucideIcon } from "lucide-react";
+import { BellRing, ChartScatter, Menu, MessagesSquare, MonitorSmartphone, Settings2, X, type LucideIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { href, useRoute, type Route } from "../router";
 import { Devices } from "../screens/Devices";
 import { PushFormat } from "../screens/PushFormat";
 import { Report } from "../screens/Report";
+import { Sessions } from "../screens/Sessions";
 import { SettingsScreen, useChangedCount } from "../screens/Settings";
 import { CATEGORIES, type Category } from "../screens/settings-defs";
 import { useApp } from "../state";
 import { cn } from "./ui";
 
-export const SCREENS = ["settings", "push", "report", "devices"] as const;
+export const SCREENS = ["settings", "sessions", "push", "report", "devices"] as const;
 export type Screen = (typeof SCREENS)[number];
 
-const ICONS: Record<Screen, LucideIcon> = { settings: Settings2, push: BellRing, report: ChartScatter, devices: MonitorSmartphone };
+const ICONS: Record<Screen, LucideIcon> = { settings: Settings2, sessions: MessagesSquare, push: BellRing, report: ChartScatter, devices: MonitorSmartphone };
 
 function useLinks(device: string | null) {
   return SCREENS.map((screen) => ({ screen, href: href([screen], screen === "settings" || screen === "push" ? { device } : {}), Icon: ICONS[screen] }));
@@ -164,6 +165,7 @@ export function Shell({ screen, device }: { screen: Screen; device: string | nul
         </header>
         <main className="mx-auto w-full max-w-6xl min-w-0 flex-1 px-4 pt-4 max-md:pointer-coarse:pb-20">
           {screen === "settings" && <SettingsScreen route={route} device={device} />}
+          {screen === "sessions" && <Sessions />}
           {screen === "push" && <PushFormat device={device} />}
           {screen === "report" && <Report route={route} />}
           {screen === "devices" && <Devices />}

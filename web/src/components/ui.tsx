@@ -1,5 +1,5 @@
 import { Check, ChevronsUpDown, CircleAlert, Info, LoaderCircle, TriangleAlert } from "lucide-react";
-import { createContext, useCallback, useContext, useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type KeyboardEvent, type ReactNode } from "react";
+import { createContext, Fragment, useCallback, useContext, useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type KeyboardEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 export const cn = (...classes: (string | false | null | undefined)[]) => classes.filter(Boolean).join(" ");
@@ -194,7 +194,7 @@ export function Segmented<T extends string>({ value, options, onChange, label, d
   );
 }
 
-export type PopUpOption<T extends string> = { value: T; label: string; detail?: string; lang?: string };
+export type PopUpOption<T extends string> = { value: T; label: string; detail?: string; lang?: string; separatorBefore?: boolean };
 
 const POPUP_LOOKS = {
   field: { trigger: "h-8 gap-1.5 bg-secondary pr-1.5 pl-2.5 text-body hover:bg-foreground/7 aria-expanded:bg-foreground/7 any-pointer-coarse:h-10", empty: "text-muted-foreground", chevron: "size-3.5 text-muted-foreground" },
@@ -336,22 +336,24 @@ export function PopUpButton<T extends string>({
           </li>
         )}
         {options.map((option, index) => (
-          <li
-            key={option.value}
-            id={`${menuId}-${index}`}
-            role="option"
-            aria-selected={index === chosen}
-            lang={option.lang}
-            onPointerMove={() => setActive(index)}
-            onClick={() => pick(index)}
-            className={cn("flex items-center gap-6 rounded-md px-2 text-body", option.detail ? "py-1 any-pointer-coarse:py-2" : "h-7.5 any-pointer-coarse:h-11", index === active && "bg-primary/10 dark:bg-primary/14")}
-          >
-            <span className="min-w-0 flex-1">
-              <span className="block truncate">{option.label}</span>
-              {option.detail && <span className="line-clamp-2 text-caption text-muted-foreground wrap-anywhere">{option.detail}</span>}
-            </span>
-            {chosen !== -1 && <Check aria-hidden className={cn("size-4 shrink-0 text-primary", index !== chosen && "invisible")} />}
-          </li>
+          <Fragment key={option.value}>
+            {option.separatorBefore && <li role="separator" aria-hidden className="my-1 border-t" />}
+            <li
+              id={`${menuId}-${index}`}
+              role="option"
+              aria-selected={index === chosen}
+              lang={option.lang}
+              onPointerMove={() => setActive(index)}
+              onClick={() => pick(index)}
+              className={cn("flex items-center gap-6 rounded-md px-2 text-body", option.detail ? "py-1 any-pointer-coarse:py-2" : "h-7.5 any-pointer-coarse:h-11", index === active && "bg-primary/10 dark:bg-primary/14")}
+            >
+              <span className="min-w-0 flex-1">
+                <span className="block truncate">{option.label}</span>
+                {option.detail && <span className="line-clamp-2 text-caption text-muted-foreground wrap-anywhere">{option.detail}</span>}
+              </span>
+              {chosen !== -1 && <Check aria-hidden className={cn("size-4 shrink-0 text-primary", index !== chosen && "invisible")} />}
+            </li>
+          </Fragment>
         ))}
       </ul>
     </>

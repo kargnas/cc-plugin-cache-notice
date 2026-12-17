@@ -37,12 +37,13 @@ test("the bundled SessionStart records the root, writes launchers, registers the
   const tools = fakeServiceTools();
   const env = { ...process.env, HOME: home, PATH: `${tools.bin}:/usr/bin:/bin` };
   delete env.XDG_CONFIG_HOME;
-  const result = spawnSync(process.execPath, [dist("session-start.mjs"), "--data", paths.data], { env, input: "{}" });
+  const result = spawnSync(process.execPath, [dist("session-start.mjs"), "--data", paths.data], { env, input: JSON.stringify({ session_id: "sess-dist", cwd: "/tmp/demo-project", model: "claude-opus-5-5" }) });
   assert.equal(result.status, 0, result.stderr.toString());
   assert.equal(result.stdout.toString(), "");
   assert.equal(fs.readFileSync(paths.currentRoot, "utf8").trim(), ROOT);
   assert.ok(fs.statSync(paths.serverLauncher).mode & 0o100);
   assert.equal(fs.existsSync(paths.log), false, result.stderr.toString());
+  assert.equal(JSON.parse(fs.readFileSync(path.join(paths.sessions, "sess-dist.meta.json"), "utf8")).project, "demo-project");
   const registered = process.platform === "darwin" ? "launchctl bootstrap" : "systemctl --user enable --now cache-notice.service";
   assert.ok(tools.calls().some((call) => call.startsWith(registered)), tools.calls().join("\n"));
 });

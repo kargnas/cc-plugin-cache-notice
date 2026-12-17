@@ -118,3 +118,31 @@ export type ZgapStatus = {
   pendingExpiresAt?: string;
   reason?: string;
 };
+
+export type SessionOverrides = {
+  responseLines?: "breaks" | "all" | "off";
+  notifyOnToolResponses?: boolean;
+  notifyOnFinalResponse?: boolean;
+};
+
+export type SessionOverridePatch = {
+  responseLines?: "breaks" | "all" | "off" | null;
+  notifyOnToolResponses?: boolean | null;
+  notifyOnFinalResponse?: boolean | null;
+};
+
+export type SessionEntry = {
+  id: string;
+  project: string | null;
+  gitBranch: string | null;
+  model: string | null;
+  firstSeenAt: string | null;
+  lastSeenAt: string | null;
+  updatedAt: string | null;
+  overrides: SessionOverrides;
+};
+
+export type SessionsResponse = {
+  sessions: SessionEntry[];
+  defaults: Pick<Settings, "enabled" | "responseLines" | "notifyOnToolResponses" | "notifyOnFinalResponse">;
+};
