@@ -21,6 +21,7 @@ export function dataPaths(data) {
     peers: path.join(data, "peers.json"),
     zgap: path.join(data, "zgap.json"),
     zgapLock: path.join(data, "zgap.lock"),
+    sessions: path.join(data, "sessions"),
     tailnetServe: path.join(data, "tailnet-serve.json"),
     currentRoot: path.join(data, "current-root"),
     bin,

@@ -57,7 +57,8 @@
     "unknownChip": "{{key}}：未知项目 {{name}}",
     "tags": "{{key}}：最多 10 个标签，每个不超过 64 个字符，不能含空格或逗号",
     "group": "{{key}}：必须是一个对象",
-    "ntfyTopicRequired": "开启推送通知前，请先设置 ntfy 主题"
+    "ntfyTopicRequired": "开启推送通知前，请先设置 ntfy 主题",
+    "sessionId": "sessionId：必须为 1 到 128 个字母、数字、.、- 或 _"
   },
   "dash": {
     "title": "cache-notice 仪表板",
@@ -81,12 +82,14 @@
       "label": "主菜单",
       "open": "打开菜单",
       "settings": "设置",
+      "sessions": "会话",
       "push": "推送通知",
       "report": "报告",
       "devices": "设备"
     },
     "tab": {
       "settings": "设置",
+      "sessions": "会话",
       "push": "推送",
       "report": "报告",
       "devices": "设备"
@@ -647,10 +650,24 @@
         "connected": "已连接",
         "expired": "已过期"
       }
+    },
+    "sessions": {
+      "title": "会话",
+      "help": "为此设备上的单个 Claude Code 会话覆盖聊天行显示。历史记录、计数和推送通知不受影响。也可以在会话中运行 /cache-notice:session。",
+      "refresh": "刷新",
+      "loading": "正在加载会话…",
+      "failed": "无法加载会话：{{error}}",
+      "empty": "此设备上还没有最近的会话。请开始或继续一个 Claude Code 会话，或在会话中运行 /cache-notice:session。",
+      "unknownProject": "未知项目",
+      "defaultValue": "默认（{{value}}）",
+      "resetRow": "重置 {{name}} 的会话设置",
+      "resetDone": "{{name}} 现在遵循默认聊天提醒设置",
+      "globalOff": "显示提醒已全局关闭，重新开启前任何会话都不会显示聊天行。",
+      "openNotices": "打开聊天提醒"
     }
   },
   "cli": {
-    "usage": "用法：/cache-notice:dashboard [stop | status | url]、/cache-notice:pair，或 /cache-notice:t3 install | uninstall | status",
+    "usage": "用法：/cache-notice:dashboard [stop | status | url]、/cache-notice:pair、/cache-notice:t3 install | uninstall | status，或 /cache-notice:session [lines off|breaks|all|default] [tools on|off|default] [final on|off|default] | reset",
     "unsupported": "仪表板服务器只能在 macOS、Linux 和 Windows 上运行。在这个系统上，聊天提醒仍然可用。",
     "on": "开",
     "off": "关",
@@ -692,6 +709,17 @@
       "code": "{{name}} 的配对码：{{code}}",
       "expires_other": "请在 {{count}} 分钟内在另一台设备的“设备”页面输入。此码只能使用一次。",
       "hidden": "其他设备暂时无法连接到本设备。请在仪表板的“设备”页面打开 Tailnet 或 LAN。"
+    },
+    "session": {
+      "usage": "用法：/cache-notice:session [lines off|breaks|all|default] [tools on|off|default] [final on|off|default] | reset",
+      "noSession": "找不到当前会话 ID。请在 Claude Code 会话内运行 /cache-notice:session。",
+      "unknownOption": "未知选项：{{name}}。请使用 lines、tools、final 或 reset。",
+      "invalidValue": "{{name}}：必须是 {{allowed}} 之一",
+      "header": "会话：{{id}}",
+      "line": "{{label}}：{{value}}（{{source}}）",
+      "sourceSession": "此会话",
+      "sourceDefault": "默认",
+      "globalOff": "显示提醒已全局关闭；请在仪表板中开启以显示聊天行。"
     }
   },
   "fleet": {

@@ -25,9 +25,9 @@ export function usage({ read, write, oneHour = true }) {
   };
 }
 
-export function entry(id, at, cache, { model = "claude-opus-5-5", requested = model, content = [{ type: "text", text: "ok" }], sidechain = false, effort, stop } = {}) {
+export function entry(id, at, cache, { model = "claude-opus-5-5", requested = model, content = [{ type: "text", text: "ok" }], sidechain = false, effort, stop, branch } = {}) {
   const stopReason = stop ?? (content.some((block) => block.type === "tool_use") ? "tool_use" : "end_turn");
-  return JSON.stringify({ type: "assistant", isSidechain: sidechain, timestamp: new Date(at).toISOString(), perTurnEffort: effort, requestedModel: requested, message: { id, model, usage: usage(cache), content, stop_reason: stopReason } });
+  return JSON.stringify({ type: "assistant", isSidechain: sidechain, timestamp: new Date(at).toISOString(), perTurnEffort: effort, requestedModel: requested, ...(branch ? { gitBranch: branch } : {}), message: { id, model, usage: usage(cache), content, stop_reason: stopReason } });
 }
 
 export const modelCallRecord = (transcriptFile) => path.join(path.dirname(transcriptFile), path.basename(transcriptFile, ".jsonl"), "subagents", "model-calls", "calls.jsonl.record");

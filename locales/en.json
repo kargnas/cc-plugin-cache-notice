@@ -58,7 +58,8 @@
     "unknownChip": "{{key}}: unknown item {{name}}",
     "tags": "{{key}}: up to 10 tags of at most 64 characters, without spaces or commas",
     "group": "{{key}}: must be an object",
-    "ntfyTopicRequired": "Set an ntfy topic before you turn on push notifications"
+    "ntfyTopicRequired": "Set an ntfy topic before you turn on push notifications",
+    "sessionId": "sessionId: must be 1 to 128 letters, digits, ., -, or _"
   },
   "dash": {
     "title": "cache-notice dashboard",
@@ -82,12 +83,14 @@
       "label": "Main",
       "open": "Open menu",
       "settings": "Settings",
+      "sessions": "Sessions",
       "push": "Push notifications",
       "report": "Report",
       "devices": "Devices"
     },
     "tab": {
       "settings": "Settings",
+      "sessions": "Sessions",
       "push": "Push",
       "report": "Report",
       "devices": "Devices"
@@ -656,10 +659,24 @@
         "connected": "Connected",
         "expired": "Expired"
       }
+    },
+    "sessions": {
+      "title": "Sessions",
+      "help": "Override chat lines for individual Claude Code sessions on this device. History, counts, and push notifications are not affected. You can also run /cache-notice:session inside a session.",
+      "refresh": "Refresh",
+      "loading": "Loading sessions…",
+      "failed": "Couldn't load sessions: {{error}}",
+      "empty": "No recent sessions on this device yet. Start or continue a Claude Code session, or run /cache-notice:session inside one.",
+      "unknownProject": "Unknown project",
+      "defaultValue": "Default ({{value}})",
+      "resetRow": "Reset overrides for {{name}}",
+      "resetDone": "{{name}} now follows the default chat notice settings",
+      "globalOff": "Show notices is turned off globally, so no session shows chat lines until you turn it back on.",
+      "openNotices": "Open Chat notices"
     }
   },
   "cli": {
-    "usage": "Usage: /cache-notice:dashboard [stop | status | url], /cache-notice:pair, or /cache-notice:t3 install | uninstall | status",
+    "usage": "Usage: /cache-notice:dashboard [stop | status | url], /cache-notice:pair, /cache-notice:t3 install | uninstall | status, or /cache-notice:session [lines off|breaks|all|default] [tools on|off|default] [final on|off|default] | reset",
     "unsupported": "The dashboard server runs only on macOS, Linux, and Windows. Chat notices still work on this system.",
     "on": "on",
     "off": "off",
@@ -702,6 +719,17 @@
       "expires_one": "Enter it on the other device's Devices screen within {{count}} minute. It works once.",
       "expires_other": "Enter it on the other device's Devices screen within {{count}} minutes. It works once.",
       "hidden": "Other devices cannot reach this one yet. Turn on Tailnet or LAN on the dashboard's Devices screen."
+    },
+    "session": {
+      "usage": "Usage: /cache-notice:session [lines off|breaks|all|default] [tools on|off|default] [final on|off|default] | reset",
+      "noSession": "Could not find the current session ID. Run /cache-notice:session inside a Claude Code session.",
+      "unknownOption": "Unknown option: {{name}}. Use lines, tools, final, or reset.",
+      "invalidValue": "{{name}}: must be one of {{allowed}}",
+      "header": "Session: {{id}}",
+      "line": "{{label}}: {{value}} ({{source}})",
+      "sourceSession": "this session",
+      "sourceDefault": "default",
+      "globalOff": "Show notices is off globally; turn it on in the dashboard for chat lines to appear."
     }
   },
   "fleet": {

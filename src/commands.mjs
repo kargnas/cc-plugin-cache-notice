@@ -2,7 +2,8 @@ import { ensureDevice, readDevice, runningServer } from "./data.mjs";
 import { DEFAULT_LANGUAGE, translator } from "./i18n.mjs";
 import { createService, runCommand, SERVER_PORT, SERVICE_PLATFORMS } from "./service.mjs";
 import { refreshInstall, runsOldCode, startService } from "./session.mjs";
-import { readSettings } from "./settings.mjs";
+import { isSessionId, readSessionOverrides, writeSessionOverrides } from "./sessions.mjs";
+import { applySessionOverrides, readSettings, RESPONSE_LINES } from "./settings.mjs";
 import { installT3, t3Status, uninstallT3 } from "./t3.mjs";
 
 const SERVER_WAIT_MS = 10_000;
@@ -121,6 +122,55 @@ function t3(sub, { paths, system, t, out }) {
   return 0;
 }
 
+const SESSION_OPTIONS = Object.freeze({
+  lines: { key: "responseLines", allowed: [...RESPONSE_LINES, "default"], parse: (value) => (value === "default" ? null : RESPONSE_LINES.includes(value) ? value : undefined) },
+  tools: { key: "notifyOnToolResponses", allowed: ["on", "off", "default"], parse: (value) => ({ on: true, off: false, default: null })[value] },
+  final: { key: "notifyOnFinalResponse", allowed: ["on", "off", "default"], parse: (value) => ({ on: true, off: false, default: null })[value] },
+});
+
+function parseSessionPatch(args, t, out) {
+  if (args.length === 0) return { kind: "status" };
+  if (args.length === 1 && args[0] === "reset") return { kind: "reset", patch: { responseLines: null, notifyOnToolResponses: null, notifyOnFinalResponse: null } };
+  const patch = {};
+  for (let index = 0; index < args.length; index += 2) {
+    const name = args[index];
+    const option = SESSION_OPTIONS[name];
+    if (!option) {
+      out(t("cli.session.unknownOption", { name }));
+      out(t("cli.session.usage"));
+      return null;
+    }
+    const raw = args[index + 1];
+    const parsed = raw === undefined ? undefined : option.parse(raw);
+    if (parsed === undefined) {
+      out(t("cli.session.invalidValue", { name, allowed: option.allowed.join(", ") }));
+      out(t("cli.session.usage"));
+      return null;
+    }
+    patch[option.key] = parsed;
+  }
+  return { kind: "patch", patch };
+}
+
+function session(args, { paths, sessionId, t, out }) {
+  if (!isSessionId(sessionId)) {
+    out(t("cli.session.noSession"));
+    return 1;
+  }
+  const parsed = parseSessionPatch(args, t, out);
+  if (!parsed) return 2;
+  const settings = readSettings(paths.settings);
+  const overrides = parsed.kind === "status" ? readSessionOverrides(paths.sessions, sessionId) : writeSessionOverrides(paths.sessions, sessionId, parsed.patch);
+  const effective = applySessionOverrides(settings, overrides);
+  const source = (key) => t(Object.hasOwn(overrides, key) ? "cli.session.sourceSession" : "cli.session.sourceDefault");
+  out(t("cli.session.header", { id: sessionId }));
+  out(t("cli.session.line", { label: t("dash.settings.field.responseLines.label"), value: t(`dash.settings.field.responseLines.option.${effective.responseLines}`), source: source("responseLines") }));
+  out(t("cli.session.line", { label: t("dash.settings.field.notifyOnToolResponses.label"), value: t(effective.notifyOnToolResponses ? "dash.common.on" : "dash.common.off"), source: source("notifyOnToolResponses") }));
+  out(t("cli.session.line", { label: t("dash.settings.field.notifyOnFinalResponse.label"), value: t(effective.notifyOnFinalResponse ? "dash.common.on" : "dash.common.off"), source: source("notifyOnFinalResponse") }));
+  if (!settings.enabled) out(t("cli.session.globalOff"));
+  return 0;
+}
+
 const COMMANDS = Object.freeze({ dashboard: [undefined, "stop", "status", "url"], pair: [undefined], t3: ["install", "uninstall", "status"] });
 
 function messageLanguage(file) {
@@ -131,9 +181,10 @@ function messageLanguage(file) {
   }
 }
 
-export async function runCli(args, { paths, root, system, out = (line) => console.log(line), port = SERVER_PORT, waitMs = SERVER_WAIT_MS, open }) {
+export async function runCli(args, { paths, root, system, sessionId = null, out = (line) => console.log(line), port = SERVER_PORT, waitMs = SERVER_WAIT_MS, open }) {
   const t = translator(messageLanguage(paths.settings));
   const [command, sub, ...extra] = args;
+  if (command === "session") return session(args.slice(1), { paths, sessionId, t, out });
   if (!COMMANDS[command]?.includes(sub) || extra.length) {
     out(t("cli.usage"));
     return 2;

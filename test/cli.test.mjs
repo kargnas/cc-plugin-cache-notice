@@ -146,3 +146,78 @@ test("t3 install, status, and uninstall report what changed", async () => {
   assert.deepEqual((await cli(["t3", "uninstall"], { paths, system })).lines, ["Restored the Claude binary path for: claude, other.", RESTARTS]);
   assert.deepEqual((await cli(["t3", "uninstall"], { paths, system })).lines, ["No Claude instance in T3 Code uses the wrapper."]);
 });
+
+test("session shows, sets, and resets per-session chat notice overrides and validates arguments", async () => {
+  const paths = tempData();
+  const { system } = darwin();
+  const run = (args, sessionId = "sess-1") => cli(["session", ...args], { paths, system, sessionId });
+
+  assert.deepEqual(await run([], null), { code: 1, lines: ["Could not find the current session ID. Run /cache-notice:session inside a Claude Code session."] });
+  assert.deepEqual(await run([], "${CLAUDE_SESSION_ID}"), { code: 1, lines: ["Could not find the current session ID. Run /cache-notice:session inside a Claude Code session."] });
+
+  assert.deepEqual(await run([]), {
+    code: 0,
+    lines: [
+      "Session: sess-1",
+      "Chat line per response: Only when the cache broke (default)",
+      "Responses that call tools: On (default)",
+      "Final response of a turn: On (default)",
+    ],
+  });
+
+  assert.deepEqual(await run(["lines", "all", "tools", "off", "final", "off"]), {
+    code: 0,
+    lines: [
+      "Session: sess-1",
+      "Chat line per response: Every response (this session)",
+      "Responses that call tools: Off (this session)",
+      "Final response of a turn: Off (this session)",
+    ],
+  });
+
+  assert.deepEqual(await run(["lines", "default", "final", "on"]), {
+    code: 0,
+    lines: [
+      "Session: sess-1",
+      "Chat line per response: Only when the cache broke (default)",
+      "Responses that call tools: Off (this session)",
+      "Final response of a turn: On (this session)",
+    ],
+  });
+
+  assert.deepEqual(await run(["reset"]), {
+    code: 0,
+    lines: [
+      "Session: sess-1",
+      "Chat line per response: Only when the cache broke (default)",
+      "Responses that call tools: On (default)",
+      "Final response of a turn: On (default)",
+    ],
+  });
+  assert.equal(fs.existsSync(path.join(paths.sessions, "sess-1.overrides.json")), false);
+
+  const badOption = await run(["foo", "bar"]);
+  assert.equal(badOption.code, 2);
+  assert.equal(badOption.lines[0], "Unknown option: foo. Use lines, tools, final, or reset.");
+
+  const badValue = await run(["lines", "loud"]);
+  assert.equal(badValue.code, 2);
+  assert.equal(badValue.lines[0], "lines: must be one of breaks, all, off, default");
+
+  const missingValue = await run(["tools"]);
+  assert.equal(missingValue.code, 2);
+  assert.equal(missingValue.lines[0], "tools: must be one of on, off, default");
+
+  fs.mkdirSync(paths.data, { recursive: true });
+  fs.writeFileSync(paths.settings, JSON.stringify({ enabled: false, language: "ko" }));
+  assert.deepEqual(await run(["lines", "off"]), {
+    code: 0,
+    lines: [
+      "세션: sess-1",
+      "응답마다 채팅 줄: 끔 (이 세션)",
+      "도구를 호출한 응답: 켬 (기본 설정)",
+      "턴의 마지막 응답: 켬 (기본 설정)",
+      "알림 표시가 전역으로 꺼져 있습니다. 채팅 줄을 보려면 대시보드에서 켜세요.",
+    ],
+  });
+});

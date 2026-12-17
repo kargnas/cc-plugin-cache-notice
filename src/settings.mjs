@@ -184,6 +184,27 @@ export function applyPatch(current, patch) {
 }
 
 export const SETTINGS_KEYS = Object.freeze(Object.keys(VALIDATORS));
+export const SESSION_OVERRIDE_KEYS = Object.freeze(["responseLines", "notifyOnToolResponses", "notifyOnFinalResponse"]);
+
+export function normalizeSessionOverrides(input) {
+  if (!isPlainObject(input)) throw new SettingsError("error.notObject");
+  const unknown = Object.keys(input).filter((key) => !SESSION_OVERRIDE_KEYS.includes(key));
+  if (unknown.length) throw new SettingsError("error.unknownKeys", { keys: unknown.join(", ") }, { unknownKeys: unknown });
+  const overrides = {};
+  for (const key of SESSION_OVERRIDE_KEYS) {
+    if (input[key] !== undefined && input[key] !== null) overrides[key] = VALIDATORS[key](input[key], key);
+  }
+  return overrides;
+}
+
+export function patchSessionOverrides(current, patch) {
+  if (!isPlainObject(patch)) throw new SettingsError("error.notObject");
+  const unknown = Object.keys(patch).filter((key) => !SESSION_OVERRIDE_KEYS.includes(key));
+  if (unknown.length) throw new SettingsError("error.unknownKeys", { keys: unknown.join(", ") }, { unknownKeys: unknown });
+  return normalizeSessionOverrides({ ...normalizeSessionOverrides(current), ...patch });
+}
+
+export const applySessionOverrides = (settings, overrides) => (overrides && Object.keys(overrides).length ? { ...settings, ...overrides } : settings);
 
 export const saveSettings = (file, patch) => writeSettings(applyPatch(readSettings(file), patch), file);
 

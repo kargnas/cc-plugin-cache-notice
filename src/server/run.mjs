@@ -64,6 +64,7 @@ export async function startServer({
     fleet,
     zgap,
     save,
+    now,
   });
   const bound = await listen(server, port, "127.0.0.1");
   exposure = createExposure({ paths, identity, port: bound, lanPort, lanHost, mdns, run, handlePeer, log });

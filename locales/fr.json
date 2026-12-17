@@ -58,7 +58,8 @@
     "unknownChip": "{{key}} : élément inconnu {{name}}",
     "tags": "{{key}} : jusqu’à 10 étiquettes de 64 caractères au plus, sans espace ni virgule",
     "group": "{{key}} : doit être un objet",
-    "ntfyTopicRequired": "Définissez un sujet ntfy avant d’activer les notifications push"
+    "ntfyTopicRequired": "Définissez un sujet ntfy avant d’activer les notifications push",
+    "sessionId": "sessionId : doit contenir de 1 à 128 lettres, chiffres, ., - ou _"
   },
   "dash": {
     "title": "Tableau de bord cache-notice",
@@ -82,12 +83,14 @@
       "label": "Menu principal",
       "open": "Ouvrir le menu",
       "settings": "Réglages",
+      "sessions": "Sessions",
       "push": "Notifications push",
       "report": "Rapport",
       "devices": "Appareils"
     },
     "tab": {
       "settings": "Réglages",
+      "sessions": "Sessions",
       "push": "Push",
       "report": "Rapport",
       "devices": "Appareils"
@@ -656,10 +659,24 @@
         "connected": "Connecté",
         "expired": "Expiré"
       }
+    },
+    "sessions": {
+      "title": "Sessions",
+      "help": "Remplace les lignes de chat pour certaines sessions Claude Code sur cet appareil. L’historique, les compteurs et les notifications push ne sont pas modifiés. Vous pouvez aussi exécuter /cache-notice:session dans une session.",
+      "refresh": "Actualiser",
+      "loading": "Chargement des sessions…",
+      "failed": "Impossible de charger les sessions : {{error}}",
+      "empty": "Aucune session récente sur cet appareil pour le moment. Démarrez ou poursuivez une session Claude Code, ou exécutez /cache-notice:session dedans.",
+      "unknownProject": "Projet inconnu",
+      "defaultValue": "Par défaut ({{value}})",
+      "resetRow": "Réinitialiser les réglages de {{name}}",
+      "resetDone": "{{name}} suit maintenant les réglages par défaut des alertes dans le chat",
+      "globalOff": "Afficher les alertes est désactivé globalement : aucune session n’affiche de lignes de chat tant que vous ne le réactivez pas.",
+      "openNotices": "Ouvrir Alertes dans le chat"
     }
   },
   "cli": {
-    "usage": "Utilisation : /cache-notice:dashboard [stop | status | url], /cache-notice:pair, ou /cache-notice:t3 install | uninstall | status",
+    "usage": "Utilisation : /cache-notice:dashboard [stop | status | url], /cache-notice:pair, /cache-notice:t3 install | uninstall | status, ou /cache-notice:session [lines off|breaks|all|default] [tools on|off|default] [final on|off|default] | reset",
     "unsupported": "Le serveur du tableau de bord ne fonctionne que sous macOS, Linux et Windows. Les alertes dans le chat fonctionnent quand même sur ce système.",
     "on": "activé",
     "off": "désactivé",
@@ -702,6 +719,17 @@
       "expires_one": "Saisissez-le dans l'écran Appareils de l'autre appareil d'ici {{count}} minute. Il ne sert qu'une fois.",
       "expires_other": "Saisissez-le dans l'écran Appareils de l'autre appareil d'ici {{count}} minutes. Il ne sert qu'une fois.",
       "hidden": "Les autres appareils ne peuvent pas encore joindre celui-ci. Activez Tailnet ou LAN dans l'écran Appareils du tableau de bord."
+    },
+    "session": {
+      "usage": "Utilisation : /cache-notice:session [lines off|breaks|all|default] [tools on|off|default] [final on|off|default] | reset",
+      "noSession": "Impossible de trouver l’identifiant de la session en cours. Exécutez /cache-notice:session dans une session Claude Code.",
+      "unknownOption": "Option inconnue : {{name}}. Utilisez lines, tools, final ou reset.",
+      "invalidValue": "{{name}} : doit être parmi {{allowed}}",
+      "header": "Session : {{id}}",
+      "line": "{{label}} : {{value}} ({{source}})",
+      "sourceSession": "cette session",
+      "sourceDefault": "par défaut",
+      "globalOff": "Afficher les alertes est désactivé globalement ; activez-le dans le tableau de bord pour afficher les lignes de chat."
     }
   },
   "fleet": {

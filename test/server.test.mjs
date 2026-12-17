@@ -149,3 +149,40 @@ test("the ntfy token is stored only in its 0600 file and the API reports only wh
     server.close();
   }
 });
+
+test("sessions API lists local sessions and validates per-session overrides with origin checks", async () => {
+  const { paths, server, base, api } = await serve();
+  try {
+    const empty = await api("api/sessions");
+    assert.equal(empty.status, 200);
+    assert.deepEqual(empty.json(), {
+      sessions: [],
+      defaults: { enabled: true, responseLines: "breaks", notifyOnToolResponses: true, notifyOnFinalResponse: true },
+    });
+
+    assert.equal((await request(`${base}/k3y/api/sessions/sess-1`, { method: "PATCH", body: { patch: { responseLines: "off" } } })).status, 403, "no Origin");
+
+    const updated = await api("api/sessions/sess-1", { method: "PATCH", body: { patch: { responseLines: "off", notifyOnToolResponses: false } } });
+    assert.equal(updated.status, 200);
+    assert.deepEqual(updated.json().session.overrides, { responseLines: "off", notifyOnToolResponses: false });
+
+    const listed = (await api("api/sessions")).json();
+    assert.equal(listed.sessions.length, 1);
+    assert.equal(listed.sessions[0].id, "sess-1");
+    assert.deepEqual(listed.sessions[0].overrides, { responseLines: "off", notifyOnToolResponses: false });
+
+    const unknown = await api("api/sessions/sess-1", { method: "PATCH", body: { patch: { enabled: false } } });
+    assert.equal(unknown.status, 422);
+    assert.deepEqual(unknown.json().unknownKeys, ["enabled"]);
+
+    const badId = await api("api/sessions/..%2Fbad", { method: "PATCH", body: { patch: { responseLines: "all" } } });
+    assert.equal(badId.status, 400);
+
+    const cleared = await api("api/sessions/sess-1", { method: "PATCH", body: { patch: { responseLines: null, notifyOnToolResponses: null } } });
+    assert.equal(cleared.status, 200);
+    assert.deepEqual(cleared.json().session.overrides, {});
+    assert.equal(fs.existsSync(path.join(paths.sessions, "sess-1.overrides.json")), false);
+  } finally {
+    server.close();
+  }
+});
