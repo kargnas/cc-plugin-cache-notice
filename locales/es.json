@@ -662,16 +662,18 @@
     },
     "sessions": {
       "title": "Sesiones",
-      "help": "Sobrescribe las líneas de chat para sesiones concretas de Claude Code en este dispositivo. El historial, los recuentos y las notificaciones push no cambian. También puedes ejecutar /cache-notice:session dentro de una sesión.",
+      "help": "Sobrescribe las líneas de chat para sesiones concretas de Claude Code en tus dispositivos. El historial, los recuentos y las notificaciones push no cambian. También puedes ejecutar /cache-notice:session dentro de una sesión.",
       "refresh": "Actualizar",
       "loading": "Cargando sesiones…",
       "failed": "No se pudieron cargar las sesiones: {{error}}",
-      "empty": "Todavía no hay sesiones recientes en este dispositivo. Inicia o continúa una sesión de Claude Code, o ejecuta /cache-notice:session dentro de una.",
+      "empty": "Todavía no hay sesiones recientes. Inicia o continúa una sesión de Claude Code, o ejecuta /cache-notice:session dentro de una.",
       "unknownProject": "Proyecto desconocido",
       "defaultValue": "Predeterminado ({{value}})",
       "resetRow": "Restablecer ajustes de {{name}}",
       "resetDone": "{{name}} ahora usa los ajustes predeterminados de avisos en el chat",
       "globalOff": "Mostrar avisos está desactivado globalmente, así que ninguna sesión mostrará líneas de chat hasta que lo actives.",
+      "globalOffSome": "Mostrar avisos está desactivado en {{devices}}, así que las sesiones de esos dispositivos no mostrarán líneas de chat hasta que lo actives.",
+      "unreachable": "No se pudo llegar a {{name}}: {{reason}}. Faltan sus sesiones.",
       "openNotices": "Abrir Avisos en el chat"
     }
   },
@@ -743,11 +745,13 @@
       "code": "code: introduce el código de 6 dígitos que muestra el otro dispositivo",
       "targets": "targets: indica cada ID de dispositivo una sola vez, o self para este dispositivo",
       "badAnswer": "{{name}} envió una respuesta que esta versión no entiende.",
-      "noStatus": "{{name}} tiene una versión anterior de cache-notice que no informa del estado de la instalación. Actualiza cache-notice en ese dispositivo."
+      "noStatus": "{{name}} tiene una versión anterior de cache-notice que no informa del estado de la instalación. Actualiza cache-notice en ese dispositivo.",
+      "noSessions": "{{name}} tiene una versión anterior de cache-notice que no comparte sesiones. Actualiza cache-notice en ese dispositivo."
     },
     "reason": {
       "timeout": "no respondió a tiempo",
-      "noRoute": "no se conoce ninguna dirección"
+      "noRoute": "no se conoce ninguna dirección",
+      "noSessions": "usa una versión anterior de cache-notice que no comparte sesiones"
     },
     "source": {
       "missing": "Tailscale no está instalado.",

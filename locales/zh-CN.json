@@ -653,16 +653,18 @@
     },
     "sessions": {
       "title": "会话",
-      "help": "为此设备上的单个 Claude Code 会话覆盖聊天行显示。历史记录、计数和推送通知不受影响。也可以在会话中运行 /cache-notice:session。",
+      "help": "为各个设备上的单个 Claude Code 会话覆盖聊天行显示。历史记录、计数和推送通知不受影响。也可以在会话中运行 /cache-notice:session。",
       "refresh": "刷新",
       "loading": "正在加载会话…",
       "failed": "无法加载会话：{{error}}",
-      "empty": "此设备上还没有最近的会话。请开始或继续一个 Claude Code 会话，或在会话中运行 /cache-notice:session。",
+      "empty": "还没有最近的会话。请开始或继续一个 Claude Code 会话，或在会话中运行 /cache-notice:session。",
       "unknownProject": "未知项目",
       "defaultValue": "默认（{{value}}）",
       "resetRow": "重置 {{name}} 的会话设置",
       "resetDone": "{{name}} 现在遵循默认聊天提醒设置",
       "globalOff": "显示提醒已全局关闭，重新开启前任何会话都不会显示聊天行。",
+      "globalOffSome": "{{devices}} 上的显示提醒已关闭，重新开启前这些设备上的会话不会显示聊天行。",
+      "unreachable": "无法连接 {{name}}：{{reason}}。该设备的会话未显示。",
       "openNotices": "打开聊天提醒"
     }
   },
@@ -733,11 +735,13 @@
       "code": "code：请输入另一台设备上显示的 6 位数字码",
       "targets": "targets：每个设备 ID 只列一次，本设备用 self",
       "badAnswer": "{{name}} 返回了此版本无法理解的应答。",
-      "noStatus": "{{name}} 上的 cache-notice 是旧版本，不会报告安装状态。请在该设备上更新 cache-notice。"
+      "noStatus": "{{name}} 上的 cache-notice 是旧版本，不会报告安装状态。请在该设备上更新 cache-notice。",
+      "noSessions": "{{name}} 上的 cache-notice 是旧版本，不会共享会话。请在该设备上更新 cache-notice。"
     },
     "reason": {
       "timeout": "未及时应答",
-      "noRoute": "没有已知地址"
+      "noRoute": "没有已知地址",
+      "noSessions": "正在运行不共享会话的旧版 cache-notice"
     },
     "source": {
       "missing": "未安装 Tailscale。",

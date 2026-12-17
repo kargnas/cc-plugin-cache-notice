@@ -2,6 +2,7 @@ import { readCounts } from "../counts.mjs";
 import { readHistory } from "../history.mjs";
 import { DEFAULT_LANGUAGE, translator } from "../i18n.mjs";
 import { APP, deviceName, findPeer, forgetPeer, isDeviceId, newToken, PROTOCOL, routesFrom, sameSecret, savePeer } from "../peers.mjs";
+import { listSessions, readSession, sessionDefaults, writeSessionOverrides } from "../sessions.mjs";
 import { readNtfyToken, readSettings, SETTINGS_KEYS } from "../settings.mjs";
 import { ApiError, errorReply, readJson, router, send, sinceParam } from "./http.mjs";
 
@@ -46,6 +47,14 @@ export function createPeerApi({ identity, paths, pairing, ownUrls, save, status,
     },
     "GET counts": ({ url }) => readCounts(paths.counts, sinceParam(url)),
     "GET status": () => status(),
+    "GET sessions": () => ({
+      sessions: listSessions(paths.sessions, { now, prune: true }),
+      defaults: sessionDefaults(readSettings(paths.settings)),
+    }),
+    "PATCH sessions/:id": async ({ request, params }) => {
+      writeSessionOverrides(paths.sessions, params.id, (await readJson(request)).patch, { now });
+      return { session: readSession(paths.sessions, params.id) };
+    },
   });
 
   return async function handlePeer(request, response, url) {
@@ -57,7 +66,7 @@ export function createPeerApi({ identity, paths, pairing, ownUrls, save, status,
     if (hasBody && !String(request.headers["content-type"] ?? "").startsWith("application/json")) return send(response, 415, { error: "the body must be application/json" });
     try {
       const peer = OPEN_ROUTES.has(`${request.method} ${route}`) ? null : caller(request);
-      return send(response, 200, await found.handler({ request, response, url, peer }));
+      return send(response, 200, await found.handler({ request, response, url, params: found.params, peer }));
     } catch (error) {
       return send(response, ...errorReply(error, t));
     }

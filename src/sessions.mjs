@@ -159,6 +159,15 @@ export function pruneSessions(dir, { now = Date.now } = {}) {
   return removed;
 }
 
+export function sessionDefaults(settings) {
+  return {
+    enabled: settings.enabled,
+    responseLines: settings.responseLines,
+    notifyOnToolResponses: settings.notifyOnToolResponses,
+    notifyOnFinalResponse: settings.notifyOnFinalResponse,
+  };
+}
+
 export function listSessions(dir, { now = Date.now, prune = false } = {}) {
   if (prune) pruneSessions(dir, { now });
   const ids = sessionIdsIn(dir);

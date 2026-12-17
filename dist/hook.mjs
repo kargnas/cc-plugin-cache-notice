@@ -3575,16 +3575,18 @@ var de_default = {
     },
     sessions: {
       title: "Sitzungen",
-      help: "Überschreibt die Chatzeilen für einzelne Claude-Code-Sitzungen auf diesem Gerät. Verlauf, Zähler und Push-Benachrichtigungen bleiben unberührt. Du kannst in einer Sitzung auch /cache-notice:session ausführen.",
+      help: "Überschreibt die Chatzeilen für einzelne Claude-Code-Sitzungen auf deinen Geräten. Verlauf, Zähler und Push-Benachrichtigungen bleiben unberührt. Du kannst in einer Sitzung auch /cache-notice:session ausführen.",
       refresh: "Aktualisieren",
       loading: "Sitzungen werden geladen…",
       failed: "Sitzungen konnten nicht geladen werden: {{error}}",
-      empty: "Auf diesem Gerät gibt es noch keine aktuellen Sitzungen. Starte eine Claude-Code-Sitzung, führe sie fort oder rufe /cache-notice:session darin auf.",
+      empty: "Es gibt noch keine aktuellen Sitzungen. Starte eine Claude-Code-Sitzung, führe sie fort oder rufe /cache-notice:session darin auf.",
       unknownProject: "Unbekanntes Projekt",
       defaultValue: "Standard ({{value}})",
       resetRow: "Überschreibungen für {{name}} zurücksetzen",
       resetDone: "{{name}} nutzt wieder die Standardeinstellungen für Hinweise im Chat",
       globalOff: "Hinweise anzeigen ist global ausgeschaltet. Keine Sitzung zeigt Chatzeilen, bis du es wieder einschaltest.",
+      globalOffSome: "Hinweise anzeigen ist auf {{devices}} ausgeschaltet. Sitzungen dort zeigen keine Chatzeilen, bis du es wieder einschaltest.",
+      unreachable: "{{name}} ist nicht erreichbar: {{reason}}. Die Sitzungen dieses Geräts fehlen.",
       openNotices: "Hinweise im Chat öffnen"
     }
   },
@@ -3656,11 +3658,13 @@ var de_default = {
       code: "code: gib den 6-stelligen Code ein, den das andere Gerät zeigt",
       targets: "targets: nenne jede Geräte-ID einmal, oder self für dieses Gerät",
       badAnswer: "{{name}} hat eine Antwort geschickt, die diese Version nicht versteht.",
-      noStatus: "{{name}} hat eine ältere Version von cache-notice, die ihren Installationsstatus nicht meldet. Aktualisiere cache-notice dort."
+      noStatus: "{{name}} hat eine ältere Version von cache-notice, die ihren Installationsstatus nicht meldet. Aktualisiere cache-notice dort.",
+      noSessions: "{{name}} hat eine ältere Version von cache-notice, die keine Sitzungen teilt. Aktualisiere cache-notice dort."
     },
     reason: {
       timeout: "keine Antwort rechtzeitig",
-      noRoute: "keine Adresse bekannt"
+      noRoute: "keine Adresse bekannt",
+      noSessions: "verwendet eine ältere Version von cache-notice, die keine Sitzungen teilt"
     },
     source: {
       missing: "Tailscale ist nicht installiert.",
@@ -4366,16 +4370,18 @@ var en_default = {
     },
     sessions: {
       title: "Sessions",
-      help: "Override chat lines for individual Claude Code sessions on this device. History, counts, and push notifications are not affected. You can also run /cache-notice:session inside a session.",
+      help: "Override chat lines for individual Claude Code sessions across your devices. History, counts, and push notifications are not affected. You can also run /cache-notice:session inside a session.",
       refresh: "Refresh",
       loading: "Loading sessions…",
       failed: "Couldn't load sessions: {{error}}",
-      empty: "No recent sessions on this device yet. Start or continue a Claude Code session, or run /cache-notice:session inside one.",
+      empty: "No recent sessions yet. Start or continue a Claude Code session, or run /cache-notice:session inside one.",
       unknownProject: "Unknown project",
       defaultValue: "Default ({{value}})",
       resetRow: "Reset overrides for {{name}}",
       resetDone: "{{name}} now follows the default chat notice settings",
       globalOff: "Show notices is turned off globally, so no session shows chat lines until you turn it back on.",
+      globalOffSome: "Show notices is turned off on {{devices}}, so sessions there show no chat lines until you turn it back on.",
+      unreachable: "Couldn't reach {{name}}: {{reason}}. Its sessions are missing.",
       openNotices: "Open Chat notices"
     }
   },
@@ -4447,11 +4453,13 @@ var en_default = {
       code: "code: enter the 6-digit code shown on the other device",
       targets: "targets: list each device ID once, or self for this device",
       badAnswer: "{{name}} sent an answer that this version does not understand.",
-      noStatus: "{{name}} runs an older cache-notice that does not report its install status. Update cache-notice there."
+      noStatus: "{{name}} runs an older cache-notice that does not report its install status. Update cache-notice there.",
+      noSessions: "{{name}} runs an older cache-notice that does not share sessions. Update cache-notice there."
     },
     reason: {
       timeout: "no answer in time",
-      noRoute: "no address is known for it"
+      noRoute: "no address is known for it",
+      noSessions: "runs an older cache-notice that does not share sessions"
     },
     source: {
       missing: "Tailscale is not installed.",
@@ -5157,16 +5165,18 @@ var es_default = {
     },
     sessions: {
       title: "Sesiones",
-      help: "Sobrescribe las líneas de chat para sesiones concretas de Claude Code en este dispositivo. El historial, los recuentos y las notificaciones push no cambian. También puedes ejecutar /cache-notice:session dentro de una sesión.",
+      help: "Sobrescribe las líneas de chat para sesiones concretas de Claude Code en tus dispositivos. El historial, los recuentos y las notificaciones push no cambian. También puedes ejecutar /cache-notice:session dentro de una sesión.",
       refresh: "Actualizar",
       loading: "Cargando sesiones…",
       failed: "No se pudieron cargar las sesiones: {{error}}",
-      empty: "Todavía no hay sesiones recientes en este dispositivo. Inicia o continúa una sesión de Claude Code, o ejecuta /cache-notice:session dentro de una.",
+      empty: "Todavía no hay sesiones recientes. Inicia o continúa una sesión de Claude Code, o ejecuta /cache-notice:session dentro de una.",
       unknownProject: "Proyecto desconocido",
       defaultValue: "Predeterminado ({{value}})",
       resetRow: "Restablecer ajustes de {{name}}",
       resetDone: "{{name}} ahora usa los ajustes predeterminados de avisos en el chat",
       globalOff: "Mostrar avisos está desactivado globalmente, así que ninguna sesión mostrará líneas de chat hasta que lo actives.",
+      globalOffSome: "Mostrar avisos está desactivado en {{devices}}, así que las sesiones de esos dispositivos no mostrarán líneas de chat hasta que lo actives.",
+      unreachable: "No se pudo llegar a {{name}}: {{reason}}. Faltan sus sesiones.",
       openNotices: "Abrir Avisos en el chat"
     }
   },
@@ -5238,11 +5248,13 @@ var es_default = {
       code: "code: introduce el código de 6 dígitos que muestra el otro dispositivo",
       targets: "targets: indica cada ID de dispositivo una sola vez, o self para este dispositivo",
       badAnswer: "{{name}} envió una respuesta que esta versión no entiende.",
-      noStatus: "{{name}} tiene una versión anterior de cache-notice que no informa del estado de la instalación. Actualiza cache-notice en ese dispositivo."
+      noStatus: "{{name}} tiene una versión anterior de cache-notice que no informa del estado de la instalación. Actualiza cache-notice en ese dispositivo.",
+      noSessions: "{{name}} tiene una versión anterior de cache-notice que no comparte sesiones. Actualiza cache-notice en ese dispositivo."
     },
     reason: {
       timeout: "no respondió a tiempo",
-      noRoute: "no se conoce ninguna dirección"
+      noRoute: "no se conoce ninguna dirección",
+      noSessions: "usa una versión anterior de cache-notice que no comparte sesiones"
     },
     source: {
       missing: "Tailscale no está instalado.",
@@ -5948,16 +5960,18 @@ var fr_default = {
     },
     sessions: {
       title: "Sessions",
-      help: "Remplace les lignes de chat pour certaines sessions Claude Code sur cet appareil. L’historique, les compteurs et les notifications push ne sont pas modifiés. Vous pouvez aussi exécuter /cache-notice:session dans une session.",
+      help: "Remplace les lignes de chat pour certaines sessions Claude Code sur vos appareils. L’historique, les compteurs et les notifications push ne sont pas modifiés. Vous pouvez aussi exécuter /cache-notice:session dans une session.",
       refresh: "Actualiser",
       loading: "Chargement des sessions…",
       failed: "Impossible de charger les sessions : {{error}}",
-      empty: "Aucune session récente sur cet appareil pour le moment. Démarrez ou poursuivez une session Claude Code, ou exécutez /cache-notice:session dedans.",
+      empty: "Aucune session récente pour le moment. Démarrez ou poursuivez une session Claude Code, ou exécutez /cache-notice:session dedans.",
       unknownProject: "Projet inconnu",
       defaultValue: "Par défaut ({{value}})",
       resetRow: "Réinitialiser les réglages de {{name}}",
       resetDone: "{{name}} suit maintenant les réglages par défaut des alertes dans le chat",
       globalOff: "Afficher les alertes est désactivé globalement : aucune session n’affiche de lignes de chat tant que vous ne le réactivez pas.",
+      globalOffSome: "Afficher les alertes est désactivé sur {{devices}} : les sessions de ces appareils n’affichent pas de lignes de chat tant que vous ne le réactivez pas.",
+      unreachable: "Impossible de joindre {{name}} : {{reason}}. Ses sessions sont manquantes.",
       openNotices: "Ouvrir Alertes dans le chat"
     }
   },
@@ -6029,11 +6043,13 @@ var fr_default = {
       code: "code : saisissez le code à 6 chiffres affiché sur l'autre appareil",
       targets: "targets : indiquez chaque identifiant d'appareil une seule fois, ou self pour cet appareil",
       badAnswer: "{{name}} a envoyé une réponse que cette version ne comprend pas.",
-      noStatus: "{{name}} a une ancienne version de cache-notice qui n'indique pas l'état de son installation. Mettez à jour cache-notice sur cet appareil."
+      noStatus: "{{name}} a une ancienne version de cache-notice qui n'indique pas l'état de son installation. Mettez à jour cache-notice sur cet appareil.",
+      noSessions: "{{name}} a une ancienne version de cache-notice qui ne partage pas les sessions. Mettez à jour cache-notice sur cet appareil."
     },
     reason: {
       timeout: "pas de réponse à temps",
-      noRoute: "aucune adresse connue"
+      noRoute: "aucune adresse connue",
+      noSessions: "utilise une ancienne version de cache-notice qui ne partage pas les sessions"
     },
     source: {
       missing: "Tailscale n'est pas installé.",
@@ -6730,16 +6746,18 @@ var ja_default = {
     },
     sessions: {
       title: "セッション",
-      help: "このデバイスの Claude Code セッションごとにチャット行の表示を上書きします。履歴、集計、プッシュ通知には影響しません。セッション内で /cache-notice:session を実行しても変更できます。",
+      help: "各デバイスの Claude Code セッションごとにチャット行の表示を上書きします。履歴、集計、プッシュ通知には影響しません。セッション内で /cache-notice:session を実行しても変更できます。",
       refresh: "更新",
       loading: "セッションを読み込んでいます…",
       failed: "セッションを読み込めませんでした: {{error}}",
-      empty: "このデバイスには最近のセッションがまだありません。Claude Code セッションを開始または続行するか、セッション内で /cache-notice:session を実行してください。",
+      empty: "最近のセッションがまだありません。Claude Code セッションを開始または続行するか、セッション内で /cache-notice:session を実行してください。",
       unknownProject: "不明なプロジェクト",
       defaultValue: "デフォルト（{{value}}）",
       resetRow: "{{name}} の上書き設定をリセット",
       resetDone: "{{name}} はデフォルトのチャット通知設定を使うようになりました",
       globalOff: "通知を表示が全体でオフになっているため、再びオンにするまでどのセッションにもチャット行は表示されません。",
+      globalOffSome: "{{devices}} で通知を表示がオフになっているため、再びオンにするまでそれらのデバイスのセッションにはチャット行が表示されません。",
+      unreachable: "{{name}} に接続できませんでした: {{reason}}。このデバイスのセッションは表示されていません。",
       openNotices: "チャットの通知を開く"
     }
   },
@@ -6810,11 +6828,13 @@ var ja_default = {
       code: "code: もう一方のデバイスに表示された 6 桁のコードを入力してください",
       targets: "targets: デバイス ID を一度ずつ並べてください。このデバイスは self です",
       badAnswer: "{{name}} からこのバージョンでは解釈できない応答が返りました。",
-      noStatus: "{{name}} の cache-notice はインストール状態を返さない古いバージョンです。そのデバイスの cache-notice を更新してください。"
+      noStatus: "{{name}} の cache-notice はインストール状態を返さない古いバージョンです。そのデバイスの cache-notice を更新してください。",
+      noSessions: "{{name}} の cache-notice はセッションを共有しない古いバージョンです。そのデバイスの cache-notice を更新してください。"
     },
     reason: {
       timeout: "時間内に応答がありません",
-      noRoute: "既知のアドレスがありません"
+      noRoute: "既知のアドレスがありません",
+      noSessions: "セッションを共有しない古いバージョンの cache-notice です"
     },
     source: {
       missing: "Tailscale がインストールされていません。",
@@ -7511,16 +7531,18 @@ var ko_default = {
     },
     sessions: {
       title: "세션",
-      help: "이 기기의 Claude Code 세션마다 채팅 줄 표시를 따로 정해요. 기록, 집계, 푸시 알림에는 영향을 주지 않아요. 세션 안에서 /cache-notice:session으로도 바꿀 수 있어요.",
+      help: "기기들의 Claude Code 세션마다 채팅 줄 표시를 따로 정해요. 기록, 집계, 푸시 알림에는 영향을 주지 않아요. 세션 안에서 /cache-notice:session으로도 바꿀 수 있어요.",
       refresh: "새로고침",
       loading: "세션을 불러오는 중…",
       failed: "세션 목록을 불러오지 못했어요: {{error}}",
-      empty: "이 기기에서 아직 최근 세션을 찾지 못했어요. Claude Code 세션을 시작하거나 이어 가거나, 세션 안에서 /cache-notice:session을 실행하세요.",
+      empty: "아직 최근 세션을 찾지 못했어요. Claude Code 세션을 시작하거나 이어 가거나, 세션 안에서 /cache-notice:session을 실행하세요.",
       unknownProject: "알 수 없는 프로젝트",
       defaultValue: "기본값 ({{value}})",
       resetRow: "{{name}}의 세션 설정 되돌리기",
       resetDone: "{{name}}이(가) 이제 기본 채팅 알림 설정을 따라요",
       globalOff: "알림 표시가 전역으로 꺼져 있어서, 다시 켜기 전까지는 어느 세션에도 채팅 줄이 나타나지 않아요.",
+      globalOffSome: "{{devices}}에서 알림 표시가 꺼져 있어서, 다시 켜기 전까지는 해당 기기의 세션에 채팅 줄이 나타나지 않아요.",
+      unreachable: "{{name}}에 연결하지 못했어요: {{reason}}. 이 기기의 세션은 빠져 있어요.",
       openNotices: "채팅 알림 열기"
     }
   },
@@ -7591,11 +7613,13 @@ var ko_default = {
       code: "code: 다른 기기에 표시된 6자리 코드를 입력하세요",
       targets: "targets: 기기 ID를 한 번씩 나열하세요. 이 기기는 self입니다",
       badAnswer: "{{name}}이(가) 이 버전이 이해하지 못하는 응답을 보냈습니다.",
-      noStatus: "{{name}}의 cache-notice는 설치 상태를 알려 주지 않는 이전 버전입니다. 그 기기의 cache-notice를 업데이트하세요."
+      noStatus: "{{name}}의 cache-notice는 설치 상태를 알려 주지 않는 이전 버전입니다. 그 기기의 cache-notice를 업데이트하세요.",
+      noSessions: "{{name}}의 cache-notice는 세션을 공유하지 않는 이전 버전입니다. 그 기기의 cache-notice를 업데이트하세요."
     },
     reason: {
       timeout: "제때 응답이 없음",
-      noRoute: "알려진 주소가 없음"
+      noRoute: "알려진 주소가 없음",
+      noSessions: "세션을 공유하지 않는 이전 버전입니다"
     },
     source: {
       missing: "Tailscale이 설치되어 있지 않습니다.",
@@ -8292,16 +8316,18 @@ var zh_CN_default = {
     },
     sessions: {
       title: "会话",
-      help: "为此设备上的单个 Claude Code 会话覆盖聊天行显示。历史记录、计数和推送通知不受影响。也可以在会话中运行 /cache-notice:session。",
+      help: "为各个设备上的单个 Claude Code 会话覆盖聊天行显示。历史记录、计数和推送通知不受影响。也可以在会话中运行 /cache-notice:session。",
       refresh: "刷新",
       loading: "正在加载会话…",
       failed: "无法加载会话：{{error}}",
-      empty: "此设备上还没有最近的会话。请开始或继续一个 Claude Code 会话，或在会话中运行 /cache-notice:session。",
+      empty: "还没有最近的会话。请开始或继续一个 Claude Code 会话，或在会话中运行 /cache-notice:session。",
       unknownProject: "未知项目",
       defaultValue: "默认（{{value}}）",
       resetRow: "重置 {{name}} 的会话设置",
       resetDone: "{{name}} 现在遵循默认聊天提醒设置",
       globalOff: "显示提醒已全局关闭，重新开启前任何会话都不会显示聊天行。",
+      globalOffSome: "{{devices}} 上的显示提醒已关闭，重新开启前这些设备上的会话不会显示聊天行。",
+      unreachable: "无法连接 {{name}}：{{reason}}。该设备的会话未显示。",
       openNotices: "打开聊天提醒"
     }
   },
@@ -8372,11 +8398,13 @@ var zh_CN_default = {
       code: "code：请输入另一台设备上显示的 6 位数字码",
       targets: "targets：每个设备 ID 只列一次，本设备用 self",
       badAnswer: "{{name}} 返回了此版本无法理解的应答。",
-      noStatus: "{{name}} 上的 cache-notice 是旧版本，不会报告安装状态。请在该设备上更新 cache-notice。"
+      noStatus: "{{name}} 上的 cache-notice 是旧版本，不会报告安装状态。请在该设备上更新 cache-notice。",
+      noSessions: "{{name}} 上的 cache-notice 是旧版本，不会共享会话。请在该设备上更新 cache-notice。"
     },
     reason: {
       timeout: "未及时应答",
-      noRoute: "没有已知地址"
+      noRoute: "没有已知地址",
+      noSessions: "正在运行不共享会话的旧版 cache-notice"
     },
     source: {
       missing: "未安装 Tailscale。",
