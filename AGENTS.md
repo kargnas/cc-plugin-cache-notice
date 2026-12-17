@@ -77,6 +77,14 @@ A hook runs inside every Claude Code turn. A slow hook delays every user, and a 
 
 The local dashboard, the peer `PATCH`, and the settings file all go through the same validator table. Unknown keys are rejected with their names, because that is how an older peer reports a version mismatch. When a stored setting changes shape, ship a migration that rewrites the stored file once, with a test. Code that reads both the old and the new shape is not allowed.
 
+### Every dashboard feature spans all paired devices
+
+The maintainer often opens one device's dashboard to manage every paired device. Every new dashboard screen, setting, list, or action must work across this device and all paired devices by default, never as a local-only view:
+
+- Expose matching authenticated `/peer/v1/…` endpoints and aggregate or dispatch through `src/server/fleet.mjs`, respecting `ScopePicker` (defaulting to all devices) or merging across every paired device as `Report` does.
+- Validate remote peer responses, degrade cleanly when a paired device is unreachable or runs an older version without the endpoint, and cover multi-device reads and writes in `test/fleet.test.mjs`.
+- The only local-only exceptions are secrets that must never leave a device (ntfy access token, ZGAP sign-in tokens, pairing tokens) and browser-only UI preferences (theme).
+
 ### Strings and line prefixes
 
 - Every user-facing string is a key in `locales/*.json`. English is the source. A test fails when a key is missing from any language.

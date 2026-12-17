@@ -662,16 +662,18 @@
     },
     "sessions": {
       "title": "Sessions",
-      "help": "Remplace les lignes de chat pour certaines sessions Claude Code sur cet appareil. L’historique, les compteurs et les notifications push ne sont pas modifiés. Vous pouvez aussi exécuter /cache-notice:session dans une session.",
+      "help": "Remplace les lignes de chat pour certaines sessions Claude Code sur vos appareils. L’historique, les compteurs et les notifications push ne sont pas modifiés. Vous pouvez aussi exécuter /cache-notice:session dans une session.",
       "refresh": "Actualiser",
       "loading": "Chargement des sessions…",
       "failed": "Impossible de charger les sessions : {{error}}",
-      "empty": "Aucune session récente sur cet appareil pour le moment. Démarrez ou poursuivez une session Claude Code, ou exécutez /cache-notice:session dedans.",
+      "empty": "Aucune session récente pour le moment. Démarrez ou poursuivez une session Claude Code, ou exécutez /cache-notice:session dedans.",
       "unknownProject": "Projet inconnu",
       "defaultValue": "Par défaut ({{value}})",
       "resetRow": "Réinitialiser les réglages de {{name}}",
       "resetDone": "{{name}} suit maintenant les réglages par défaut des alertes dans le chat",
       "globalOff": "Afficher les alertes est désactivé globalement : aucune session n’affiche de lignes de chat tant que vous ne le réactivez pas.",
+      "globalOffSome": "Afficher les alertes est désactivé sur {{devices}} : les sessions de ces appareils n’affichent pas de lignes de chat tant que vous ne le réactivez pas.",
+      "unreachable": "Impossible de joindre {{name}} : {{reason}}. Ses sessions sont manquantes.",
       "openNotices": "Ouvrir Alertes dans le chat"
     }
   },
@@ -743,11 +745,13 @@
       "code": "code : saisissez le code à 6 chiffres affiché sur l'autre appareil",
       "targets": "targets : indiquez chaque identifiant d'appareil une seule fois, ou self pour cet appareil",
       "badAnswer": "{{name}} a envoyé une réponse que cette version ne comprend pas.",
-      "noStatus": "{{name}} a une ancienne version de cache-notice qui n'indique pas l'état de son installation. Mettez à jour cache-notice sur cet appareil."
+      "noStatus": "{{name}} a une ancienne version de cache-notice qui n'indique pas l'état de son installation. Mettez à jour cache-notice sur cet appareil.",
+      "noSessions": "{{name}} a une ancienne version de cache-notice qui ne partage pas les sessions. Mettez à jour cache-notice sur cet appareil."
     },
     "reason": {
       "timeout": "pas de réponse à temps",
-      "noRoute": "aucune adresse connue"
+      "noRoute": "aucune adresse connue",
+      "noSessions": "utilise une ancienne version de cache-notice qui ne partage pas les sessions"
     },
     "source": {
       "missing": "Tailscale n'est pas installé.",

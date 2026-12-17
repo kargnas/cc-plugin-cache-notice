@@ -131,8 +131,13 @@ export type SessionOverridePatch = {
   notifyOnFinalResponse?: boolean | null;
 };
 
+export type SessionDefaults = Pick<Settings, "enabled" | "responseLines" | "notifyOnToolResponses" | "notifyOnFinalResponse">;
+
 export type SessionEntry = {
   id: string;
+  device: string;
+  deviceName: string;
+  self: boolean;
   project: string | null;
   gitBranch: string | null;
   model: string | null;
@@ -142,7 +147,22 @@ export type SessionEntry = {
   overrides: SessionOverrides;
 };
 
+export type SessionsDevice = {
+  id: string;
+  name: string;
+  self: boolean;
+  sessions: number;
+  defaults: SessionDefaults;
+};
+
+export type UnreachableDevice = {
+  id: string;
+  name: string;
+  reason: string;
+};
+
 export type SessionsResponse = {
   sessions: SessionEntry[];
-  defaults: Pick<Settings, "enabled" | "responseLines" | "notifyOnToolResponses" | "notifyOnFinalResponse">;
+  devices: SessionsDevice[];
+  unreachable: UnreachableDevice[];
 };

@@ -662,16 +662,18 @@
     },
     "sessions": {
       "title": "Sessions",
-      "help": "Override chat lines for individual Claude Code sessions on this device. History, counts, and push notifications are not affected. You can also run /cache-notice:session inside a session.",
+      "help": "Override chat lines for individual Claude Code sessions across your devices. History, counts, and push notifications are not affected. You can also run /cache-notice:session inside a session.",
       "refresh": "Refresh",
       "loading": "Loading sessions…",
       "failed": "Couldn't load sessions: {{error}}",
-      "empty": "No recent sessions on this device yet. Start or continue a Claude Code session, or run /cache-notice:session inside one.",
+      "empty": "No recent sessions yet. Start or continue a Claude Code session, or run /cache-notice:session inside one.",
       "unknownProject": "Unknown project",
       "defaultValue": "Default ({{value}})",
       "resetRow": "Reset overrides for {{name}}",
       "resetDone": "{{name}} now follows the default chat notice settings",
       "globalOff": "Show notices is turned off globally, so no session shows chat lines until you turn it back on.",
+      "globalOffSome": "Show notices is turned off on {{devices}}, so sessions there show no chat lines until you turn it back on.",
+      "unreachable": "Couldn't reach {{name}}: {{reason}}. Its sessions are missing.",
       "openNotices": "Open Chat notices"
     }
   },
@@ -743,11 +745,13 @@
       "code": "code: enter the 6-digit code shown on the other device",
       "targets": "targets: list each device ID once, or self for this device",
       "badAnswer": "{{name}} sent an answer that this version does not understand.",
-      "noStatus": "{{name}} runs an older cache-notice that does not report its install status. Update cache-notice there."
+      "noStatus": "{{name}} runs an older cache-notice that does not report its install status. Update cache-notice there.",
+      "noSessions": "{{name}} runs an older cache-notice that does not share sessions. Update cache-notice there."
     },
     "reason": {
       "timeout": "no answer in time",
-      "noRoute": "no address is known for it"
+      "noRoute": "no address is known for it",
+      "noSessions": "runs an older cache-notice that does not share sessions"
     },
     "source": {
       "missing": "Tailscale is not installed.",

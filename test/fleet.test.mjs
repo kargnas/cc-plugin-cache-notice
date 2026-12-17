@@ -4,6 +4,7 @@ import fs from "node:fs";
 import net from "node:net";
 import test from "node:test";
 import { appendHistory, HISTORY_VERSION } from "../src/history.mjs";
+import { readSessionOverrides, touchSession, writeSessionOverrides } from "../src/sessions.mjs";
 import { startServer } from "../src/server/run.mjs";
 import { SERVER_PORT } from "../src/service.mjs";
 import { ROOT, request, tempData, tempDir } from "./helpers.mjs";
@@ -349,8 +350,8 @@ test("no endpoint gives a peer the ntfy token or a pairing token, hello returns 
     assert.deepEqual(Object.keys(hello).sort(), ["app", "id", "name", "protocol", "version"]);
     assert.deepEqual(hello, { app: "cache-notice", version: b.running.version, protocol: 1, id: b.id, name: "secret-b" });
     const texts = [
-      ...(await Promise.all(["hello", "settings", "history", "counts", "status"].map((route) => peerCall(b, route, { as: a, token })))).map(({ text }) => text),
-      ...(await Promise.all(["api/fleet", `api/fleet/peers/${b.id}/settings`, `api/fleet/peers/${b.id}/status`, "api/fleet/history", "api/fleet/counts", "api/settings"].map((route) => a.api(route)))).map(({ text }) => text),
+      ...(await Promise.all(["hello", "settings", "history", "counts", "status", "sessions"].map((route) => peerCall(b, route, { as: a, token })))).map(({ text }) => text),
+      ...(await Promise.all(["api/fleet", `api/fleet/peers/${b.id}/settings`, `api/fleet/peers/${b.id}/status`, "api/fleet/history", "api/fleet/counts", "api/fleet/sessions", "api/settings"].map((route) => a.api(route)))).map(({ text }) => text),
     ];
     assert.equal(JSON.parse(texts[1]).ntfyTokenSet, true);
     for (const text of texts) {
@@ -360,7 +361,10 @@ test("no endpoint gives a peer the ntfy token or a pairing token, hello returns 
     assert.equal((await peerCall(b, "settings", { as: a, token: "x".repeat(43) })).status, 401);
     assert.equal((await peerCall(b, "settings", { as: b, token })).status, 401, "the token belongs to one device ID");
     assert.equal((await peerCall(b, "status", { as: a, token: "x".repeat(43) })).status, 401);
+    assert.equal((await peerCall(b, "sessions", { as: a, token: "x".repeat(43) })).status, 401);
     assert.equal((await peerCall(b, "settings", { as: a, token, headers: { origin: "http://evil.example" } })).status, 403);
+    assert.equal((await peerCall(b, "sessions", { as: a, token, headers: { origin: "http://evil.example" } })).status, 403);
+    assert.equal((await peerCall(b, "sessions/sess-1", { as: a, token, method: "PATCH", body: { patch: { responseLines: "off" } }, headers: { origin: "http://evil.example" } })).status, 403);
     assert.equal((await peerCall(b, "settings", { as: a, token, method: "PATCH", body: "{}", headers: { "content-type": "text/plain" } })).status, 415);
   } finally {
     await stopAll(a, b);
@@ -457,5 +461,107 @@ test("either side can unpair, and a device that cannot be reached is still forgo
     assert.deepEqual(readPeers(a), []);
   } finally {
     await stopAll(a, b);
+  }
+});
+
+test("sessions merge this device and every paired device, support scope filtering and remote override edits, and handle older or unreachable peers", async () => {
+  const hosts = new Map();
+  const network = fleetFetch(hosts);
+  let older = false;
+  const fetchFn = (url, init) => {
+    const pathname = new URL(url).pathname;
+    if (older && (pathname === "/peer/v1/sessions" || pathname.startsWith("/peer/v1/sessions/"))) {
+      return Promise.resolve(Response.json({ error: "not found" }, { status: 404 }));
+    }
+    return network.fetch(url, init);
+  };
+  const now = () => Date.parse("2026-12-17T12:00:00.000Z");
+  const b = await device("sess-b", { hosts, now, settings: { enabled: false, responseLines: "all", notifyOnToolResponses: false } });
+  const c = await device("sess-c", { hosts, now });
+  const a = await device("sess-a", {
+    hosts,
+    now,
+    fetch: fetchFn,
+    settings: { enabled: true, responseLines: "breaks" },
+    tailnet: { peers: [{ host: tailnetHost("sess-b"), online: true }, { host: tailnetHost("sess-c"), online: true }] },
+  });
+  try {
+    touchSession(a.paths.sessions, { sessionId: "a-old", cwd: "/tmp/alpha", gitBranch: "main", model: "claude-opus-5-5", at: Date.parse("2026-12-17T10:00:00.000Z") }, { now });
+    touchSession(b.paths.sessions, { sessionId: "b-new", cwd: "/tmp/beta", gitBranch: "feat/remote", model: "claude-sonnet-5-5", at: Date.parse("2026-12-17T11:30:00.000Z") }, { now });
+    writeSessionOverrides(b.paths.sessions, "b-new", { responseLines: "off" }, { now });
+
+    assert.equal((await pairWith(a, b)).status, 200);
+    assert.equal((await pairWith(a, c)).status, 200);
+    await c.running.stop();
+
+    const all = (await a.api("api/fleet/sessions")).json();
+    assert.deepEqual(
+      all.sessions.map(({ id, device: dev, deviceName, self, project, overrides }) => ({ id, device: dev, deviceName, self, project, overrides })),
+      [
+        { id: "b-new", device: b.id, deviceName: "sess-b", self: false, project: "beta", overrides: { responseLines: "off" } },
+        { id: "a-old", device: a.id, deviceName: "sess-a", self: true, project: "alpha", overrides: {} },
+      ],
+    );
+    assert.deepEqual(all.devices, [
+      { id: a.id, name: "sess-a", self: true, sessions: 1, defaults: { enabled: true, responseLines: "breaks", notifyOnToolResponses: true, notifyOnFinalResponse: true } },
+      { id: b.id, name: "sess-b", self: false, sessions: 1, defaults: { enabled: false, responseLines: "all", notifyOnToolResponses: false, notifyOnFinalResponse: true } },
+    ]);
+    assert.deepEqual(all.unreachable.map(({ id, name }) => [id, name]), [[c.id, "sess-c"]]);
+    assert.ok(all.unreachable[0].reason);
+
+    const onlySelf = (await a.api("api/fleet/sessions?device=self")).json();
+    assert.deepEqual(onlySelf.sessions.map(({ id }) => id), ["a-old"]);
+    assert.deepEqual(onlySelf.unreachable, []);
+
+    const onlyB = (await a.api(`api/fleet/sessions?device=${b.id}`)).json();
+    assert.deepEqual(onlyB.sessions.map(({ id }) => id), ["b-new"]);
+    assert.deepEqual(onlyB.unreachable, []);
+
+    const onlyC = (await a.api(`api/fleet/sessions?device=${c.id}`)).json();
+    assert.deepEqual(onlyC.sessions, []);
+    assert.deepEqual(onlyC.devices, []);
+    assert.deepEqual(onlyC.unreachable.map(({ id }) => id), [c.id]);
+
+    assert.equal((await a.api("api/fleet/sessions?device=not-a-device")).status, 404);
+
+    assert.equal((await request(`${a.base}/${a.running.urlKey}/api/fleet/sessions/${b.id}/b-new`, { method: "PATCH", body: { patch: { responseLines: "all" } } })).status, 403, "no Origin");
+
+    const patchSelf = await a.api("api/fleet/sessions/self/a-old", { method: "PATCH", body: { patch: { notifyOnFinalResponse: false } } });
+    assert.equal(patchSelf.status, 200);
+    assert.deepEqual(patchSelf.json().session.overrides, { notifyOnFinalResponse: false });
+    assert.equal(patchSelf.json().session.self, true);
+    assert.deepEqual(readSessionOverrides(a.paths.sessions, "a-old"), { notifyOnFinalResponse: false });
+
+    const patchRemote = await a.api(`api/fleet/sessions/${b.id}/b-new`, { method: "PATCH", body: { patch: { responseLines: "all", notifyOnToolResponses: true } } });
+    assert.equal(patchRemote.status, 200);
+    assert.deepEqual(patchRemote.json().session.overrides, { responseLines: "all", notifyOnToolResponses: true });
+    assert.equal(patchRemote.json().session.device, b.id);
+    assert.equal(patchRemote.json().session.self, false);
+    assert.deepEqual(readSessionOverrides(b.paths.sessions, "b-new"), { responseLines: "all", notifyOnToolResponses: true });
+
+    const unknown = await a.api(`api/fleet/sessions/${b.id}/b-new`, { method: "PATCH", body: { patch: { enabled: false } } });
+    assert.equal(unknown.status, 422);
+    assert.deepEqual(unknown.json().unknownKeys, ["enabled"]);
+
+    const badId = await a.api(`api/fleet/sessions/${b.id}/..%2Fsettings`, { method: "PATCH", body: { patch: { responseLines: "all" } } });
+    assert.equal(badId.status, 400);
+
+    const cleared = await a.api(`api/fleet/sessions/${b.id}/b-new`, { method: "PATCH", body: { patch: { responseLines: null, notifyOnToolResponses: null } } });
+    assert.equal(cleared.status, 200);
+    assert.deepEqual(cleared.json().session.overrides, {});
+    assert.deepEqual(readSessionOverrides(b.paths.sessions, "b-new"), {});
+
+    const gonePatch = await a.api(`api/fleet/sessions/${c.id}/c-1`, { method: "PATCH", body: { patch: { responseLines: "off" } } });
+    assert.equal(gonePatch.status, 502);
+
+    older = true;
+    const oldList = (await a.api(`api/fleet/sessions?device=${b.id}`)).json();
+    assert.deepEqual(oldList.devices, []);
+    assert.deepEqual(oldList.unreachable, [{ id: b.id, name: "sess-b", reason: "runs an older cache-notice that does not share sessions" }]);
+    const oldPatch = await a.api(`api/fleet/sessions/${b.id}/b-new`, { method: "PATCH", body: { patch: { responseLines: "off" } } });
+    assert.equal(oldPatch.status, 409);
+    assert.deepEqual([oldPatch.json().code, oldPatch.json().error], ["fleet.error.noSessions", "sess-b runs an older cache-notice that does not share sessions. Update cache-notice there."]);
+  } finally {
+    await stopAll(a, b, c);
   }
 });

@@ -10,7 +10,7 @@ import { useRoute } from "./router";
 import { ThemeProvider } from "./theme";
 import { AppProvider } from "./state";
 
-const DEVICE_SCREENS: Screen[] = ["settings", "push"];
+const DEVICE_SCREENS: Screen[] = ["settings", "sessions", "push"];
 
 function Boot() {
   const { t } = useTranslation();

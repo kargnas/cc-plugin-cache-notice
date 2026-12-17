@@ -7,6 +7,7 @@ import { causeText } from "../lines.mjs";
 import { browse } from "../mdns.mjs";
 import { PAIRING_CODE } from "../pairing.mjs";
 import { APP, deviceName, findPeer, forgetPeer, isDeviceId, isToken, PROTOCOL, readPeers, ROUTE_KINDS, routesFrom, savePeer, selectRoute } from "../peers.mjs";
+import { isSessionId, listSessions, readSession, sessionDefaults, writeSessionOverrides } from "../sessions.mjs";
 import { SettingsError } from "../settings.mjs";
 import { SERVER_PORT } from "../service.mjs";
 import { tailnetStatus } from "../tailscale.mjs";
@@ -85,6 +86,58 @@ const validCounts = (counts) =>
 const validRecordedFrom = (at) => (at === null || (typeof at === "string" && !Number.isNaN(Date.parse(at))) ? at : undefined);
 
 const validCountedFrom = (hour) => (hour === null || (typeof hour === "string" && HOUR_KEY.test(hour)) ? hour : undefined);
+
+const RESPONSE_LINES = new Set(["breaks", "all", "off"]);
+
+const validIsoOrNull = (value) => (typeof value === "string" && !Number.isNaN(Date.parse(value)) ? value : null);
+
+const validTextOrNull = (value) => (typeof value === "string" && value.trim() ? value.trim() : null);
+
+function validSessionDefaults(defaults) {
+  if (typeof defaults !== "object" || defaults === null || Array.isArray(defaults)) return null;
+  if (typeof defaults.enabled !== "boolean" || !RESPONSE_LINES.has(defaults.responseLines)) return null;
+  if (typeof defaults.notifyOnToolResponses !== "boolean" || typeof defaults.notifyOnFinalResponse !== "boolean") return null;
+  return {
+    enabled: defaults.enabled,
+    responseLines: defaults.responseLines,
+    notifyOnToolResponses: defaults.notifyOnToolResponses,
+    notifyOnFinalResponse: defaults.notifyOnFinalResponse,
+  };
+}
+
+function validRemoteOverrides(raw) {
+  if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return null;
+  const out = {};
+  if (RESPONSE_LINES.has(raw.responseLines)) out.responseLines = raw.responseLines;
+  if (typeof raw.notifyOnToolResponses === "boolean") out.notifyOnToolResponses = raw.notifyOnToolResponses;
+  if (typeof raw.notifyOnFinalResponse === "boolean") out.notifyOnFinalResponse = raw.notifyOnFinalResponse;
+  return out;
+}
+
+function validRemoteSession(entry) {
+  if (typeof entry !== "object" || entry === null || Array.isArray(entry) || !isSessionId(entry.id)) return null;
+  const overrides = validRemoteOverrides(entry.overrides);
+  if (!overrides) return null;
+  return {
+    id: entry.id,
+    project: validTextOrNull(entry.project),
+    gitBranch: validTextOrNull(entry.gitBranch),
+    model: validTextOrNull(entry.model),
+    firstSeenAt: validIsoOrNull(entry.firstSeenAt),
+    lastSeenAt: validIsoOrNull(entry.lastSeenAt),
+    updatedAt: validIsoOrNull(entry.updatedAt),
+    overrides,
+  };
+}
+
+function readRemoteSessions(body) {
+  if (!Array.isArray(body?.sessions)) return null;
+  const defaults = validSessionDefaults(body.defaults);
+  if (!defaults) return null;
+  return { sessions: body.sessions.map(validRemoteSession).filter(Boolean), defaults };
+}
+
+const sessionSortTime = (session) => Date.parse(session.lastSeenAt ?? "") || 0;
 
 export function createFleet({ identity, paths, pairing, ownUrls, exposureState, save, run, fetch, mdns, browseMs, zgap, now = Date.now }) {
   const lastSeen = new Map();
@@ -343,6 +396,51 @@ export function createFleet({ identity, paths, pairing, ownUrls, exposureState, 
         }
       }
       return { devices: devices.map(({ id, name, self, data }) => ({ id, name, self, ...data })), total, unreachable };
+    },
+    "GET api/fleet/sessions": async ({ url, settings, t }) => {
+      const target = url.searchParams.get("device") || null;
+      const includeSelf = target === null || target === "self" || target === identity.id;
+      const peers = target === null ? readPeers(paths.peers) : includeSelf ? [] : [pairedPeer(target)];
+      const devices = includeSelf
+        ? [{ id: identity.id, name: identity.name, self: true, data: { sessions: listSessions(paths.sessions, { now, prune: true }), defaults: sessionDefaults(settings) } }]
+        : [];
+      const answers = await Promise.all(peers.map((peer) => callPeer(peer, "GET", "sessions", undefined, t)));
+      const unreachable = [];
+      answers.forEach((answer, index) => {
+        const peer = peers[index];
+        if (answer.status === 200) {
+          const data = readRemoteSessions(answer.body);
+          if (data) devices.push({ id: peer.id, name: peer.name, self: false, data });
+          else unreachable.push({ id: peer.id, name: peer.name, reason: t("fleet.error.badAnswer", { name: peer.name }) });
+        } else if (answer.status === 404) {
+          unreachable.push({ id: peer.id, name: peer.name, reason: t("fleet.reason.noSessions") });
+        } else {
+          unreachable.push({ id: peer.id, name: peer.name, reason: answer.unreachable ?? remoteReason(answer, t) });
+        }
+      });
+      const sessions = devices
+        .flatMap(({ id, name, self, data }) => data.sessions.map((session) => ({ ...session, device: id, deviceName: name, self })))
+        .sort((a, b) => sessionSortTime(b) - sessionSortTime(a) || a.deviceName.localeCompare(b.deviceName) || a.id.localeCompare(b.id));
+      return {
+        sessions,
+        devices: devices.map(({ id, name, self, data }) => ({ id, name, self, sessions: data.sessions.length, defaults: data.defaults })),
+        unreachable,
+      };
+    },
+    "PATCH api/fleet/sessions/:device/:id": async ({ request, params, t }) => {
+      if (!isSessionId(params.id)) throw new SettingsError("error.sessionId");
+      const { patch } = await readJson(request);
+      if (params.device === "self" || params.device === identity.id) {
+        writeSessionOverrides(paths.sessions, params.id, patch, { now });
+        return { session: { ...readSession(paths.sessions, params.id), device: identity.id, deviceName: identity.name, self: true } };
+      }
+      const peer = pairedPeer(params.device);
+      const answer = await callPeer(peer, "PATCH", `sessions/${encodeURIComponent(params.id)}`, { patch }, t);
+      if (answer.status === 404) throw new ApiError(409, "fleet.error.noSessions", { name: peer.name });
+      const body = answerOrThrow(peer, answer, t);
+      const session = validRemoteSession(body?.session);
+      if (!session) throw new ApiError(502, "fleet.error.badAnswer", { name: peer.name });
+      return { session: { ...session, device: peer.id, deviceName: peer.name, self: false } };
     },
     "POST api/pairing-code": () => ({ ...pairing.issue(), name: identity.name, exposed: Object.keys(ownUrls()).length > 0 }),
   };

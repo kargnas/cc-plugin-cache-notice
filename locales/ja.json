@@ -653,16 +653,18 @@
     },
     "sessions": {
       "title": "セッション",
-      "help": "このデバイスの Claude Code セッションごとにチャット行の表示を上書きします。履歴、集計、プッシュ通知には影響しません。セッション内で /cache-notice:session を実行しても変更できます。",
+      "help": "各デバイスの Claude Code セッションごとにチャット行の表示を上書きします。履歴、集計、プッシュ通知には影響しません。セッション内で /cache-notice:session を実行しても変更できます。",
       "refresh": "更新",
       "loading": "セッションを読み込んでいます…",
       "failed": "セッションを読み込めませんでした: {{error}}",
-      "empty": "このデバイスには最近のセッションがまだありません。Claude Code セッションを開始または続行するか、セッション内で /cache-notice:session を実行してください。",
+      "empty": "最近のセッションがまだありません。Claude Code セッションを開始または続行するか、セッション内で /cache-notice:session を実行してください。",
       "unknownProject": "不明なプロジェクト",
       "defaultValue": "デフォルト（{{value}}）",
       "resetRow": "{{name}} の上書き設定をリセット",
       "resetDone": "{{name}} はデフォルトのチャット通知設定を使うようになりました",
       "globalOff": "通知を表示が全体でオフになっているため、再びオンにするまでどのセッションにもチャット行は表示されません。",
+      "globalOffSome": "{{devices}} で通知を表示がオフになっているため、再びオンにするまでそれらのデバイスのセッションにはチャット行が表示されません。",
+      "unreachable": "{{name}} に接続できませんでした: {{reason}}。このデバイスのセッションは表示されていません。",
       "openNotices": "チャットの通知を開く"
     }
   },
@@ -733,11 +735,13 @@
       "code": "code: もう一方のデバイスに表示された 6 桁のコードを入力してください",
       "targets": "targets: デバイス ID を一度ずつ並べてください。このデバイスは self です",
       "badAnswer": "{{name}} からこのバージョンでは解釈できない応答が返りました。",
-      "noStatus": "{{name}} の cache-notice はインストール状態を返さない古いバージョンです。そのデバイスの cache-notice を更新してください。"
+      "noStatus": "{{name}} の cache-notice はインストール状態を返さない古いバージョンです。そのデバイスの cache-notice を更新してください。",
+      "noSessions": "{{name}} の cache-notice はセッションを共有しない古いバージョンです。そのデバイスの cache-notice を更新してください。"
     },
     "reason": {
       "timeout": "時間内に応答がありません",
-      "noRoute": "既知のアドレスがありません"
+      "noRoute": "既知のアドレスがありません",
+      "noSessions": "セッションを共有しない古いバージョンの cache-notice です"
     },
     "source": {
       "missing": "Tailscale がインストールされていません。",

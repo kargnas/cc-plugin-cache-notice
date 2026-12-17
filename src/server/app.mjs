@@ -6,7 +6,6 @@ import { CHIP_IDS } from "../lines.mjs";
 import { sameSecret } from "../peers.mjs";
 import { pushContext, sendPush } from "../push.mjs";
 import { pushContent } from "../push-content.mjs";
-import { listSessions, readSession, writeSessionOverrides } from "../sessions.mjs";
 import { DEFAULT_SETTINGS, readNtfyToken, readSettings, saveSettings, SettingsError, writeNtfyToken } from "../settings.mjs";
 import { PLACEHOLDERS } from "../template.mjs";
 import { GatewayFailure, withReasonText } from "../zgap.mjs";
@@ -59,19 +58,6 @@ export function createLocalServer({ device, paths, webRoot, status, push = sendP
       return tokenState();
     },
     "GET api/status": () => status(),
-    "GET api/sessions": ({ settings }) => ({
-      sessions: listSessions(paths.sessions, { now, prune: true }),
-      defaults: {
-        enabled: settings.enabled,
-        responseLines: settings.responseLines,
-        notifyOnToolResponses: settings.notifyOnToolResponses,
-        notifyOnFinalResponse: settings.notifyOnFinalResponse,
-      },
-    }),
-    "PATCH api/sessions/:id": async ({ request, params }) => {
-      writeSessionOverrides(paths.sessions, params.id, (await readJson(request)).patch, { now });
-      return { session: readSession(paths.sessions, params.id) };
-    },
     "POST api/test-push": async ({ settings, t }) => {
       if (settings.ntfyTopic === "") throw new SettingsError("error.ntfyTopicRequired");
       const content = pushContent(SAMPLE_BROKE, { ...pushContext(null, hostname), project: t("push.testProject") }, settings);

@@ -17,7 +17,7 @@ export type Screen = (typeof SCREENS)[number];
 const ICONS: Record<Screen, LucideIcon> = { settings: Settings2, sessions: MessagesSquare, push: BellRing, report: ChartScatter, devices: MonitorSmartphone };
 
 function useLinks(device: string | null) {
-  return SCREENS.map((screen) => ({ screen, href: href([screen], screen === "settings" || screen === "push" ? { device } : {}), Icon: ICONS[screen] }));
+  return SCREENS.map((screen) => ({ screen, href: href([screen], screen === "settings" || screen === "sessions" || screen === "push" ? { device } : {}), Icon: ICONS[screen] }));
 }
 
 const NAV_ITEM = "flex cursor-default items-center gap-2 rounded-md px-2 text-body outline-hidden transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 any-pointer-coarse:h-11";
@@ -165,7 +165,7 @@ export function Shell({ screen, device }: { screen: Screen; device: string | nul
         </header>
         <main className="mx-auto w-full max-w-6xl min-w-0 flex-1 px-4 pt-4 max-md:pointer-coarse:pb-20">
           {screen === "settings" && <SettingsScreen route={route} device={device} />}
-          {screen === "sessions" && <Sessions />}
+          {screen === "sessions" && <Sessions device={device} />}
           {screen === "push" && <PushFormat device={device} />}
           {screen === "report" && <Report route={route} />}
           {screen === "devices" && <Devices />}

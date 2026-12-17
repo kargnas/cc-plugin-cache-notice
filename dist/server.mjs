@@ -7187,16 +7187,18 @@ var de_default = {
     },
     sessions: {
       title: "Sitzungen",
-      help: "Überschreibt die Chatzeilen für einzelne Claude-Code-Sitzungen auf diesem Gerät. Verlauf, Zähler und Push-Benachrichtigungen bleiben unberührt. Du kannst in einer Sitzung auch /cache-notice:session ausführen.",
+      help: "Überschreibt die Chatzeilen für einzelne Claude-Code-Sitzungen auf deinen Geräten. Verlauf, Zähler und Push-Benachrichtigungen bleiben unberührt. Du kannst in einer Sitzung auch /cache-notice:session ausführen.",
       refresh: "Aktualisieren",
       loading: "Sitzungen werden geladen…",
       failed: "Sitzungen konnten nicht geladen werden: {{error}}",
-      empty: "Auf diesem Gerät gibt es noch keine aktuellen Sitzungen. Starte eine Claude-Code-Sitzung, führe sie fort oder rufe /cache-notice:session darin auf.",
+      empty: "Es gibt noch keine aktuellen Sitzungen. Starte eine Claude-Code-Sitzung, führe sie fort oder rufe /cache-notice:session darin auf.",
       unknownProject: "Unbekanntes Projekt",
       defaultValue: "Standard ({{value}})",
       resetRow: "Überschreibungen für {{name}} zurücksetzen",
       resetDone: "{{name}} nutzt wieder die Standardeinstellungen für Hinweise im Chat",
       globalOff: "Hinweise anzeigen ist global ausgeschaltet. Keine Sitzung zeigt Chatzeilen, bis du es wieder einschaltest.",
+      globalOffSome: "Hinweise anzeigen ist auf {{devices}} ausgeschaltet. Sitzungen dort zeigen keine Chatzeilen, bis du es wieder einschaltest.",
+      unreachable: "{{name}} ist nicht erreichbar: {{reason}}. Die Sitzungen dieses Geräts fehlen.",
       openNotices: "Hinweise im Chat öffnen"
     }
   },
@@ -7268,11 +7270,13 @@ var de_default = {
       code: "code: gib den 6-stelligen Code ein, den das andere Gerät zeigt",
       targets: "targets: nenne jede Geräte-ID einmal, oder self für dieses Gerät",
       badAnswer: "{{name}} hat eine Antwort geschickt, die diese Version nicht versteht.",
-      noStatus: "{{name}} hat eine ältere Version von cache-notice, die ihren Installationsstatus nicht meldet. Aktualisiere cache-notice dort."
+      noStatus: "{{name}} hat eine ältere Version von cache-notice, die ihren Installationsstatus nicht meldet. Aktualisiere cache-notice dort.",
+      noSessions: "{{name}} hat eine ältere Version von cache-notice, die keine Sitzungen teilt. Aktualisiere cache-notice dort."
     },
     reason: {
       timeout: "keine Antwort rechtzeitig",
-      noRoute: "keine Adresse bekannt"
+      noRoute: "keine Adresse bekannt",
+      noSessions: "verwendet eine ältere Version von cache-notice, die keine Sitzungen teilt"
     },
     source: {
       missing: "Tailscale ist nicht installiert.",
@@ -7978,16 +7982,18 @@ var en_default = {
     },
     sessions: {
       title: "Sessions",
-      help: "Override chat lines for individual Claude Code sessions on this device. History, counts, and push notifications are not affected. You can also run /cache-notice:session inside a session.",
+      help: "Override chat lines for individual Claude Code sessions across your devices. History, counts, and push notifications are not affected. You can also run /cache-notice:session inside a session.",
       refresh: "Refresh",
       loading: "Loading sessions…",
       failed: "Couldn't load sessions: {{error}}",
-      empty: "No recent sessions on this device yet. Start or continue a Claude Code session, or run /cache-notice:session inside one.",
+      empty: "No recent sessions yet. Start or continue a Claude Code session, or run /cache-notice:session inside one.",
       unknownProject: "Unknown project",
       defaultValue: "Default ({{value}})",
       resetRow: "Reset overrides for {{name}}",
       resetDone: "{{name}} now follows the default chat notice settings",
       globalOff: "Show notices is turned off globally, so no session shows chat lines until you turn it back on.",
+      globalOffSome: "Show notices is turned off on {{devices}}, so sessions there show no chat lines until you turn it back on.",
+      unreachable: "Couldn't reach {{name}}: {{reason}}. Its sessions are missing.",
       openNotices: "Open Chat notices"
     }
   },
@@ -8059,11 +8065,13 @@ var en_default = {
       code: "code: enter the 6-digit code shown on the other device",
       targets: "targets: list each device ID once, or self for this device",
       badAnswer: "{{name}} sent an answer that this version does not understand.",
-      noStatus: "{{name}} runs an older cache-notice that does not report its install status. Update cache-notice there."
+      noStatus: "{{name}} runs an older cache-notice that does not report its install status. Update cache-notice there.",
+      noSessions: "{{name}} runs an older cache-notice that does not share sessions. Update cache-notice there."
     },
     reason: {
       timeout: "no answer in time",
-      noRoute: "no address is known for it"
+      noRoute: "no address is known for it",
+      noSessions: "runs an older cache-notice that does not share sessions"
     },
     source: {
       missing: "Tailscale is not installed.",
@@ -8769,16 +8777,18 @@ var es_default = {
     },
     sessions: {
       title: "Sesiones",
-      help: "Sobrescribe las líneas de chat para sesiones concretas de Claude Code en este dispositivo. El historial, los recuentos y las notificaciones push no cambian. También puedes ejecutar /cache-notice:session dentro de una sesión.",
+      help: "Sobrescribe las líneas de chat para sesiones concretas de Claude Code en tus dispositivos. El historial, los recuentos y las notificaciones push no cambian. También puedes ejecutar /cache-notice:session dentro de una sesión.",
       refresh: "Actualizar",
       loading: "Cargando sesiones…",
       failed: "No se pudieron cargar las sesiones: {{error}}",
-      empty: "Todavía no hay sesiones recientes en este dispositivo. Inicia o continúa una sesión de Claude Code, o ejecuta /cache-notice:session dentro de una.",
+      empty: "Todavía no hay sesiones recientes. Inicia o continúa una sesión de Claude Code, o ejecuta /cache-notice:session dentro de una.",
       unknownProject: "Proyecto desconocido",
       defaultValue: "Predeterminado ({{value}})",
       resetRow: "Restablecer ajustes de {{name}}",
       resetDone: "{{name}} ahora usa los ajustes predeterminados de avisos en el chat",
       globalOff: "Mostrar avisos está desactivado globalmente, así que ninguna sesión mostrará líneas de chat hasta que lo actives.",
+      globalOffSome: "Mostrar avisos está desactivado en {{devices}}, así que las sesiones de esos dispositivos no mostrarán líneas de chat hasta que lo actives.",
+      unreachable: "No se pudo llegar a {{name}}: {{reason}}. Faltan sus sesiones.",
       openNotices: "Abrir Avisos en el chat"
     }
   },
@@ -8850,11 +8860,13 @@ var es_default = {
       code: "code: introduce el código de 6 dígitos que muestra el otro dispositivo",
       targets: "targets: indica cada ID de dispositivo una sola vez, o self para este dispositivo",
       badAnswer: "{{name}} envió una respuesta que esta versión no entiende.",
-      noStatus: "{{name}} tiene una versión anterior de cache-notice que no informa del estado de la instalación. Actualiza cache-notice en ese dispositivo."
+      noStatus: "{{name}} tiene una versión anterior de cache-notice que no informa del estado de la instalación. Actualiza cache-notice en ese dispositivo.",
+      noSessions: "{{name}} tiene una versión anterior de cache-notice que no comparte sesiones. Actualiza cache-notice en ese dispositivo."
     },
     reason: {
       timeout: "no respondió a tiempo",
-      noRoute: "no se conoce ninguna dirección"
+      noRoute: "no se conoce ninguna dirección",
+      noSessions: "usa una versión anterior de cache-notice que no comparte sesiones"
     },
     source: {
       missing: "Tailscale no está instalado.",
@@ -9560,16 +9572,18 @@ var fr_default = {
     },
     sessions: {
       title: "Sessions",
-      help: "Remplace les lignes de chat pour certaines sessions Claude Code sur cet appareil. L’historique, les compteurs et les notifications push ne sont pas modifiés. Vous pouvez aussi exécuter /cache-notice:session dans une session.",
+      help: "Remplace les lignes de chat pour certaines sessions Claude Code sur vos appareils. L’historique, les compteurs et les notifications push ne sont pas modifiés. Vous pouvez aussi exécuter /cache-notice:session dans une session.",
       refresh: "Actualiser",
       loading: "Chargement des sessions…",
       failed: "Impossible de charger les sessions : {{error}}",
-      empty: "Aucune session récente sur cet appareil pour le moment. Démarrez ou poursuivez une session Claude Code, ou exécutez /cache-notice:session dedans.",
+      empty: "Aucune session récente pour le moment. Démarrez ou poursuivez une session Claude Code, ou exécutez /cache-notice:session dedans.",
       unknownProject: "Projet inconnu",
       defaultValue: "Par défaut ({{value}})",
       resetRow: "Réinitialiser les réglages de {{name}}",
       resetDone: "{{name}} suit maintenant les réglages par défaut des alertes dans le chat",
       globalOff: "Afficher les alertes est désactivé globalement : aucune session n’affiche de lignes de chat tant que vous ne le réactivez pas.",
+      globalOffSome: "Afficher les alertes est désactivé sur {{devices}} : les sessions de ces appareils n’affichent pas de lignes de chat tant que vous ne le réactivez pas.",
+      unreachable: "Impossible de joindre {{name}} : {{reason}}. Ses sessions sont manquantes.",
       openNotices: "Ouvrir Alertes dans le chat"
     }
   },
@@ -9641,11 +9655,13 @@ var fr_default = {
       code: "code : saisissez le code à 6 chiffres affiché sur l'autre appareil",
       targets: "targets : indiquez chaque identifiant d'appareil une seule fois, ou self pour cet appareil",
       badAnswer: "{{name}} a envoyé une réponse que cette version ne comprend pas.",
-      noStatus: "{{name}} a une ancienne version de cache-notice qui n'indique pas l'état de son installation. Mettez à jour cache-notice sur cet appareil."
+      noStatus: "{{name}} a une ancienne version de cache-notice qui n'indique pas l'état de son installation. Mettez à jour cache-notice sur cet appareil.",
+      noSessions: "{{name}} a une ancienne version de cache-notice qui ne partage pas les sessions. Mettez à jour cache-notice sur cet appareil."
     },
     reason: {
       timeout: "pas de réponse à temps",
-      noRoute: "aucune adresse connue"
+      noRoute: "aucune adresse connue",
+      noSessions: "utilise une ancienne version de cache-notice qui ne partage pas les sessions"
     },
     source: {
       missing: "Tailscale n'est pas installé.",
@@ -10342,16 +10358,18 @@ var ja_default = {
     },
     sessions: {
       title: "セッション",
-      help: "このデバイスの Claude Code セッションごとにチャット行の表示を上書きします。履歴、集計、プッシュ通知には影響しません。セッション内で /cache-notice:session を実行しても変更できます。",
+      help: "各デバイスの Claude Code セッションごとにチャット行の表示を上書きします。履歴、集計、プッシュ通知には影響しません。セッション内で /cache-notice:session を実行しても変更できます。",
       refresh: "更新",
       loading: "セッションを読み込んでいます…",
       failed: "セッションを読み込めませんでした: {{error}}",
-      empty: "このデバイスには最近のセッションがまだありません。Claude Code セッションを開始または続行するか、セッション内で /cache-notice:session を実行してください。",
+      empty: "最近のセッションがまだありません。Claude Code セッションを開始または続行するか、セッション内で /cache-notice:session を実行してください。",
       unknownProject: "不明なプロジェクト",
       defaultValue: "デフォルト（{{value}}）",
       resetRow: "{{name}} の上書き設定をリセット",
       resetDone: "{{name}} はデフォルトのチャット通知設定を使うようになりました",
       globalOff: "通知を表示が全体でオフになっているため、再びオンにするまでどのセッションにもチャット行は表示されません。",
+      globalOffSome: "{{devices}} で通知を表示がオフになっているため、再びオンにするまでそれらのデバイスのセッションにはチャット行が表示されません。",
+      unreachable: "{{name}} に接続できませんでした: {{reason}}。このデバイスのセッションは表示されていません。",
       openNotices: "チャットの通知を開く"
     }
   },
@@ -10422,11 +10440,13 @@ var ja_default = {
       code: "code: もう一方のデバイスに表示された 6 桁のコードを入力してください",
       targets: "targets: デバイス ID を一度ずつ並べてください。このデバイスは self です",
       badAnswer: "{{name}} からこのバージョンでは解釈できない応答が返りました。",
-      noStatus: "{{name}} の cache-notice はインストール状態を返さない古いバージョンです。そのデバイスの cache-notice を更新してください。"
+      noStatus: "{{name}} の cache-notice はインストール状態を返さない古いバージョンです。そのデバイスの cache-notice を更新してください。",
+      noSessions: "{{name}} の cache-notice はセッションを共有しない古いバージョンです。そのデバイスの cache-notice を更新してください。"
     },
     reason: {
       timeout: "時間内に応答がありません",
-      noRoute: "既知のアドレスがありません"
+      noRoute: "既知のアドレスがありません",
+      noSessions: "セッションを共有しない古いバージョンの cache-notice です"
     },
     source: {
       missing: "Tailscale がインストールされていません。",
@@ -11123,16 +11143,18 @@ var ko_default = {
     },
     sessions: {
       title: "세션",
-      help: "이 기기의 Claude Code 세션마다 채팅 줄 표시를 따로 정해요. 기록, 집계, 푸시 알림에는 영향을 주지 않아요. 세션 안에서 /cache-notice:session으로도 바꿀 수 있어요.",
+      help: "기기들의 Claude Code 세션마다 채팅 줄 표시를 따로 정해요. 기록, 집계, 푸시 알림에는 영향을 주지 않아요. 세션 안에서 /cache-notice:session으로도 바꿀 수 있어요.",
       refresh: "새로고침",
       loading: "세션을 불러오는 중…",
       failed: "세션 목록을 불러오지 못했어요: {{error}}",
-      empty: "이 기기에서 아직 최근 세션을 찾지 못했어요. Claude Code 세션을 시작하거나 이어 가거나, 세션 안에서 /cache-notice:session을 실행하세요.",
+      empty: "아직 최근 세션을 찾지 못했어요. Claude Code 세션을 시작하거나 이어 가거나, 세션 안에서 /cache-notice:session을 실행하세요.",
       unknownProject: "알 수 없는 프로젝트",
       defaultValue: "기본값 ({{value}})",
       resetRow: "{{name}}의 세션 설정 되돌리기",
       resetDone: "{{name}}이(가) 이제 기본 채팅 알림 설정을 따라요",
       globalOff: "알림 표시가 전역으로 꺼져 있어서, 다시 켜기 전까지는 어느 세션에도 채팅 줄이 나타나지 않아요.",
+      globalOffSome: "{{devices}}에서 알림 표시가 꺼져 있어서, 다시 켜기 전까지는 해당 기기의 세션에 채팅 줄이 나타나지 않아요.",
+      unreachable: "{{name}}에 연결하지 못했어요: {{reason}}. 이 기기의 세션은 빠져 있어요.",
       openNotices: "채팅 알림 열기"
     }
   },
@@ -11203,11 +11225,13 @@ var ko_default = {
       code: "code: 다른 기기에 표시된 6자리 코드를 입력하세요",
       targets: "targets: 기기 ID를 한 번씩 나열하세요. 이 기기는 self입니다",
       badAnswer: "{{name}}이(가) 이 버전이 이해하지 못하는 응답을 보냈습니다.",
-      noStatus: "{{name}}의 cache-notice는 설치 상태를 알려 주지 않는 이전 버전입니다. 그 기기의 cache-notice를 업데이트하세요."
+      noStatus: "{{name}}의 cache-notice는 설치 상태를 알려 주지 않는 이전 버전입니다. 그 기기의 cache-notice를 업데이트하세요.",
+      noSessions: "{{name}}의 cache-notice는 세션을 공유하지 않는 이전 버전입니다. 그 기기의 cache-notice를 업데이트하세요."
     },
     reason: {
       timeout: "제때 응답이 없음",
-      noRoute: "알려진 주소가 없음"
+      noRoute: "알려진 주소가 없음",
+      noSessions: "세션을 공유하지 않는 이전 버전입니다"
     },
     source: {
       missing: "Tailscale이 설치되어 있지 않습니다.",
@@ -11904,16 +11928,18 @@ var zh_CN_default = {
     },
     sessions: {
       title: "会话",
-      help: "为此设备上的单个 Claude Code 会话覆盖聊天行显示。历史记录、计数和推送通知不受影响。也可以在会话中运行 /cache-notice:session。",
+      help: "为各个设备上的单个 Claude Code 会话覆盖聊天行显示。历史记录、计数和推送通知不受影响。也可以在会话中运行 /cache-notice:session。",
       refresh: "刷新",
       loading: "正在加载会话…",
       failed: "无法加载会话：{{error}}",
-      empty: "此设备上还没有最近的会话。请开始或继续一个 Claude Code 会话，或在会话中运行 /cache-notice:session。",
+      empty: "还没有最近的会话。请开始或继续一个 Claude Code 会话，或在会话中运行 /cache-notice:session。",
       unknownProject: "未知项目",
       defaultValue: "默认（{{value}}）",
       resetRow: "重置 {{name}} 的会话设置",
       resetDone: "{{name}} 现在遵循默认聊天提醒设置",
       globalOff: "显示提醒已全局关闭，重新开启前任何会话都不会显示聊天行。",
+      globalOffSome: "{{devices}} 上的显示提醒已关闭，重新开启前这些设备上的会话不会显示聊天行。",
+      unreachable: "无法连接 {{name}}：{{reason}}。该设备的会话未显示。",
       openNotices: "打开聊天提醒"
     }
   },
@@ -11984,11 +12010,13 @@ var zh_CN_default = {
       code: "code：请输入另一台设备上显示的 6 位数字码",
       targets: "targets：每个设备 ID 只列一次，本设备用 self",
       badAnswer: "{{name}} 返回了此版本无法理解的应答。",
-      noStatus: "{{name}} 上的 cache-notice 是旧版本，不会报告安装状态。请在该设备上更新 cache-notice。"
+      noStatus: "{{name}} 上的 cache-notice 是旧版本，不会报告安装状态。请在该设备上更新 cache-notice。",
+      noSessions: "{{name}} 上的 cache-notice 是旧版本，不会共享会话。请在该设备上更新 cache-notice。"
     },
     reason: {
       timeout: "未及时应答",
-      noRoute: "没有已知地址"
+      noRoute: "没有已知地址",
+      noSessions: "正在运行不共享会话的旧版 cache-notice"
     },
     source: {
       missing: "未安装 Tailscale。",
@@ -12668,139 +12696,6 @@ function pushContent(stats, context, settings) {
   return { title: renderTemplate(titleTemplate(settings), values), message, tags: [...pushFormat.tags], priority: pushFormat.priority };
 }
 
-// src/sessions.mjs
-import fs8 from "node:fs";
-import path7 from "node:path";
-var SESSION_VERSION = 1;
-var PLAIN_TTL_MS = 7 * 864e5;
-var OVERRIDDEN_TTL_MS = 30 * 864e5;
-var MAX_SESSIONS = 200;
-var SESSION_ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/;
-var META_SUFFIX = ".meta.json";
-var OVERRIDES_SUFFIX = ".overrides.json";
-var isSessionId = (value) => typeof value === "string" && SESSION_ID.test(value) && !value.includes("..");
-var metaPath = (dir2, id) => path7.join(dir2, `${id}${META_SUFFIX}`);
-var overridesPath = (dir2, id) => path7.join(dir2, `${id}${OVERRIDES_SUFFIX}`);
-var cleanText = (value) => typeof value === "string" && value.trim() ? value.trim() : null;
-var validIso = (value) => typeof value === "string" && !Number.isNaN(Date.parse(value)) ? value : null;
-function readMeta(file) {
-  try {
-    if (!fs8.existsSync(file)) return null;
-    const parsed = JSON.parse(fs8.readFileSync(file, "utf8"));
-    return typeof parsed === "object" && parsed !== null && !Array.isArray(parsed) ? parsed : null;
-  } catch {
-    return null;
-  }
-}
-function readOverridesFile(file) {
-  if (!fs8.existsSync(file)) return { updatedAt: null, overrides: {} };
-  const parsed = JSON.parse(fs8.readFileSync(file, "utf8"));
-  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) throw new SettingsError("error.notObject");
-  const raw = parsed.overrides === void 0 ? {} : parsed.overrides;
-  return { updatedAt: validIso(parsed.updatedAt), overrides: normalizeSessionOverrides(raw) };
-}
-function safeReadOverridesFile(file) {
-  try {
-    return readOverridesFile(file);
-  } catch {
-    return { updatedAt: null, overrides: {} };
-  }
-}
-function writeSessionOverrides(dir2, sessionId, patch, { now = Date.now } = {}) {
-  if (!isSessionId(sessionId)) throw new SettingsError("error.sessionId");
-  const file = overridesPath(dir2, sessionId);
-  const current = readOverridesFile(file).overrides;
-  const next = patchSessionOverrides(current, patch);
-  if (Object.keys(next).length === 0) {
-    fs8.rmSync(file, { force: true });
-    return {};
-  }
-  const payload = { v: SESSION_VERSION, updatedAt: new Date(now()).toISOString(), overrides: next };
-  writeFileAtomic(file, `${JSON.stringify(payload, null, 2)}
-`);
-  return next;
-}
-function buildSession(id, meta, overridesRecord) {
-  const updatedAt = overridesRecord.updatedAt;
-  const firstSeenAt = validIso(meta?.firstSeenAt) ?? updatedAt ?? null;
-  const lastSeenAt = validIso(meta?.lastSeenAt) ?? updatedAt ?? null;
-  return {
-    id,
-    project: cleanText(meta?.project) ?? null,
-    gitBranch: cleanText(meta?.gitBranch) ?? null,
-    model: cleanText(meta?.model) ?? null,
-    firstSeenAt,
-    lastSeenAt,
-    updatedAt,
-    overrides: overridesRecord.overrides
-  };
-}
-function readSession(dir2, sessionId) {
-  if (!isSessionId(sessionId)) throw new SettingsError("error.sessionId");
-  return buildSession(sessionId, readMeta(metaPath(dir2, sessionId)), readOverridesFile(overridesPath(dir2, sessionId)));
-}
-function sessionIdsIn(dir2) {
-  if (!fs8.existsSync(dir2)) return [];
-  const ids = /* @__PURE__ */ new Set();
-  for (const name of fs8.readdirSync(dir2)) {
-    const stem = name.endsWith(META_SUFFIX) ? name.slice(0, -META_SUFFIX.length) : name.endsWith(OVERRIDES_SUFFIX) ? name.slice(0, -OVERRIDES_SUFFIX.length) : null;
-    if (stem && isSessionId(stem)) ids.add(stem);
-  }
-  return [...ids];
-}
-function fileMtime(file) {
-  try {
-    return fs8.statSync(file).mtimeMs;
-  } catch {
-    return 0;
-  }
-}
-function activityMsOf(dir2, id, meta, overridesRecord) {
-  const fromMeta = validIso(meta?.lastSeenAt) ? Date.parse(meta.lastSeenAt) : 0;
-  const fromOverrides = overridesRecord.updatedAt ? Date.parse(overridesRecord.updatedAt) : 0;
-  const recorded = Math.max(fromMeta, fromOverrides);
-  return recorded > 0 ? recorded : Math.max(fileMtime(metaPath(dir2, id)), fileMtime(overridesPath(dir2, id)));
-}
-function pruneSessions(dir2, { now = Date.now } = {}) {
-  const ids = sessionIdsIn(dir2);
-  if (!ids.length) return 0;
-  const current = now();
-  const kept = [];
-  let removed = 0;
-  const removeFiles = (id) => {
-    fs8.rmSync(metaPath(dir2, id), { force: true });
-    fs8.rmSync(overridesPath(dir2, id), { force: true });
-    removed += 1;
-  };
-  for (const id of ids) {
-    const meta = readMeta(metaPath(dir2, id));
-    const overridesRecord = safeReadOverridesFile(overridesPath(dir2, id));
-    const hasOverrides = Object.keys(overridesRecord.overrides).length > 0;
-    const activity = activityMsOf(dir2, id, meta, overridesRecord);
-    const ttl = hasOverrides ? OVERRIDDEN_TTL_MS : PLAIN_TTL_MS;
-    if (current - activity > ttl) removeFiles(id);
-    else kept.push({ id, hasOverrides, activity });
-  }
-  if (kept.length > MAX_SESSIONS) {
-    kept.sort((a, b) => Number(b.hasOverrides) - Number(a.hasOverrides) || b.activity - a.activity || a.id.localeCompare(b.id));
-    for (const extra of kept.slice(MAX_SESSIONS)) removeFiles(extra.id);
-  }
-  return removed;
-}
-function listSessions(dir2, { now = Date.now, prune = false } = {}) {
-  if (prune) pruneSessions(dir2, { now });
-  const ids = sessionIdsIn(dir2);
-  const sessions = [];
-  for (const id of ids) {
-    const meta = readMeta(metaPath(dir2, id));
-    const overridesRecord = safeReadOverridesFile(overridesPath(dir2, id));
-    if (!meta && Object.keys(overridesRecord.overrides).length === 0) continue;
-    sessions.push(buildSession(id, meta, overridesRecord));
-  }
-  const sortTime = (session) => Date.parse(session.lastSeenAt ?? "") || 0;
-  return sessions.sort((a, b) => sortTime(b) - sortTime(a) || a.id.localeCompare(b.id));
-}
-
 // src/server/http.mjs
 var BODY_LIMIT = 64 * 1024;
 var HEADERS = Object.freeze({
@@ -12916,8 +12811,8 @@ function readCounts(file, since) {
 }
 
 // src/history.mjs
-import fs9 from "node:fs";
-import path8 from "node:path";
+import fs8 from "node:fs";
+import path7 from "node:path";
 var HISTORY_VERSION = 1;
 var SEED_CAUSES = {
   expired: (reason) => ({ kind: "expired", gapMs: reason.gap, lifetimeMs: reason.lifetime }),
@@ -12939,15 +12834,15 @@ function migrateSeedEntry(entry, device) {
     input: null,
     hit: entry.hit ?? null,
     cause: SEED_CAUSES[entry.reason?.kind]?.(entry.reason) ?? { kind: "unknown" },
-    project: entry.cwd ? path8.basename(entry.cwd) : null,
+    project: entry.cwd ? path7.basename(entry.cwd) : null,
     push: entry.push ?? "off"
   };
 }
 var serialize = (entries) => entries.length ? `${entries.map((entry) => JSON.stringify(entry)).join("\n")}
 ` : "";
 function loadEntries(file, device) {
-  if (!fs9.existsSync(file)) return [];
-  const entries = fs9.readFileSync(file, "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line));
+  if (!fs8.existsSync(file)) return [];
+  const entries = fs8.readFileSync(file, "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line));
   if (entries.every((entry) => entry.v === HISTORY_VERSION)) return entries;
   const migrated = entries.map((entry) => entry.v === HISTORY_VERSION ? entry : migrateSeedEntry(entry, device));
   writeFileAtomic(file, serialize(migrated));
@@ -12960,6 +12855,147 @@ function readHistory(file, since, device) {
     entries: entries.filter((entry) => since === null || Date.parse(entry.at) >= since).reverse(),
     recordedFrom: Number.isFinite(oldest) ? new Date(oldest).toISOString() : null
   };
+}
+
+// src/sessions.mjs
+import fs9 from "node:fs";
+import path8 from "node:path";
+var SESSION_VERSION = 1;
+var PLAIN_TTL_MS = 7 * 864e5;
+var OVERRIDDEN_TTL_MS = 30 * 864e5;
+var MAX_SESSIONS = 200;
+var SESSION_ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/;
+var META_SUFFIX = ".meta.json";
+var OVERRIDES_SUFFIX = ".overrides.json";
+var isSessionId = (value) => typeof value === "string" && SESSION_ID.test(value) && !value.includes("..");
+var metaPath = (dir2, id) => path8.join(dir2, `${id}${META_SUFFIX}`);
+var overridesPath = (dir2, id) => path8.join(dir2, `${id}${OVERRIDES_SUFFIX}`);
+var cleanText = (value) => typeof value === "string" && value.trim() ? value.trim() : null;
+var validIso = (value) => typeof value === "string" && !Number.isNaN(Date.parse(value)) ? value : null;
+function readMeta(file) {
+  try {
+    if (!fs9.existsSync(file)) return null;
+    const parsed = JSON.parse(fs9.readFileSync(file, "utf8"));
+    return typeof parsed === "object" && parsed !== null && !Array.isArray(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+function readOverridesFile(file) {
+  if (!fs9.existsSync(file)) return { updatedAt: null, overrides: {} };
+  const parsed = JSON.parse(fs9.readFileSync(file, "utf8"));
+  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) throw new SettingsError("error.notObject");
+  const raw = parsed.overrides === void 0 ? {} : parsed.overrides;
+  return { updatedAt: validIso(parsed.updatedAt), overrides: normalizeSessionOverrides(raw) };
+}
+function safeReadOverridesFile(file) {
+  try {
+    return readOverridesFile(file);
+  } catch {
+    return { updatedAt: null, overrides: {} };
+  }
+}
+function writeSessionOverrides(dir2, sessionId, patch, { now = Date.now } = {}) {
+  if (!isSessionId(sessionId)) throw new SettingsError("error.sessionId");
+  const file = overridesPath(dir2, sessionId);
+  const current = readOverridesFile(file).overrides;
+  const next = patchSessionOverrides(current, patch);
+  if (Object.keys(next).length === 0) {
+    fs9.rmSync(file, { force: true });
+    return {};
+  }
+  const payload = { v: SESSION_VERSION, updatedAt: new Date(now()).toISOString(), overrides: next };
+  writeFileAtomic(file, `${JSON.stringify(payload, null, 2)}
+`);
+  return next;
+}
+function buildSession(id, meta, overridesRecord) {
+  const updatedAt = overridesRecord.updatedAt;
+  const firstSeenAt = validIso(meta?.firstSeenAt) ?? updatedAt ?? null;
+  const lastSeenAt = validIso(meta?.lastSeenAt) ?? updatedAt ?? null;
+  return {
+    id,
+    project: cleanText(meta?.project) ?? null,
+    gitBranch: cleanText(meta?.gitBranch) ?? null,
+    model: cleanText(meta?.model) ?? null,
+    firstSeenAt,
+    lastSeenAt,
+    updatedAt,
+    overrides: overridesRecord.overrides
+  };
+}
+function readSession(dir2, sessionId) {
+  if (!isSessionId(sessionId)) throw new SettingsError("error.sessionId");
+  return buildSession(sessionId, readMeta(metaPath(dir2, sessionId)), readOverridesFile(overridesPath(dir2, sessionId)));
+}
+function sessionIdsIn(dir2) {
+  if (!fs9.existsSync(dir2)) return [];
+  const ids = /* @__PURE__ */ new Set();
+  for (const name of fs9.readdirSync(dir2)) {
+    const stem = name.endsWith(META_SUFFIX) ? name.slice(0, -META_SUFFIX.length) : name.endsWith(OVERRIDES_SUFFIX) ? name.slice(0, -OVERRIDES_SUFFIX.length) : null;
+    if (stem && isSessionId(stem)) ids.add(stem);
+  }
+  return [...ids];
+}
+function fileMtime(file) {
+  try {
+    return fs9.statSync(file).mtimeMs;
+  } catch {
+    return 0;
+  }
+}
+function activityMsOf(dir2, id, meta, overridesRecord) {
+  const fromMeta = validIso(meta?.lastSeenAt) ? Date.parse(meta.lastSeenAt) : 0;
+  const fromOverrides = overridesRecord.updatedAt ? Date.parse(overridesRecord.updatedAt) : 0;
+  const recorded = Math.max(fromMeta, fromOverrides);
+  return recorded > 0 ? recorded : Math.max(fileMtime(metaPath(dir2, id)), fileMtime(overridesPath(dir2, id)));
+}
+function pruneSessions(dir2, { now = Date.now } = {}) {
+  const ids = sessionIdsIn(dir2);
+  if (!ids.length) return 0;
+  const current = now();
+  const kept = [];
+  let removed = 0;
+  const removeFiles = (id) => {
+    fs9.rmSync(metaPath(dir2, id), { force: true });
+    fs9.rmSync(overridesPath(dir2, id), { force: true });
+    removed += 1;
+  };
+  for (const id of ids) {
+    const meta = readMeta(metaPath(dir2, id));
+    const overridesRecord = safeReadOverridesFile(overridesPath(dir2, id));
+    const hasOverrides = Object.keys(overridesRecord.overrides).length > 0;
+    const activity = activityMsOf(dir2, id, meta, overridesRecord);
+    const ttl = hasOverrides ? OVERRIDDEN_TTL_MS : PLAIN_TTL_MS;
+    if (current - activity > ttl) removeFiles(id);
+    else kept.push({ id, hasOverrides, activity });
+  }
+  if (kept.length > MAX_SESSIONS) {
+    kept.sort((a, b) => Number(b.hasOverrides) - Number(a.hasOverrides) || b.activity - a.activity || a.id.localeCompare(b.id));
+    for (const extra of kept.slice(MAX_SESSIONS)) removeFiles(extra.id);
+  }
+  return removed;
+}
+function sessionDefaults(settings) {
+  return {
+    enabled: settings.enabled,
+    responseLines: settings.responseLines,
+    notifyOnToolResponses: settings.notifyOnToolResponses,
+    notifyOnFinalResponse: settings.notifyOnFinalResponse
+  };
+}
+function listSessions(dir2, { now = Date.now, prune = false } = {}) {
+  if (prune) pruneSessions(dir2, { now });
+  const ids = sessionIdsIn(dir2);
+  const sessions = [];
+  for (const id of ids) {
+    const meta = readMeta(metaPath(dir2, id));
+    const overridesRecord = safeReadOverridesFile(overridesPath(dir2, id));
+    if (!meta && Object.keys(overridesRecord.overrides).length === 0) continue;
+    sessions.push(buildSession(id, meta, overridesRecord));
+  }
+  const sortTime = (session) => Date.parse(session.lastSeenAt ?? "") || 0;
+  return sessions.sort((a, b) => sortTime(b) - sortTime(a) || a.id.localeCompare(b.id));
 }
 
 // src/server/peer-api.mjs
@@ -13000,7 +13036,15 @@ function createPeerApi({ identity, paths, pairing, ownUrls, save, status, now = 
       return { ...history, recordedFrom: readSettings(paths.settings).history ? history.recordedFrom : null };
     },
     "GET counts": ({ url }) => readCounts(paths.counts, sinceParam(url)),
-    "GET status": () => status()
+    "GET status": () => status(),
+    "GET sessions": () => ({
+      sessions: listSessions(paths.sessions, { now, prune: true }),
+      defaults: sessionDefaults(readSettings(paths.settings))
+    }),
+    "PATCH sessions/:id": async ({ request, params }) => {
+      writeSessionOverrides(paths.sessions, params.id, (await readJson(request)).patch, { now });
+      return { session: readSession(paths.sessions, params.id) };
+    }
   });
   return async function handlePeer(request, response, url) {
     if (request.headers.origin !== void 0) return send(response, 403, { error: "browsers may not call the peer API" });
@@ -13011,7 +13055,7 @@ function createPeerApi({ identity, paths, pairing, ownUrls, save, status, now = 
     if (hasBody && !String(request.headers["content-type"] ?? "").startsWith("application/json")) return send(response, 415, { error: "the body must be application/json" });
     try {
       const peer = OPEN_ROUTES.has(`${request.method} ${route}`) ? null : caller(request);
-      return send(response, 200, await found.handler({ request, response, url, peer }));
+      return send(response, 200, await found.handler({ request, response, url, params: found.params, peer }));
     } catch (error) {
       return send(response, ...errorReply(error, t2));
     }
@@ -13066,19 +13110,6 @@ function createLocalServer({ device, paths, webRoot, status, push = sendPush, ho
       return tokenState();
     },
     "GET api/status": () => status(),
-    "GET api/sessions": ({ settings }) => ({
-      sessions: listSessions(paths.sessions, { now, prune: true }),
-      defaults: {
-        enabled: settings.enabled,
-        responseLines: settings.responseLines,
-        notifyOnToolResponses: settings.notifyOnToolResponses,
-        notifyOnFinalResponse: settings.notifyOnFinalResponse
-      }
-    }),
-    "PATCH api/sessions/:id": async ({ request, params }) => {
-      writeSessionOverrides(paths.sessions, params.id, (await readJson(request)).patch, { now });
-      return { session: readSession(paths.sessions, params.id) };
-    },
     "POST api/test-push": async ({ settings, t: t2 }) => {
       if (settings.ntfyTopic === "") throw new SettingsError("error.ntfyTopicRequired");
       const content = pushContent(SAMPLE_BROKE, { ...pushContext(null, hostname), project: t2("push.testProject") }, settings);
@@ -13424,6 +13455,50 @@ var validBucket = (bucket) => Number.isInteger(bucket?.responses) && Number.isIn
 var validCounts = (counts) => Object.fromEntries(Object.entries(typeof counts === "object" && counts !== null ? counts : {}).filter(([hour, bucket]) => HOUR_KEY.test(hour) && validBucket(bucket)));
 var validRecordedFrom = (at) => at === null || typeof at === "string" && !Number.isNaN(Date.parse(at)) ? at : void 0;
 var validCountedFrom = (hour) => hour === null || typeof hour === "string" && HOUR_KEY.test(hour) ? hour : void 0;
+var RESPONSE_LINES2 = /* @__PURE__ */ new Set(["breaks", "all", "off"]);
+var validIsoOrNull = (value) => typeof value === "string" && !Number.isNaN(Date.parse(value)) ? value : null;
+var validTextOrNull = (value) => typeof value === "string" && value.trim() ? value.trim() : null;
+function validSessionDefaults(defaults) {
+  if (typeof defaults !== "object" || defaults === null || Array.isArray(defaults)) return null;
+  if (typeof defaults.enabled !== "boolean" || !RESPONSE_LINES2.has(defaults.responseLines)) return null;
+  if (typeof defaults.notifyOnToolResponses !== "boolean" || typeof defaults.notifyOnFinalResponse !== "boolean") return null;
+  return {
+    enabled: defaults.enabled,
+    responseLines: defaults.responseLines,
+    notifyOnToolResponses: defaults.notifyOnToolResponses,
+    notifyOnFinalResponse: defaults.notifyOnFinalResponse
+  };
+}
+function validRemoteOverrides(raw) {
+  if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return null;
+  const out = {};
+  if (RESPONSE_LINES2.has(raw.responseLines)) out.responseLines = raw.responseLines;
+  if (typeof raw.notifyOnToolResponses === "boolean") out.notifyOnToolResponses = raw.notifyOnToolResponses;
+  if (typeof raw.notifyOnFinalResponse === "boolean") out.notifyOnFinalResponse = raw.notifyOnFinalResponse;
+  return out;
+}
+function validRemoteSession(entry) {
+  if (typeof entry !== "object" || entry === null || Array.isArray(entry) || !isSessionId(entry.id)) return null;
+  const overrides = validRemoteOverrides(entry.overrides);
+  if (!overrides) return null;
+  return {
+    id: entry.id,
+    project: validTextOrNull(entry.project),
+    gitBranch: validTextOrNull(entry.gitBranch),
+    model: validTextOrNull(entry.model),
+    firstSeenAt: validIsoOrNull(entry.firstSeenAt),
+    lastSeenAt: validIsoOrNull(entry.lastSeenAt),
+    updatedAt: validIsoOrNull(entry.updatedAt),
+    overrides
+  };
+}
+function readRemoteSessions(body) {
+  if (!Array.isArray(body?.sessions)) return null;
+  const defaults = validSessionDefaults(body.defaults);
+  if (!defaults) return null;
+  return { sessions: body.sessions.map(validRemoteSession).filter(Boolean), defaults };
+}
+var sessionSortTime = (session) => Date.parse(session.lastSeenAt ?? "") || 0;
 function createFleet({ identity, paths, pairing, ownUrls, exposureState, save, run, fetch: fetch2, mdns, browseMs, zgap, now = Date.now }) {
   const lastSeen = /* @__PURE__ */ new Map();
   let cache = null;
@@ -13658,6 +13733,47 @@ function createFleet({ identity, paths, pairing, ownUrls, exposureState, save, r
         }
       }
       return { devices: devices.map(({ id, name, self, data: data2 }) => ({ id, name, self, ...data2 })), total, unreachable };
+    },
+    "GET api/fleet/sessions": async ({ url, settings, t: t2 }) => {
+      const target = url.searchParams.get("device") || null;
+      const includeSelf = target === null || target === "self" || target === identity.id;
+      const peers = target === null ? readPeers(paths.peers) : includeSelf ? [] : [pairedPeer(target)];
+      const devices = includeSelf ? [{ id: identity.id, name: identity.name, self: true, data: { sessions: listSessions(paths.sessions, { now, prune: true }), defaults: sessionDefaults(settings) } }] : [];
+      const answers = await Promise.all(peers.map((peer) => callPeer(peer, "GET", "sessions", void 0, t2)));
+      const unreachable = [];
+      answers.forEach((answer, index) => {
+        const peer = peers[index];
+        if (answer.status === 200) {
+          const data2 = readRemoteSessions(answer.body);
+          if (data2) devices.push({ id: peer.id, name: peer.name, self: false, data: data2 });
+          else unreachable.push({ id: peer.id, name: peer.name, reason: t2("fleet.error.badAnswer", { name: peer.name }) });
+        } else if (answer.status === 404) {
+          unreachable.push({ id: peer.id, name: peer.name, reason: t2("fleet.reason.noSessions") });
+        } else {
+          unreachable.push({ id: peer.id, name: peer.name, reason: answer.unreachable ?? remoteReason(answer, t2) });
+        }
+      });
+      const sessions = devices.flatMap(({ id, name, self, data: data2 }) => data2.sessions.map((session) => ({ ...session, device: id, deviceName: name, self }))).sort((a, b) => sessionSortTime(b) - sessionSortTime(a) || a.deviceName.localeCompare(b.deviceName) || a.id.localeCompare(b.id));
+      return {
+        sessions,
+        devices: devices.map(({ id, name, self, data: data2 }) => ({ id, name, self, sessions: data2.sessions.length, defaults: data2.defaults })),
+        unreachable
+      };
+    },
+    "PATCH api/fleet/sessions/:device/:id": async ({ request, params, t: t2 }) => {
+      if (!isSessionId(params.id)) throw new SettingsError("error.sessionId");
+      const { patch } = await readJson(request);
+      if (params.device === "self" || params.device === identity.id) {
+        writeSessionOverrides(paths.sessions, params.id, patch, { now });
+        return { session: { ...readSession(paths.sessions, params.id), device: identity.id, deviceName: identity.name, self: true } };
+      }
+      const peer = pairedPeer(params.device);
+      const answer = await callPeer(peer, "PATCH", `sessions/${encodeURIComponent(params.id)}`, { patch }, t2);
+      if (answer.status === 404) throw new ApiError(409, "fleet.error.noSessions", { name: peer.name });
+      const body = answerOrThrow(peer, answer, t2);
+      const session = validRemoteSession(body?.session);
+      if (!session) throw new ApiError(502, "fleet.error.badAnswer", { name: peer.name });
+      return { session: { ...session, device: peer.id, deviceName: peer.name, self: false } };
     },
     "POST api/pairing-code": () => ({ ...pairing.issue(), name: identity.name, exposed: Object.keys(ownUrls()).length > 0 })
   };
