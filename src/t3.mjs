@@ -12,6 +12,15 @@ const PROGRAM_LINE = /^program='((?:[^']|'\\'')*)'$/m;
 const CLAUDE_CODE_PACKAGE = ["node_modules", "@anthropic-ai", "claude-code"];
 const MODULE_MARKER = `{ "type": "module" }\n`;
 
+// T3's account probe and session adapter parse npm's cmd-shim syntax to launch the script with Node.
+const windowsLauncher = () => [
+  "@setlocal DisableDelayedExpansion",
+  '@set "dp0=%~dp0"',
+  '@set "_prog=node"',
+  `@endlocal & "%_prog%" "%dp0%\\${path.win32.join(...CLAUDE_CODE_PACKAGE, "cli.js")}" %*`,
+  "",
+].join("\r\n");
+
 export function t3Paths(home, platform) {
   const settings = path.join(home, ".t3", "userdata", "settings.json");
   const bin = path.join(home, ".local", "bin");
@@ -79,12 +88,20 @@ if (relay && fs.existsSync(relay)) {
 export function t3WrapperFiles(paths, files, platform) {
   if (platform !== "win32") return { [files.wrapper]: posixWrapper(paths) };
   const pkg = path.join(files.installed, ...CLAUDE_CODE_PACKAGE);
-  // T3 runs the .cmd for health and cli.js for sessions, but treats a manifest beside cli.js as an npm install it can update.
+  // T3 treats a manifest beside cli.js as an npm install it can update.
   return {
     [path.join(path.dirname(pkg), "package.json")]: MODULE_MARKER,
     [path.join(pkg, "cli.js")]: nodeWrapper(paths),
-    [files.wrapper]: `@node "%~dp0${CLAUDE_CODE_PACKAGE.join("\\")}\\cli.js" %*\r\n`,
+    [files.wrapper]: windowsLauncher(),
   };
+}
+
+export function migrateWindowsT3Launcher(home) {
+  const { wrapper } = t3Paths(home, "win32");
+  const previous = '@node "%~dp0node_modules\\@anthropic-ai\\claude-code\\cli.js" %*\r\n';
+  const stat = fs.lstatSync(wrapper, { throwIfNoEntry: false });
+  if (!stat?.isFile() || stat.size !== previous.length) return;
+  if (fs.readFileSync(wrapper, "utf8") === previous) writeFileAtomic(wrapper, windowsLauncher(), 0o666);
 }
 
 function prepareWindowsWrapper(installed) {

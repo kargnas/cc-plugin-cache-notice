@@ -12349,11 +12349,6 @@ function writeNtfyToken(token, file) {
 `);
 }
 
-// src/session.mjs
-function systemContext({ platform = process.platform, home = os.homedir(), env = process.env, uid = process.getuid?.(), run, wait: wait2, node } = {}) {
-  return { platform, home, env, uid, run, wait: wait2, node };
-}
-
 // src/t3.mjs
 import fs6 from "node:fs";
 import path5 from "node:path";
@@ -12383,6 +12378,11 @@ function t3Status({ home, platform }) {
       wrapped: isWrapper(files, instance2.config?.binaryPath)
     })) : null
   };
+}
+
+// src/session.mjs
+function systemContext({ platform = process.platform, home = os.homedir(), env = process.env, uid = process.getuid?.(), run, wait: wait2, node } = {}) {
+  return { platform, home, env, uid, run, wait: wait2, node };
 }
 
 // src/zgap.mjs

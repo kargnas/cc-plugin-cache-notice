@@ -4,8 +4,9 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { writeCurrentRoot, writeLaunchers } from "../src/launchers.mjs";
+import { sessionStart } from "../src/session.mjs";
 import { installT3, programWrapperPath, t3Paths, t3Status, t3WrapperFiles, uninstallT3, withWrapper } from "../src/t3.mjs";
-import { ROOT, tempData, tempDir } from "./helpers.mjs";
+import { ROOT, fakeRunner, tempData, tempDir } from "./helpers.mjs";
 
 const T3_SETTINGS = {
   providerInstances: {
@@ -143,8 +144,9 @@ test("a change T3 writes while the wrapper is being installed is kept, and the i
   assert.deepEqual(readT3(home), t3Edit);
 });
 
+const notice = JSON.stringify({ type: "system", subtype: "informational", level: "notice", content: "Stop says: 🔴 1.9%\nStop says: 📊 2 responses", uuid: "u" });
+
 function fakeClaude(name = "claude", bin = tempDir("cache-notice-bin-")) {
-  const notice = JSON.stringify({ type: "system", subtype: "informational", level: "notice", content: "Stop says: 🔴 1.9%\nStop says: 📊 2 responses", uuid: "u" });
   fs.writeFileSync(path.join(bin, name), `#!/bin/sh\nprintf 'args:%s\\n' "$*"\nprintf '%s\\n' '${notice}'\n`, { mode: 0o755 });
   return bin;
 }
@@ -198,28 +200,83 @@ test("Windows reinstall preserves an npm install that would take precedence over
   assert.equal(fs.readFileSync(path.join(bin, preserved[0], native), "utf8"), "native fixture");
 });
 
-test("on Windows the wrapper is a .cmd with a Claude Code cli.js next to it that node runs, installed and removed the same way", () => {
+test("Windows reinstall and SessionStart repair the installed T3 launcher without changing any instance or restore record", () => {
+  const paths = tempData();
+  const home = t3Home();
+  const options = { home, paths, platform: "win32" };
+  const { wrapper, settings } = t3Paths(home, "win32");
+  const system = { home, platform: "win32", run: fakeRunner(() => ({ status: 1 })).run };
+  const start = () => sessionStart({ paths, root: ROOT, system });
+  fs.mkdirSync(paths.data);
+  fs.writeFileSync(paths.settings, JSON.stringify({ server: { autoStart: false } }));
+  start();
+  assert.equal(fs.existsSync(wrapper), false);
+  installT3(options);
+  const installed = fs.readFileSync(wrapper, "utf8");
+  const snapshot = () => [settings, paths.t3State].map((file) => fs.readFileSync(file, "utf8"));
+  const before = snapshot();
+  const previous = '@node "%~dp0node_modules\\@anthropic-ai\\claude-code\\cli.js" %*\r\n';
+  for (const repair of [start, () => installT3(options)]) {
+    fs.writeFileSync(wrapper, previous);
+    repair();
+    assert.equal(fs.readFileSync(wrapper, "utf8"), installed);
+    assert.deepEqual(snapshot(), before);
+  }
+  const custom = previous.replace("cli.js", "app.js");
+  fs.writeFileSync(wrapper, custom);
+  start();
+  assert.equal(fs.readFileSync(wrapper, "utf8"), custom);
+  uninstallT3(options);
+  assert.deepEqual(readT3(home), T3_SETTINGS);
+});
+
+test("Windows T3 resolves the installed .cmd to the notice relay before and after pnpm support", (t) => {
   const paths = tempData();
   const home = t3Home();
   const files = t3Paths(home, "win32");
   const entry = path.join(path.dirname(files.wrapper), "node_modules", "@anthropic-ai", "claude-code", "cli.js");
   assert.equal(path.extname(files.wrapper), ".cmd");
   assert.deepEqual(ids(installT3({ home, paths, platform: "win32" })), ["plain", "empty", "named"]);
-  assert.match(fs.readFileSync(files.wrapper, "utf8"), /^@node "%~dp0node_modules\\@anthropic-ai\\claude-code\\cli\.js" %\*\r\n$/);
-  assert.equal(readT3(home).providerInstances.plain.config.binaryPath, files.wrapper);
+  const { binaryPath } = readT3(home).providerInstances.plain.config;
+  assert.equal(binaryPath, files.wrapper);
+  const launcher = fs.readFileSync(binaryPath, "utf8");
+  // ClaudeExecutable.ts uses these script patterns for a launcher whose name differs from claude.cmd.
+  const npm = /"%_prog%"[ \t]+"%dp0%\\([^"%\r\n]+\.m?js)"[ \t]+%\*/;
+  const pnpm = /^[ \t]*@?(?:"(?:[^"\r\n]*[\\/])?[nN][oO][dD][eE](?:\.[eE][xX][eE])?"|[nN][oO][dD][eE](?:\.[eE][xX][eE])?)[ \t]+"%~dp0\\([^"%\r\n]+\.m?js)"[ \t]+%\*[ \t]*\r?$/m;
+  for (const [version, patterns] of [
+    ["0.1.18-nightly.20261222.9005", [npm]],
+    ["87ee0c965", [pnpm, npm]],
+  ]) {
+    const target = patterns.map((pattern) => pattern.exec(launcher)?.[1]).find(Boolean);
+    assert.ok(target, version);
+    assert.equal(path.win32.join(path.dirname(binaryPath), target), path.win32.normalize(entry), version);
+  }
   assert.deepEqual(installT3({ home, paths, platform: "win32" }).changed, []);
   assert.deepEqual(t3Status({ home, platform: "win32" }).instances.filter(({ wrapped }) => wrapped).map(({ id }) => id), ["plain", "empty", "named"]);
 
-  const env = { ...process.env, PATH: `${fakeClaude()}:${process.env.PATH}` };
-  const run = () => spawnSync(process.execPath, [entry, "--print", "two words"], { env, encoding: "utf8" });
+  const bin = tempDir("cache-notice-bin-");
+  t.after(() => fs.rmSync(bin, { recursive: true, force: true }));
+  const env = { ...process.env, PATH: [bin, process.env.PATH].join(path.delimiter) };
+  if (process.platform === "win32") {
+    fs.copyFileSync(process.execPath, path.join(bin, "claude.exe"));
+  } else {
+    fs.symlinkSync(process.execPath, path.join(bin, "claude"));
+  }
+  const script = `console.log(JSON.stringify(process.argv.slice(1))); console.log(${JSON.stringify(notice)});`;
+  const run = () => spawnSync(process.execPath, [entry, "-e", script, "--", "--output-format", "stream-json", "two words"], { env, encoding: "utf8" });
   const gone = run();
   assert.equal(gone.status, 0, gone.stderr);
   assert.equal(JSON.parse(gone.stdout.trim().split("\n")[1]).content, "Stop says: 🔴 1.9%\nStop says: 📊 2 responses");
   writeCurrentRoot(paths, ROOT);
+  if (process.platform === "win32") {
+    const version = spawnSync("cmd.exe", ["/d", "/c", path.basename(binaryPath), "--version"], { cwd: path.dirname(binaryPath), env, encoding: "utf8" });
+    assert.equal(version.status, 0, version.stderr);
+    assert.equal(version.stdout.trim(), process.version);
+  }
   const relayed = run();
   assert.equal(relayed.status, 0, relayed.stderr);
   const [args, ...notices] = relayed.stdout.trim().split("\n");
-  assert.equal(args, "args:--print two words");
+  assert.deepEqual(JSON.parse(args), ["--output-format", "stream-json", "two words"]);
   assert.deepEqual(notices.map((line) => JSON.parse(line).content), ["🔴 1.9%", "📊 2 responses"]);
   assert.equal(fs.existsSync(paths.bin), false);
 

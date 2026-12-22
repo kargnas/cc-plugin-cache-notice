@@ -30,6 +30,11 @@ T3 shows the newline inside one notice as a space, so a two-line notice reads as
 
 ## Windows launcher resolution and provider updates
 
+On 2026-12-22, checked [T3 Nightly 0.1.18-nightly.20261222.9005](https://github.com/kargnas/t3code/blob/v0.1.18-nightly.20261222.9005/apps/server/src/provider/Drivers/ClaudeExecutable.ts) and [upstream 87ee0c965](https://github.com/pingdotgg/t3code/commit/87ee0c965) by reading the source and running both resolvers against temporary wrapper files with the platform set to Windows.
+
+- The nightly runs `--version` through the shell for a `.cmd`. The account probe in `ClaudeProvider.ts` and the session adapter in `ClaudeAdapter.ts` both call `resolveClaudeSdkExecutablePath`. The adapter stores the result when it starts.
+- Both resolvers look for a script target matching npm's `"%_prog%" "%dp0%\<script>.js" %*` and check that the file exists. Only a launcher named `claude.cmd` gets the stock package search. For `cache-notice-t3.cmd`, both selected the wrapper's `cli.js` using the npm syntax. Only the upstream revision also recognized `node "%~dp0\<script>.js" %*`.
+
 Checked on Windows on 2026-12-16 with T3 Code (Nightly) **0.1.17-nightly.20261215.6275** (`t3 --version`), bundled Claude Agent SDK **0.3.321**, Node 20.11.0 and Claude Code 2.1.339. Read `apps/server/dist/` in the installed `resources/server.asar` and ran isolated servers as described below.
 
 - **Sessions use the path selected when T3 creates the adapter.** In `runtimeLayer-*.mjs`, `ClaudeAdapterDriver.create` calls `resolveClaudeSdkExecutablePath` and stores its result in the adapter settings. For a `.cmd`, `.bat` or `.ps1` it takes the first existing file in order from `node_modules/@anthropic-ai/claude-code/bin/claude.exe`, `node_modules/@anthropic-ai/claude-code/cli.js` and the WinGet package. Then it checks for an existing native package target named in the launcher (`readLauncherTarget`). With none of these it logs a warning and passes the shim to the SDK. In `sdk-*.mjs` the SDK launches `.js` with Node and `.exe` directly.

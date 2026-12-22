@@ -1,9 +1,10 @@
 import os from "node:os";
-import { runningServer } from "./data.mjs";
+import { appendLog, errorText, runningServer } from "./data.mjs";
 import { readCurrentRoot, SHELL_LAUNCHER_PLATFORMS, writeCurrentRoot, writeLaunchers } from "./launchers.mjs";
 import { pluginVersion } from "./plugin.mjs";
 import { createService } from "./service.mjs";
 import { readSettings } from "./settings.mjs";
+import { migrateWindowsT3Launcher } from "./t3.mjs";
 
 export function runsOldCode(paths, running) {
   const root = readCurrentRoot(paths);
@@ -32,6 +33,13 @@ export function systemContext({ platform = process.platform, home = os.homedir()
 
 export function sessionStart({ paths, root, system = systemContext() }) {
   refreshInstall({ paths, root, platform: system.platform, node: system.node });
+  if (system.platform === "win32") {
+    try {
+      migrateWindowsT3Launcher(system.home);
+    } catch (error) {
+      appendLog(paths, `T3 launcher: ${errorText(error)}`);
+    }
+  }
   const service = createService({ ...system, paths });
   if (!service) return "unsupported";
   if (!readSettings(paths.settings).server.autoStart) {
