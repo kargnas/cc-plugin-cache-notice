@@ -550,8 +550,8 @@ var copy = (a, s, t2) => {
 var lastOfPathSeparatorRegExp = /###/g;
 var cleanKey = (key) => key && key.includes("###") ? key.replace(lastOfPathSeparatorRegExp, ".") : key;
 var canNotTraverseDeeper = (object) => !object || typeof object !== "object" && typeof object !== "function";
-var getLastOfPath = (object, path6, Empty) => {
-  const stack = !isString(path6) ? path6 : path6.split(".");
+var getLastOfPath = (object, path7, Empty) => {
+  const stack = !isString(path7) ? path7 : path7.split(".");
   let stackIndex = 0;
   while (stackIndex < stack.length - 1) {
     if (canNotTraverseDeeper(object)) return {};
@@ -570,17 +570,17 @@ var getLastOfPath = (object, path6, Empty) => {
     k: cleanKey(stack[stackIndex])
   };
 };
-var setPath = (object, path6, newValue) => {
+var setPath = (object, path7, newValue) => {
   const {
     obj,
     k
-  } = getLastOfPath(object, path6, Object);
-  if (obj !== void 0 && !(Array.isArray(obj) && k === "length") || path6.length === 1) {
+  } = getLastOfPath(object, path7, Object);
+  if (obj !== void 0 && !(Array.isArray(obj) && k === "length") || path7.length === 1) {
     obj[k] = newValue;
     return;
   }
-  let e = path6[path6.length - 1];
-  let p = path6.slice(0, path6.length - 1);
+  let e = path7[path7.length - 1];
+  let p = path7.slice(0, path7.length - 1);
   let last = getLastOfPath(object, p, Object);
   while (last.obj === void 0 && p.length) {
     e = `${p[p.length - 1]}.${e}`;
@@ -592,19 +592,19 @@ var setPath = (object, path6, newValue) => {
   }
   last.obj[`${last.k}.${e}`] = newValue;
 };
-var pushPath = (object, path6, newValue, concat) => {
+var pushPath = (object, path7, newValue, concat) => {
   const {
     obj,
     k
-  } = getLastOfPath(object, path6, Object);
+  } = getLastOfPath(object, path7, Object);
   if (!Object.prototype.hasOwnProperty.call(obj, k) || !obj[k]) obj[k] = [];
   obj[k].push(newValue);
 };
-var getPath = (object, path6) => {
+var getPath = (object, path7) => {
   const {
     obj,
     k
-  } = getLastOfPath(object, path6);
+  } = getLastOfPath(object, path7);
   if (!obj) return void 0;
   if (!Object.prototype.hasOwnProperty.call(obj, k)) return void 0;
   return obj[k];
@@ -684,16 +684,16 @@ var looksLikeObjectPath = (key, nsSeparator, keySeparator) => {
   }
   return matched;
 };
-var deepFind = (obj, path6, keySeparator = ".") => {
+var deepFind = (obj, path7, keySeparator = ".") => {
   if (!obj) return void 0;
-  if (obj[path6]) {
-    if (!Object.prototype.hasOwnProperty.call(obj, path6)) return void 0;
-    return obj[path6];
+  if (obj[path7]) {
+    if (!Object.prototype.hasOwnProperty.call(obj, path7)) return void 0;
+    return obj[path7];
   }
   if (!keySeparator) {
-    return Object.prototype.hasOwnProperty.call(obj, path6) ? obj[path6] : void 0;
+    return Object.prototype.hasOwnProperty.call(obj, path7) ? obj[path7] : void 0;
   }
-  const tokens = path6.split(keySeparator);
+  const tokens = path7.split(keySeparator);
   let current = obj;
   for (let i = 0; i < tokens.length; ) {
     if (!current || typeof current !== "object") {
@@ -880,17 +880,17 @@ var ResourceStore = class extends EventEmitter {
   getResource(lng, ns, key, options = {}) {
     const keySeparator = options.keySeparator !== void 0 ? options.keySeparator : this.options.keySeparator;
     const ignoreJSONStructure = options.ignoreJSONStructure !== void 0 ? options.ignoreJSONStructure : this.options.ignoreJSONStructure;
-    const path6 = [lng, ns];
+    const path7 = [lng, ns];
     if (key) {
       if (Array.isArray(key)) {
-        path6.push(...key);
+        path7.push(...key);
       } else if (isString(key) && keySeparator) {
-        path6.push(...key.split(keySeparator));
+        path7.push(...key.split(keySeparator));
       } else {
-        path6.push(key);
+        path7.push(key);
       }
     }
-    const result = getPath(this.data, path6);
+    const result = getPath(this.data, path7);
     if (result != null || !ignoreJSONStructure || !isString(key)) return result;
     return deepFind(this.data?.[lng]?.[ns], key, keySeparator);
   }
@@ -899,10 +899,10 @@ var ResourceStore = class extends EventEmitter {
   }) {
     assertSeparateArguments("addResource", lng, ns, key);
     const keySeparator = options.keySeparator !== void 0 ? options.keySeparator : this.options.keySeparator;
-    let path6 = [lng, ns];
-    if (key) path6 = path6.concat(keySeparator ? key.split(keySeparator) : key);
+    let path7 = [lng, ns];
+    if (key) path7 = path7.concat(keySeparator ? key.split(keySeparator) : key);
     this.addNamespaces(ns);
-    setPath(this.data, path6, value);
+    setPath(this.data, path7, value);
     if (!options.silent) this.emit("added", lng, ns, key, value);
   }
   addResources(lng, ns, resources, options = {
@@ -922,9 +922,9 @@ var ResourceStore = class extends EventEmitter {
     skipCopy: false
   }) {
     assertSeparateArguments("addResourceBundle", lng, ns);
-    const path6 = [lng, ns];
+    const path7 = [lng, ns];
     this.addNamespaces(ns);
-    let pack = getPath(this.data, path6) || {};
+    let pack = getPath(this.data, path7) || {};
     if (!options.skipCopy) resources = JSON.parse(JSON.stringify(resources));
     if (deep) {
       deepExtend(pack, resources, overwrite);
@@ -934,7 +934,7 @@ var ResourceStore = class extends EventEmitter {
         ...resources
       };
     }
-    setPath(this.data, path6, pack);
+    setPath(this.data, path7, pack);
     if (!options.silent) this.emit("added", lng, ns, resources);
   }
   removeResourceBundle(lng, ns) {
@@ -985,22 +985,22 @@ function createProxy() {
 }
 function keysFromSelector(selector, opts) {
   const {
-    [PATH_KEY]: path6
+    [PATH_KEY]: path7
   } = selector(createProxy());
   const keySeparator = opts?.keySeparator || ".";
   const nsSeparator = opts?.nsSeparator ?? ":";
   const strict = opts?.enableSelector === "strict";
-  if (path6.length > 1 && nsSeparator) {
+  if (path7.length > 1 && nsSeparator) {
     const ns = opts?.ns;
     const nsList = strict ? Array.isArray(ns) ? ns : ns ? [ns] : null : Array.isArray(ns) ? ns : null;
     if (nsList) {
       const candidates = strict ? nsList : nsList.length > 1 ? nsList.slice(1) : [];
-      if (candidates.includes(path6[0])) {
-        return `${path6[0]}${nsSeparator}${path6.slice(1).join(keySeparator)}`;
+      if (candidates.includes(path7[0])) {
+        return `${path7[0]}${nsSeparator}${path7.slice(1).join(keySeparator)}`;
       }
     }
   }
-  return path6.join(keySeparator);
+  return path7.join(keySeparator);
 }
 var isZeroCount = (count2) => count2 === 0 || typeof count2 === "bigint" && !count2;
 var shouldHandleAsObject = (res) => !isString(res) && typeof res !== "boolean" && typeof res !== "number";
@@ -1694,12 +1694,12 @@ var PluralResolver = class {
   }
 };
 var deepFindWithDefaults = (data2, defaultData, key, keySeparator = ".", ignoreJSONStructure = true) => {
-  let path6 = getPathWithDefaults(data2, defaultData, key);
-  if (path6 == null && ignoreJSONStructure && isString(key)) {
-    path6 = deepFind(data2, key, keySeparator);
-    if (path6 === void 0) path6 = deepFind(defaultData, key, keySeparator);
+  let path7 = getPathWithDefaults(data2, defaultData, key);
+  if (path7 == null && ignoreJSONStructure && isString(key)) {
+    path7 = deepFind(data2, key, keySeparator);
+    if (path7 === void 0) path7 = deepFind(defaultData, key, keySeparator);
   }
-  return path6;
+  return path7;
 };
 var escapeNestingOptionsValue = (value) => makeString(value).replace(/["'\\&<>\u0000-\u001f]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`);
 var Interpolator = class {
@@ -1768,12 +1768,12 @@ var Interpolator = class {
     const defaultData = this.options && this.options.interpolation && this.options.interpolation.defaultVariables || {};
     const handleFormat = (key) => {
       if (!key.includes(this.formatSeparator)) {
-        const path6 = deepFindWithDefaults(data2, defaultData, key, this.options.keySeparator, this.options.ignoreJSONStructure);
-        return this.alwaysFormat ? this.format(path6, void 0, lng, {
+        const path7 = deepFindWithDefaults(data2, defaultData, key, this.options.keySeparator, this.options.ignoreJSONStructure);
+        return this.alwaysFormat ? this.format(path7, void 0, lng, {
           ...options,
           ...data2,
           interpolationkey: key
-        }) : path6;
+        }) : path7;
       }
       const p = key.split(this.formatSeparator);
       const k = p.shift().trim();
@@ -8767,6 +8767,33 @@ function readSettings(file) {
   return normalizeSettings(JSON.parse(fs6.readFileSync(file, "utf8")));
 }
 
+// src/t3.mjs
+import fs7 from "node:fs";
+import path5 from "node:path";
+var T3_WRAPPER_NAME = "cache-notice-t3";
+var PROGRAM_WRAPPER_PREFIX = `${T3_WRAPPER_NAME}-`;
+var CLAUDE_CODE_PACKAGE = ["node_modules", "@anthropic-ai", "claude-code"];
+var windowsLauncher = () => [
+  "@setlocal DisableDelayedExpansion",
+  '@set "dp0=%~dp0"',
+  '@set "_prog=node"',
+  `@endlocal & "%_prog%" "%dp0%\\${path5.win32.join(...CLAUDE_CODE_PACKAGE, "cli.js")}" %*`,
+  ""
+].join("\r\n");
+function t3Paths(home, platform) {
+  const settings = path5.join(home, ".t3", "userdata", "settings.json");
+  const bin = path5.join(home, ".local", "bin");
+  const installed = path5.join(bin, T3_WRAPPER_NAME);
+  return { settings, bin, installed, wrapper: platform === "win32" ? path5.join(installed, `${T3_WRAPPER_NAME}.cmd`) : installed };
+}
+function migrateWindowsT3Launcher(home) {
+  const { wrapper } = t3Paths(home, "win32");
+  const previous = '@node "%~dp0node_modules\\@anthropic-ai\\claude-code\\cli.js" %*\r\n';
+  const stat = fs7.lstatSync(wrapper, { throwIfNoEntry: false });
+  if (!stat?.isFile() || stat.size !== previous.length) return;
+  if (fs7.readFileSync(wrapper, "utf8") === previous) writeFileAtomic(wrapper, windowsLauncher(), 438);
+}
+
 // src/session.mjs
 function runsOldCode(paths, running) {
   const root = readCurrentRoot(paths);
@@ -8791,6 +8818,13 @@ function systemContext({ platform = process.platform, home = os.homedir(), env =
 }
 function sessionStart({ paths, root, system = systemContext() }) {
   refreshInstall({ paths, root, platform: system.platform, node: system.node });
+  if (system.platform === "win32") {
+    try {
+      migrateWindowsT3Launcher(system.home);
+    } catch (error) {
+      appendLog(paths, `T3 launcher: ${errorText(error)}`);
+    }
+  }
   const service = createService({ ...system, paths });
   if (!service) return "unsupported";
   if (!readSettings(paths.settings).server.autoStart) {
@@ -8801,8 +8835,8 @@ function sessionStart({ paths, root, system = systemContext() }) {
 }
 
 // src/sessions.mjs
-import fs7 from "node:fs";
-import path5 from "node:path";
+import fs8 from "node:fs";
+import path6 from "node:path";
 var SESSION_VERSION = 1;
 var PLAIN_TTL_MS = 7 * 864e5;
 var OVERRIDDEN_TTL_MS = 30 * 864e5;
@@ -8811,22 +8845,22 @@ var SESSION_ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/;
 var META_SUFFIX = ".meta.json";
 var OVERRIDES_SUFFIX = ".overrides.json";
 var isSessionId = (value) => typeof value === "string" && SESSION_ID.test(value) && !value.includes("..");
-var metaPath = (dir2, id) => path5.join(dir2, `${id}${META_SUFFIX}`);
-var overridesPath = (dir2, id) => path5.join(dir2, `${id}${OVERRIDES_SUFFIX}`);
+var metaPath = (dir2, id) => path6.join(dir2, `${id}${META_SUFFIX}`);
+var overridesPath = (dir2, id) => path6.join(dir2, `${id}${OVERRIDES_SUFFIX}`);
 var cleanText = (value) => typeof value === "string" && value.trim() ? value.trim() : null;
 var validIso = (value) => typeof value === "string" && !Number.isNaN(Date.parse(value)) ? value : null;
 function readMeta(file) {
   try {
-    if (!fs7.existsSync(file)) return null;
-    const parsed = JSON.parse(fs7.readFileSync(file, "utf8"));
+    if (!fs8.existsSync(file)) return null;
+    const parsed = JSON.parse(fs8.readFileSync(file, "utf8"));
     return typeof parsed === "object" && parsed !== null && !Array.isArray(parsed) ? parsed : null;
   } catch {
     return null;
   }
 }
 function readOverridesFile(file) {
-  if (!fs7.existsSync(file)) return { updatedAt: null, overrides: {} };
-  const parsed = JSON.parse(fs7.readFileSync(file, "utf8"));
+  if (!fs8.existsSync(file)) return { updatedAt: null, overrides: {} };
+  const parsed = JSON.parse(fs8.readFileSync(file, "utf8"));
   if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) throw new SettingsError("error.notObject");
   const raw = parsed.overrides === void 0 ? {} : parsed.overrides;
   return { updatedAt: validIso(parsed.updatedAt), overrides: normalizeSessionOverrides(raw) };
@@ -8849,7 +8883,7 @@ function touchSession(dir2, { sessionId, cwd = null, gitBranch = null, model = n
   const firstSeenAt = prevFirst && Date.parse(prevFirst) <= seenMs ? prevFirst : seenIso;
   const lastSeenAt = prevLast && Date.parse(prevLast) >= seenMs ? prevLast : seenIso;
   const cleanCwd = cleanText(cwd);
-  const project = (cleanCwd ? path5.basename(cleanCwd) : null) ?? cleanText(existing?.project) ?? null;
+  const project = (cleanCwd ? path6.basename(cleanCwd) : null) ?? cleanText(existing?.project) ?? null;
   const branch = cleanText(gitBranch) ?? cleanText(existing?.gitBranch) ?? null;
   const cleanModel = cleanText(model);
   const modelName = (cleanModel && cleanModel !== "<synthetic>" ? cleanModel : null) ?? cleanText(existing?.model) ?? null;
@@ -8859,9 +8893,9 @@ function touchSession(dir2, { sessionId, cwd = null, gitBranch = null, model = n
   return meta;
 }
 function sessionIdsIn(dir2) {
-  if (!fs7.existsSync(dir2)) return [];
+  if (!fs8.existsSync(dir2)) return [];
   const ids = /* @__PURE__ */ new Set();
-  for (const name of fs7.readdirSync(dir2)) {
+  for (const name of fs8.readdirSync(dir2)) {
     const stem = name.endsWith(META_SUFFIX) ? name.slice(0, -META_SUFFIX.length) : name.endsWith(OVERRIDES_SUFFIX) ? name.slice(0, -OVERRIDES_SUFFIX.length) : null;
     if (stem && isSessionId(stem)) ids.add(stem);
   }
@@ -8869,7 +8903,7 @@ function sessionIdsIn(dir2) {
 }
 function fileMtime(file) {
   try {
-    return fs7.statSync(file).mtimeMs;
+    return fs8.statSync(file).mtimeMs;
   } catch {
     return 0;
   }
@@ -8887,8 +8921,8 @@ function pruneSessions(dir2, { now = Date.now } = {}) {
   const kept = [];
   let removed = 0;
   const removeFiles = (id) => {
-    fs7.rmSync(metaPath(dir2, id), { force: true });
-    fs7.rmSync(overridesPath(dir2, id), { force: true });
+    fs8.rmSync(metaPath(dir2, id), { force: true });
+    fs8.rmSync(overridesPath(dir2, id), { force: true });
     removed += 1;
   };
   for (const id of ids) {

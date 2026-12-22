@@ -1,0 +1,25 @@
+name: Windows T3 wrapper
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/windows-t3.yml
+      - src/t3*.mjs
+      - src/relay.mjs
+      - src/session.mjs
+      - test/t3.test.mjs
+      - dist/t3-claude.mjs
+
+permissions:
+  contents: read
+
+jobs:
+  windows-t3:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node --test --test-name-pattern="^Windows|^on Windows" test/t3.test.mjs test/lifecycle.test.mjs

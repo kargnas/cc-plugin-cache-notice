@@ -8807,70 +8807,10 @@ function readSettings(file) {
   return normalizeSettings(JSON.parse(fs6.readFileSync(file, "utf8")));
 }
 
-// src/session.mjs
-function runsOldCode(paths, running) {
-  const root = readCurrentRoot(paths);
-  return running.root !== root || running.version !== pluginVersion(root);
-}
-function refreshInstall({ paths, root, platform, node = process.execPath }) {
-  const current = writeCurrentRoot(paths, root);
-  if (SHELL_LAUNCHER_PLATFORMS.includes(platform)) writeLaunchers({ paths, node });
-  return current.root;
-}
-function startService({ paths, service }) {
-  const result = service.ensure();
-  const running = runningServer(paths);
-  if (running && runsOldCode(paths, running)) {
-    service.restart();
-    return "restarted";
-  }
-  return result;
-}
-function systemContext({ platform = process.platform, home = os.homedir(), env = process.env, uid = process.getuid?.(), run, wait, node } = {}) {
-  return { platform, home, env, uid, run, wait, node };
-}
-
-// src/sessions.mjs
-import fs7 from "node:fs";
-import path5 from "node:path";
-var SESSION_VERSION = 1;
-var PLAIN_TTL_MS = 7 * 864e5;
-var OVERRIDDEN_TTL_MS = 30 * 864e5;
-var SESSION_ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/;
-var OVERRIDES_SUFFIX = ".overrides.json";
-var isSessionId = (value) => typeof value === "string" && SESSION_ID.test(value) && !value.includes("..");
-var overridesPath = (dir2, id) => path5.join(dir2, `${id}${OVERRIDES_SUFFIX}`);
-var validIso = (value) => typeof value === "string" && !Number.isNaN(Date.parse(value)) ? value : null;
-function readOverridesFile(file) {
-  if (!fs7.existsSync(file)) return { updatedAt: null, overrides: {} };
-  const parsed = JSON.parse(fs7.readFileSync(file, "utf8"));
-  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) throw new SettingsError("error.notObject");
-  const raw = parsed.overrides === void 0 ? {} : parsed.overrides;
-  return { updatedAt: validIso(parsed.updatedAt), overrides: normalizeSessionOverrides(raw) };
-}
-function readSessionOverrides(dir2, sessionId2) {
-  if (!isSessionId(sessionId2)) return {};
-  return readOverridesFile(overridesPath(dir2, sessionId2)).overrides;
-}
-function writeSessionOverrides(dir2, sessionId2, patch, { now = Date.now } = {}) {
-  if (!isSessionId(sessionId2)) throw new SettingsError("error.sessionId");
-  const file = overridesPath(dir2, sessionId2);
-  const current = readOverridesFile(file).overrides;
-  const next = patchSessionOverrides(current, patch);
-  if (Object.keys(next).length === 0) {
-    fs7.rmSync(file, { force: true });
-    return {};
-  }
-  const payload = { v: SESSION_VERSION, updatedAt: new Date(now()).toISOString(), overrides: next };
-  writeFileAtomic(file, `${JSON.stringify(payload, null, 2)}
-`);
-  return next;
-}
-
 // src/t3.mjs
 import { randomUUID as randomUUID2 } from "node:crypto";
-import fs8 from "node:fs";
-import path6 from "node:path";
+import fs7 from "node:fs";
+import path5 from "node:path";
 var T3_WRAPPER_NAME = "cache-notice-t3";
 var PROGRAM_WRAPPER_PREFIX = `${T3_WRAPPER_NAME}-`;
 var DEFAULT_BINARIES = [void 0, "", "claude"];
@@ -8879,16 +8819,23 @@ var PROGRAM_LINE = /^program='((?:[^']|'\\'')*)'$/m;
 var CLAUDE_CODE_PACKAGE = ["node_modules", "@anthropic-ai", "claude-code"];
 var MODULE_MARKER = `{ "type": "module" }
 `;
+var windowsLauncher = () => [
+  "@setlocal DisableDelayedExpansion",
+  '@set "dp0=%~dp0"',
+  '@set "_prog=node"',
+  `@endlocal & "%_prog%" "%dp0%\\${path5.win32.join(...CLAUDE_CODE_PACKAGE, "cli.js")}" %*`,
+  ""
+].join("\r\n");
 function t3Paths(home, platform) {
-  const settings = path6.join(home, ".t3", "userdata", "settings.json");
-  const bin = path6.join(home, ".local", "bin");
-  const installed = path6.join(bin, T3_WRAPPER_NAME);
-  return { settings, bin, installed, wrapper: platform === "win32" ? path6.join(installed, `${T3_WRAPPER_NAME}.cmd`) : installed };
+  const settings = path5.join(home, ".t3", "userdata", "settings.json");
+  const bin = path5.join(home, ".local", "bin");
+  const installed = path5.join(bin, T3_WRAPPER_NAME);
+  return { settings, bin, installed, wrapper: platform === "win32" ? path5.join(installed, `${T3_WRAPPER_NAME}.cmd`) : installed };
 }
-var programWrapperPath = (files, id) => path6.join(files.bin, `${PROGRAM_WRAPPER_PREFIX}${encodeURIComponent(id)}`);
-var isProgramWrapper = (files, binaryPath) => typeof binaryPath === "string" && path6.dirname(binaryPath) === files.bin && path6.basename(binaryPath).startsWith(PROGRAM_WRAPPER_PREFIX);
+var programWrapperPath = (files, id) => path5.join(files.bin, `${PROGRAM_WRAPPER_PREFIX}${encodeURIComponent(id)}`);
+var isProgramWrapper = (files, binaryPath) => typeof binaryPath === "string" && path5.dirname(binaryPath) === files.bin && path5.basename(binaryPath).startsWith(PROGRAM_WRAPPER_PREFIX);
 var isWrapper = (files, binaryPath) => binaryPath === files.wrapper || isProgramWrapper(files, binaryPath);
-var programWrappers = (files) => fs8.existsSync(files.bin) ? fs8.readdirSync(files.bin).filter((name) => name.startsWith(PROGRAM_WRAPPER_PREFIX)).map((name) => path6.join(files.bin, name)) : [];
+var programWrappers = (files) => fs7.existsSync(files.bin) ? fs7.readdirSync(files.bin).filter((name) => name.startsWith(PROGRAM_WRAPPER_PREFIX)).map((name) => path5.join(files.bin, name)) : [];
 var posixWrapper = (paths) => `#!/bin/sh
 if [ -f ${shQuote(paths.currentRoot)} ] && [ -x ${shQuote(paths.t3Launcher)} ]; then
   exec ${shQuote(paths.t3Launcher)} "$@"
@@ -8903,12 +8850,12 @@ fi
 exec "$program" "$@"
 `;
 function wrappedProgram(file) {
-  const match = fs8.existsSync(file) ? PROGRAM_LINE.exec(fs8.readFileSync(file, "utf8")) : null;
+  const match = fs7.existsSync(file) ? PROGRAM_LINE.exec(fs7.readFileSync(file, "utf8")) : null;
   return match ? match[1].replaceAll(`'\\''`, "'") : null;
 }
 function wrapperFor(files, id, binaryPath, platform) {
   if (DEFAULT_BINARIES.includes(binaryPath)) return files.wrapper;
-  const runsFromPath = path6.isAbsolute(binaryPath) || !binaryPath.includes("/");
+  const runsFromPath = path5.isAbsolute(binaryPath) || !binaryPath.includes("/");
   return platform !== "win32" && runsFromPath ? programWrapperPath(files, id) : null;
 }
 var nodeWrapper = (paths) => `import { spawn } from "node:child_process";
@@ -8933,22 +8880,21 @@ if (relay && fs.existsSync(relay)) {
 `;
 function t3WrapperFiles(paths, files, platform) {
   if (platform !== "win32") return { [files.wrapper]: posixWrapper(paths) };
-  const pkg = path6.join(files.installed, ...CLAUDE_CODE_PACKAGE);
+  const pkg = path5.join(files.installed, ...CLAUDE_CODE_PACKAGE);
   return {
-    [path6.join(path6.dirname(pkg), "package.json")]: MODULE_MARKER,
-    [path6.join(pkg, "cli.js")]: nodeWrapper(paths),
-    [files.wrapper]: `@node "%~dp0${CLAUDE_CODE_PACKAGE.join("\\")}\\cli.js" %*\r
-`
+    [path5.join(path5.dirname(pkg), "package.json")]: MODULE_MARKER,
+    [path5.join(pkg, "cli.js")]: nodeWrapper(paths),
+    [files.wrapper]: windowsLauncher()
   };
 }
 function prepareWindowsWrapper(installed) {
-  const pkg = path6.join(installed, ...CLAUDE_CODE_PACKAGE);
-  const manifest = path6.join(pkg, "package.json");
-  const content = fs8.existsSync(manifest) ? fs8.readFileSync(manifest, "utf8") : null;
-  if (fs8.existsSync(path6.join(pkg, "bin", "claude.exe")) || content !== null && content !== MODULE_MARKER) {
-    fs8.renameSync(installed, `${installed}-npm-${randomUUID2()}`);
+  const pkg = path5.join(installed, ...CLAUDE_CODE_PACKAGE);
+  const manifest = path5.join(pkg, "package.json");
+  const content = fs7.existsSync(manifest) ? fs7.readFileSync(manifest, "utf8") : null;
+  if (fs7.existsSync(path5.join(pkg, "bin", "claude.exe")) || content !== null && content !== MODULE_MARKER) {
+    fs7.renameSync(installed, `${installed}-npm-${randomUUID2()}`);
   } else if (content === MODULE_MARKER) {
-    fs8.renameSync(manifest, path6.join(path6.dirname(pkg), "package.json"));
+    fs7.renameSync(manifest, path5.join(path5.dirname(pkg), "package.json"));
   }
 }
 var claudeInstances = (t3Settings) => Object.entries(t3Settings.providerInstances ?? {}).filter(([, instance2]) => instance2.driver === "claudeAgent");
@@ -8981,19 +8927,19 @@ function withoutWrapper(t3Settings, files, previous) {
   return { settings: { ...t3Settings, providerInstances: instances }, restored };
 }
 function updateT3Settings(file, change) {
-  const target = fs8.realpathSync(file);
-  const mode = fs8.statSync(target).mode & 511;
+  const target = fs7.realpathSync(file);
+  const mode = fs7.statSync(target).mode & 511;
   for (let attempt = 0; attempt < T3_WRITE_ATTEMPTS; attempt += 1) {
-    const before = fs8.readFileSync(target, "utf8");
+    const before = fs7.readFileSync(target, "utf8");
     const result = change(JSON.parse(before));
     if (!result.write) return result;
     const temporary = stageFile(target, `${JSON.stringify(result.settings, null, 2)}
 `, mode);
-    if (fs8.readFileSync(target, "utf8") === before) {
-      fs8.renameSync(temporary, target);
+    if (fs7.readFileSync(target, "utf8") === before) {
+      fs7.renameSync(temporary, target);
       return result;
     }
-    fs8.rmSync(temporary, { force: true });
+    fs7.rmSync(temporary, { force: true });
   }
   throw new Error(`${file} kept changing while cache-notice tried to update it`);
 }
@@ -9005,7 +8951,7 @@ function recordPrevious(paths, changed) {
 }
 function installT3({ home, paths, platform }) {
   const files = t3Paths(home, platform);
-  if (!fs8.existsSync(files.settings)) return { found: false, settingsPath: files.settings };
+  if (!fs7.existsSync(files.settings)) return { found: false, settingsPath: files.settings };
   if (platform === "win32") prepareWindowsWrapper(files.installed);
   const mode = platform === "win32" ? 438 : 493;
   for (const [file, content] of Object.entries(t3WrapperFiles(paths, files, platform))) writeFileIfChanged(file, content, mode);
@@ -9025,16 +8971,16 @@ function installT3({ home, paths, platform }) {
 }
 function uninstallT3({ home, paths, platform }) {
   const files = t3Paths(home, platform);
-  const found = fs8.existsSync(files.settings);
+  const found = fs7.existsSync(files.settings);
   const { restored } = found ? updateT3Settings(files.settings, (t3Settings) => {
     const result = withoutWrapper(t3Settings, files, readJsonFile(paths.t3State)?.previous ?? {});
     return { ...result, write: result.restored.length > 0 };
   }) : { restored: [] };
-  fs8.rmSync(files.installed, { recursive: true, force: true });
+  fs7.rmSync(files.installed, { recursive: true, force: true });
   if (platform !== "win32") {
-    for (const wrapper of programWrappers(files)) fs8.rmSync(wrapper, { force: true });
+    for (const wrapper of programWrappers(files)) fs7.rmSync(wrapper, { force: true });
   }
-  fs8.rmSync(paths.t3State, { force: true });
+  fs7.rmSync(paths.t3State, { force: true });
   return { found, settingsPath: files.settings, restored };
 }
 function t3Status({ home, platform }) {
@@ -9043,7 +8989,7 @@ function t3Status({ home, platform }) {
   return {
     settingsPath: files.settings,
     wrapper: files.wrapper,
-    wrapperInstalled: fs8.existsSync(files.wrapper),
+    wrapperInstalled: fs7.existsSync(files.wrapper),
     instances: t3Settings ? claudeInstances(t3Settings).map(([id, instance2]) => ({
       id,
       name: instance2.displayName ?? id,
@@ -9052,6 +8998,66 @@ function t3Status({ home, platform }) {
       wrapped: isWrapper(files, instance2.config?.binaryPath)
     })) : null
   };
+}
+
+// src/session.mjs
+function runsOldCode(paths, running) {
+  const root = readCurrentRoot(paths);
+  return running.root !== root || running.version !== pluginVersion(root);
+}
+function refreshInstall({ paths, root, platform, node = process.execPath }) {
+  const current = writeCurrentRoot(paths, root);
+  if (SHELL_LAUNCHER_PLATFORMS.includes(platform)) writeLaunchers({ paths, node });
+  return current.root;
+}
+function startService({ paths, service }) {
+  const result = service.ensure();
+  const running = runningServer(paths);
+  if (running && runsOldCode(paths, running)) {
+    service.restart();
+    return "restarted";
+  }
+  return result;
+}
+function systemContext({ platform = process.platform, home = os.homedir(), env = process.env, uid = process.getuid?.(), run, wait, node } = {}) {
+  return { platform, home, env, uid, run, wait, node };
+}
+
+// src/sessions.mjs
+import fs8 from "node:fs";
+import path6 from "node:path";
+var SESSION_VERSION = 1;
+var PLAIN_TTL_MS = 7 * 864e5;
+var OVERRIDDEN_TTL_MS = 30 * 864e5;
+var SESSION_ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/;
+var OVERRIDES_SUFFIX = ".overrides.json";
+var isSessionId = (value) => typeof value === "string" && SESSION_ID.test(value) && !value.includes("..");
+var overridesPath = (dir2, id) => path6.join(dir2, `${id}${OVERRIDES_SUFFIX}`);
+var validIso = (value) => typeof value === "string" && !Number.isNaN(Date.parse(value)) ? value : null;
+function readOverridesFile(file) {
+  if (!fs8.existsSync(file)) return { updatedAt: null, overrides: {} };
+  const parsed = JSON.parse(fs8.readFileSync(file, "utf8"));
+  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) throw new SettingsError("error.notObject");
+  const raw = parsed.overrides === void 0 ? {} : parsed.overrides;
+  return { updatedAt: validIso(parsed.updatedAt), overrides: normalizeSessionOverrides(raw) };
+}
+function readSessionOverrides(dir2, sessionId2) {
+  if (!isSessionId(sessionId2)) return {};
+  return readOverridesFile(overridesPath(dir2, sessionId2)).overrides;
+}
+function writeSessionOverrides(dir2, sessionId2, patch, { now = Date.now } = {}) {
+  if (!isSessionId(sessionId2)) throw new SettingsError("error.sessionId");
+  const file = overridesPath(dir2, sessionId2);
+  const current = readOverridesFile(file).overrides;
+  const next = patchSessionOverrides(current, patch);
+  if (Object.keys(next).length === 0) {
+    fs8.rmSync(file, { force: true });
+    return {};
+  }
+  const payload = { v: SESSION_VERSION, updatedAt: new Date(now()).toISOString(), overrides: next };
+  writeFileAtomic(file, `${JSON.stringify(payload, null, 2)}
+`);
+  return next;
 }
 
 // src/commands.mjs
